@@ -36,6 +36,7 @@ export class GridBot {
     this.tp = 0; this.stop = 0;
     this.trades = [];      // closed round trips {pnl, ret, bars, exit}
     this.openedAt = -1;
+    this.openedTs = 0; // 开仓那根 K 线的时间戳（秒），实时模式用它算持仓小时数
     this.peak = equity; this.maxDD = 0;
     this.bars = 0; this.exposed = 0;
   }
@@ -68,6 +69,35 @@ export class GridBot {
     return ev;
   }
 
+  // ---- 实时模拟盘（live-only，回测不用）----
+  // 开单：信号看刚收完那根 K 线，执行价是新 K 线的开盘价（和回测同一条因果规则）。
+  // ts 是新 K 线的时间戳（秒），i 是它在当前窗口里的下标。
+  openLive(price, ts, i, ev) {
+    ev = ev || [];
+    this._open(price, i, ev);
+    this.openedTs = ts;
+    return ev;
+  }
+
+  // 实时价跳动：网格档位碰到就成交（按档位价），再先止损后止盈。空仓时不处理，
+  // 入场只在 K 线收完时看信号，不在这里开。
+  tickLive(price, ts, i, ev) {
+    ev = ev || [];
+    const g = this.g;
+    if (!this.inPos) return ev;
+    for (const L of this.levels) {
+      if (!L.filled && price <= L.price) this._fill(L, L.price, i, ev);
+    }
+    this.tp = this.avg * (1 + g.tp);
+    const bars = Math.max(0, Math.round((ts - (this.openedTs || ts)) / 3600));
+    if (price <= this.stop) this._close(this.stop, i, 'STOP', ev, bars);
+    else if (price >= this.tp) this._close(this.tp, i, 'TP', ev, bars);
+    const eq = this.equity(price);
+    this.peak = Math.max(this.peak, eq);
+    this.maxDD = Math.max(this.maxDD, 1 - eq / this.peak);
+    return ev;
+  }
+
   _open(price, i, ev) {
     const g = this.g, eq = this.cash;
     let w = 0; for (let k = 0; k < g.levels; k++) w += Math.pow(g.mult, k);
@@ -79,6 +109,7 @@ export class GridBot {
     this.stop = this.levels[this.levels.length - 1].price * (1 - g.stop);
     this.openedAt = i;
     this._fill(this.levels[0], price, i, ev);
+    this.tp = this.avg * (1 + g.tp); // 开完第一档止盈就定好（实时模式第一根 tick 之前显示也要对）
   }
 
   _fill(L, price, i, ev) {
@@ -91,10 +122,10 @@ export class GridBot {
     ev.push({ type: 'BUY', i, level: L.name, price, usd });
   }
 
-  _close(price, i, why, ev) {
+  _close(price, i, why, ev, bars) {
     const proceeds = this.qty * price * (1 - FEE);
     const pnl = proceeds - this.cost;
-    this.trades.push({ pnl, ret: pnl / this.cost, bars: i - this.openedAt, exit: why, i });
+    this.trades.push({ pnl, ret: pnl / this.cost, bars: bars !== undefined ? bars : i - this.openedAt, exit: why, i });
     ev.push({ type: why, i, price, pnl });
     this.cash += proceeds;
     this.qty = 0; this.cost = 0; this.levels = []; this.tp = 0; this.stop = 0;

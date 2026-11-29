@@ -285,7 +285,14 @@ export function drawKelly(cv, { W, R, t }) {
 }
 
 // ---------------- paper chart ----------------
-export function drawChart(cv, { s, from, i, frac, bot, preview, marks, empty }) {
+// 按时间戳找 K 线下标（二分）。窗口滑动后下标会变，时间戳不会，成交标记用它定位。
+function idxByTime(s, t) {
+  let lo = 0, hi = s.n - 1, ans = -1;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (s.time[mid] <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1; }
+  return ans;
+}
+
+export function drawChart(cv, { s, from, i, frac, bot, preview, marks, empty, live }) {
   const { g, w, h } = cv;
   g.clearRect(0, 0, w, h);
   const N = Math.max(24, Math.min(72, Math.floor(w / 9)));
@@ -295,8 +302,11 @@ export function drawChart(cv, { s, from, i, frac, bot, preview, marks, empty }) 
   for (let k = k0; k <= i; k++) {
     if (k < i) bars.push({ k, o: s.open[k], h: s.high[k], l: s.low[k], c: s.close[k], v: s.volume[k] });
     else {
-      const o = s.open[k], c = o + (s.close[k] - o) * frac;
-      bars.push({ k, o, c, h: Math.max(o, c) + (s.high[k] - Math.max(s.open[k], s.close[k])) * frac, l: Math.min(o, c) - (Math.min(s.open[k], s.close[k]) - s.low[k]) * frac, v: s.volume[k] * frac });
+      // 实时模式：最后一根的收盘就是实时价（不等收线），影线也要把实时价包进来
+      const o = s.open[k], c = live != null ? live : o + (s.close[k] - o) * frac;
+      const h = live != null ? Math.max(o, c, s.high[k]) : Math.max(o, c) + (s.high[k] - Math.max(s.open[k], s.close[k])) * frac;
+      const l = live != null ? Math.min(o, c, s.low[k]) : Math.min(o, c) - (Math.min(s.open[k], s.close[k]) - s.low[k]) * frac;
+      bars.push({ k, o, c, h, l, v: s.volume[k] * frac });
     }
   }
   const price = bars[bars.length - 1].c;
@@ -343,8 +353,9 @@ export function drawChart(cv, { s, from, i, frac, bot, preview, marks, empty }) 
     g.fillStyle = up ? hexA(C.royal, 0.35) : hexA(C.light, 0.45); g.fillRect(x - bw / 2, h - vh, bw, vh);
   });
   marks.forEach((m) => {
-    if (m.i < k0) return;
-    const x = X(m.i), y = Y(m.price);
+    const mi = m.t != null ? idxByTime(s, m.t) : m.i;
+    if (mi < k0) return;
+    const x = X(mi), y = Y(m.price);
     if (m.type === 'BUY') { g.fillStyle = C.navy; g.beginPath(); g.moveTo(x, y + 4); g.lineTo(x - 5, y + 12); g.lineTo(x + 5, y + 12); g.closePath(); g.fill(); }
     else if (m.type === 'TP') { g.fillStyle = C.royal; g.beginPath(); g.moveTo(x, y - 4); g.lineTo(x - 5, y - 12); g.lineTo(x + 5, y - 12); g.closePath(); g.fill(); }
     else { g.strokeStyle = C.mute; g.lineWidth = 2; line(g, [[x - 4, y - 4], [x + 4, y + 4]]); g.stroke(); line(g, [[x + 4, y - 4], [x - 4, y + 4]]); g.stroke(); }

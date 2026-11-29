@@ -20,7 +20,9 @@ function setStat(id, s) {
 const pct = (x, d = 1) => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(d) + '%';
 const tapeTime = (sec) => { const d = new Date(sec * 1000); return `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')} ${String(d.getUTCHours()).padStart(2, '0')}:00`; };
 
-const STAGE = 0.8, CYCLE = STAGE * 6, BAR_T = 0.4, START_CASH = 10000;
+const STAGE = 0.8, CYCLE = STAGE * 6, START_CASH = 10000;
+const WINDOW = 1440; // 实时窗口：最近 1 440 根 1 小时 K 线（60 天），新 K 线来了就丢最老的那根
+const PAPER_STORE = 'sets:paper-live'; // 模拟盘状态（按币种存本机）
 const GI = Object.fromEntries(GENES.map((G) => [G.key, G]));
 const norm = (key, v) => (v - GI[key].min) / (GI[key].max - GI[key].min);
 
@@ -38,14 +40,16 @@ function updateMeta() {
   const price = livePrice ? ` · 实时价 ${money(livePrice)}` : '';
   const k = loadOkxKey();
   const keyBit = k ? (lastSignedAt() ? ` · Key 已接 ${hhmm(lastSignedAt())}` : ' · Key 已填') : '';
-  setText($('meta'), `${state} · ${instId} ${META.interval} · ${fmt(candles.length)} 根 K 线 · ${start} → ${end} UTC${price}${keyBit} · 训练 70% / 样本外 30%`);
+  const paperBit = lastTickTs ? ` · 实时模拟盘 ${hhmm(lastTickTs)}` : ' · 实时模拟盘';
+  setText($('meta'), `${state} · ${instId} ${META.interval} · ${fmt(candles.length)} 根 K 线 · ${start} → ${end} UTC${price}${paperBit}${keyBit} · 训练 70% / 样本外 30%`);
 }
-let candles = CANDLES.slice(); // 活窗口：最旧在前；实时到了就往后长
+let candles = CANDLES.slice(-WINDOW); // 活窗口：最旧在前，只留最近 1 440 根；实时到了就往后长、最老的丢掉
 let S = makeSeries(candles);
 let seriesDirty = false;
 let liveState = 'history'; // history | connecting | live | reconnecting | failed（WS 的状态）
 let historyLive = false; // 历史是不是刚从 OKX 拉的
 let livePrice = null;
+let lastTickTs = 0; // 最近一次实时价的时间（毫秒），面板上显示“实时模拟盘 几点”
 const COINS = ['BTC-USDT-SWAP', 'SOXL-USDT-SWAP', 'PIEVERSE-USDT-SWAP'];
 let instId = localStorage.getItem('sets:instId') || 'BTC-USDT-SWAP';
 let liveConn = null;
@@ -57,10 +61,10 @@ function bootLive() {
   livePrice = null;
   liveState = 'connecting';
   updateMeta();
-  return fetchHistory(instId, 2400).then((rows) => {
+  return fetchHistory(instId, WINDOW).then((rows) => {
     if (bootInst !== instId) return; // 切币种了，这次结果作废
     if (!rows || rows.length < 500) throw new Error('history too short');
-    candles = rows;
+    candles = rows.slice(-WINDOW);
     historyLive = true;
     seriesDirty = true;
     liveState = 'connecting';
@@ -68,24 +72,110 @@ function bootLive() {
     if (liveConn) liveConn.close();
     liveConn = connectLive({
       instId,
-      onCandle: (c) => {
-        if (bootInst !== instId) return;
-        const last = candles[candles.length - 1];
-        if (last && last[0] === c[0]) candles[candles.length - 1] = c;
-        else if (!last || c[0] > last[0]) candles.push(c);
-        else return;
-        seriesDirty = true;
-      },
-      onTicker: (px) => { if (bootInst !== instId) return; livePrice = px; updateMeta(); },
+      onCandle: (c) => { if (bootInst !== instId) return; ingestCandle(c); },
+      onTicker: (px) => { if (bootInst !== instId) return; livePrice = px; lastTickTs = Date.now(); onTick(px); updateMeta(); },
       onState: (s) => { if (bootInst !== instId) return; liveState = s === 'connected' ? 'live' : s; updateMeta(); },
     });
   });
+}
+
+// ---------------- 实时模拟盘 ----------------
+// K 线窗口滑动：新 K 线来了就加进来，最老的丢掉，一直留最近 1 440 根。
+function trimWindow() { if (candles.length > WINDOW) candles = candles.slice(-WINDOW); }
+
+// 新 K 线到了（WS 或 REST 轮询）：同一根就更新；新一根开了 = 上一根收完了，先收线再进窗口。
+function ingestCandle(c) {
+  const last = candles[candles.length - 1];
+  if (last && last[0] === c[0]) { candles[candles.length - 1] = c; seriesDirty = true; return; }
+  if (last && c[0] < last[0]) return; // 旧数据，忽略
+  candles.push(c);
+  trimWindow();
+  rebuildSeries(); // 立刻重建，收线信号要看刚收完那根
+  onBarClose();
+}
+
+// 上一根 K 线刚收完：信号看刚收完那根（S.n - 2），有信号就按新 K 线的开盘价开单（和回测同一条因果规则）。
+function onBarClose() {
+  const p = st.paper, bot = p.bot;
+  if (!bot || bot.inPos) return;
+  const j = S.n - 2;
+  if (j < 1) return;
+  const sig = signal(bot.g, S, j);
+  if (!sig.ok) return;
+  const ni = S.n - 1; // 新 K 线（正在走）
+  const ev = bot.openLive(S.open[ni], S.time[ni], ni, []);
+  for (const e of ev) {
+    e.t = S.time[ni];
+    st.marks.push(e);
+    if (e.type === 'BUY') pushLog('买入', '', `${e.level} 成交 @ ${money(e.price)} · $${fmt(e.usd)}`, ni);
+  }
+  if (st.marks.length > 60) st.marks = st.marks.slice(-60);
+  savePaper();
+}
+
+// 实时价跳动：持仓才处理，网格档位碰到就成交，止盈/止损碰到就实时平仓（不等 K 线收完）。
+function onTick(px) {
+  const p = st.paper, bot = p.bot;
+  if (!bot || !bot.inPos) return;
+  const i = S.n - 1, ts = candles[candles.length - 1][0];
+  const ev = bot.tickLive(px, ts, i, []);
+  if (!ev.length) return;
+  for (const e of ev) {
+    e.t = ts;
+    st.marks.push(e);
+    if (e.type === 'BUY') {
+      p.lastFillAt = Date.now(); p.lastFillLevel = e.level;
+      pushLog('买入', '', `${e.level} 成交 @ ${money(e.price)} · $${fmt(e.usd)}`, i);
+    } else {
+      p.realized += e.pnl;
+      pushLog(e.type === 'TP' ? '止盈' : '止损', e.type === 'TP' ? '' : 'bad', `平仓 @ ${money(e.price)} · ${e.pnl >= 0 ? '+' : '−'}$${Math.abs(e.pnl).toFixed(2)}`, i);
+      if (p.queued) { p.bot = swapBot(p.queued); p.queued = null; pushLog('换帅', 'ev', '排队的领头接手网格', i); }
+    }
+  }
+  if (st.marks.length > 60) st.marks = st.marks.slice(-60);
+  savePaper();
+}
+
+// 模拟盘状态按币种存本机，关了页面再打开接着跑。
+function loadPaperMap() {
+  try { return JSON.parse(localStorage.getItem(PAPER_STORE) || '{}') || {}; } catch (e) { return {}; }
+}
+const sameGenome = (a, b) => a && b && GENES.every((G) => a[G.key] === b[G.key]);
+function savePaper() {
+  const p = st && st.paper, bot = p && p.bot;
+  if (!bot) return;
+  const m = loadPaperMap();
+  m[instId] = {
+    genome: bot.g, leaderId: st.shown ? st.shown.id : null,
+    cash: bot.cash, qty: bot.qty, cost: bot.cost,
+    levels: bot.levels.map((L) => ({ name: L.name, price: L.price, usd: L.usd, filled: L.filled, t: L.t, fillPrice: L.fillPrice || 0 })),
+    tp: bot.tp, stop: bot.stop, openedAt: bot.openedAt, openedTs: bot.openedTs || 0,
+    realized: p.realized || 0, trades: (bot.trades || []).slice(-50),
+    updatedAt: Date.now(),
+  };
+  try { localStorage.setItem(PAPER_STORE, JSON.stringify(m)); } catch (e) {}
+}
+function restorePaper() {
+  const m = loadPaperMap(), s = m[instId];
+  if (!s || !s.genome) return false;
+  const bot = new GridBot(s.genome, s.cash);
+  bot.start = START_CASH;
+  bot.cash = s.cash; bot.qty = s.qty; bot.cost = s.cost;
+  bot.levels = (s.levels || []).map((L) => ({ ...L }));
+  bot.tp = s.tp || 0; bot.stop = s.stop || 0; bot.openedAt = s.openedAt; bot.openedTs = s.openedTs || 0;
+  bot.trades = (s.trades || []).slice(-50);
+  const ref = livePrice || (candles.length ? candles[candles.length - 1][4] : 0);
+  bot.peak = Math.max(bot.cash + bot.qty * ref, s.cash);
+  st.paper.bot = bot;
+  st.paper.realized = s.realized || 0;
+  return true;
 }
 
 // 切币种：拉新币种历史 → Evolution 同 seed 重开 → 模拟盘重置 → WS 重订阅；拉不到就回退旧币种
 function switchCoin(next) {
   next = (next || '').trim().toUpperCase();
   if (!next || next === instId) return;
+  savePaper(); // 先把当前币种的模拟盘存好，再切
   const prev = instId, prevCandles = candles;
   instId = next;
   localStorage.setItem('sets:instId', instId);
@@ -132,11 +222,12 @@ function restart(seed, warm = 0) {
     seed, evo, ct: CYCLE * 0.999, t: 0, rep: evo.last,
     nodes: new Map(), edges: [], lineage: [],
     shown: null, pending: null, geneFlash: null,
-    paper: { bot: null, i: evo.valFrom + 24, frac: 0, realized: 0, queued: null },
+    paper: { bot: null, realized: 0, queued: null, lastFillAt: 0, lastFillLevel: '' },
     log: [], marks: [], inspect: null, hover: null, P: new Map(), geneSel: null,
   };
   evo.pop.forEach((ind) => addNode(ind, -1));
   rankNodes(); buildEdges();
+  restorePaper(); // 本机有模拟盘状态就接着跑（持仓、盈亏都在）
   if (evo.leader) promote(evo.leader, true);
   $('seed').value = seed;
   syncUrl();
@@ -191,7 +282,7 @@ function startGeneration() {
   rankNodes(); buildEdges();
   st.pending = rep.promoted ? rep.leader : null;
   st.deployed = false;
-  const vol = volatility(S, st.paper.i - 1) * 100;
+  const vol = volatility(S, S.n - 1) * 100;
   pushLog('扫描', 'ev', `第 ${rep.gen} 代 · 行情波动 σ ${vol.toFixed(2)}%/小时 · ${rep.immigrants.length + rep.offspring.length} 个新配置`);
 }
 
@@ -212,39 +303,21 @@ function promote(leader, silent) {
   else if (!p.bot.inPos) p.bot = swapBot(leader.genome);
   else { p.queued = leader.genome; if (!silent) pushLog('排队', 'ev', `g${leader.id} 等持仓平掉再接手`); }
   if (!silent) pushLog('进化', 'ev', `第 ${st.rep.gen} 代 · g${leader.id} 上位 · 样本外 ${pct(leader.val.ret)} · 回撤 ${(leader.val.maxDD * 100).toFixed(1)}%`);
+  savePaper();
 }
 
 function swapBot(genome) {
   const b = new GridBot(genome, st.paper.bot.cash);
   b.start = START_CASH; b.peak = Math.max(b.peak, st.paper.bot.peak);
+  b.trades = st.paper.bot.trades.slice(-50); // 已平仓记录带过去，别丢
   return b;
 }
 
 // ---------------- paper trading ----------------
-function advancePaper(dt) {
-  const p = st.paper, evo = st.evo;
-  p.frac += dt / BAR_T;
-  while (p.frac >= 1) {
-    p.frac -= 1;
-    if (p.bot) {
-      for (const e of p.bot.step(S, p.i)) {
-        st.marks.push(e);
-        if (e.type === 'BUY') pushLog('买入', '', `${e.level} 成交 @ ${money(e.price)} · $${fmt(e.usd)}`, p.i);
-        else { p.realized += e.pnl; pushLog(e.type === 'TP' ? '止盈' : '止损', e.type === 'TP' ? '' : 'bad', `平仓 @ ${money(e.price)} · ${e.pnl >= 0 ? '+' : '−'}$${Math.abs(e.pnl).toFixed(2)}`, p.i); }
-        if (e.type !== 'BUY' && p.queued) { p.bot = swapBot(p.queued); p.queued = null; pushLog('换帅', 'ev', '排队的领头接手网格', p.i); break; }
-      }
-    }
-    p.i++;
-    if (p.i >= evo.valTo) {
-      if (p.bot && p.bot.inPos) { const cost = p.bot.cost; p.bot.flatten(S, evo.valTo - 1); const tr = p.bot.trades[p.bot.trades.length - 1]; p.realized += tr.pnl; pushLog('收盘', 'bad', `行情走完 · 平掉 $${fmt(cost)} · ${tr.pnl >= 0 ? '+' : '−'}$${Math.abs(tr.pnl).toFixed(2)}`, evo.valTo - 1); }
-      p.i = evo.valFrom + 24; st.marks = [];
-      pushLog('回放', 'ev', '样本外行情重新开始', p.i);
-    }
-  }
-  if (st.marks.length > 60) st.marks = st.marks.slice(-60);
-}
+// 实时模拟盘：不再回放历史。开单只在 K 线收完时（onBarClose），止盈/止损用实时价随时检查（onTick）。
+// 状态存本机 localStorage（sets:paper-live），速度按钮只加速进化，不管模拟盘。
 
-function pushLog(k, cls, txt, i = st.paper.i) {
+function pushLog(k, cls, txt, i = S.n - 1) {
   st.log.push({ k, cls, txt, time: S.time[Math.min(i, S.n - 1)], t: st.t });
   if (st.log.length > 30) st.log.shift();
 }
@@ -257,7 +330,6 @@ function update(dt) {
   st.ct += dt;
   if (st.ct >= STAGE * 5 && !st.deployed) deploy();
   if (st.ct >= CYCLE) { if (!st.deployed) deploy(); st.ct -= CYCLE; if (st.ct >= CYCLE) st.ct = 0; startGeneration(); }
-  advancePaper(dt);
 }
 
 function nodeStates() {
@@ -281,7 +353,7 @@ function nodeStates() {
 
 function stageText(stage) {
   const r = st.rep, evo = st.evo, off = r.offspring[0] ? evo.byId(r.offspring[0]) : null;
-  const vol = volatility(S, st.paper.i - 1) * 100;
+  const vol = volatility(S, S.n - 1) * 100;
   return [
     `行情波动 σ ${vol.toFixed(2)}%/小时 · 训练 ${evo.split - evo.trainFrom} 小时 · 样本外 ${evo.valTo - evo.valFrom} 小时`,
     `往池子里注入 ${r.immigrants.length} 个随机新成员`,
@@ -318,7 +390,7 @@ function render() {
   setStat('sSurv', `${rep.survivors}/${evo.N}`);
   setText($('clock'), new Date().toLocaleTimeString('en-GB'));
   document.querySelector('.pill i').style.opacity = (0.35 + 0.65 * (0.5 + 0.5 * Math.cos(t * Math.PI * 2))).toFixed(2);
-  setText($('lat'), running ? `模拟盘 · ${speed}×` : '已暂停');
+  setText($('lat'), liveState === 'live' ? `实时模拟盘 · ${lastTickTs ? hhmm(lastTickTs) : '--:--'}` : liveState === 'failed' ? '实时模拟盘 · 离线' : '实时模拟盘 · 连接中');
   D.drawLogo(cv.logo, t);
   D.drawSpark(cv.spark, evo.history.map((h) => h.survivors), evo.N);
   // ring + fitness
@@ -401,16 +473,19 @@ function renderKelly(t) {
 }
 
 function renderTrade() {
-  const p = st.paper, bot = p.bot, g = bot ? bot.g : null, i = p.i;
+  const p = st.paper, bot = p.bot, g = bot ? bot.g : null;
+  const i = S.n - 1; // 最新一根（正在走的 K 线）
+  const frac = clamp((Date.now() / 1000 - S.time[i]) / 3600, 0, 1); // 本小时真实进度
   let preview = null;
   if (bot && !bot.inPos) {
-    const px = S.close[i - 1];
+    const px = livePrice || S.close[i];
     let w = 0; for (let k = 0; k < g.levels; k++) w += Math.pow(g.mult, k);
     preview = Array.from({ length: g.levels }, (_, k) => ({ name: 'L' + (k + 1), price: px * (1 - g.spacing * k), usd: (bot.cash / w) * Math.pow(g.mult, k), filled: false }));
   }
-  const price = D.drawChart(cv.chart, { s: S, from: st.evo.valFrom, i, frac: p.frac, bot, preview, marks: st.marks, empty: bot ? '' : '等第一个幸存者出现' });
+  const chartPrice = D.drawChart(cv.chart, { s: S, from: st.evo.valFrom, i, frac, bot, preview, marks: st.marks, empty: bot ? '' : '等第一个幸存者出现', live: livePrice || undefined });
+  const price = livePrice || chartPrice;
   const o = S.open[i], c = price;
-  setHTML($('ohlc'), `<em>${tapeTime(S.time[i])} UTC</em>  <em>开</em>${money(o)}  <em>收</em>${money(c)}  <em>涨跌</em>${pct(c / o - 1, 2)}  <em>量</em>${fmt(S.volume[i] * p.frac)} ${instId.split('-')[0]}`);
+  setHTML($('ohlc'), `<em>${tapeTime(S.time[i])} UTC</em>  <em>开</em>${money(o)}  <em>收</em>${money(c)}  <em>涨跌</em>${pct(c / o - 1, 2)}  <em>量</em>${fmt(S.volume[i] * frac)} ${instId.split('-')[0]}`);
   setText($('chSym'), instId);
   if (!bot) { setText($('chCfg'), '还没有领头'); setText($('chState'), '空仓'); }
   else {
@@ -431,7 +506,7 @@ function renderTrade() {
     rows.push(`<div class="grow2 tp"><span class="l">TP</span><span>${money(bot.tp)}</span><span>100%</span><span class="s">${pct(bot.tp / price - 1, 2)} ↑</span></div>`);
     const next = bot.levels.find((L) => !L.filled);
     bot.levels.forEach((L) => {
-      const flash = L.filled && L.t === i - 1 && p.frac < 0.8;
+      const flash = L.filled && L.name === p.lastFillLevel && Date.now() - p.lastFillAt < 5000;
       const cls = flash ? ' flash f' : L.filled ? ' f' : L === next ? ' near' : '';
       const s = L.filled ? '已成交' : L === next ? ((price / L.price - 1) * 100).toFixed(2) + '% 还差' : '待命';
       rows.push(`<div class="grow2${cls}"><span class="l">${L.name}</span><span>${money(L.price)}</span><span>$${fmt(L.usd)}</span><span class="s">${s}</span></div>`);
@@ -444,9 +519,9 @@ function renderTrade() {
   const badge = $('gridBadge');
   setText(badge, bot && bot.inPos ? '已挂好' : '待触发'); badge.classList.toggle('off', !(bot && bot.inPos));
   if (bot && !bot.inPos) {
-    const sg = signal(g, S, i - 1);
-    setHTML($('sig'), `信号 <b>${sg.ok ? '下根 K 线触发' : '等待中'}</b> · z ${sg.z.toFixed(2)} · 需要 ${sg.need}`);
-  } else if (bot) setHTML($('sig'), `交易中 <b>${i - bot.openedAt} 小时</b> · 止损 ${money(bot.stop)}`);
+    const sg = signal(g, S, Math.max(1, S.n - 2)); // 信号看刚收完那根，本根收完就开
+    setHTML($('sig'), `信号 <b>${sg.ok ? '就绪 · 本根 K 线收完开单' : '等待中'}</b> · z ${sg.z.toFixed(2)} · 需要 ${sg.need}`);
+  } else if (bot) setHTML($('sig'), `交易中 <b>${bot.openedTs ? Math.max(0, Math.round((Date.now() / 1000 - bot.openedTs) / 3600)) : 0} 小时</b> · 止损 ${money(bot.stop)}`);
   else setHTML($('sig'), '');
   setHTML($('log'), st.log.slice(-6).map((e) => `<div class="${st.t - e.t < 0.8 ? 'new' : ''}"><b class="${e.cls}">${e.k}</b>${tapeTime(e.time)} <span>${e.txt}</span></div>`).join(''));
 }
@@ -561,22 +636,35 @@ bootLive().catch(() => { liveState = 'failed'; updateMeta(); });
 setInterval(() => {
   if (liveState === 'live' || document.hidden) return;
   const pollInst = instId;
-  fetchTicker(instId).then((px) => { if (px && pollInst === instId) { livePrice = px; updateMeta(); } }).catch(() => {});
+  fetchTicker(instId).then((px) => { if (px && pollInst === instId) { livePrice = px; lastTickTs = Date.now(); onTick(px); updateMeta(); } }).catch(() => {});
 }, 5000);
 setInterval(() => {
   if (liveState === 'live' || document.hidden) return;
   const pollInst = instId;
   fetchLatestCandles(instId).then((rows) => {
     if (!rows || !rows.length || pollInst !== instId) return;
-    let changed = false;
-    for (const c of rows) {
-      const last = candles[candles.length - 1];
-      if (last && last[0] === c[0]) { candles[candles.length - 1] = c; changed = true; }
-      else if (!last || c[0] > last[0]) { candles.push(c); changed = true; }
-    }
-    if (changed) seriesDirty = true;
+    for (const c of rows) ingestCandle(c);
   }).catch(() => {});
 }, 60000);
 
 // small read-only hook for debugging and automated checks
-window.SETS = { get state() { return st; }, step, setSpeed, setRunning, restart, advance(dt) { update(dt); render(); } };
+addEventListener('beforeunload', savePaper);
+window.SETS = {
+  get state() { return st; }, step, setSpeed, setRunning, restart,
+  advance(dt) { update(dt); render(); },
+  paper: () => st.paper, live: () => ({ price: livePrice, state: liveState, inst: instId, lastTick: lastTickTs }),
+  ingestCandle,
+  // 测试用：在当前实时价按领头配置开一单（tp/stop 可收紧，方便验证实时平仓）；不是真实下单
+  forceOpen(tp, stop) {
+    const p = st.paper, bot = p.bot;
+    if (!bot || bot.inPos || !livePrice) return false;
+    const g = { ...bot.g }; if (tp) g.tp = tp; if (stop) g.stop = stop;
+    const b = new GridBot(g, bot.cash); b.start = START_CASH; b.trades = bot.trades.slice(-50);
+    p.bot = b;
+    const i = S.n - 1, ts = candles[candles.length - 1][0];
+    const ev = b.openLive(livePrice, ts, i, []);
+    ev.forEach((e) => { e.t = ts; st.marks.push(e); pushLog('买入', '', `${e.level} 成交 @ ${money(e.price)} · $${fmt(e.usd)}`, i); });
+    savePaper();
+    return true;
+  },
+};

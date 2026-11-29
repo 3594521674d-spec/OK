@@ -18,7 +18,7 @@
     <canvas id="logo" class="logo" aria-hidden="true"></canvas>
     <div class="brand">
       <h1>进化<span>机</span></h1>
-      <div class="sub">SETS MACHINE · 自我进化交易系统 · <span id="sym">BTCUSDT</span> · 模拟盘 · 非托管</div>
+      <div class="sub">SETS MACHINE · 自我进化交易系统 · <span id="sym">BTCUSDT</span> · 实时模拟盘 · 非托管</div>
     </div>
     <div class="stats">
       <div class="stat"><label>代数</label><b id="sGen">#0</b></div>
@@ -125,10 +125,10 @@
 
   <section class="row trade">
     <div class="panel chartp">
-      <div class="ph"><h2>网格引擎 · <span class="acc" id="chSym">BTCUSDT</span> · 模拟盘</h2><span class="r" id="chState"></span></div>
+      <div class="ph"><h2>网格引擎 · <span class="acc" id="chSym">BTCUSDT</span> · 实时模拟盘</h2><span class="r" id="chState"></span></div>
       <div class="phs" id="chCfg"></div>
       <div class="ohlc" id="ohlc"></div>
-      <canvas id="chart" class="grow" role="img" aria-label="Paper trading replay on out-of-sample candles"></canvas>
+      <canvas id="chart" class="grow" role="img" aria-label="Live paper trading on real-time OKX candles"></canvas>
       <div class="kv6">
         <div><label>均价</label><b id="cAvg"></b></div>
         <div><label>止盈</label><b id="cTp" class="acc"></b></div>
@@ -151,7 +151,7 @@
   </section>
 
   <footer class="foot">
-    用 OKX 实时 K 线模拟交易。可填自己的 OKX Key（只存本机），没有真实下单。不是投资建议。
+    实时模拟盘：用 OKX 实时价跑，不回放历史。可填自己的 OKX Key（只存本机），没有真实下单。不是投资建议。
     · MIT licensed
   </footer>
 </main>
