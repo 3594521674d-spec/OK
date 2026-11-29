@@ -169,6 +169,11 @@ label { display: block; color: var(--mute); font-size: 8.5px; letter-spacing: .0
 
 /* trade */
 .trade { min-height: 440px; }
+.tradep { margin-top: 10px; }
+.tblock { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.tblock:first-of-type { border-top: 0; margin-top: 4px; padding-top: 0; }
+.tbh { font: 700 10px/1.2 var(--mono); letter-spacing: .08em; color: var(--mute); margin-bottom: 2px; }
+.tradep .kv6 { border-top: 0; padding-top: 2px; }
 .chartp { flex: 1; min-height: 440px; }
 .gridp { width: 380px; flex: none; }
 .ohlc { margin-top: 4px; font-size: 9.5px; color: var(--ink); letter-spacing: .03em; white-space: pre; overflow: hidden; }

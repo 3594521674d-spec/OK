@@ -1,26 +1,44 @@
-// Long-only grid-DCA bot. The same class runs the backtests and the paper-trading replay,
-// so what the dashboard shows is exactly what the fitness function measured.
+// 10 分钟一轮、固定 30 倍杠杆、多空双向的网格机器人。
+// 永续合约式记账：cash 是保证金，qty 是持仓数量（正数），side 是方向（+1 做多 / -1 做空）。
+// 每根 K 线必开一单（没有“不开单”）：方向永远由领头给，强弱只影响显示。
+// 持仓满 1 根 K 线（10 分钟）就按开盘价平仓，止盈/止损/强平先到先平。
+// 同一个类跑回测和实时模拟盘，面板上显示的和适应度量的是一回事。
 
-import { rolling, zscore } from './series.js?v=20261130d';
+import { rolling, zscore } from './series.js?v=20261130e';
 
 export const FAMILIES = ['动量', '均值回归', '波动突破', '区间网格'];
 export const FEE = 0.0004; // per fill, taker-like
+export const LEV = 30;     // 固定杠杆 30 倍
+export const BAR_SEC = 600; // 一根 K 线 10 分钟
+export const DIR_LABEL = { 1: '做多', '-1': '做空' };
 
+// 方向永远有（dir +1 / -1）；ok 只是不是强信号，显示用。
 // Entry signal decided on the close of bar j, executed at the open of bar j + 1.
 export function signal(g, s, j) {
-  if (j < g.lookback) return { ok: false, z: 0 };
+  if (j < g.lookback) return { dir: 0, ok: false, z: 0, need: '数据不够' };
   const z = zscore(s, g.lookback, j);
   switch (g.family) {
-    case 0: return { ok: z > g.entryZ && s.close[j] > s.close[j - 1], z, need: `z > ${g.entryZ.toFixed(2)}` };
-    case 1: return { ok: z < -g.entryZ, z, need: `z < −${g.entryZ.toFixed(2)}` };
-    case 2: {
-      const hh = rolling(s, g.lookback).hh[j];
-      const lvl = hh * (1 + g.entryZ * 0.001);
-      return { ok: s.close[j] > lvl, z, need: `close > ${Math.round(lvl)}` };
+    case 0: { // 动量：均线上方做多，下方做空
+      const rising = s.close[j] > s.close[j - 1];
+      const dir = z >= 0 ? 1 : -1;
+      const ok = Math.abs(z) > g.entryZ && ((dir === 1 && rising) || (dir === -1 && !rising));
+      return { dir, ok, z, need: `|z| > ${g.entryZ.toFixed(2)}` };
     }
-    default: {
+    case 1: { // 均值回归：均线下方做多，上方做空
+      const ok = Math.abs(z) > g.entryZ;
+      return { dir: z <= 0 ? 1 : -1, ok, z, need: `|z| > ${g.entryZ.toFixed(2)}` };
+    }
+    case 2: { // 波动突破：破前高做多，破前低做空
+      const r = rolling(s, g.lookback);
+      const up = s.close[j] > r.hh[j] * (1 + g.entryZ * 0.001);
+      const down = s.close[j] < r.ll[j] * (1 - g.entryZ * 0.001);
+      const dir = up ? 1 : down ? -1 : (z >= 0 ? 1 : -1);
+      return { dir, ok: up || down, z, need: `破 ${up ? '前高' : down ? '前低' : '区间'}` };
+    }
+    default: { // 区间网格：靠近下沿做多，靠近上沿做空
       const r = rolling(s, g.lookback), width = r.std[j] / r.mean[j];
-      return { ok: Math.abs(z) < g.entryZ * 0.5 && width < 0.02, z, need: `|z| < ${(g.entryZ * 0.5).toFixed(2)}` };
+      const ok = Math.abs(z) < g.entryZ * 0.5 && width < 0.02;
+      return { dir: z <= 0 ? 1 : -1, ok, z, need: `|z| < ${(g.entryZ * 0.5).toFixed(2)}` };
     }
   }
 }
@@ -28,39 +46,48 @@ export function signal(g, s, j) {
 export class GridBot {
   constructor(genome, equity = 10000) {
     this.g = genome;
-    this.cash = equity;
+    this.cash = equity;      // 保证金
     this.start = equity;
-    this.qty = 0;
-    this.cost = 0;         // total USD spent on the open position, fees included
-    this.levels = [];      // {name, price, usd, filled, t}
+    this.qty = 0;            // 持仓数量（正数）
+    this.side = 0;           // +1 做多 / -1 做空 / 0 空仓
+    this.cost = 0;           // 已投入名义本金（正数）
+    this.openNotional = 0;   // 已成交名义总额（算手续费）
+    this.levels = [];        // {name, price, usd, filled, t}
     this.tp = 0; this.stop = 0;
-    this.trades = [];      // closed round trips {pnl, ret, bars, exit}
+    this.trades = [];        // 已平仓 {pnl, ret, bars, exit, i, side, entry, tp, stop, t}
     this.openedAt = -1;
-    this.openedTs = 0; // 开仓那根 K 线的时间戳（秒），实时模式用它算持仓小时数
+    this.openedTs = 0; // 开仓那根 K 线的时间戳（秒），实时模式用它算持仓分钟数
     this.peak = equity; this.maxDD = 0;
     this.bars = 0; this.exposed = 0;
   }
 
-  get inPos() { return this.qty > 0; }
+  get inPos() { return this.qty > 0 && this.side !== 0; }
   get avg() { return this.qty > 0 ? this.cost / this.qty : 0; }
-  equity(price) { return this.cash + this.qty * price; }
+  // 未实现盈亏（带方向）
+  unreal(price) { return this.inPos ? this.side * this.qty * (price - this.avg) : 0; }
+  equity(price) { return this.cash + this.unreal(price); }
+  // 强平价：净值归零的价
+  liqPrice() {
+    if (!this.inPos) return 0;
+    return this.avg - this.side * this.cash / this.qty;
+  }
 
   // Process bar i. Returns a list of events for logs / charts.
   step(s, i) {
     const ev = [];
     const g = this.g;
-    if (!this.inPos && i > 0) {
+    // 到时平仓：上一根开的仓，这根开盘就平（持仓满 10 分钟）
+    if (this.inPos && this.openedAt < i) {
+      this._close(s.open[i], i, 'TIME', ev, i - this.openedAt);
+    }
+    // 空仓就开新仓：每根必开，方向看领头
+    if (!this.inPos && i > 0 && this.cash > 0) {
       const sig = signal(g, s, i - 1);
-      if (sig.ok) this._open(s.open[i], i, ev);
+      if (sig.dir !== 0) this._open(s.open[i], i, ev, sig.dir);
     }
     if (this.inPos) {
-      // adverse-first ordering inside a bar: grid fills, then stop, then take-profit
-      for (const L of this.levels) {
-        if (!L.filled && s.low[i] <= L.price) this._fill(L, L.price, i, ev);
-      }
-      this.tp = this.avg * (1 + g.tp);
-      if (s.low[i] <= this.stop) this._close(this.stop, i, 'STOP', ev);
-      else if (s.high[i] >= this.tp) this._close(this.tp, i, 'TP', ev);
+      // adverse-first ordering inside a bar: grid fills, then liquidation, then stop, then take-profit
+      this._barMoves(s, i, ev);
     }
     const eq = this.equity(s.close[i]);
     this.peak = Math.max(this.peak, eq);
@@ -69,66 +96,126 @@ export class GridBot {
     return ev;
   }
 
+  // 一根 K 线内的价格动作：网格成交、强平、止损、止盈（先坏后好）
+  _barMoves(s, i, ev) {
+    const g = this.g;
+    const lo = s.low[i], hi = s.high[i];
+    for (const L of this.levels) {
+      if (L.filled) continue;
+      if (this.side === 1 && lo <= L.price) this._fill(L, L.price, i, ev);
+      else if (this.side === -1 && hi >= L.price) this._fill(L, L.price, i, ev);
+    }
+    if (!this.inPos) return;
+    // 强平（净值归零，先于止损）
+    const liq = this.liqPrice();
+    if (this.side === 1 && lo <= liq) { this._close(liq, i, 'LIQ', ev); return; }
+    if (this.side === -1 && hi >= liq) { this._close(liq, i, 'LIQ', ev); return; }
+    // 止损 / 止盈（止盈跟着均价走）
+    this.tp = this.side === 1 ? this.avg * (1 + g.tp) : this.avg * (1 - g.tp);
+    if (this.side === 1) {
+      if (lo <= this.stop) this._close(this.stop, i, 'STOP', ev);
+      else if (hi >= this.tp) this._close(this.tp, i, 'TP', ev);
+    } else {
+      if (hi >= this.stop) this._close(this.stop, i, 'STOP', ev);
+      else if (lo <= this.tp) this._close(this.tp, i, 'TP', ev);
+    }
+  }
+
   // ---- 实时模拟盘（live-only，回测不用）----
   // 开单：信号看刚收完那根 K 线，执行价是新 K 线的开盘价（和回测同一条因果规则）。
   // ts 是新 K 线的时间戳（秒），i 是它在当前窗口里的下标。
-  openLive(price, ts, i, ev) {
+  openLive(price, ts, i, ev, side) {
     ev = ev || [];
-    this._open(price, i, ev);
+    this._open(price, i, ev, side);
     this.openedTs = ts;
     return ev;
   }
 
-  // 实时价跳动：网格档位碰到就成交（按档位价），再先止损后止盈。空仓时不处理，
-  // 入场只在 K 线收完时看信号，不在这里开。
+  // 新 K 线开盘：上一根开的仓到时平仓（持仓满 10 分钟），按开盘价平。
+  closeLive(price, i, ev) {
+    ev = ev || [];
+    if (!this.inPos) return ev;
+    this._close(price, i, 'TIME', ev, Math.max(1, i - this.openedAt));
+    return ev;
+  }
+
+  // 实时价跳动：网格档位碰到就成交（按档位价），再先强平、止损、后止盈；到时（墙上时钟满 10 分钟）按市价平。
+  // 空仓时不处理，入场只在 K 线收完时看信号，不在这里开。
   tickLive(price, ts, i, ev) {
     ev = ev || [];
     const g = this.g;
     if (!this.inPos) return ev;
-    for (const L of this.levels) {
-      if (!L.filled && price <= L.price) this._fill(L, L.price, i, ev);
+    // 到时平仓（墙上时钟）：开仓满 10 分钟就按市价平
+    if (this.openedTs && Date.now() / 1000 - this.openedTs >= BAR_SEC) {
+      const bars = Math.max(1, Math.round((Date.now() / 1000 - this.openedTs) / BAR_SEC));
+      this._close(price, i, 'TIME', ev, bars);
+      return ev;
     }
-    this.tp = this.avg * (1 + g.tp);
-    const bars = Math.max(0, Math.round((ts - (this.openedTs || ts)) / 3600));
-    if (price <= this.stop) this._close(this.stop, i, 'STOP', ev, bars);
-    else if (price >= this.tp) this._close(this.tp, i, 'TP', ev, bars);
+    for (const L of this.levels) {
+      if (L.filled) continue;
+      if (this.side === 1 && price <= L.price) this._fill(L, L.price, i, ev);
+      else if (this.side === -1 && price >= L.price) this._fill(L, L.price, i, ev);
+    }
+    if (!this.inPos) return ev;
+    const liq = this.liqPrice();
+    if (this.side === 1 && price <= liq) { this._close(liq, i, 'LIQ', ev); return ev; }
+    if (this.side === -1 && price >= liq) { this._close(liq, i, 'LIQ', ev); return ev; }
+    this.tp = this.side === 1 ? this.avg * (1 + g.tp) : this.avg * (1 - g.tp);
+    if (this.side === 1) {
+      if (price <= this.stop) this._close(this.stop, i, 'STOP', ev);
+      else if (price >= this.tp) this._close(this.tp, i, 'TP', ev);
+    } else {
+      if (price >= this.stop) this._close(this.stop, i, 'STOP', ev);
+      else if (price <= this.tp) this._close(this.tp, i, 'TP', ev);
+    }
     const eq = this.equity(price);
     this.peak = Math.max(this.peak, eq);
     this.maxDD = Math.max(this.maxDD, 1 - eq / this.peak);
     return ev;
   }
 
-  _open(price, i, ev) {
+  _open(price, i, ev, side) {
     const g = this.g, eq = this.cash;
+    if (eq <= 0) return;
+    // 保证金全用上，名义本金 = 保证金 × 30 倍，分到各档
     let w = 0; for (let k = 0; k < g.levels; k++) w += Math.pow(g.mult, k);
-    const base = eq / w;
+    const base = (eq * LEV) / w;
+    this.side = side;
     this.levels = [];
     for (let k = 0; k < g.levels; k++) {
-      this.levels.push({ name: 'L' + (k + 1), price: price * (1 - g.spacing * k), usd: base * Math.pow(g.mult, k), filled: false, t: -1 });
+      const p = side === 1 ? price * (1 - g.spacing * k) : price * (1 + g.spacing * k);
+      this.levels.push({ name: 'L' + (k + 1), price: p, usd: base * Math.pow(g.mult, k), filled: false, t: -1 });
     }
-    this.stop = this.levels[this.levels.length - 1].price * (1 - g.stop);
+    const last = this.levels[this.levels.length - 1].price;
+    this.stop = side === 1 ? last * (1 - g.stop) : last * (1 + g.stop);
     this.openedAt = i;
     this._fill(this.levels[0], price, i, ev);
-    this.tp = this.avg * (1 + g.tp); // 开完第一档止盈就定好（实时模式第一根 tick 之前显示也要对）
+    this.tp = side === 1 ? this.avg * (1 + g.tp) : this.avg * (1 - g.tp); // 开完第一档止盈就定好（实时模式第一根 tick 之前显示也要对）
   }
 
   _fill(L, price, i, ev) {
-    const usd = Math.min(L.usd, this.cash);
+    const usd = L.usd; // 名义本金（保证金不动，动的是名义）
     if (usd <= 0) return;
-    this.cash -= usd;
-    this.qty += (usd * (1 - FEE)) / price;
+    this.qty += usd / price;
     this.cost += usd;
+    this.openNotional += usd;
     L.filled = true; L.t = i; L.fillPrice = price;
-    ev.push({ type: 'BUY', i, level: L.name, price, usd });
+    ev.push({ type: 'BUY', i, level: L.name, price, usd, side: this.side });
   }
 
   _close(price, i, why, ev, bars) {
-    const proceeds = this.qty * price * (1 - FEE);
-    const pnl = proceeds - this.cost;
-    this.trades.push({ pnl, ret: pnl / this.cost, bars: bars !== undefined ? bars : i - this.openedAt, exit: why, i });
-    ev.push({ type: why, i, price, pnl });
-    this.cash += proceeds;
-    this.qty = 0; this.cost = 0; this.levels = []; this.tp = 0; this.stop = 0;
+    const gross = this.side * this.qty * (price - this.avg);
+    const fee = FEE * (this.openNotional + this.qty * price);
+    const pnl = gross - fee;
+    this.trades.push({
+      pnl, ret: this.cost > 0 ? pnl / (this.cost / LEV) : 0,
+      bars: bars !== undefined ? bars : i - this.openedAt, exit: why, i,
+      side: this.side, entry: this.avg, tp: this.tp, stop: this.stop, t: this.openedTs,
+    });
+    ev.push({ type: why, i, price, pnl, side: this.side });
+    this.cash = Math.max(0, this.cash + pnl);
+    this.qty = 0; this.side = 0; this.cost = 0; this.openNotional = 0;
+    this.levels = []; this.tp = 0; this.stop = 0;
   }
 
   // Mark-to-market close at the end of a test window so open losses count.

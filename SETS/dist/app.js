@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130d';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130d';
-import { makeSeries, volatility } from './engine/series.js?v=20261130d';
-import { GridBot, signal, FAMILIES } from './engine/bot.js?v=20261130d';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130d';
-import * as D from './ui/draw.js?v=20261130d';
+import { CANDLES, META } from './data/candles.js?v=20261130e';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130e';
+import { makeSeries, volatility } from './engine/series.js?v=20261130e';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC } from './engine/bot.js?v=20261130e';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130e';
+import * as D from './ui/draw.js?v=20261130e';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -18,11 +18,12 @@ function setStat(id, s) {
   if (el.textContent !== s) { el.textContent = s; const p = el.closest('.stat'); if (p) { p.classList.remove('tick'); void p.offsetWidth; p.classList.add('tick'); } }
 }
 const pct = (x, d = 1) => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(d) + '%';
-const tapeTime = (sec) => { const d = new Date(sec * 1000); return `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')} ${String(d.getUTCHours()).padStart(2, '0')}:00`; };
+const tapeTime = (sec) => { const d = new Date(sec * 1000); return `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
+const BAR_LABEL = '10 分钟'; // 一根 K 线 10 分钟
 
 const STAGE = 0.8, CYCLE = STAGE * 6, START_CASH = 10000;
-const WINDOW = 1440; // 实时窗口：最近 1 440 根 1 小时 K 线（60 天），新 K 线来了就丢最老的那根
-const PAPER_STORE = 'sets:paper-live'; // 模拟盘状态（按币种存本机）
+const WINDOW = 1440; // 实时窗口：最近 1 440 根 10 分钟 K 线（10 天），新 K 线来了就丢最老的那根
+const PAPER_STORE = 'sets:paper-live-v2'; // 模拟盘状态（按币种存本机）；v2：10 分钟一轮 + 30 倍杠杆 + 多空，旧的 1 小时不带杠杆状态作废，从 $10,000 重开
 const EVO_STORE = 'sets:evo'; // 进化状态（按币种+种子存本机），切后台/重载后接着跑，不从头来
 const GI = Object.fromEntries(GENES.map((G) => [G.key, G]));
 const norm = (key, v) => (v - GI[key].min) / (GI[key].max - GI[key].min);
@@ -42,7 +43,7 @@ function updateMeta() {
   const k = loadOkxKey();
   const keyBit = k ? (lastSignedAt() ? ` · Key 已接 ${hhmm(lastSignedAt())}` : ' · Key 已填') : '';
   const paperBit = lastTickTs ? ` · 实时模拟盘 ${hhmm(lastTickTs)}` : ' · 实时模拟盘';
-  setText($('meta'), `${state} · ${instId} ${META.interval} · ${fmt(candles.length)} 根 K 线 · ${start} → ${end} UTC${price}${paperBit}${keyBit} · 训练 70% / 样本外 30%`);
+  setText($('meta'), `${state} · ${instId} ${BAR_LABEL} · ${fmt(candles.length)} 根 K 线 · ${start} → ${end} UTC${price}${paperBit}${keyBit} · 训练 70% / 样本外 30%`);
 }
 let candles = CANDLES.slice(-WINDOW); // 活窗口：最旧在前，只留最近 1 440 根；实时到了就往后长、最老的丢掉
 let S = makeSeries(candles);
@@ -95,26 +96,47 @@ function ingestCandle(c) {
   onBarClose();
 }
 
-// 上一根 K 线刚收完：信号看刚收完那根（S.n - 2），有信号就按新 K 线的开盘价开单（和回测同一条因果规则）。
+// 上一根 K 线刚收完：先把上一根开的仓按新 K 线开盘价平掉（持仓满 10 分钟），再按领头方向开新仓。
+// 每根必开一单（没有“不开单”），方向看刚收完那根的信号，执行价是新 K 线的开盘价（和回测同一条因果规则）。
 function onBarClose() {
   const p = st.paper, bot = p.bot;
-  if (!bot || bot.inPos) return;
-  const j = S.n - 2;
-  if (j < 1) return;
-  const sig = signal(bot.g, S, j);
-  if (!sig.ok) return;
+  if (!bot) return;
   const ni = S.n - 1; // 新 K 线（正在走）
-  const ev = bot.openLive(S.open[ni], S.time[ni], ni, []);
+  const j = S.n - 2;  // 刚收完那根
+  if (j < 1) return;
+  if (bot.inPos && bot.openedAt < ni) {
+    const ev = bot.closeLive(S.open[ni], ni, []);
+    logCloseEvents(p, ev, ni);
+    if (p.queued) { p.bot = swapBot(p.queued); p.queued = null; pushLog('换帅', 'ev', '排队的领头接手', ni); }
+  }
+  const b2 = st.paper.bot;
+  if (!b2 || b2.inPos) { savePaper(); return; }
+  const sig = signal(b2.g, S, j);
+  if (sig.dir === 0) { savePaper(); return; }
+  const ev = b2.openLive(S.open[ni], S.time[ni], ni, [], sig.dir);
   for (const e of ev) {
     e.t = S.time[ni];
     st.marks.push(e);
-    if (e.type === 'BUY') pushLog('买入', '', `${e.level} 成交 @ ${money(e.price)} · $${fmt(e.usd)}`, ni);
+    if (e.type === 'BUY') pushLog('买入', '', `${DIR_LABEL[e.side]} ${e.level} 成交 @ ${money(e.price)} · 名义 $${fmt(e.usd)} · ${LEV} 倍`, ni);
   }
   if (st.marks.length > 60) st.marks = st.marks.slice(-60);
   savePaper();
 }
 
-// 实时价跳动：持仓才处理，网格档位碰到就成交，止盈/止损碰到就实时平仓（不等 K 线收完）。
+// 平仓事件记日志 + 累计已实现盈亏（到时 / 止盈 / 止损 / 强平都走这里）
+function logCloseEvents(p, ev, i) {
+  for (const e of ev) {
+    if (e.type === 'BUY') continue;
+    e.t = S.time[Math.min(i, S.n - 1)];
+    st.marks.push(e);
+    p.realized += e.pnl;
+    const label = { TP: '止盈', STOP: '止损', TIME: '到时', LIQ: '强平', EOD: '收盘' }[e.type] || e.type;
+    pushLog(label, e.type === 'TP' || e.type === 'TIME' ? '' : 'bad', `${DIR_LABEL[e.side] || ''}平仓 @ ${money(e.price)} · ${e.pnl >= 0 ? '+' : '−'}$${Math.abs(e.pnl).toFixed(2)}`, i);
+  }
+  if (st.marks.length > 60) st.marks = st.marks.slice(-60);
+}
+
+// 实时价跳动：持仓才处理，网格档位碰到就成交，强平/止盈/止损碰到就实时平仓（不等 K 线收完），满 10 分钟也按市价平。
 function onTick(px) {
   const p = st.paper, bot = p.bot;
   if (!bot || !bot.inPos) return;
@@ -126,14 +148,12 @@ function onTick(px) {
     st.marks.push(e);
     if (e.type === 'BUY') {
       p.lastFillAt = Date.now(); p.lastFillLevel = e.level;
-      pushLog('买入', '', `${e.level} 成交 @ ${money(e.price)} · $${fmt(e.usd)}`, i);
-    } else {
-      p.realized += e.pnl;
-      pushLog(e.type === 'TP' ? '止盈' : '止损', e.type === 'TP' ? '' : 'bad', `平仓 @ ${money(e.price)} · ${e.pnl >= 0 ? '+' : '−'}$${Math.abs(e.pnl).toFixed(2)}`, i);
-      if (p.queued) { p.bot = swapBot(p.queued); p.queued = null; pushLog('换帅', 'ev', '排队的领头接手网格', i); }
+      pushLog('买入', '', `${DIR_LABEL[e.side]} ${e.level} 成交 @ ${money(e.price)} · 名义 $${fmt(e.usd)}`, i);
     }
   }
+  logCloseEvents(p, ev.filter((e) => e.type !== 'BUY'), i);
   if (st.marks.length > 60) st.marks = st.marks.slice(-60);
+  if (!bot.inPos && p.queued) { p.bot = swapBot(p.queued); p.queued = null; pushLog('换帅', 'ev', '排队的领头接手', i); }
   savePaper();
 }
 
@@ -148,7 +168,7 @@ function savePaper() {
   const m = loadPaperMap();
   m[instId] = {
     genome: bot.g, leaderId: st.shown ? st.shown.id : null,
-    cash: bot.cash, qty: bot.qty, cost: bot.cost,
+    cash: bot.cash, qty: bot.qty, side: bot.side, cost: bot.cost,
     levels: bot.levels.map((L) => ({ name: L.name, price: L.price, usd: L.usd, filled: L.filled, t: L.t, fillPrice: L.fillPrice || 0 })),
     tp: bot.tp, stop: bot.stop, openedAt: bot.openedAt, openedTs: bot.openedTs || 0,
     realized: p.realized || 0, trades: (bot.trades || []).slice(-50),
@@ -176,7 +196,8 @@ function restorePaper() {
   if (!s || !s.genome) return false;
   const bot = new GridBot(s.genome, s.cash);
   bot.start = START_CASH;
-  bot.cash = s.cash; bot.qty = s.qty; bot.cost = s.cost;
+  bot.cash = s.cash; bot.qty = s.qty; bot.side = s.side || 0; bot.cost = s.cost;
+  bot.openNotional = bot.cost; // 恢复后手续费按名义本金估（已成交的档位）
   bot.levels = (s.levels || []).map((L) => ({ ...L }));
   bot.tp = s.tp || 0; bot.stop = s.stop || 0; bot.openedAt = s.openedAt; bot.openedTs = s.openedTs || 0;
   bot.trades = (s.trades || []).slice(-50);
@@ -302,7 +323,7 @@ function startGeneration() {
   st.pending = rep.promoted ? rep.leader : null;
   st.deployed = false;
   const vol = volatility(S, S.n - 1) * 100;
-  pushLog('扫描', 'ev', `第 ${rep.gen} 代 · 行情波动 σ ${vol.toFixed(2)}%/小时 · ${rep.immigrants.length + rep.offspring.length} 个新配置`);
+  pushLog('扫描', 'ev', `第 ${rep.gen} 代 · 行情波动 σ ${vol.toFixed(2)}%/10分钟 · ${rep.immigrants.length + rep.offspring.length} 个新配置`);
   saveEvo();
 }
 
@@ -375,10 +396,10 @@ function stageText(stage) {
   const r = st.rep, evo = st.evo, off = r.offspring[0] ? evo.byId(r.offspring[0]) : null;
   const vol = volatility(S, S.n - 1) * 100;
   return [
-    `行情波动 σ ${vol.toFixed(2)}%/小时 · 训练 ${evo.split - evo.trainFrom} 小时 · 样本外 ${evo.valTo - evo.valFrom} 小时`,
+    `行情波动 σ ${vol.toFixed(2)}%/10分钟 · 训练 ${evo.split - evo.trainFrom} 根 · 样本外 ${evo.valTo - evo.valFrom} 根`,
     `往池子里注入 ${r.immigrants.length} 个随机新成员`,
     off && off.parents.length ? `杂交 g${off.parents[0]} × g${off.parents[1]} → ${r.offspring.length} 个后代 · 变异概率 0.18` : `生出 ${r.offspring.length} 个后代`,
-    `${r.immigrants.length + r.offspring.length} 次回测，用真的 ${instId} ${META.interval} K 线`,
+    `${r.immigrants.length + r.offspring.length} 次回测，用真的 ${instId} ${BAR_LABEL} K 线`,
     `过关 ${r.survivors}/${evo.N} · 杀掉 ${r.died.length} · 保留 ${evo.N - r.died.length} 个精英`,
     r.leader ? (st.pending || r.promoted ? `g${r.leader.id} 热切换进模拟网格` : `领头 g${r.leader.id} 守住位置`) : '还没有幸存者 · 网格继续空仓',
   ][stage];
@@ -387,7 +408,7 @@ function stageText(stage) {
 const PHASES = [[1, '扫描', '读行情'], [1, '扫描', '注入新想法'], [2, '繁殖', '杂交 + 变异'], [3, '测试', '给后代回测'], [3, '淘汰', '过不了关的杀掉'], [4, '部署', '领头进模拟网格']];
 
 // 基因说明 + 进化循环线稿图（6 个环阶段对应 5 块板）
-const GENE_DESC = { family: '领头用的策略类型', lookback: '往回看多少小时算信号', entryZ: '偏离均值多少才入场', levels: '网格分几档挂单', spacing: '每档之间隔多少', mult: '越往下每档买多少倍', tp: '赚多少就收', stop: '亏多少就认' };
+const GENE_DESC = { family: '领头用的策略类型', lookback: '往回看多少根 K 线算信号', entryZ: '偏离均值多少才入场', levels: '网格分几档挂单', spacing: '每档之间隔多少', mult: '越往下每档买多少倍', tp: '赚多少就收', stop: '亏多少就认' };
 const LOOP_STAGES = [['观察', '读行情'], ['变异', '杂交 + 变异'], ['测试', '给后代回测'], ['淘汰', '过不了关的杀掉'], ['部署', '领头进模拟网格']];
 const STAGE2PLATE = [0, 0, 1, 2, 3, 4];
 let loopPlate = -1, loopHover = -1;
@@ -495,12 +516,15 @@ function renderKelly(t) {
 function renderTrade() {
   const p = st.paper, bot = p.bot, g = bot ? bot.g : null;
   const i = S.n - 1; // 最新一根（正在走的 K 线）
-  const frac = clamp((Date.now() / 1000 - S.time[i]) / 3600, 0, 1); // 本小时真实进度
+  const frac = clamp((Date.now() / 1000 - S.time[i]) / BAR_SEC, 0, 1); // 本根 K 线（10 分钟）真实进度
   let preview = null;
+  let sigNow = null;
   if (bot && !bot.inPos) {
     const px = livePrice || S.close[i];
+    sigNow = signal(g, S, Math.max(1, S.n - 2));
+    const dir = sigNow.dir || 1;
     let w = 0; for (let k = 0; k < g.levels; k++) w += Math.pow(g.mult, k);
-    preview = Array.from({ length: g.levels }, (_, k) => ({ name: 'L' + (k + 1), price: px * (1 - g.spacing * k), usd: (bot.cash / w) * Math.pow(g.mult, k), filled: false }));
+    preview = Array.from({ length: g.levels }, (_, k) => ({ name: 'L' + (k + 1), price: dir === 1 ? px * (1 - g.spacing * k) : px * (1 + g.spacing * k), usd: (bot.cash * LEV / w) * Math.pow(g.mult, k), filled: false }));
   }
   const chartPrice = D.drawChart(cv.chart, { s: S, from: st.evo.valFrom, i, frac, bot, preview, marks: st.marks, empty: bot ? '' : '等第一个幸存者出现', live: livePrice || undefined });
   const price = livePrice || chartPrice;
@@ -509,8 +533,8 @@ function renderTrade() {
   setText($('chSym'), instId);
   if (!bot) { setText($('chCfg'), '还没有领头'); setText($('chState'), '空仓'); }
   else {
-    setText($('chCfg'), `领头 g${st.shown ? st.shown.id : '?'} · ${FAMILIES[g.family]} · ${g.levels} 档 · 间距 ${(g.spacing * 100).toFixed(2)}% · 止盈 ${(g.tp * 100).toFixed(2)}%`);
-    setText($('chState'), bot.inPos ? `持仓中 · 已成交 ${bot.levels.filter((L) => L.filled).length}/${bot.levels.length}` : '空仓 · 等信号');
+    setText($('chCfg'), `领头 g${st.shown ? st.shown.id : '?'} · ${FAMILIES[g.family]} · ${g.levels} 档 · 间距 ${(g.spacing * 100).toFixed(2)}% · 止盈 ${(g.tp * 100).toFixed(2)}% · 固定 ${LEV} 倍`);
+    setText($('chState'), bot.inPos ? `持仓中 · ${DIR_LABEL[bot.side]} · 已成交 ${bot.levels.filter((L) => L.filled).length}/${bot.levels.length}` : '空仓 · 等下一根 K 线');
   }
   const eq = bot ? bot.equity(price) : START_CASH;
   setText($('cAvg'), bot && bot.inPos ? money(bot.avg) : '—');
@@ -523,7 +547,8 @@ function renderTrade() {
   // order grid
   const rows = [];
   if (bot && bot.inPos) {
-    rows.push(`<div class="grow2 tp"><span class="l">TP</span><span>${money(bot.tp)}</span><span>100%</span><span class="s">${pct(bot.tp / price - 1, 2)} ↑</span></div>`);
+    const tpArrow = bot.side === 1 ? '↑' : '↓';
+    rows.push(`<div class="grow2 tp"><span class="l">TP</span><span>${money(bot.tp)}</span><span>100%</span><span class="s">${pct(bot.tp / price - 1, 2)} ${tpArrow}</span></div>`);
     const next = bot.levels.find((L) => !L.filled);
     bot.levels.forEach((L) => {
       const flash = L.filled && L.name === p.lastFillLevel && Date.now() - p.lastFillAt < 5000;
@@ -539,11 +564,41 @@ function renderTrade() {
   const badge = $('gridBadge');
   setText(badge, bot && bot.inPos ? '已挂好' : '待触发'); badge.classList.toggle('off', !(bot && bot.inPos));
   if (bot && !bot.inPos) {
-    const sg = signal(g, S, Math.max(1, S.n - 2)); // 信号看刚收完那根，本根收完就开
-    setHTML($('sig'), `信号 <b>${sg.ok ? '就绪 · 本根 K 线收完开单' : '等待中'}</b> · z ${sg.z.toFixed(2)} · 需要 ${sg.need}`);
-  } else if (bot) setHTML($('sig'), `交易中 <b>${bot.openedTs ? Math.max(0, Math.round((Date.now() / 1000 - bot.openedTs) / 3600)) : 0} 小时</b> · 止损 ${money(bot.stop)}`);
+    const sg = sigNow || signal(g, S, Math.max(1, S.n - 2)); // 信号看刚收完那根，本根收完就开
+    setHTML($('sig'), `信号 <b>${sg.dir ? DIR_LABEL[sg.dir] : '—'}${sg.ok ? ' · 强信号' : ' · 弱信号'}</b> · z ${sg.z.toFixed(2)} · 需要 ${sg.need} · 本根收完开单`);
+  } else if (bot) {
+    const mins = bot.openedTs ? Math.max(0, Math.round((Date.now() / 1000 - bot.openedTs) / 60)) : 0;
+    setHTML($('sig'), `交易中 <b>${DIR_LABEL[bot.side]} · 已跑 ${mins} 分钟</b> · 止盈 ${money(bot.tp)} · 止损 ${money(bot.stop)} · ${LEV} 倍`);
+  }
   else setHTML($('sig'), '');
   setHTML($('log'), st.log.slice(-6).map((e) => `<div class="${st.t - e.t < 0.8 ? 'new' : ''}"><b class="${e.cls}">${e.k}</b>${tapeTime(e.time)} <span>${e.txt}</span></div>`).join(''));
+  // 十分钟交易面板：上面上一笔，下面当前这笔
+  const exitLabel = { TP: '止盈', STOP: '止损', TIME: '到时', LIQ: '强平', EOD: '收盘' };
+  const last = bot && bot.trades.length ? bot.trades[bot.trades.length - 1] : null;
+  if (last) {
+    setText($('ltDir'), DIR_LABEL[last.side] || '—');
+    setText($('ltEntry'), money(last.entry));
+    setText($('ltTp'), money(last.tp));
+    setText($('ltStop'), money(last.stop));
+    const ltP = $('ltPnl'); setText(ltP, (last.pnl >= 0 ? '+$' : '−$') + Math.abs(last.pnl).toFixed(2)); ltP.style.color = last.pnl >= 0 ? D.C.royal : D.C.ink;
+    setText($('ltExit'), exitLabel[last.exit] || last.exit);
+  } else {
+    ['ltDir', 'ltEntry', 'ltTp', 'ltStop', 'ltPnl', 'ltExit'].forEach((id) => setText($(id), '—'));
+  }
+  if (bot && bot.inPos) {
+    setText($('ctDir'), DIR_LABEL[bot.side]);
+    setText($('ctEntry'), money(bot.avg));
+    setText($('ctTp'), money(bot.tp));
+    setText($('ctStop'), money(bot.stop));
+    const unr2 = bot.unreal(price);
+    const ctU = $('ctUnr'); setText(ctU, (unr2 >= 0 ? '+$' : '−$') + Math.abs(unr2).toFixed(2)); ctU.style.color = unr2 >= 0 ? D.C.royal : D.C.ink;
+    const mins2 = bot.openedTs ? Math.max(0, Math.round((Date.now() / 1000 - bot.openedTs) / 60)) : 0;
+    setText($('ctElapsed'), `${mins2} 分钟 / 10 分钟`);
+  } else {
+    setText($('ctDir'), '空仓');
+    ['ctEntry', 'ctTp', 'ctStop', 'ctUnr', 'ctElapsed'].forEach((id) => setText($(id), '—'));
+  }
+  setText($('tradeCycle'), `每 10 分钟一轮 · 固定 ${LEV} 倍 · ${bot && bot.inPos ? '进行中' : '等下一根 K 线'}`);
 }
 
 function frame(now) {
@@ -675,16 +730,18 @@ window.SETS = {
   advance(dt) { update(dt); render(); },
   paper: () => st.paper, live: () => ({ price: livePrice, state: liveState, inst: instId, lastTick: lastTickTs }),
   ingestCandle,
-  // 测试用：在当前实时价按领头配置开一单（tp/stop 可收紧，方便验证实时平仓）；不是真实下单
-  forceOpen(tp, stop) {
+  // 测试用：在当前实时价按领头配置开一单（tp/stop 可收紧，side 可指定方向，方便验证实时平仓）；不是真实下单
+  forceOpen(tp, stop, side) {
     const p = st.paper, bot = p.bot;
-    if (!bot || bot.inPos || !livePrice) return false;
+    const px = livePrice || (S.n ? S.close[S.n - 1] : 0);
+    if (!bot || bot.inPos || !px) return false;
     const g = { ...bot.g }; if (tp) g.tp = tp; if (stop) g.stop = stop;
     const b = new GridBot(g, bot.cash); b.start = START_CASH; b.trades = bot.trades.slice(-50);
     p.bot = b;
     const i = S.n - 1, ts = candles[candles.length - 1][0];
-    const ev = b.openLive(livePrice, ts, i, []);
-    ev.forEach((e) => { e.t = ts; st.marks.push(e); pushLog('买入', '', `${e.level} 成交 @ ${money(e.price)} · $${fmt(e.usd)}`, i); });
+    const dir = side || (signal(g, S, Math.max(1, S.n - 2)).dir || 1);
+    const ev = b.openLive(px, ts, i, [], dir);
+    ev.forEach((e) => { e.t = ts; st.marks.push(e); pushLog('买入', '', `${DIR_LABEL[e.side]} ${e.level} 成交 @ ${money(e.price)} · 名义 $${fmt(e.usd)} · ${LEV} 倍`, i); });
     savePaper();
     return true;
   },

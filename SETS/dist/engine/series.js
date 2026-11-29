@@ -13,12 +13,13 @@ export function makeSeries(candles) {
   return s;
 }
 
-// Rolling mean / std of close over [j-L+1, j] and the highest high over [j-L, j-1].
+// Rolling mean / std of close over [j-L+1, j], the highest high over [j-L, j-1],
+// and the lowest low over [j-L, j-1] (breakout short leg).
 export function rolling(s, L) {
   let r = s._cache.get(L);
   if (r) return r;
-  const { n, close, high } = s;
-  const mean = new Float64Array(n).fill(NaN), std = new Float64Array(n).fill(NaN), hh = new Float64Array(n).fill(NaN);
+  const { n, close, high, low } = s;
+  const mean = new Float64Array(n).fill(NaN), std = new Float64Array(n).fill(NaN), hh = new Float64Array(n).fill(NaN), ll = new Float64Array(n).fill(NaN);
   let sum = 0, sum2 = 0;
   for (let j = 0; j < n; j++) {
     sum += close[j]; sum2 += close[j] * close[j];
@@ -28,15 +29,18 @@ export function rolling(s, L) {
       mean[j] = m; std[j] = Math.sqrt(Math.max(0, sum2 / L - m * m));
     }
   }
-  // monotonic deque for the breakout high of the previous L bars
-  const dq = [];
+  // monotonic deques for the breakout high / low of the previous L bars
+  const dqH = [], dqL = [];
   for (let j = 0; j < n; j++) {
-    if (j >= L) hh[j] = high[dq[0]];
-    while (dq.length && high[dq[dq.length - 1]] <= high[j]) dq.pop();
-    dq.push(j);
-    while (dq[0] <= j - L) dq.shift();
+    if (j >= L) { hh[j] = high[dqH[0]]; ll[j] = low[dqL[0]]; }
+    while (dqH.length && high[dqH[dqH.length - 1]] <= high[j]) dqH.pop();
+    dqH.push(j);
+    while (dqH[0] <= j - L) dqH.shift();
+    while (dqL.length && low[dqL[dqL.length - 1]] >= low[j]) dqL.pop();
+    dqL.push(j);
+    while (dqL[0] <= j - L) dqL.shift();
   }
-  r = { mean, std, hh };
+  r = { mean, std, hh, ll };
   s._cache.set(L, r);
   return r;
 }
@@ -47,7 +51,7 @@ export function zscore(s, L, j) {
   return sd > 0 ? (s.close[j] - r.mean[j]) / sd : 0;
 }
 
-// Realised volatility of hourly log returns over the last `w` bars ending at j.
+// Realised volatility of per-bar log returns over the last `w` bars ending at j.
 export function volatility(s, j, w = 24) {
   let a = 0, b = 0, k = 0;
   for (let i = Math.max(1, j - w + 1); i <= j; i++) { const x = Math.log(s.close[i] / s.close[i - 1]); a += x; b += x * x; k++; }

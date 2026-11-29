@@ -1,17 +1,17 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES } from './bot.js?v=20261130d';
-import { mulberry32, gauss } from './rng.js?v=20261130d';
+import { backtest, FAMILIES } from './bot.js?v=20261130e';
+import { mulberry32, gauss } from './rng.js?v=20261130e';
 
 export const GENES = [
   { key: 'family', label: '策略家族', min: 0, max: 3, int: true, fmt: (v) => FAMILIES[v] },
-  { key: 'lookback', label: '回看周期', min: 10, max: 200, int: true, fmt: (v) => v + ' h' },
+  { key: 'lookback', label: '回看周期', min: 10, max: 200, int: true, fmt: (v) => v + ' 根' },
   { key: 'entryZ', label: '入场 Z 值', min: 0.2, max: 2.5, fmt: (v) => v.toFixed(2) + 'σ' },
   { key: 'levels', label: '网格档位', min: 2, max: 8, int: true, fmt: (v) => String(v) },
   { key: 'spacing', label: '档位间距', min: 0.003, max: 0.03, fmt: (v) => (v * 100).toFixed(2) + '%' },
   { key: 'mult', label: '数量倍数', min: 1, max: 2, fmt: (v) => v.toFixed(2) + 'x' },
-  { key: 'tp', label: '止盈', min: 0.003, max: 0.04, fmt: (v) => (v * 100).toFixed(2) + '%' },
+  { key: 'tp', label: '止盈', min: 0.001, max: 0.02, fmt: (v) => (v * 100).toFixed(2) + '%' },
   { key: 'stop', label: '止损', min: 0.01, max: 0.12, fmt: (v) => (v * 100).toFixed(1) + '%' },
 ];
 
@@ -46,7 +46,8 @@ export function fitness(m) {
 }
 
 export function passesGate(m) {
-  return m.ret > 0.01 && m.maxDD < 0.1 && m.trades >= 3 && m.winRate >= 0.5;
+  // 30 倍杠杆下回撤天然大：回撤上限放宽到 50%，收益、笔数、胜率不变
+  return m.ret > 0.01 && m.maxDD < 0.5 && m.trades >= 3 && m.winRate >= 0.5;
 }
 
 const genomeKey = (g) => GENES.map((G) => (G.int ? g[G.key] : g[G.key].toFixed(5))).join('|');
@@ -101,7 +102,7 @@ export class Evolution {
     this.nextId = snap.nextId;
     this._rank();
     const survivors = this.pop.filter((x) => x.pass);
-    this.leader = survivors[0] || null;
+    this.leader = survivors[0] || this.pop[0] || null;
     const fits = this.pop.map((x) => x.fit);
     this.last = { gen: this.gen, best: fits[0], mean: fits.reduce((a, b) => a + b, 0) / fits.length,
       immigrants: [], offspring: [], died: [], survivors: survivors.length,
@@ -164,7 +165,8 @@ export class Evolution {
   _record(immigrants, offspring, died) {
     const prev = this.leader;
     const survivors = this.pop.filter((x) => x.pass);
-    let leader = survivors[0] || null; // best train fitness among those that passed OOS
+    // 过关的最强优先；没人过关就用适应度最高的——纸上也得有领头带队交易，不能空着
+    let leader = survivors[0] || this.pop[0] || null;
     if (leader && prev && genomeKey(leader.genome) === genomeKey(prev.genome)) leader = prev; // a clone is not a promotion
     if (leader) this.leader = leader;
     const fits = this.pop.map((x) => x.fit);

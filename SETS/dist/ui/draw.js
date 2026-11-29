@@ -317,8 +317,9 @@ export function drawChart(cv, { s, from, i, frac, bot, preview, marks, empty, li
   let lo = Infinity, hi = -Infinity, vmax = 1;
   bars.forEach((b) => { lo = Math.min(lo, b.l); hi = Math.max(hi, b.h); vmax = Math.max(vmax, b.v); });
   const levels = bot && bot.inPos ? bot.levels : preview || [];
-  levels.forEach((L) => { if (L.price > lo * 0.985) lo = Math.min(lo, L.price); });
-  if (bot && bot.inPos && bot.tp < hi * 1.015) hi = Math.max(hi, bot.tp);
+  // 把网格档位、止盈、止损都包进图里（做多做空都行）
+  const extra = bot && bot.inPos ? [...levels.map((L) => L.price), bot.tp, bot.stop] : levels.map((L) => L.price);
+  extra.forEach((p) => { if (p > lo * 0.985) lo = Math.min(lo, p); if (p < hi * 1.015) hi = Math.max(hi, p); });
   const pad = (hi - lo) * 0.12 + 1; lo -= pad; hi += pad;
   const Y = (p) => top + (1 - (p - lo) / (hi - lo)) * (bot0 - top);
   const X = (k) => (k - (i - N + 1) - frac + 0.5) * cw;
