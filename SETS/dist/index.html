@@ -1,10 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SETS MACHINE · Self Evolving Trading System</title>
-<meta name="description" content="A genetic algorithm breeds grid-DCA strategies on real BTC candles, kills what fails out-of-sample and paper-trades the survivor. Live, in your browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#edf3fb">
+<title>SETS MACHINE · 自我进化交易系统</title>
+<meta name="description" content="遗传算法在真实 BTC K 线上养网格策略，通不过样本外那关的杀掉，活下来的模拟跑。直接在浏览器里跑。">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -15,113 +18,124 @@
     <canvas id="logo" class="logo" aria-hidden="true"></canvas>
     <div class="brand">
       <h1>SETS <span>MACHINE</span></h1>
-      <div class="sub"><b>S</b>ELF <b>E</b>VOLVING <b>T</b>RADING <b>S</b>YSTEM · <span id="sym">BTCUSDT</span> · PAPER · NON-CUSTODIAL</div>
+      <div class="sub"><b>自</b>我进化交易系统 · <span id="sym">BTCUSDT</span> · 模拟盘 · 非托管</div>
     </div>
     <div class="stats">
-      <div class="stat"><label>GENERATION</label><b id="sGen">#0</b></div>
-      <div class="stat"><label>BACKTESTS</label><b id="sTested">0</b></div>
-      <div class="stat"><label>KILL RATE</label><b id="sKill" class="acc">0%</b></div>
-      <div class="stat"><label>SURVIVORS</label><b id="sSurv">0</b></div>
+      <div class="stat"><label>代数</label><b id="sGen">#0</b></div>
+      <div class="stat"><label>回测次数</label><b id="sTested">0</b></div>
+      <div class="stat"><label>淘汰率</label><b id="sKill" class="acc">0%</b></div>
+      <div class="stat"><label>幸存者</label><b id="sSurv">0</b></div>
     </div>
-    <div class="spark"><canvas id="spark" aria-hidden="true"></canvas><label>SURVIVORS / GEN</label></div>
+    <div class="spark"><canvas id="spark" aria-hidden="true"></canvas><label>每代幸存者</label></div>
     <div class="clock"><b id="clock">--:--:--</b><span class="pill"><i></i><em id="lat">PAPER</em></span></div>
   </header>
 
   <nav class="panel bar" aria-label="Simulation controls">
-    <button id="bPlay" class="btn pri" aria-label="Pause">❚❚ PAUSE</button>
-    <button id="bStep" class="btn" title="Next generation (→)">STEP ›</button>
+    <button id="bPlay" class="btn pri" aria-label="暂停">❚❚ 暂停</button>
+    <button id="bStep" class="btn" title="下一代 (→)">下一代 ›</button>
     <div class="seg" role="group" aria-label="Speed">
       <button class="btn" data-speed="1">1×</button><button class="btn" data-speed="2">2×</button><button class="btn" data-speed="4">4×</button><button class="btn" data-speed="8">8×</button>
     </div>
-    <label class="seed">SEED <input id="seed" type="number" min="1" max="999999" inputmode="numeric"></label>
-    <button id="bSeed" class="btn" title="Restart with this seed">RESTART</button>
-    <button id="bRand" class="btn" title="Random seed">NEW SEED</button>
+    <label class="seed">种子 <input id="seed" type="number" min="1" max="999999" inputmode="numeric"></label>
+    <button id="bSeed" class="btn" title="用这个种子重开">重开</button>
+    <button id="bRand" class="btn" title="随机种子">换种子</button>
     <span class="meta" id="meta"></span>
   </nav>
 
   <section class="row evo">
     <div class="panel ringp">
-      <div class="ph"><h2>EVOLUTION LOOP</h2><span class="tag">SELF-REWRITING</span></div>
-      <div class="phs">OBSERVE → MUTATE → TEST → SELECT → DEPLOY</div>
+      <div class="ph"><h2>进化循环</h2><span class="tag">自我改写</span></div>
+      <div class="loopfig">
+  <svg id="loopFig" viewBox="0 0 320 56" role="img" aria-label="进化循环：观察、变异、测试、淘汰、部署">
+    <line x1="8" y1="52" x2="312" y2="52" class="lf-base"/>
+    <g class="lp" data-i="0"><path d="M32 10 L58 26 L32 42 L6 26 Z"/><line x1="32" y1="42" x2="32" y2="52"/></g>
+    <g class="lp" data-i="1"><path d="M96 10 L122 26 L96 42 L70 26 Z"/><line x1="96" y1="42" x2="96" y2="52"/></g>
+    <g class="lp" data-i="2"><path d="M160 10 L186 26 L160 42 L134 26 Z"/><line x1="160" y1="42" x2="160" y2="52"/></g>
+    <g class="lp" data-i="3"><path d="M224 10 L250 26 L224 42 L198 26 Z"/><line x1="224" y1="42" x2="224" y2="52"/></g>
+    <g class="lp" data-i="4"><path d="M288 10 L314 26 L288 42 L262 26 Z"/><line x1="288" y1="42" x2="288" y2="52"/></g>
+  </svg>
+  <div class="loopread"><b id="loopStage">观察</b><span id="loopText">读行情</span></div>
+</div>
       <canvas id="ring" class="grow" role="img" aria-label="Current stage of the evolution loop"></canvas>
     </div>
     <div class="panel fitp">
-      <div class="ph"><h2>FITNESS · BEST OF GENERATION</h2><span class="r" id="fitNow"></span></div>
-      <div class="phs">TRAIN RETURN − 0.6 × DRAWDOWN · ELITES CARRY OVER, SO BEST NEVER FALLS</div>
+      <div class="ph"><h2>适应度 · 本代最强</h2><span class="r" id="fitNow"></span></div>
+      <div class="phs">训练收益 − 0.6 × 最大回撤 · 精英保留，最强只升不降</div>
       <canvas id="fit" class="grow" role="img" aria-label="Best and mean fitness per generation"></canvas>
       <div class="kv4">
-        <div><label>POPULATION</label><b id="fPop"></b></div>
-        <div><label>OFFSPRING / GEN</label><b id="fOff"></b></div>
-        <div><label>ELITE KEPT</label><b id="fElite"></b></div>
-        <div><label>Δ FITNESS · 10 GEN</label><b id="fDelta" class="acc"></b></div>
+        <div><label>种群</label><b id="fPop"></b></div>
+        <div><label>每代后代</label><b id="fOff"></b></div>
+        <div><label>保留精英</label><b id="fElite"></b></div>
+        <div><label>适应度变化 · 10 代</label><b id="fDelta" class="acc"></b></div>
       </div>
       <div class="stageline"><span class="dot"></span><b id="stName"></b><span id="stText"></span></div>
     </div>
   </section>
 
   <section class="panel meshp">
-    <div class="ph"><h2>GENE POOL · LIVE STRATEGY GRAPH</h2><div class="phase"><b id="phaseA"></b><span id="phaseB"></span></div></div>
-    <div class="phs">POSITION = GENES · SIZE = RANK · CLICK A NODE TO INSPECT ITS GENOME</div>
+    <div class="ph"><h2>基因池 · 策略实时图</h2><div class="phase"><b id="phaseA"></b><span id="phaseB"></span></div></div>
+    <div class="phs">位置 = 基因 · 大小 = 排名 · 点节点看它的基因</div>
     <div class="legend" id="legend"></div>
     <canvas id="mesh" class="grow" role="img" aria-label="Population graph grouped by species"></canvas>
-    <div class="pf"><span>ONE NODE = ONE CONFIG · LINE = PARENT → CHILD · RING = BIRTH / DEATH</span><span id="meshCount"></span></div>
+    <div class="pf"><span>一个节点 = 一个配置 · 连线 = 父母 → 孩子 · 圆圈 = 出生 / 死亡</span><span id="meshCount"></span></div>
   </section>
 
   <section class="row trio">
     <div class="panel genep">
-      <div class="ph"><h2 id="genomeTitle">GENOME · LIVE LEADER</h2><span class="r" id="genomeId"></span></div>
-      <div class="phs" id="genomeSub">DNA OF THE CONFIG THAT IS PAPER TRADING</div>
+      <div class="ph"><h2 id="genomeTitle">基因 · 当前领头</h2><span class="r" id="genomeId"></span></div>
+      <div class="phs" id="genomeSub">正在模拟跑的那个配置的 DNA</div>
+    <div class="xrow"><label for="xplode">拆开</label><input id="xplode" type="range" min="0" max="100" value="0"><span id="xread">点一块看它的意思</span></div>
       <div id="genes" class="genes"></div>
       <div class="pf" id="genomeFoot"></div>
     </div>
     <div class="panel selp">
-      <div class="ph"><h2>NATURAL SELECTION</h2><span class="r" id="selGen"></span></div>
-      <div class="phs">WHO SURVIVES THIS GENERATION</div>
+      <div class="ph"><h2>自然选择</h2><span class="r" id="selGen"></span></div>
+      <div class="phs">这一代谁能活下来</div>
       <div id="funnel" class="funnel"></div>
-      <div class="pf"><span>GATE <b>OOS RET &gt; 1% · DD &lt; 10% · ≥3 TRADES · WIN ≥ 50%</b></span></div>
+      <div class="pf"><span>过关条件 <b>样本外收益 &gt; 1% · 回撤 &lt; 10% · ≥3 笔交易 · 胜率 ≥ 50%</b></span></div>
     </div>
     <div class="panel kelp">
-      <div class="ph"><h2>KELLY SIZING</h2><span class="r" id="kN"></span></div>
-      <div class="kbig"><b id="kPct"></b><span>optimal bet fraction f*<br><em>g(f) = W·ln(1+fR) + (1−W)·ln(1−f)</em></span></div>
+      <div class="ph"><h2>凯利仓位</h2><span class="r" id="kN"></span></div>
+      <div class="kbig"><b id="kPct"></b><span>最优下注比例 f*<br><em>g(f) = W·ln(1+fR) + (1−W)·ln(1−f)</em></span></div>
       <canvas id="kelly" class="grow" role="img" aria-label="Kelly growth curve"></canvas>
       <div class="kv2">
-        <div><label>WIN RATE W</label><b id="kW"></b></div>
-        <div><label>PAYOFF R</label><b id="kR"></b></div>
-        <div><label>HALF-KELLY</label><b id="kH" class="acc"></b></div>
-        <div><label>EDGE</label><b id="kE" class="acc"></b></div>
+        <div><label>胜率 W</label><b id="kW"></b></div>
+        <div><label>盈亏比 R</label><b id="kR"></b></div>
+        <div><label>半凯利</label><b id="kH" class="acc"></b></div>
+        <div><label>优势</label><b id="kE" class="acc"></b></div>
       </div>
     </div>
   </section>
 
   <section class="row trade">
     <div class="panel chartp">
-      <div class="ph"><h2>GRID ENGINE · <span class="acc" id="chSym">BTCUSDT</span> · PAPER</h2><span class="r" id="chState"></span></div>
+      <div class="ph"><h2>网格引擎 · <span class="acc" id="chSym">BTCUSDT</span> · 模拟盘</h2><span class="r" id="chState"></span></div>
       <div class="phs" id="chCfg"></div>
       <div class="ohlc" id="ohlc"></div>
       <canvas id="chart" class="grow" role="img" aria-label="Paper trading replay on out-of-sample candles"></canvas>
       <div class="kv6">
-        <div><label>AVG ENTRY</label><b id="cAvg"></b></div>
-        <div><label>TAKE PROFIT</label><b id="cTp" class="acc"></b></div>
-        <div><label>POSITION</label><b id="cPos"></b></div>
-        <div><label>UNREALIZED</label><b id="cUnr"></b></div>
-        <div><label>REALIZED</label><b id="cReal"></b></div>
-        <div><label>EQUITY</label><b id="cEq"></b></div>
+        <div><label>均价</label><b id="cAvg"></b></div>
+        <div><label>止盈</label><b id="cTp" class="acc"></b></div>
+        <div><label>持仓</label><b id="cPos"></b></div>
+        <div><label>未实现盈亏</label><b id="cUnr"></b></div>
+        <div><label>已实现盈亏</label><b id="cReal"></b></div>
+        <div><label>净值</label><b id="cEq"></b></div>
       </div>
     </div>
     <div class="panel gridp">
-      <div class="ph"><h2>ORDER GRID</h2><span class="badge" id="gridBadge">PRE-COMMITTED</span></div>
+      <div class="ph"><h2>挂单网格</h2><span class="badge" id="gridBadge">已挂好</span></div>
       <div class="gtable">
-        <div class="gth"><span>LVL</span><span>PRICE</span><span>SIZE</span><span>STATUS</span></div>
+        <div class="gth"><span>档位</span><span>价格</span><span>数量</span><span>状态</span></div>
         <div id="grows"></div>
       </div>
       <div class="sig" id="sig"></div>
-      <div class="logh">EXECUTION LOG</div>
+      <div class="logh">成交日志</div>
       <div id="log" class="log" aria-live="off"></div>
     </div>
   </section>
 
   <footer class="foot">
-    Paper trading on historical Binance candles. No exchange connection, no keys, no real orders. Not financial advice.
+    用币安历史 K 线模拟交易。没有连交易所，没有密钥，没有真实下单。不是投资建议。
     · MIT licensed
   </footer>
 </main>

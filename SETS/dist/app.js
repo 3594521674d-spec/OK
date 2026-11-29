@@ -11,6 +11,11 @@ const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
 const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
 const setHTML = (el, s) => { if (el.__h !== s) { el.innerHTML = s; el.__h = s; } };
+// 数值变了就闪一下（次层动效）
+function setStat(id, s) {
+  const el = $(id);
+  if (el.textContent !== s) { el.textContent = s; const p = el.closest('.stat'); if (p) { p.classList.remove('tick'); void p.offsetWidth; p.classList.add('tick'); } }
+}
 const pct = (x, d = 1) => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(d) + '%';
 const tapeTime = (sec) => { const d = new Date(sec * 1000); return `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')} ${String(d.getUTCHours()).padStart(2, '0')}:00`; };
 
@@ -33,7 +38,7 @@ function restart(seed, warm = 0) {
     nodes: new Map(), edges: [], lineage: [],
     shown: null, pending: null, geneFlash: null,
     paper: { bot: null, i: evo.valFrom + 24, frac: 0, realized: 0, queued: null },
-    log: [], marks: [], inspect: null, hover: null, P: new Map(),
+    log: [], marks: [], inspect: null, hover: null, P: new Map(), geneSel: null,
   };
   evo.pop.forEach((ind) => addNode(ind, -1));
   rankNodes(); buildEdges();
@@ -92,15 +97,15 @@ function startGeneration() {
   st.pending = rep.promoted ? rep.leader : null;
   st.deployed = false;
   const vol = volatility(S, st.paper.i - 1) * 100;
-  pushLog('SCAN', 'ev', `gen ${rep.gen} · tape σ ${vol.toFixed(2)}%/h · ${rep.immigrants.length + rep.offspring.length} new configs`);
+  pushLog('扫描', 'ev', `第 ${rep.gen} 代 · 行情波动 σ ${vol.toFixed(2)}%/小时 · ${rep.immigrants.length + rep.offspring.length} 个新配置`);
 }
 
 function deploy() {
   st.deployed = true;
   const rep = st.rep;
   if (st.pending) { promote(st.pending, false); st.pending = null; }
-  else if (rep.leader) pushLog('HOLD', 'ev', `gen ${rep.gen} · g${rep.leader.id} defends the title · ${rep.survivors}/${st.evo.N} pass gate`);
-  else pushLog('HOLD', 'bad', `gen ${rep.gen} · nobody passed the gate · staying flat`);
+  else if (rep.leader) pushLog('持有', 'ev', `第 ${rep.gen} 代 · g${rep.leader.id} 守住领头 · ${rep.survivors}/${st.evo.N} 过关`);
+  else pushLog('持有', 'bad', `第 ${rep.gen} 代 · 没人过关 · 继续空仓`);
 }
 
 function promote(leader, silent) {
@@ -110,8 +115,8 @@ function promote(leader, silent) {
   const p = st.paper;
   if (!p.bot) p.bot = new GridBot(leader.genome, START_CASH);
   else if (!p.bot.inPos) p.bot = swapBot(leader.genome);
-  else { p.queued = leader.genome; if (!silent) pushLog('QUEUE', 'ev', `g${leader.id} waits for the open position to close`); }
-  if (!silent) pushLog('EVOLVE', 'ev', `gen ${st.rep.gen} · g${leader.id} promoted · OOS ${pct(leader.val.ret)} · DD ${(leader.val.maxDD * 100).toFixed(1)}%`);
+  else { p.queued = leader.genome; if (!silent) pushLog('排队', 'ev', `g${leader.id} 等持仓平掉再接手`); }
+  if (!silent) pushLog('进化', 'ev', `第 ${st.rep.gen} 代 · g${leader.id} 上位 · 样本外 ${pct(leader.val.ret)} · 回撤 ${(leader.val.maxDD * 100).toFixed(1)}%`);
 }
 
 function swapBot(genome) {
@@ -129,16 +134,16 @@ function advancePaper(dt) {
     if (p.bot) {
       for (const e of p.bot.step(S, p.i)) {
         st.marks.push(e);
-        if (e.type === 'BUY') pushLog('BUY', '', `${e.level} filled @ ${money(e.price)} · $${fmt(e.usd)}`, p.i);
-        else { p.realized += e.pnl; pushLog(e.type === 'TP' ? 'TP' : 'STOP', e.type === 'TP' ? '' : 'bad', `closed @ ${money(e.price)} · ${e.pnl >= 0 ? '+' : '−'}$${Math.abs(e.pnl).toFixed(2)}`, p.i); }
-        if (e.type !== 'BUY' && p.queued) { p.bot = swapBot(p.queued); p.queued = null; pushLog('SWAP', 'ev', 'queued leader takes over the grid', p.i); break; }
+        if (e.type === 'BUY') pushLog('买入', '', `${e.level} 成交 @ ${money(e.price)} · $${fmt(e.usd)}`, p.i);
+        else { p.realized += e.pnl; pushLog(e.type === 'TP' ? '止盈' : '止损', e.type === 'TP' ? '' : 'bad', `平仓 @ ${money(e.price)} · ${e.pnl >= 0 ? '+' : '−'}$${Math.abs(e.pnl).toFixed(2)}`, p.i); }
+        if (e.type !== 'BUY' && p.queued) { p.bot = swapBot(p.queued); p.queued = null; pushLog('换帅', 'ev', '排队的领头接手网格', p.i); break; }
       }
     }
     p.i++;
     if (p.i >= evo.valTo) {
-      if (p.bot && p.bot.inPos) { const cost = p.bot.cost; p.bot.flatten(S, evo.valTo - 1); const tr = p.bot.trades[p.bot.trades.length - 1]; p.realized += tr.pnl; pushLog('EOD', 'bad', `tape end · flattened $${fmt(cost)} · ${tr.pnl >= 0 ? '+' : '−'}$${Math.abs(tr.pnl).toFixed(2)}`, evo.valTo - 1); }
+      if (p.bot && p.bot.inPos) { const cost = p.bot.cost; p.bot.flatten(S, evo.valTo - 1); const tr = p.bot.trades[p.bot.trades.length - 1]; p.realized += tr.pnl; pushLog('收盘', 'bad', `行情走完 · 平掉 $${fmt(cost)} · ${tr.pnl >= 0 ? '+' : '−'}$${Math.abs(tr.pnl).toFixed(2)}`, evo.valTo - 1); }
       p.i = evo.valFrom + 24; st.marks = [];
-      pushLog('REWIND', 'ev', 'out-of-sample tape restarts', p.i);
+      pushLog('回放', 'ev', '样本外行情重新开始', p.i);
     }
   }
   if (st.marks.length > 60) st.marks = st.marks.slice(-60);
@@ -183,28 +188,42 @@ function stageText(stage) {
   const r = st.rep, evo = st.evo, off = r.offspring[0] ? evo.byId(r.offspring[0]) : null;
   const vol = volatility(S, st.paper.i - 1) * 100;
   return [
-    `tape σ ${vol.toFixed(2)}%/h · ${evo.split - evo.trainFrom} h train · ${evo.valTo - evo.valFrom} h out-of-sample`,
-    `${r.immigrants.length} random immigrants injected into the pool`,
-    off && off.parents.length ? `crossover g${off.parents[0]} × g${off.parents[1]} → ${r.offspring.length} offspring · p(mut) 0.18` : `${r.offspring.length} offspring bred`,
-    `${r.immigrants.length + r.offspring.length} backtests on real ${META.symbol} ${META.interval} candles`,
-    `gate passed ${r.survivors}/${evo.N} · ${r.died.length} killed · ${evo.N - r.died.length} elites kept`,
-    r.leader ? (st.pending || r.promoted ? `g${r.leader.id} hot-swapped into the paper grid` : `leader g${r.leader.id} defends the title`) : 'no survivor yet · grid stays flat',
+    `行情波动 σ ${vol.toFixed(2)}%/小时 · 训练 ${evo.split - evo.trainFrom} 小时 · 样本外 ${evo.valTo - evo.valFrom} 小时`,
+    `往池子里注入 ${r.immigrants.length} 个随机新成员`,
+    off && off.parents.length ? `杂交 g${off.parents[0]} × g${off.parents[1]} → ${r.offspring.length} 个后代 · 变异概率 0.18` : `生出 ${r.offspring.length} 个后代`,
+    `${r.immigrants.length + r.offspring.length} 次回测，用真的 ${META.symbol} ${META.interval} K 线`,
+    `过关 ${r.survivors}/${evo.N} · 杀掉 ${r.died.length} · 保留 ${evo.N - r.died.length} 个精英`,
+    r.leader ? (st.pending || r.promoted ? `g${r.leader.id} 热切换进模拟网格` : `领头 g${r.leader.id} 守住位置`) : '还没有幸存者 · 网格继续空仓',
   ][stage];
 }
 
-const PHASES = [[1, 'SCAN', 'reading the tape'], [1, 'SCAN', 'injecting new ideas'], [2, 'BREED', 'crossover + mutation'], [3, 'TEST', 'backtesting offspring'], [3, 'SELECT', 'the gate kills the weak'], [4, 'DEPLOY', 'leader goes to the paper grid']];
+const PHASES = [[1, '扫描', '读行情'], [1, '扫描', '注入新想法'], [2, '繁殖', '杂交 + 变异'], [3, '测试', '给后代回测'], [3, '淘汰', '过不了关的杀掉'], [4, '部署', '领头进模拟网格']];
+
+// 基因说明 + 进化循环线稿图（6 个环阶段对应 5 块板）
+const GENE_DESC = { family: '领头用的策略类型', lookback: '往回看多少小时算信号', entryZ: '偏离均值多少才入场', levels: '网格分几档挂单', spacing: '每档之间隔多少', mult: '越往下每档买多少倍', tp: '赚多少就收', stop: '亏多少就认' };
+const LOOP_STAGES = [['观察', '读行情'], ['变异', '杂交 + 变异'], ['测试', '给后代回测'], ['淘汰', '过不了关的杀掉'], ['部署', '领头进模拟网格']];
+const STAGE2PLATE = [0, 0, 1, 2, 3, 4];
+let loopPlate = -1, loopHover = -1;
+function updateLoopFig(stage) {
+  const pi = STAGE2PLATE[stage], fig = $('loopFig');
+  if (!fig) return;
+  if (pi !== loopPlate) { loopPlate = pi; fig.querySelectorAll('.lp').forEach((g) => g.classList.toggle('on', +g.dataset.i === pi)); }
+  const show = loopHover >= 0 ? loopHover : pi;
+  setText($('loopStage'), LOOP_STAGES[show][0]);
+  setText($('loopText'), LOOP_STAGES[show][1]);
+}
 
 function render() {
   const evo = st.evo, rep = st.rep, ct = st.ct, stage = Math.min(5, Math.floor(ct / STAGE)), sp = (ct - stage * STAGE) / STAGE;
   const t = st.t;
   // header
-  setText($('sGen'), '#' + rep.gen);
-  setText($('sTested'), fmt(evo.tested));
-  setText($('sKill'), (evo.born ? (evo.killed / evo.born) * 100 : 0).toFixed(1) + '%');
-  setText($('sSurv'), `${rep.survivors}/${evo.N}`);
+  setStat('sGen', '#' + rep.gen);
+  setStat('sTested', fmt(evo.tested));
+  setStat('sKill', (evo.born ? (evo.killed / evo.born) * 100 : 0).toFixed(1) + '%');
+  setStat('sSurv', `${rep.survivors}/${evo.N}`);
   setText($('clock'), new Date().toLocaleTimeString('en-GB'));
   document.querySelector('.pill i').style.opacity = (0.35 + 0.65 * (0.5 + 0.5 * Math.cos(t * Math.PI * 2))).toFixed(2);
-  setText($('lat'), running ? `PAPER · ${speed}×` : 'PAUSED');
+  setText($('lat'), running ? `模拟盘 · ${speed}×` : '已暂停');
   D.drawLogo(cv.logo, t);
   D.drawSpark(cv.spark, evo.history.map((h) => h.survivors), evo.N);
   // ring + fitness
@@ -212,22 +231,23 @@ function render() {
   const gf = Math.max(0, evo.history.length - 2 + clamp(ct / CYCLE, 0, 1));
   D.drawFitness(cv.fit, evo.history, gf);
   const H = evo.history, cur = H[H.length - 1], old = H[Math.max(0, H.length - 11)];
-  setText($('fitNow'), 'BEST ' + cur.best.toFixed(4));
+  setText($('fitNow'), '最强 ' + cur.best.toFixed(4));
   setText($('fPop'), String(evo.N));
   setText($('fOff'), String(rep.offspring.length + rep.immigrants.length));
   setText($('fElite'), String(evo.N - rep.offspring.length - rep.immigrants.length));
   setText($('fDelta'), (cur.best - old.best >= 0 ? '+' : '−') + Math.abs(cur.best - old.best).toFixed(4));
   setText($('stName'), D.STAGES[stage]);
+  updateLoopFig(stage);
   setText($('stText'), stageText(stage));
   // mesh
   const ph = PHASES[stage];
-  setText($('phaseA'), `PHASE ${ph[0]} / 4 · ${ph[1]}`);
+  setText($('phaseA'), `第 ${ph[0]} / 4 阶段 · ${ph[1]}`);
   setText($('phaseB'), ph[2]);
   const { births, deaths } = nodeStates();
   const counts = [0, 0, 0, 0];
   for (const n of st.nodes.values()) if (!n.dying && n.alpha > 0) counts[n.fam]++;
   setHTML($('legend'), FAMILIES.map((f, i) => `<div><i style="background:${D.SPECIES[i].color}"></i>${f} <em>${counts[i]}</em></div>`).join(''));
-  setText($('meshCount'), `GEN ${rep.gen} · BORN ${fmt(evo.born)} · KILLED ${fmt(evo.killed)}`);
+  setText($('meshCount'), `第 ${rep.gen} 代 · 出生 ${fmt(evo.born)} · 杀掉 ${fmt(evo.killed)}`);
   st.P = D.drawMesh(cv.mesh, { nodes: st.nodes, edges: st.edges, lineage: st.lineage, ct, t, leaderId: st.shown && st.shown.id, inspectId: st.inspect, hoverId: st.hover, births, deaths });
   renderGenome(); renderSelection(stage, sp); renderKelly(t); renderTrade();
 }
@@ -235,34 +255,33 @@ function render() {
 function renderGenome() {
   const n = st.inspect && st.nodes.get(st.inspect);
   const ind = n ? n.ind : st.shown;
-  setText($('genomeTitle'), n ? 'GENOME · INSPECTING' : 'GENOME · LIVE LEADER');
-  setText($('genomeSub'), n ? 'CLICK EMPTY SPACE OR PRESS ESC TO RETURN TO THE LEADER' : 'DNA OF THE CONFIG THAT IS PAPER TRADING');
-  if (!ind) { setHTML($('genes'), '<div class="sig">No config has passed the out-of-sample gate yet.</div>'); setText($('genomeId'), ''); setHTML($('genomeFoot'), ''); return; }
-  setText($('genomeId'), `g${ind.id} · BORN GEN ${ind.gen}`);
+  setText($('genomeTitle'), n ? '基因 · 正在查看' : '基因 · 当前领头');
+  setText($('genomeSub'), n ? '点空白处或按 ESC 回到领头' : '正在模拟跑的那个配置的 DNA');
+  if (!ind) { setHTML($('genes'), '<div class="sig">还没有配置通过样本外那一关。</div>'); setText($('genomeId'), ''); setHTML($('genomeFoot'), ''); return; }
+  setText($('genomeId'), `g${ind.id} · 出生于第 ${ind.gen} 代`);
   const flash = !n && st.geneFlash && st.t - st.geneFlash.t < 2.2 ? st.geneFlash.keys : [];
-  setHTML($('genes'), GENES.map((G) => {
-    const v = ind.genome[G.key], on = Math.round((G.key === 'family' ? (v + 1) / 4 : norm(G.key, v)) * 22);
-    let segs = ''; for (let s = 0; s < 22; s++) segs += s < on ? '<i class="on"></i>' : '<i></i>';
-    return `<div class="gene${flash.includes(G.key) ? ' mut' : ''}"><span class="n">${G.label}</span><span class="segs">${segs}</span><span class="v">${G.fmt(v)}</span></div>`;
-  }).join(''));
-  setHTML($('genomeFoot'), `<span>TRAIN <b>${pct(ind.train.ret)}</b> DD ${(ind.train.maxDD * 100).toFixed(1)}% · ${ind.train.trades}×</span><span>OOS <b>${pct(ind.val.ret)}</b> DD ${(ind.val.maxDD * 100).toFixed(1)}% · ${ind.val.trades}×</span>`);
+  setHTML($('genes'), '<div class="stack">' + GENES.map((G, i) => {
+    const v = ind.genome[G.key], f = G.key === 'family' ? (v + 1) / 4 : norm(G.key, v);
+    return `<div class="plate${flash.includes(G.key) ? ' mut' : ''}${st.geneSel === G.key ? ' sel' : ''}" data-k="${G.key}" style="--i:${i}"><span class="pn">${G.label}</span><span class="pbar"><i style="width:${Math.round(f * 100)}%"></i></span><span class="pv">${G.fmt(v)}</span></div>`;
+  }).join('') + '</div>');
+  setHTML($('genomeFoot'), `<span>训练 <b>${pct(ind.train.ret)}</b> 回撤 ${(ind.train.maxDD * 100).toFixed(1)}% · ${ind.train.trades} 笔</span><span>样本外 <b>${pct(ind.val.ret)}</b> 回撤 ${(ind.val.maxDD * 100).toFixed(1)}% · ${ind.val.trades} 笔</span>`);
 }
 
 function renderSelection(stage, sp) {
   const r = st.rep, N = st.evo.N, fresh = r.immigrants.length + r.offspring.length;
   const rows = [
-    ['GENERATED', fresh, stage < 1 ? 0 : stage === 1 ? ease(sp) * (r.immigrants.length / fresh) : stage === 2 ? r.immigrants.length / fresh + ease(sp) * (r.offspring.length / fresh) : 1, stage === 1 || stage === 2],
-    ['BACKTESTED', fresh, stage < 3 ? 0 : stage === 3 ? ease(sp) : 1, stage === 3],
-    ['PASSED GATE', r.survivors, stage < 4 ? 0 : stage === 4 ? ease(sp / 0.6) : 1, stage === 4 && sp < 0.6],
-    ['ELITE KEPT', N - fresh, stage < 4 ? 0 : stage === 4 ? ease((sp - 0.5) / 0.5) : 1, stage === 4 && sp >= 0.5],
-    ['DEPLOYED', r.leader ? 1 : 0, stage < 5 ? 0 : ease(sp / 0.5), stage === 5],
+    ['已生成', fresh, stage < 1 ? 0 : stage === 1 ? ease(sp) * (r.immigrants.length / fresh) : stage === 2 ? r.immigrants.length / fresh + ease(sp) * (r.offspring.length / fresh) : 1, stage === 1 || stage === 2],
+    ['已回测', fresh, stage < 3 ? 0 : stage === 3 ? ease(sp) : 1, stage === 3],
+    ['过关', r.survivors, stage < 4 ? 0 : stage === 4 ? ease(sp / 0.6) : 1, stage === 4 && sp < 0.6],
+    ['保留精英', N - fresh, stage < 4 ? 0 : stage === 4 ? ease((sp - 0.5) / 0.5) : 1, stage === 4 && sp >= 0.5],
+    ['已部署', r.leader ? 1 : 0, stage < 5 ? 0 : ease(sp / 0.5), stage === 5],
   ];
   setHTML($('funnel'), rows.map(([name, v, f, act]) => {
     const wv = (Math.log(v + 1) / Math.log(N + 1)) * 100;
     return `<div class="fr${act ? ' act' : ''}"><span class="n">${name}</span><span class="v${f > 0 ? '' : ' dim'}">${fmt(f > 0 ? v * f : v)}</span>` +
       `<span class="bar"><i class="p" style="width:${wv.toFixed(1)}%"></i><i class="c" style="width:${(wv * f).toFixed(1)}%"></i></span></div>`;
   }).join(''));
-  setText($('selGen'), 'GEN ' + r.gen);
+  setText($('selGen'), '第 ' + r.gen + ' 代');
 }
 
 // Small samples lie, so both inputs are shrunk: W towards 50% (Beta(2,2) prior) and, when a config
@@ -277,12 +296,12 @@ function kellyInputs(ind) {
 
 function renderKelly(t) {
   const ind = st.shown;
-  if (!ind) { setText($('kPct'), '—'); ['kW', 'kR', 'kH', 'kE'].forEach((id) => setText($(id), '—')); setText($('kN'), 'NO LEADER'); D.drawKelly(cv.kelly, { W: 0.5, R: 1, t }); return; }
+  if (!ind) { setText($('kPct'), '—'); ['kW', 'kR', 'kH', 'kE'].forEach((id) => setText($(id), '—')); setText($('kN'), '没有领头'); D.drawKelly(cv.kelly, { W: 0.5, R: 1, t }); return; }
   const { W, R, n } = kellyInputs(ind), f = Math.max(0, W - (1 - W) / R);
   setText($('kPct'), Math.round(f * 100) + '%');
   setText($('kW'), Math.round(W * 100) + '%'); setText($('kR'), R.toFixed(2));
   setText($('kH'), Math.round(f * 50) + '%'); setText($('kE'), (W * R - (1 - W) >= 0 ? '+' : '−') + Math.abs(W * R - (1 - W)).toFixed(2));
-  setText($('kN'), `${n} TRADES · SHRUNK`);
+  setText($('kN'), `${n} 笔交易 · 已收缩`);
   D.drawKelly(cv.kelly, { W, R, t });
 }
 
@@ -294,14 +313,14 @@ function renderTrade() {
     let w = 0; for (let k = 0; k < g.levels; k++) w += Math.pow(g.mult, k);
     preview = Array.from({ length: g.levels }, (_, k) => ({ name: 'L' + (k + 1), price: px * (1 - g.spacing * k), usd: (bot.cash / w) * Math.pow(g.mult, k), filled: false }));
   }
-  const price = D.drawChart(cv.chart, { s: S, from: st.evo.valFrom, i, frac: p.frac, bot, preview, marks: st.marks, empty: bot ? '' : 'WAITING FOR THE FIRST SURVIVOR' });
+  const price = D.drawChart(cv.chart, { s: S, from: st.evo.valFrom, i, frac: p.frac, bot, preview, marks: st.marks, empty: bot ? '' : '等第一个幸存者出现' });
   const o = S.open[i], c = price;
-  setHTML($('ohlc'), `<em>${tapeTime(S.time[i])} UTC</em>  <em>O</em>${money(o)}  <em>C</em>${money(c)}  <em>Δ</em>${pct(c / o - 1, 2)}  <em>VOL</em>${fmt(S.volume[i] * p.frac)} BTC`);
+  setHTML($('ohlc'), `<em>${tapeTime(S.time[i])} UTC</em>  <em>开</em>${money(o)}  <em>收</em>${money(c)}  <em>涨跌</em>${pct(c / o - 1, 2)}  <em>量</em>${fmt(S.volume[i] * p.frac)} BTC`);
   setText($('chSym'), META.symbol);
-  if (!bot) { setText($('chCfg'), 'NO LEADER YET'); setText($('chState'), 'FLAT'); }
+  if (!bot) { setText($('chCfg'), '还没有领头'); setText($('chState'), '空仓'); }
   else {
-    setText($('chCfg'), `LEADER g${st.shown ? st.shown.id : '?'} · ${FAMILIES[g.family]} · ${g.levels} LEVELS · ${(g.spacing * 100).toFixed(2)}% SPACING · TP ${(g.tp * 100).toFixed(2)}%`);
-    setText($('chState'), bot.inPos ? `IN POSITION · ${bot.levels.filter((L) => L.filled).length}/${bot.levels.length} FILLED` : 'FLAT · WAITING FOR SIGNAL');
+    setText($('chCfg'), `领头 g${st.shown ? st.shown.id : '?'} · ${FAMILIES[g.family]} · ${g.levels} 档 · 间距 ${(g.spacing * 100).toFixed(2)}% · 止盈 ${(g.tp * 100).toFixed(2)}%`);
+    setText($('chState'), bot.inPos ? `持仓中 · 已成交 ${bot.levels.filter((L) => L.filled).length}/${bot.levels.length}` : '空仓 · 等信号');
   }
   const eq = bot ? bot.equity(price) : START_CASH;
   setText($('cAvg'), bot && bot.inPos ? money(bot.avg) : '—');
@@ -319,20 +338,20 @@ function renderTrade() {
     bot.levels.forEach((L) => {
       const flash = L.filled && L.t === i - 1 && p.frac < 0.8;
       const cls = flash ? ' flash f' : L.filled ? ' f' : L === next ? ' near' : '';
-      const s = L.filled ? 'FILLED' : L === next ? ((price / L.price - 1) * 100).toFixed(2) + '% AWAY' : 'ARMED';
+      const s = L.filled ? '已成交' : L === next ? ((price / L.price - 1) * 100).toFixed(2) + '% 还差' : '待命';
       rows.push(`<div class="grow2${cls}"><span class="l">${L.name}</span><span>${money(L.price)}</span><span>$${fmt(L.usd)}</span><span class="s">${s}</span></div>`);
     });
     rows.push(`<div class="grow2 ghost"><span class="l">SL</span><span>${money(bot.stop)}</span><span>ALL</span><span class="s">${pct(bot.stop / price - 1, 2)}</span></div>`);
   } else if (preview) {
-    preview.forEach((L) => rows.push(`<div class="grow2 ghost"><span class="l">${L.name}</span><span>${money(L.price)}</span><span>$${fmt(L.usd)}</span><span class="s">PREVIEW</span></div>`));
+    preview.forEach((L) => rows.push(`<div class="grow2 ghost"><span class="l">${L.name}</span><span>${money(L.price)}</span><span>$${fmt(L.usd)}</span><span class="s">预览</span></div>`));
   }
   setHTML($('grows'), rows.join(''));
   const badge = $('gridBadge');
-  setText(badge, bot && bot.inPos ? 'PRE-COMMITTED' : 'ARMED'); badge.classList.toggle('off', !(bot && bot.inPos));
+  setText(badge, bot && bot.inPos ? '已挂好' : '待触发'); badge.classList.toggle('off', !(bot && bot.inPos));
   if (bot && !bot.inPos) {
     const sg = signal(g, S, i - 1);
-    setHTML($('sig'), `SIGNAL <b>${sg.ok ? 'FIRES NEXT BAR' : 'WAITING'}</b> · z ${sg.z.toFixed(2)} · need ${sg.need}`);
-  } else if (bot) setHTML($('sig'), `IN TRADE <b>${i - bot.openedAt} h</b> · STOP ${money(bot.stop)}`);
+    setHTML($('sig'), `信号 <b>${sg.ok ? '下根 K 线触发' : '等待中'}</b> · z ${sg.z.toFixed(2)} · 需要 ${sg.need}`);
+  } else if (bot) setHTML($('sig'), `交易中 <b>${i - bot.openedAt} 小时</b> · 止损 ${money(bot.stop)}`);
   else setHTML($('sig'), '');
   setHTML($('log'), st.log.slice(-6).map((e) => `<div class="${st.t - e.t < 0.8 ? 'new' : ''}"><b class="${e.cls}">${e.k}</b>${tapeTime(e.time)} <span>${e.txt}</span></div>`).join(''));
 }
@@ -352,7 +371,7 @@ function syncUrl() {
   u.searchParams.delete('warm');
   history.replaceState(null, '', u);
 }
-function setRunning(v) { running = v; const b = $('bPlay'); b.textContent = v ? '❚❚ PAUSE' : '▶ RUN'; b.setAttribute('aria-label', v ? 'Pause' : 'Run'); }
+function setRunning(v) { running = v; const b = $('bPlay'); b.textContent = v ? '❚❚ 暂停' : '▶ 运行'; b.setAttribute('aria-label', v ? '暂停' : '运行'); }
 function setSpeed(v) { speed = v; document.querySelectorAll('[data-speed]').forEach((b) => b.classList.toggle('on', +b.dataset.speed === v)); if (st) syncUrl(); }
 function step() {
   if (!st.deployed) deploy();
@@ -366,6 +385,24 @@ $('bStep').onclick = step;
 document.querySelectorAll('[data-speed]').forEach((b) => { b.onclick = () => setSpeed(+b.dataset.speed); });
 $('bSeed').onclick = () => restart(clamp(Math.round(+$('seed').value) || 1, 1, 999999));
 $('bRand').onclick = () => restart(1 + Math.floor(Math.random() * 999999));
+// 基因拆解：滑杆拉开层距，点一块看说明
+const xp = $('xplode');
+if (xp) xp.addEventListener('input', () => { $('genes').style.setProperty('--gap', Math.round(xp.value * 0.26) + 'px'); });
+$('genes').addEventListener('click', (e) => {
+  const p = e.target.closest('.plate'); if (!p) return;
+  st.geneSel = st.geneSel === p.dataset.k ? null : p.dataset.k;
+  setText($('xread'), st.geneSel ? `${GENES.find((G) => G.key === st.geneSel).label}：${GENE_DESC[st.geneSel]}` : '点一块看它的意思');
+});
+// 进化循环线稿图：手指移过哪块，那块就抬起来
+const fig = $('loopFig');
+if (fig) {
+  fig.addEventListener('pointermove', (e) => {
+    const r = fig.getBoundingClientRect();
+    const pi = Math.max(0, Math.min(4, Math.floor(((e.clientX - r.left) / r.width) * 5)));
+    if (pi !== loopHover) { loopHover = pi; fig.querySelectorAll('.lp').forEach((g) => g.classList.toggle('near', +g.dataset.i === pi)); }
+  });
+  fig.addEventListener('pointerleave', () => { loopHover = -1; fig.querySelectorAll('.lp').forEach((g) => g.classList.remove('near')); });
+}
 $('seed').onkeydown = (e) => { if (e.key === 'Enter') $('bSeed').click(); };
 addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
@@ -389,7 +426,7 @@ cv.mesh.el.addEventListener('pointermove', (e) => { st.hover = pick(e); cv.mesh.
 cv.mesh.el.addEventListener('pointerleave', () => { st.hover = null; });
 cv.mesh.el.addEventListener('click', (e) => { st.inspect = pick(e); });
 
-setText($('meta'), `${META.symbol} ${META.interval} · ${fmt(META.count)} candles · ${tapeTime(META.from)} → ${tapeTime(META.to)} UTC · train 70% / out-of-sample 30%`);
+setText($('meta'), `${META.symbol} ${META.interval} · ${fmt(META.count)} 根 K 线 · ${tapeTime(META.from)} → ${tapeTime(META.to)} UTC · 训练 70% / 样本外 30%`);
 $('sym').textContent = META.symbol;
 setSpeed(speed);
 setRunning(running);

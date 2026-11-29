@@ -3,7 +3,7 @@
 
 import { rolling, zscore } from './series.js';
 
-export const FAMILIES = ['MOMENTUM', 'MEAN REVERT', 'VOL BREAKOUT', 'RANGE GRID'];
+export const FAMILIES = ['动量', '均值回归', '波动突破', '区间网格'];
 export const FEE = 0.0004; // per fill, taker-like
 
 // Entry signal decided on the close of bar j, executed at the open of bar j + 1.

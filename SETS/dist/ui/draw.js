@@ -10,7 +10,7 @@ export const SPECIES = [
   { color: '#60a5fa', cx: 0.20, cy: 0.55 },
   { color: '#0891b2', cx: 0.52, cy: 0.80 },
 ];
-export const STAGES = ['OBSERVE', 'HYPOTHESIZE', 'MUTATE', 'BACKTEST', 'SELECT', 'DEPLOY'];
+export const STAGES = ['观察', '假设', '变异', '回测', '淘汰', '部署'];
 
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 export const lerp = (a, b, k) => a + (b - a) * k;
@@ -116,9 +116,9 @@ export function drawRing(cv, { stage, sp, pos, gen, cycle, flash }) {
     g.fillText(STAGES[k], lx, ly);
   }
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = C.mute; g.font = '500 8.5px "JetBrains Mono"'; g.fillText('GENERATION', cx, cy - 22);
+  g.fillStyle = C.mute; g.font = '500 8.5px "JetBrains Mono"'; g.fillText('代数', cx, cy - 22);
   g.fillStyle = flash > 0 ? C.royal : C.navy; g.font = '700 30px "Space Grotesk"'; g.fillText(String(gen), cx, cy + 1);
-  g.fillStyle = C.mute; g.font = '500 8.5px "JetBrains Mono"'; g.fillText('CYCLE ' + cycle.toFixed(1) + 'S', cx, cy + 23);
+  g.fillStyle = C.mute; g.font = '500 8.5px "JetBrains Mono"'; g.fillText('周期 ' + cycle.toFixed(1) + '秒', cx, cy + 23);
 }
 
 // ---------------- fitness history ----------------
@@ -141,7 +141,7 @@ export function drawFitness(cv, hist, gf) {
   }
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   const step = W > 20 ? 5 : 2;
-  for (let k = Math.max(0, Math.ceil(g0 / step) * step); k <= gf; k += step) { g.fillStyle = C.grey; g.fillText('G' + k, X(k), h - 3); }
+  for (let k = Math.max(0, Math.ceil(g0 / step) * step); k <= gf; k += step) { g.fillStyle = C.grey; g.fillText('代' + k, X(k), h - 3); }
   const pts = [], mpts = [];
   for (let k = Math.max(0, Math.floor(g0)); k <= Math.floor(gf); k++) { pts.push([X(k), Y(at('best', k))]); mpts.push([X(k), Y(at('mean', k))]); }
   pts.push([X(gf), Y(at('best', gf))]); mpts.push([X(gf), Y(at('mean', gf))]);
@@ -160,9 +160,9 @@ export function drawFitness(cv, hist, gf) {
   g.fillStyle = C.navy; g.beginPath(); g.roundRect(hx - tw - 10, ty, tw, 16, 4); g.fill();
   g.fillStyle = C.white; g.font = '700 9.5px "JetBrains Mono"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(val, hx - tw / 2 - 10, ty + 8.5);
   g.textAlign = 'left'; g.font = '500 8.5px "JetBrains Mono"';
-  g.fillStyle = C.royal; g.fillRect(padL + 2, 3, 14, 2.2); g.fillStyle = C.mute; g.fillText('BEST', padL + 20, 4);
+  g.fillStyle = C.royal; g.fillRect(padL + 2, 3, 14, 2.2); g.fillStyle = C.mute; g.fillText('最强', padL + 20, 4);
   g.strokeStyle = C.sky; g.setLineDash([4, 3]); g.lineWidth = 1.2; line(g, [[padL + 56, 4], [padL + 70, 4]]); g.stroke(); g.setLineDash([]);
-  g.fillText('POPULATION MEAN', padL + 74, 4);
+  g.fillText('种群均值', padL + 74, 4);
 }
 
 // ---------------- gene pool graph ----------------
@@ -239,8 +239,8 @@ export function drawMesh(cv, { nodes, edges, lineage, ct, t, leaderId, inspectId
     g.fillStyle = C.white; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, lx + tw / 2, ly + 8.5);
   };
   if (hoverId && hoverId !== inspectId && hoverId !== leaderId) { const n = nodes.get(hoverId); if (n) mark(hoverId, 'g' + hoverId, C.mute, true); }
-  if (inspectId && inspectId !== leaderId) mark(inspectId, 'INSPECT g' + inspectId, C.royal, true);
-  if (leaderId) mark(leaderId, 'LIVE g' + leaderId, C.navy, false);
+  if (inspectId && inspectId !== leaderId) mark(inspectId, '查看 g' + inspectId, C.royal, true);
+  if (leaderId) mark(leaderId, '运行中 g' + leaderId, C.navy, false);
   return P;
 }
 
@@ -267,9 +267,9 @@ export function drawKelly(cv, { W, R, t }) {
     g.fillStyle = C.royal; g.beginPath(); g.arc(px, py, 4, 0, Math.PI * 2); g.fill();
     g.fillStyle = C.navy; g.textAlign = px > w - 60 ? 'right' : 'left'; g.fillText('f* ' + Math.round(f * 100) + '%', px + (px > w - 60 ? -12 : 12), py - 4);
   } else {
-    g.fillStyle = C.mute; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('NO EDGE · DO NOT BET', w / 2, h / 2);
+    g.fillStyle = C.mute; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('没有优势 · 别下注', w / 2, h / 2);
   }
-  g.fillStyle = C.mute; g.font = '500 8px "JetBrains Mono"'; g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.fillText('BET FRACTION f → GROWTH', w - 6, h - 1);
+  g.fillStyle = C.mute; g.font = '500 8px "JetBrains Mono"'; g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.fillText('下注比例 f → 增长', w - 6, h - 1);
 }
 
 // ---------------- paper chart ----------------
@@ -310,13 +310,13 @@ export function drawChart(cv, { s, from, i, frac, bot, preview, marks, empty }) 
   if (avg) {
     const ya = Y(avg);
     g.strokeStyle = C.navy; g.lineWidth = 1.4; g.setLineDash([7, 5]); line(g, [[0, ya], [w - padR + 6, ya]]); g.stroke(); g.setLineDash([]);
-    g.font = '700 9px "JetBrains Mono"'; g.fillStyle = C.navy; g.textAlign = 'left'; g.fillText('AVG ' + money(avg), w - padR + 12, ya);
+    g.font = '700 9px "JetBrains Mono"'; g.fillStyle = C.navy; g.textAlign = 'left'; g.fillText('均价 ' + money(avg), w - padR + 12, ya);
     const yt = Y(bot.tp);
-    if (yt > top) { g.strokeStyle = C.sky; g.lineWidth = 1.2; g.setLineDash([2, 2]); line(g, [[0, yt], [w - padR + 6, yt]]); g.stroke(); g.setLineDash([]); g.fillStyle = C.sky; g.fillText('TP ' + money(bot.tp), w - padR + 12, yt); }
+    if (yt > top) { g.strokeStyle = C.sky; g.lineWidth = 1.2; g.setLineDash([2, 2]); line(g, [[0, yt], [w - padR + 6, yt]]); g.stroke(); g.setLineDash([]); g.fillStyle = C.sky; g.fillText('止盈 ' + money(bot.tp), w - padR + 12, yt); }
   }
   g.save(); g.beginPath(); g.rect(0, 0, w - padR + 2, h); g.clip();
   // oos boundary
-  if (from > k0 - 1 && from <= i) { const x = X(from) - cw / 2; g.strokeStyle = C.grey; g.setLineDash([2, 4]); line(g, [[x, top], [x, bot0]]); g.stroke(); g.setLineDash([]); g.fillStyle = C.mute; g.font = '700 8.5px "JetBrains Mono"'; g.textAlign = 'left'; g.fillText('OUT-OF-SAMPLE →', x + 5, top + 6); }
+  if (from > k0 - 1 && from <= i) { const x = X(from) - cw / 2; g.strokeStyle = C.grey; g.setLineDash([2, 4]); line(g, [[x, top], [x, bot0]]); g.stroke(); g.setLineDash([]); g.fillStyle = C.mute; g.font = '700 8.5px "JetBrains Mono"'; g.textAlign = 'left'; g.fillText('样本外 →', x + 5, top + 6); }
   // MA 12
   const ma = [];
   for (let k = k0; k <= i; k++) { if (k < 11) continue; let sum = 0; for (let j = k - 11; j <= k; j++) sum += j === i ? price : s.close[j]; ma.push([X(k), Y(sum / 12)]); }

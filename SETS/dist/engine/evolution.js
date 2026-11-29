@@ -5,14 +5,14 @@ import { backtest, FAMILIES } from './bot.js';
 import { mulberry32, gauss } from './rng.js';
 
 export const GENES = [
-  { key: 'family', label: 'FAMILY', min: 0, max: 3, int: true, fmt: (v) => FAMILIES[v] },
-  { key: 'lookback', label: 'LOOKBACK', min: 10, max: 200, int: true, fmt: (v) => v + ' h' },
-  { key: 'entryZ', label: 'ENTRY Z', min: 0.2, max: 2.5, fmt: (v) => v.toFixed(2) + 'σ' },
-  { key: 'levels', label: 'GRID LEVELS', min: 2, max: 8, int: true, fmt: (v) => String(v) },
-  { key: 'spacing', label: 'SPACING', min: 0.003, max: 0.03, fmt: (v) => (v * 100).toFixed(2) + '%' },
-  { key: 'mult', label: 'SIZE MULT', min: 1, max: 2, fmt: (v) => v.toFixed(2) + 'x' },
-  { key: 'tp', label: 'TAKE PROFIT', min: 0.003, max: 0.04, fmt: (v) => (v * 100).toFixed(2) + '%' },
-  { key: 'stop', label: 'STOP', min: 0.01, max: 0.12, fmt: (v) => (v * 100).toFixed(1) + '%' },
+  { key: 'family', label: '策略家族', min: 0, max: 3, int: true, fmt: (v) => FAMILIES[v] },
+  { key: 'lookback', label: '回看周期', min: 10, max: 200, int: true, fmt: (v) => v + ' h' },
+  { key: 'entryZ', label: '入场 Z 值', min: 0.2, max: 2.5, fmt: (v) => v.toFixed(2) + 'σ' },
+  { key: 'levels', label: '网格档位', min: 2, max: 8, int: true, fmt: (v) => String(v) },
+  { key: 'spacing', label: '档位间距', min: 0.003, max: 0.03, fmt: (v) => (v * 100).toFixed(2) + '%' },
+  { key: 'mult', label: '数量倍数', min: 1, max: 2, fmt: (v) => v.toFixed(2) + 'x' },
+  { key: 'tp', label: '止盈', min: 0.003, max: 0.04, fmt: (v) => (v * 100).toFixed(2) + '%' },
+  { key: 'stop', label: '止损', min: 0.01, max: 0.12, fmt: (v) => (v * 100).toFixed(1) + '%' },
 ];
 
 const fix = (G, v) => { v = Math.min(G.max, Math.max(G.min, v)); return G.int ? Math.round(v) : v; };
