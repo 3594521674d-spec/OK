@@ -24,6 +24,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow-x: hidden; overscroll-behavior-x: none; }
 body {
   min-height: 100vh;
   background: var(--bg);
