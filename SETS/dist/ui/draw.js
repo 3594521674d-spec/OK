@@ -1,14 +1,14 @@
 // Canvas painters. Each takes a sized canvas {g, w, h} and plain data; no engine state is mutated here.
 
 export const C = {
-  ink: '#0b1b3a', mute: '#6b7c99', line: '#d6e1f0', faint: '#f3f7fd', royal: '#2563eb',
-  sky: '#38bdf8', light: '#93c5fd', pale: '#dbeafe', navy: '#0b2a6b', white: '#ffffff', grey: '#9fb0c9',
+  ink: '#e8eefb', mute: '#8fa1c0', line: '#22304d', faint: '#121c30', royal: '#5b9bff',
+  sky: '#38bdf8', light: '#7aa7e8', pale: '#152238', navy: '#dbe7ff', white: '#ffffff', grey: '#5b6b8c',
 };
 export const SPECIES = [
-  { color: '#1e3a8a', cx: 0.50, cy: 0.28 },
-  { color: '#2563eb', cx: 0.80, cy: 0.55 },
+  { color: '#2563eb', cx: 0.50, cy: 0.28 },
+  { color: '#3b82f6', cx: 0.80, cy: 0.55 },
   { color: '#60a5fa', cx: 0.20, cy: 0.55 },
-  { color: '#0891b2', cx: 0.52, cy: 0.80 },
+  { color: '#22d3ee', cx: 0.52, cy: 0.80 },
 ];
 export const STAGES = ['观察', '假设', '变异', '回测', '淘汰', '部署'];
 
@@ -39,12 +39,30 @@ const line = (g, pts) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[
 // ---------------- logo ----------------
 const LOGO_PAL = { K: '#0b1b3a', W: '#f7faff', L: '#dbe6f6', M: '#a9bedd', D: '#6f8bb8', S: '#0b2a6b', s: '#08204f', B: '#3b82f6', C: '#7dd3fc', H: '#e0f2fe' };
 const LOGO = [
-  '........................', '...KKKKKKKKKKKKKKKKKK...', '..KWWWWWWWWWWWWWWWWWLK..', '..KWKKKKKKKKKKKKKKKWLMK.',
-  '..KWKSSSSSSSSSSSSSKWLMK.', '..KWKSssssssssssSSKWLMK.', '..KWKSssssssssssSSKWLMK.', '..KWKSssssssssssSSKWLMK.',
-  '..KWKSssssssssssSSKWLMK.', '..KWKSssssssssssSSKWLMK.', '..KWKSssssssssssSSKWLMK.', '..KWKSSSSSSSSSSSSSKWLMK.',
-  '..KWKKKKKKKKKKKKKKKWLMK.', '..KWWWWWWWWWWWWWWWWWLMK.', '..KWBWCWWWWWWLLLLWWWLMK.', '..KLLLLLLLLLLLLLLLLLLDK.',
-  '...KKKKKKKMMMMMKKKKKKK..', '.........KDMMMDK........', '...KKKKKKKKKKKKKKKKKKK..', '...KWWWWWWWWWWWWWWWWWK..',
-  '...KWLWLWLWLWLWLWLWLWK..', '...KLLLLLLLLLLLLLLLLLK..', '....KKKKKKKKKKKKKKKKK...', '........................',
+  '...........CC...........',
+  '...........BB...........',
+  '...........BB...........',
+  '.......SSSSSSSSSS.......',
+  '......SWWWWWWWWWWS......',
+  '......SWWWWWWWWWWS......',
+  '......SWWWWWWWWWWS......',
+  '.....MSWWBBWWBBWWSM.....',
+  '.....MSWWBBWWBBWWSM.....',
+  '......SWCWWWWWWCWS......',
+  '......SWWWKWWKWWWS......',
+  '......SWWWWKKWWWWS......',
+  '.......SSSSSSSSSS.......',
+  '...........DD...........',
+  '........SSSSSSSS........',
+  '.......SWWWWWWWWS.......',
+  '.......SWWWCCWWWS.......',
+  '.......SWWWBBWWWS.......',
+  '.......SWWWWWWWWS.......',
+  '.......SWWWWWWWWS.......',
+  '........SSSSSSSS........',
+  '......SSSSSSSSSSSS......',
+  '.......DDDD..DDDD.......',
+  '........................',
 ];
 export function drawLogo(cv, t) {
   const { g, w, h } = cv;
@@ -55,14 +73,8 @@ export function drawLogo(cv, t) {
   const d = window.devicePixelRatio || 1, s = Math.max(1, Math.floor((w / 24) * d)) / d;
   const grid = LOGO.map((r) => r.split(''));
   const put = (x, y, c) => { grid[y][x] = c; };
-  put(6, 5, 'C'); put(7, 6, 'C'); put(6, 7, 'C');
-  if (Math.floor(t * 2) % 2 === 0) put(9, 7, 'H');
-  const base = [1, 1, 2, 3, 4, 6];
-  for (let i = 0; i < 6; i++) {
-    const hh = clamp(base[i] + (Math.sin(t * 2.4 - i * 0.9) > 0.55 ? 1 : 0), 1, 6);
-    for (let j = 0; j < hh; j++) put(11 + i, 10 - j, j === hh - 1 ? 'C' : 'B');
-  }
-  if (Math.floor(t * 1.5) % 2 === 1) put(4, 14, 'C');
+  if (Math.floor(t * 2) % 2 === 0) { put(11, 0, 'H'); put(12, 0, 'H'); }
+  if (Math.floor(t * 1.5) % 2 === 1) { put(11, 16, 'H'); put(12, 16, 'H'); }
   const x0 = (w - 24 * s) / 2, y0 = (h - 24 * s) / 2;
   grid.forEach((row, j) => row.forEach((c, i) => { if (c !== '.') { g.fillStyle = LOGO_PAL[c]; g.fillRect(x0 + i * s, y0 + j * s, s, s); } }));
 }
@@ -86,7 +98,7 @@ export function drawRing(cv, { stage, sp, pos, gen, cycle, flash }) {
   const cx = w / 2, cy = h / 2 + 4, r = Math.max(30, Math.min(h / 2 - 26, 82));
   const A = (k) => -Math.PI / 2 + k * (Math.PI / 3);
   g.lineWidth = 2; g.strokeStyle = C.line; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
-  g.setLineDash([2, 4]); g.lineWidth = 1; g.strokeStyle = '#c9d7ec'; g.beginPath(); g.arc(cx, cy, r - 16, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+  g.setLineDash([2, 4]); g.lineWidth = 1; g.strokeStyle = '#22304d'; g.beginPath(); g.arc(cx, cy, r - 16, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
   const ang = -Math.PI / 2 + pos * Math.PI * 2;
   g.lineWidth = 3; g.strokeStyle = hexA(C.royal, 0.35); g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, ang); g.stroke();
   g.lineCap = 'round';
@@ -103,9 +115,9 @@ export function drawRing(cv, { stage, sp, pos, gen, cycle, flash }) {
     const a = A(k), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r, act = k === stage, done = k < stage;
     if (act) { const pr = 13 + 7 * (0.5 + 0.5 * Math.sin(sp * Math.PI * 2)); g.fillStyle = hexA(C.royal, 0.14); g.beginPath(); g.arc(x, y, pr + 4, 0, Math.PI * 2); g.fill(); }
     g.beginPath(); g.arc(x, y, act ? 12 : 9.5, 0, Math.PI * 2);
-    g.fillStyle = act ? C.royal : done ? C.navy : C.white; g.fill();
-    g.lineWidth = 1.5; g.strokeStyle = act || done ? C.navy : '#b8c8e0'; g.stroke();
-    g.fillStyle = act || done ? C.white : C.mute; g.font = '700 9px "JetBrains Mono"'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = act ? C.royal : done ? C.light : C.white; g.fill();
+    g.lineWidth = 1.5; g.strokeStyle = act || done ? C.ink : '#33456b'; g.stroke();
+    g.fillStyle = act ? C.white : done ? C.faint : C.mute; g.font = '700 9px "JetBrains Mono"'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(String(k + 1), x, y + 0.5);
     const lr = r + 18, c = Math.cos(a), vertical = Math.abs(c) < 0.2;
     const lx = cx + c * lr, ly = cy + Math.sin(a) * lr + (vertical ? (Math.sin(a) < 0 ? 6 : -6) : 0);
@@ -136,7 +148,7 @@ export function drawFitness(cv, hist, gf) {
   g.font = '500 8.5px "JetBrains Mono"'; g.textBaseline = 'middle'; g.textAlign = 'left';
   for (let i = 0; i <= 3; i++) {
     const v = lo + ((hi - lo) * i) / 3, y = Y(v);
-    g.strokeStyle = '#e6edf7'; g.lineWidth = 1; g.setLineDash([3, 4]); line(g, [[padL, y], [w - padR + 4, y]]); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = '#1d2a44'; g.lineWidth = 1; g.setLineDash([3, 4]); line(g, [[padL, y], [w - padR + 4, y]]); g.stroke(); g.setLineDash([]);
     g.fillStyle = C.mute; g.fillText(v.toFixed(3), w - padR + 10, y);
   }
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
@@ -157,7 +169,7 @@ export function drawFitness(cv, hist, gf) {
   g.fillStyle = hexA(C.sky, 0.25 + 0.2 * pulse); g.beginPath(); g.arc(hx, hy, 8 + 3 * pulse, 0, Math.PI * 2); g.fill();
   g.fillStyle = C.royal; g.beginPath(); g.arc(hx, hy, 4, 0, Math.PI * 2); g.fill();
   const val = at('best', gf).toFixed(4), tw = 52, ty = hy < 36 ? hy + 8 : hy - 24;
-  g.fillStyle = C.navy; g.beginPath(); g.roundRect(hx - tw - 10, ty, tw, 16, 4); g.fill();
+  g.fillStyle = C.royal; g.beginPath(); g.roundRect(hx - tw - 10, ty, tw, 16, 4); g.fill();
   g.fillStyle = C.white; g.font = '700 9.5px "JetBrains Mono"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(val, hx - tw / 2 - 10, ty + 8.5);
   g.textAlign = 'left'; g.font = '500 8.5px "JetBrains Mono"';
   g.fillStyle = C.royal; g.fillRect(padL + 2, 3, 14, 2.2); g.fillStyle = C.mute; g.fillText('最强', padL + 20, 4);
@@ -186,7 +198,7 @@ export function drawMesh(cv, { nodes, edges, lineage, ct, t, leaderId, inspectId
   edges.forEach(([a, b, cross]) => {
     const na = nodes.get(a), nb = nodes.get(b); if (!na || !nb || !vis(na) || !vis(nb)) return;
     const pa = P.get(a), pb = P.get(b), al = Math.min(na.alpha, nb.alpha);
-    g.strokeStyle = cross ? `rgba(11,42,107,${0.07 * al})` : hexA(SPECIES[na.fam].color, 0.26 * al);
+    g.strokeStyle = cross ? `rgba(147,197,253,${0.07 * al})` : hexA(SPECIES[na.fam].color, 0.26 * al);
     g.beginPath(); g.moveTo(pa[0], pa[1]); g.lineTo(pb[0], pb[1]); g.stroke();
   });
   // lineage pulses: parent → child, drawn while the child is being born
@@ -240,7 +252,7 @@ export function drawMesh(cv, { nodes, edges, lineage, ct, t, leaderId, inspectId
   };
   if (hoverId && hoverId !== inspectId && hoverId !== leaderId) { const n = nodes.get(hoverId); if (n) mark(hoverId, 'g' + hoverId, C.mute, true); }
   if (inspectId && inspectId !== leaderId) mark(inspectId, '查看 g' + inspectId, C.royal, true);
-  if (leaderId) mark(leaderId, '运行中 g' + leaderId, C.navy, false);
+  if (leaderId) mark(leaderId, '运行中 g' + leaderId, C.royal, false);
   return P;
 }
 
@@ -323,10 +335,10 @@ export function drawChart(cv, { s, from, i, frac, bot, preview, marks, empty }) 
   g.strokeStyle = hexA(C.sky, 0.9); g.lineWidth = 1.5; g.setLineDash([5, 4]); line(g, ma); g.stroke(); g.setLineDash([]);
   bars.forEach((b) => {
     const x = X(b.k), up = b.c >= b.o, bw = Math.max(2, cw * 0.62);
-    g.strokeStyle = up ? C.royal : '#7fa6e0'; g.lineWidth = 1; line(g, [[x, Y(b.h)], [x, Y(b.l)]]); g.stroke();
+    g.strokeStyle = up ? C.royal : '#7aa7e8'; g.lineWidth = 1; line(g, [[x, Y(b.h)], [x, Y(b.l)]]); g.stroke();
     const y1 = Y(Math.max(b.o, b.c)), bh = Math.max(1.2, Y(Math.min(b.o, b.c)) - y1);
-    g.fillStyle = up ? C.royal : '#dbe8fb'; g.fillRect(x - bw / 2, y1, bw, bh);
-    if (!up) { g.strokeStyle = '#7fa6e0'; g.strokeRect(x - bw / 2 + 0.5, y1 + 0.5, bw - 1, bh - 1); }
+    g.fillStyle = up ? C.royal : '#16223a'; g.fillRect(x - bw / 2, y1, bw, bh);
+    if (!up) { g.strokeStyle = '#7aa7e8'; g.strokeRect(x - bw / 2 + 0.5, y1 + 0.5, bw - 1, bh - 1); }
     const vh = (b.v / vmax) * volH;
     g.fillStyle = up ? hexA(C.royal, 0.35) : hexA(C.light, 0.45); g.fillRect(x - bw / 2, h - vh, bw, vh);
   });
@@ -340,11 +352,11 @@ export function drawChart(cv, { s, from, i, frac, bot, preview, marks, empty }) 
   g.restore();
   const yp = Y(price), tx = w - padR + 4, tw = padR - 6;
   g.strokeStyle = hexA(C.navy, 0.5); g.lineWidth = 1; g.setLineDash([1, 3]); line(g, [[0, yp], [w - padR, yp]]); g.stroke(); g.setLineDash([]);
-  g.fillStyle = C.navy; g.beginPath(); g.roundRect(tx, yp - 15, tw, 30, 6); g.fill();
+  g.fillStyle = C.royal; g.beginPath(); g.roundRect(tx, yp - 15, tw, 30, 6); g.fill();
   g.fillStyle = C.white; g.font = '700 16px "JetBrains Mono"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(money(price), tx + tw / 2, yp + 1);
   if (empty) {
-    g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillRect(0, h / 2 - 22, w - padR, 44);
-    g.fillStyle = C.navy; g.font = '700 11px "JetBrains Mono"'; g.fillText(empty, (w - padR) / 2, h / 2);
+    g.fillStyle = 'rgba(13,21,38,0.85)'; g.fillRect(0, h / 2 - 22, w - padR, 44);
+    g.fillStyle = C.ink; g.font = '700 11px "JetBrains Mono"'; g.fillText(empty, (w - padR) / 2, h / 2);
   }
   return price;
 }
