@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js';
-import { makeSeries, volatility } from './engine/series.js';
-import { GridBot, signal, FAMILIES } from './engine/bot.js';
-import { Evolution, GENES } from './engine/evolution.js';
-import * as D from './ui/draw.js';
+import { CANDLES, META } from './data/candles.js?v=20261130c';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130c';
+import { makeSeries, volatility } from './engine/series.js?v=20261130c';
+import { GridBot, signal, FAMILIES } from './engine/bot.js?v=20261130c';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130c';
+import * as D from './ui/draw.js?v=20261130c';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);

@@ -1,8 +1,8 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES } from './bot.js';
-import { mulberry32, gauss } from './rng.js';
+import { backtest, FAMILIES } from './bot.js?v=20261130c';
+import { mulberry32, gauss } from './rng.js?v=20261130c';
 
 export const GENES = [
   { key: 'family', label: '策略家族', min: 0, max: 3, int: true, fmt: (v) => FAMILIES[v] },
