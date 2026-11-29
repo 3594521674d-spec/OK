@@ -96,6 +96,13 @@ label { display: block; color: var(--mute); font-size: 8.5px; letter-spacing: .0
 .seed { display: inline-flex; align-items: center; gap: 6px; font-size: 9px; color: var(--mute); letter-spacing: .08em; }
 .seed input { width: 78px; font: 700 11px var(--mono); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 8px; background: var(--panel); }
 .meta { margin-left: auto; color: var(--mute); font-size: 9.5px; letter-spacing: .04em; }
+.seed input.wide { width: 150px; }
+.keystate { color: var(--mute); font-size: 9.5px; letter-spacing: .04em; white-space: nowrap; }
+.keyp[hidden] { display: none; }
+.krow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.krow label { width: 76px; flex: none; }
+.krow input[type="password"] { flex: 1; min-width: 180px; font: 700 11px var(--mono); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 7px 10px; background: var(--panel); }
+.krow input[type="password"]:focus-visible { outline: 2px solid var(--royal); outline-offset: 2px; }
 
 /* evolution */
 .evo { height: 300px; }

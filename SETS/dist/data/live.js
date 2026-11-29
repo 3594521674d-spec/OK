@@ -1,53 +1,105 @@
-// SETS 接 OKX 真实数据：公开 REST 拉历史 + 公开 WS 推实时。不用 key。
+// SETS 接 OKX 真实数据：公开 REST 拉历史 + 公开 WS 推实时。
+// 公开数据不用 Key 也能跑；填了自己的 OKX Key，REST 请求就带签名。
+// 签名头名是 OKX 官方要的 OK-ACCESS-*（不是 OKX-ACCESS-*，OKX 不认那个）。
 // 和策略终端同一条路：https://www.okx.com/api/v5 + wss://ws.okx.com:443/ws/v5/public。
 // 注意：OKX 的 after 是往旧翻页（before 是往新翻），实测确认过。
 const OKX_REST = 'https://www.okx.com/api/v5';
 const OKX_WS = 'wss://ws.okx.com:443/ws/v5/public';
-const INST = 'BTC-USDT';
+
+const KEY_STORE = 'sets:okx-key';
+
+// Key 只存在本机 localStorage，从不进仓库、不打印、不发给 OKX 之外的地方。
+export function loadOkxKey() {
+  try {
+    const raw = localStorage.getItem(KEY_STORE);
+    if (!raw) return null;
+    const k = JSON.parse(raw);
+    if (!k || typeof k.key !== 'string' || typeof k.secret !== 'string' || typeof k.pass !== 'string') return null;
+    return k.key && k.secret && k.pass ? k : null;
+  } catch (e) { return null; }
+}
+
+export function saveOkxKey(k) {
+  localStorage.setItem(KEY_STORE, JSON.stringify({ key: k.key || '', secret: k.secret || '', pass: k.pass || '' }));
+}
+
+export function clearOkxKey() {
+  localStorage.removeItem(KEY_STORE);
+}
 
 function toRow(d) {
   return [Math.floor(+d[0] / 1000), +d[1], +d[2], +d[3], +d[4], +d[5]];
 }
 
+// 有 Key 就签，没 Key 就返回空头（公开调用）。GET 的 body 是空串。
+async function signHeaders(method, path) {
+  const k = loadOkxKey();
+  if (!k) return {};
+  const ts = new Date().toISOString(); // 带毫秒的 UTC ISO
+  const enc = new TextEncoder();
+  const keyData = await crypto.subtle.importKey('raw', enc.encode(k.secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', keyData, enc.encode(ts + method + path));
+  const b64 = btoa(String.fromCharCode(...new Uint8Array(sig)));
+  return {
+    'OK-ACCESS-KEY': k.key,
+    'OK-ACCESS-SIGN': b64,
+    'OK-ACCESS-TIMESTAMP': ts,
+    'OK-ACCESS-PASSPHRASE': k.pass,
+  };
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// GET 一次，失败按 1 秒、2 秒退避，最多 3 轮；3 轮都失败就抛出去，由调用方兜底。
+async function okxGet(path) {
+  const delays = [1000, 2000];
+  let lastErr = null;
+  for (let attempt = 0; attempt <= delays.length; attempt++) {
+    try {
+      const headers = await signHeaders('GET', path);
+      const r = await fetch(OKX_REST + path, { headers });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      if (!j || j.code !== '0') throw new Error('OKX ' + (j && j.code ? j.code : 'no-code'));
+      return j.data;
+    } catch (e) {
+      lastErr = e;
+      if (attempt < delays.length) await sleep(delays[attempt]);
+    }
+  }
+  throw lastErr;
+}
+
 // 拉最近 target 根 1 小时 K 线（最新在前翻页，回来倒成最旧在前）
-export async function fetchHistory(target = 2400) {
+export async function fetchHistory(instId, target = 2400) {
   let rows = [];
   let after = null;
   while (rows.length < target) {
-    const u = `${OKX_REST}/market/candles?instId=${INST}&bar=1H&limit=300${after ? '&after=' + after : ''}`;
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 15000);
-    let j;
-    try {
-      const r = await fetch(u, { signal: ctl.signal });
-      j = await r.json();
-    } finally { clearTimeout(timer); }
-    if (!j || j.code !== '0' || !Array.isArray(j.data) || !j.data.length) break;
-    rows = rows.concat(j.data);
-    if (j.data.length < 300) break;
-    after = j.data[j.data.length - 1][0];
+    const path = `/market/candles?instId=${instId}&bar=1H&limit=300${after ? '&after=' + after : ''}`;
+    const data = await okxGet(path);
+    if (!Array.isArray(data) || !data.length) break;
+    rows = rows.concat(data);
+    if (data.length < 300) break;
+    after = data[data.length - 1][0];
   }
   return rows.slice(0, target).reverse().map(toRow);
 }
 
 // 最新 2 根 K 线（兜底轮询用）
-export async function fetchLatestCandles() {
-  const r = await fetch(`${OKX_REST}/market/candles?instId=${INST}&bar=1H&limit=2`);
-  const j = await r.json();
-  if (!j || j.code !== '0' || !Array.isArray(j.data)) return [];
-  return j.data.reverse().map(toRow);
+export async function fetchLatestCandles(instId) {
+  const data = await okxGet(`/market/candles?instId=${instId}&bar=1H&limit=2`);
+  return (Array.isArray(data) ? data : []).reverse().map(toRow);
 }
 
 // 最新价（兜底轮询用）
-export async function fetchTicker() {
-  const r = await fetch(`${OKX_REST}/market/ticker?instId=${INST}`);
-  const j = await r.json();
-  if (!j || j.code !== '0' || !j.data || !j.data.length) return null;
-  return +j.data[0].last;
+export async function fetchTicker(instId) {
+  const data = await okxGet(`/market/ticker?instId=${instId}`);
+  if (!Array.isArray(data) || !data.length) return null;
+  return +data[0].last;
 }
 
-// WS 实时推：1 小时 K 线 + 最新价。连不上会自动重连 10 次。
-export function connectLive({ onCandle, onTicker, onState }) {
+// WS 实时推：1 小时 K 线 + 最新价。连不上会自动重连 10 次。公共频道不用认证。
+export function connectLive({ instId, onCandle, onTicker, onState }) {
   let ws = null, tries = 0, closed = false;
   function schedule() {
     tries++;
@@ -62,14 +114,15 @@ export function connectLive({ onCandle, onTicker, onState }) {
       tries = 0;
       onState('connected');
       ws.send(JSON.stringify({ op: 'subscribe', args: [
-        { channel: 'candle1H', instId: INST },
-        { channel: 'tickers', instId: INST },
+        { channel: 'candle1H', instId },
+        { channel: 'tickers', instId },
       ] }));
     };
     ws.onmessage = (ev) => {
       let j;
       try { j = JSON.parse(ev.data); } catch (e) { return; }
       if (!j || !j.data || !j.data.length || !j.arg) return;
+      if (j.arg.instId && j.arg.instId !== instId) return; // 切币种后旧连接的迟到消息
       if (j.arg.channel === 'candle1H') onCandle(toRow(j.data[0]));
       else if (j.arg.channel === 'tickers') onTicker(+j.data[0].last);
     };

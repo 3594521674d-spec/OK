@@ -2,7 +2,7 @@
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
 import { CANDLES, META } from './data/candles.js';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey } from './data/live.js';
 import { makeSeries, volatility } from './engine/series.js';
 import { GridBot, signal, FAMILIES } from './engine/bot.js';
 import { Evolution, GENES } from './engine/evolution.js';
@@ -35,7 +35,7 @@ function updateMeta() {
   const start = tapeTime(candles[0][0]);
   const state = liveState === 'live' ? '● 实时' : historyLive ? '● 实时（轮询）' : liveState === 'failed' ? '○ 实时失败 · 历史数据' : '○ 历史数据';
   const price = livePrice ? ` · 实时价 ${money(livePrice)}` : '';
-  setText($('meta'), `${state} · ${META.symbol} ${META.interval} · ${fmt(candles.length)} 根 K 线 · ${start} → ${end} UTC${price} · 训练 70% / 样本外 30%`);
+  setText($('meta'), `${state} · ${instId} ${META.interval} · ${fmt(candles.length)} 根 K 线 · ${start} → ${end} UTC${price} · 训练 70% / 样本外 30%`);
 }
 let candles = CANDLES.slice(); // 活窗口：最旧在前；实时到了就往后长
 let S = makeSeries(candles);
@@ -43,7 +43,79 @@ let seriesDirty = false;
 let liveState = 'history'; // history | connecting | live | reconnecting | failed（WS 的状态）
 let historyLive = false; // 历史是不是刚从 OKX 拉的
 let livePrice = null;
+const COINS = ['BTC-USDT-SWAP', 'SOXL-USDT-SWAP', 'PIEVERSE-USDT-SWAP'];
+let instId = localStorage.getItem('sets:instId') || 'BTC-USDT-SWAP';
+let liveConn = null;
 const q = new URLSearchParams(location.search);
+
+// 拉当前币种的历史，再开 WS；拉不到就抛，由调用方兜底
+function bootLive() {
+  const bootInst = instId;
+  livePrice = null;
+  liveState = 'connecting';
+  updateMeta();
+  return fetchHistory(instId, 2400).then((rows) => {
+    if (bootInst !== instId) return; // 切币种了，这次结果作废
+    if (!rows || rows.length < 500) throw new Error('history too short');
+    candles = rows;
+    historyLive = true;
+    seriesDirty = true;
+    liveState = 'connecting';
+    updateMeta();
+    if (liveConn) liveConn.close();
+    liveConn = connectLive({
+      instId,
+      onCandle: (c) => {
+        if (bootInst !== instId) return;
+        const last = candles[candles.length - 1];
+        if (last && last[0] === c[0]) candles[candles.length - 1] = c;
+        else if (!last || c[0] > last[0]) candles.push(c);
+        else return;
+        seriesDirty = true;
+      },
+      onTicker: (px) => { if (bootInst !== instId) return; livePrice = px; updateMeta(); },
+      onState: (s) => { if (bootInst !== instId) return; liveState = s === 'connected' ? 'live' : s; updateMeta(); },
+    });
+  });
+}
+
+// 切币种：拉新币种历史 → Evolution 同 seed 重开 → 模拟盘重置 → WS 重订阅；拉不到就回退旧币种
+function switchCoin(next) {
+  next = (next || '').trim().toUpperCase();
+  if (!next || next === instId) return;
+  const prev = instId, prevCandles = candles;
+  instId = next;
+  localStorage.setItem('sets:instId', instId);
+  syncCoinButtons();
+  $('sym').textContent = instId;
+  updateMeta();
+  bootLive().then(() => {
+    rebuildSeries();
+    restart(st.seed);
+    updateMeta();
+  }).catch(() => {
+    instId = prev;
+    localStorage.setItem('sets:instId', instId);
+    candles = prevCandles;
+    seriesDirty = true;
+    liveState = 'failed';
+    syncCoinButtons();
+    $('sym').textContent = instId;
+    updateMeta();
+  });
+}
+
+function syncCoinButtons() {
+  document.querySelectorAll('[data-coin]').forEach((b) => b.classList.toggle('on', b.dataset.coin === instId));
+  const custom = $('coinCustom');
+  if (custom && !COINS.includes(instId)) custom.value = instId;
+}
+
+function syncKeyState() {
+  const k = loadOkxKey();
+  setText($('keyState'), k ? 'Key：已填' : 'Key：未填');
+  setText($('keyFormState'), k ? '已填' : '未填');
+}
 
 const cv = {};
 ['logo', 'spark', 'ring', 'fit', 'mesh', 'kelly', 'chart'].forEach((id) => { cv[id] = D.sized($(id)); });
@@ -211,7 +283,7 @@ function stageText(stage) {
     `行情波动 σ ${vol.toFixed(2)}%/小时 · 训练 ${evo.split - evo.trainFrom} 小时 · 样本外 ${evo.valTo - evo.valFrom} 小时`,
     `往池子里注入 ${r.immigrants.length} 个随机新成员`,
     off && off.parents.length ? `杂交 g${off.parents[0]} × g${off.parents[1]} → ${r.offspring.length} 个后代 · 变异概率 0.18` : `生出 ${r.offspring.length} 个后代`,
-    `${r.immigrants.length + r.offspring.length} 次回测，用真的 ${META.symbol} ${META.interval} K 线`,
+    `${r.immigrants.length + r.offspring.length} 次回测，用真的 ${instId} ${META.interval} K 线`,
     `过关 ${r.survivors}/${evo.N} · 杀掉 ${r.died.length} · 保留 ${evo.N - r.died.length} 个精英`,
     r.leader ? (st.pending || r.promoted ? `g${r.leader.id} 热切换进模拟网格` : `领头 g${r.leader.id} 守住位置`) : '还没有幸存者 · 网格继续空仓',
   ][stage];
@@ -335,8 +407,8 @@ function renderTrade() {
   }
   const price = D.drawChart(cv.chart, { s: S, from: st.evo.valFrom, i, frac: p.frac, bot, preview, marks: st.marks, empty: bot ? '' : '等第一个幸存者出现' });
   const o = S.open[i], c = price;
-  setHTML($('ohlc'), `<em>${tapeTime(S.time[i])} UTC</em>  <em>开</em>${money(o)}  <em>收</em>${money(c)}  <em>涨跌</em>${pct(c / o - 1, 2)}  <em>量</em>${fmt(S.volume[i] * p.frac)} BTC`);
-  setText($('chSym'), META.symbol);
+  setHTML($('ohlc'), `<em>${tapeTime(S.time[i])} UTC</em>  <em>开</em>${money(o)}  <em>收</em>${money(c)}  <em>涨跌</em>${pct(c / o - 1, 2)}  <em>量</em>${fmt(S.volume[i] * p.frac)} ${instId.split('-')[0]}`);
+  setText($('chSym'), instId);
   if (!bot) { setText($('chCfg'), '还没有领头'); setText($('chState'), '空仓'); }
   else {
     setText($('chCfg'), `领头 g${st.shown ? st.shown.id : '?'} · ${FAMILIES[g.family]} · ${g.levels} 档 · 间距 ${(g.spacing * 100).toFixed(2)}% · 止盈 ${(g.tp * 100).toFixed(2)}%`);
@@ -425,6 +497,28 @@ if (fig) {
   fig.addEventListener('pointerleave', () => { loopHover = -1; fig.querySelectorAll('.lp').forEach((g) => g.classList.remove('near')); });
 }
 $('seed').onkeydown = (e) => { if (e.key === 'Enter') $('bSeed').click(); };
+document.querySelectorAll('[data-coin]').forEach((b) => { b.onclick = () => switchCoin(b.dataset.coin); });
+$('bCoinGo').onclick = () => switchCoin($('coinCustom').value);
+$('coinCustom').onkeydown = (e) => { if (e.key === 'Enter') switchCoin($('coinCustom').value); };
+$('bKey').onclick = () => {
+  const f = $('keyForm');
+  f.hidden = !f.hidden;
+  if (!f.hidden) { $('kApi').value = ''; $('kSec').value = ''; $('kPass').value = ''; setText($('keyMsg'), ''); }
+};
+$('bKeySave').onclick = () => {
+  const k = { key: $('kApi').value.trim(), secret: $('kSec').value.trim(), pass: $('kPass').value.trim() };
+  if (!k.key || !k.secret || !k.pass) { setText($('keyMsg'), '三项都要填'); return; }
+  saveOkxKey(k);
+  $('kApi').value = ''; $('kSec').value = ''; $('kPass').value = '';
+  setText($('keyMsg'), '已保存到本机');
+  syncKeyState();
+};
+$('bKeyClear').onclick = () => {
+  clearOkxKey();
+  $('kApi').value = ''; $('kSec').value = ''; $('kPass').value = '';
+  setText($('keyMsg'), '已清除');
+  syncKeyState();
+};
 addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
   if (e.key === ' ') { e.preventDefault(); setRunning(!running); }
@@ -447,41 +541,27 @@ cv.mesh.el.addEventListener('pointermove', (e) => { st.hover = pick(e); cv.mesh.
 cv.mesh.el.addEventListener('pointerleave', () => { st.hover = null; });
 cv.mesh.el.addEventListener('click', (e) => { st.inspect = pick(e); });
 
-$('sym').textContent = META.symbol;
+$('sym').textContent = instId;
 setSpeed(speed);
 setRunning(running);
 restart(clamp(parseInt(q.get('seed'), 10) || 2026, 1, 999999), clamp(parseInt(q.get('warm'), 10) || 0, 0, 500));
+syncCoinButtons();
+syncKeyState();
 updateMeta();
 requestAnimationFrame(frame);
 // 实时数据：先拉历史，再开 WS；拉不到就用自带的历史 K 线，页面不坏
-fetchHistory(2400).then((rows) => {
-  if (!rows || rows.length < 500) { liveState = 'failed'; updateMeta(); return; }
-  candles = rows;
-  historyLive = true;
-  seriesDirty = true;
-  liveState = 'connecting';
-  updateMeta();
-  connectLive({
-    onCandle: (c) => {
-      const last = candles[candles.length - 1];
-      if (last && last[0] === c[0]) candles[candles.length - 1] = c;
-      else if (!last || c[0] > last[0]) candles.push(c);
-      else return;
-      seriesDirty = true;
-    },
-    onTicker: (px) => { livePrice = px; updateMeta(); },
-    onState: (s) => { liveState = s === 'connected' ? 'live' : s; updateMeta(); },
-  });
-}).catch(() => { liveState = 'failed'; updateMeta(); });
+bootLive().catch(() => { liveState = 'failed'; updateMeta(); });
 // WS 不通时（比如有的网络拦 WS），用 REST 轮询兜底：5 秒拉一次价，60 秒拉一次最新 K 线
 setInterval(() => {
   if (liveState === 'live' || document.hidden) return;
-  fetchTicker().then((px) => { if (px) { livePrice = px; updateMeta(); } }).catch(() => {});
+  const pollInst = instId;
+  fetchTicker(instId).then((px) => { if (px && pollInst === instId) { livePrice = px; updateMeta(); } }).catch(() => {});
 }, 5000);
 setInterval(() => {
   if (liveState === 'live' || document.hidden) return;
-  fetchLatestCandles().then((rows) => {
-    if (!rows || !rows.length) return;
+  const pollInst = instId;
+  fetchLatestCandles(instId).then((rows) => {
+    if (!rows || !rows.length || pollInst !== instId) return;
     let changed = false;
     for (const c of rows) {
       const last = candles[candles.length - 1];

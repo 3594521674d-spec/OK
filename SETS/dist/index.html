@@ -39,8 +39,24 @@
     <label class="seed">种子 <input id="seed" type="number" min="1" max="999999" inputmode="numeric"></label>
     <button id="bSeed" class="btn" title="用这个种子重开">重开</button>
     <button id="bRand" class="btn" title="随机种子">换种子</button>
+    <div class="seg" role="group" aria-label="Coin">
+      <button class="btn" data-coin="BTC-USDT-SWAP">BTC</button><button class="btn" data-coin="SOXL-USDT-SWAP">SOXL</button><button class="btn" data-coin="PIEVERSE-USDT-SWAP">PIEVERSE</button>
+    </div>
+    <label class="seed">自定义 <input id="coinCustom" class="wide" type="text" placeholder="如 ETH-USDT-SWAP" autocapitalize="characters" autocomplete="off"></label>
+    <button id="bCoinGo" class="btn" title="切换到自定义币种">切换</button>
+    <button id="bKey" class="btn" title="填自己的 OKX Key">设置 Key</button>
+    <span class="keystate" id="keyState">Key：未填</span>
     <span class="meta" id="meta"></span>
   </nav>
+
+  <section class="panel keyp" id="keyForm" hidden>
+    <div class="ph"><h2>OKX Key 设置</h2><span class="r" id="keyFormState">未填</span></div>
+    <div class="phs">只存在你这台手机的浏览器里，不上传、不进仓库；只用来给 OKX 请求签名。公开数据不用 Key 也能跑。</div>
+    <div class="krow"><label>API Key</label><input id="kApi" type="password" autocomplete="off" placeholder="OKX API Key"></div>
+    <div class="krow"><label>Secret Key</label><input id="kSec" type="password" autocomplete="off" placeholder="OKX Secret Key"></div>
+    <div class="krow"><label>Passphrase</label><input id="kPass" type="password" autocomplete="off" placeholder="OKX Passphrase"></div>
+    <div class="krow"><button id="bKeySave" class="btn pri">保存</button><button id="bKeyClear" class="btn">清除</button><span class="keystate" id="keyMsg"></span></div>
+  </section>
 
   <section class="row evo">
     <div class="panel ringp">
@@ -135,7 +151,7 @@
   </section>
 
   <footer class="foot">
-    用币安历史 K 线模拟交易。没有连交易所，没有密钥，没有真实下单。不是投资建议。
+    用 OKX 实时 K 线模拟交易。可填自己的 OKX Key（只存本机），没有真实下单。不是投资建议。
     · MIT licensed
   </footer>
 </main>
