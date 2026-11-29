@@ -2,7 +2,7 @@
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
 import { CANDLES, META } from './data/candles.js';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey } from './data/live.js';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js';
 import { makeSeries, volatility } from './engine/series.js';
 import { GridBot, signal, FAMILIES } from './engine/bot.js';
 import { Evolution, GENES } from './engine/evolution.js';
@@ -30,12 +30,15 @@ function rebuildSeries() {
   if (st) st.evo.setSeries(S);
   seriesDirty = false;
 }
+const hhmm = (ts) => { const d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 function updateMeta() {
   const end = tapeTime(candles[candles.length - 1][0]);
   const start = tapeTime(candles[0][0]);
   const state = liveState === 'live' ? '● 实时' : historyLive ? '● 实时（轮询）' : liveState === 'failed' ? '○ 实时失败 · 历史数据' : '○ 历史数据';
   const price = livePrice ? ` · 实时价 ${money(livePrice)}` : '';
-  setText($('meta'), `${state} · ${instId} ${META.interval} · ${fmt(candles.length)} 根 K 线 · ${start} → ${end} UTC${price} · 训练 70% / 样本外 30%`);
+  const k = loadOkxKey();
+  const keyBit = k ? (lastSignedAt() ? ` · Key 已接 ${hhmm(lastSignedAt())}` : ' · Key 已填') : '';
+  setText($('meta'), `${state} · ${instId} ${META.interval} · ${fmt(candles.length)} 根 K 线 · ${start} → ${end} UTC${price}${keyBit} · 训练 70% / 样本外 30%`);
 }
 let candles = CANDLES.slice(); // 活窗口：最旧在前；实时到了就往后长
 let S = makeSeries(candles);
@@ -512,12 +515,15 @@ $('bKeySave').onclick = () => {
   $('kApi').value = ''; $('kSec').value = ''; $('kPass').value = '';
   setText($('keyMsg'), '已保存到本机');
   syncKeyState();
+  // 保存完立刻发一次带签名的请求，成了顶上那行就显示“Key 已接 几点”，不成也明说
+  fetchTicker(instId).then((px) => { if (px) livePrice = px; updateMeta(); }).catch(() => { setText($('keyMsg'), '已保存，但签名请求失败（网络问题）'); updateMeta(); });
 };
 $('bKeyClear').onclick = () => {
   clearOkxKey();
   $('kApi').value = ''; $('kSec').value = ''; $('kPass').value = '';
   setText($('keyMsg'), '已清除');
   syncKeyState();
+  updateMeta();
 };
 addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;

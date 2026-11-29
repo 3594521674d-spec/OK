@@ -7,6 +7,7 @@ const OKX_REST = 'https://www.okx.com/api/v5';
 const OKX_WS = 'wss://ws.okx.com:443/ws/v5/public';
 
 const KEY_STORE = 'sets:okx-key';
+let lastSigned = 0; // 上一次带签名的请求成功的时间戳（0 = 还没有）
 
 // Key 只存在本机 localStorage，从不进仓库、不打印、不发给 OKX 之外的地方。
 export function loadOkxKey() {
@@ -61,6 +62,7 @@ async function okxGet(path) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json();
       if (!j || j.code !== '0') throw new Error('OKX ' + (j && j.code ? j.code : 'no-code'));
+      if (Object.keys(headers).length) lastSigned = Date.now();
       return j.data;
     } catch (e) {
       lastErr = e;
@@ -69,6 +71,9 @@ async function okxGet(path) {
   }
   throw lastErr;
 }
+
+// 上一次带签名的请求成功的时间（0 = 还没有）。给面板显示“Key 已接几点”用。
+export function lastSignedAt() { return lastSigned; }
 
 // 拉最近 target 根 1 小时 K 线（最新在前翻页，回来倒成最旧在前）
 export async function fetchHistory(instId, target = 2400) {
