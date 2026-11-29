@@ -4,12 +4,13 @@
 // 持仓满 1 根 K 线（10 分钟）就按开盘价平仓，止盈/止损/强平先到先平。
 // 同一个类跑回测和实时模拟盘，面板上显示的和适应度量的是一回事。
 
-import { rolling, zscore } from './series.js?v=20261130e';
+import { rolling, zscore } from './series.js?v=20261130f';
 
-export const FAMILIES = ['动量', '均值回归', '波动突破', '区间网格'];
+export const FAMILIES = ['动量', '均值回归', '波动突破', '区间网格', '止损扫荡', '突破回踩', '量能衰竭', '量价分布'];
 export const FEE = 0.0004; // per fill, taker-like
 export const LEV = 30;     // 固定杠杆 30 倍
 export const BAR_SEC = 600; // 一根 K 线 10 分钟
+export const ORDER_USD = 10; // 每档挂单固定 10u，每次买入就是 10 个，好测算
 export const DIR_LABEL = { 1: '做多', '-1': '做空' };
 
 // 方向永远有（dir +1 / -1）；ok 只是不是强信号，显示用。
@@ -35,10 +36,45 @@ export function signal(g, s, j) {
       const dir = up ? 1 : down ? -1 : (z >= 0 ? 1 : -1);
       return { dir, ok: up || down, z, need: `破 ${up ? '前高' : down ? '前低' : '区间'}` };
     }
-    default: { // 区间网格：靠近下沿做多，靠近上沿做空
+    case 3: { // 区间网格：靠近下沿做多，靠近上沿做空
       const r = rolling(s, g.lookback), width = r.std[j] / r.mean[j];
       const ok = Math.abs(z) < g.entryZ * 0.5 && width < 0.02;
       return { dir: z <= 0 ? 1 : -1, ok, z, need: `|z| < ${(g.entryZ * 0.5).toFixed(2)}` };
+    }
+    case 4: { // 止损扫荡：价格捅破前高/前低又收回来，是做市商扫止损，反着做
+      const r = rolling(s, g.sweepLen);
+      const sweepUp = s.high[j] > r.hh[j] * (1 + g.sweepPct) && s.close[j] < r.hh[j];
+      const sweepDown = s.low[j] < r.ll[j] * (1 - g.sweepPct) && s.close[j] > r.ll[j];
+      const dir = sweepUp ? -1 : sweepDown ? 1 : (z >= 0 ? 1 : -1);
+      return { dir, ok: sweepUp || sweepDown, z, need: sweepUp ? '扫高回落' : sweepDown ? '扫低回升' : '等扫荡' };
+    }
+    case 5: { // 突破回踩：上一根刚破前高/前低，这根回踩到突破位又弹起来就跟
+      const r = rolling(s, g.lookback);
+      const brokeUp = s.close[j - 1] > r.hh[j - 1];
+      const brokeDown = s.close[j - 1] < r.ll[j - 1];
+      const reLong = brokeUp && s.low[j] <= r.hh[j - 1] * (1 + g.retestTol) && s.close[j] > r.hh[j - 1];
+      const reShort = brokeDown && s.high[j] >= r.ll[j - 1] * (1 - g.retestTol) && s.close[j] < r.ll[j - 1];
+      const dir = reLong ? 1 : reShort ? -1 : (z >= 0 ? 1 : -1);
+      return { dir, ok: reLong || reShort, z, need: reLong ? '回踩做多' : reShort ? '回踩做空' : '等回踩' };
+    }
+    case 6: { // 量能衰竭：价格创新高/新低但量缩了，买卖盘衰竭，反着做
+      const L = g.exhaustLen, from = Math.max(0, j - L + 1);
+      let maxC = -Infinity, minC = Infinity, volSum = 0;
+      for (let i = from; i <= j; i++) { if (s.close[i] > maxC) maxC = s.close[i]; if (s.close[i] < minC) minC = s.close[i]; volSum += s.volume[i]; }
+      const avgVol = volSum / (j - from + 1);
+      const newHigh = s.close[j] >= maxC, newLow = s.close[j] <= minC, volWeak = s.volume[j] < avgVol;
+      const dir = newHigh && volWeak ? -1 : newLow && volWeak ? 1 : (z >= 0 ? 1 : -1);
+      return { dir, ok: (newHigh || newLow) && volWeak, z, need: newHigh && volWeak ? '买盘衰竭' : newLow && volWeak ? '卖盘衰竭' : '等衰竭' };
+    }
+    default: { // 量价分布：成交量加权均价（POC 近似）下方做多，上方做空
+      const L = g.lookback, from = Math.max(0, j - L + 1);
+      let pv = 0, vv = 0;
+      for (let i = from; i <= j; i++) { pv += s.close[i] * s.volume[i]; vv += s.volume[i]; }
+      const vwap = vv > 0 ? pv / vv : s.close[j];
+      const r = rolling(s, g.lookback), sd = r.std[j];
+      const zv = sd > 0 ? (s.close[j] - vwap) / sd : 0;
+      const ok = Math.abs(zv) > g.entryZ;
+      return { dir: zv <= 0 ? 1 : -1, ok, z: zv, need: `|z| > ${g.entryZ.toFixed(2)}` };
     }
   }
 }
@@ -177,14 +213,12 @@ export class GridBot {
   _open(price, i, ev, side) {
     const g = this.g, eq = this.cash;
     if (eq <= 0) return;
-    // 保证金全用上，名义本金 = 保证金 × 30 倍，分到各档
-    let w = 0; for (let k = 0; k < g.levels; k++) w += Math.pow(g.mult, k);
-    const base = (eq * LEV) / w;
+    // 每档固定 10u，不按倍数翻：名义本金就是 10 × 档位，好测算
     this.side = side;
     this.levels = [];
     for (let k = 0; k < g.levels; k++) {
       const p = side === 1 ? price * (1 - g.spacing * k) : price * (1 + g.spacing * k);
-      this.levels.push({ name: 'L' + (k + 1), price: p, usd: base * Math.pow(g.mult, k), filled: false, t: -1 });
+      this.levels.push({ name: 'L' + (k + 1), price: p, usd: ORDER_USD, filled: false, t: -1 });
     }
     const last = this.levels[this.levels.length - 1].price;
     this.stop = side === 1 ? last * (1 - g.stop) : last * (1 + g.stop);

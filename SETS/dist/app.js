@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130e';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130e';
-import { makeSeries, volatility } from './engine/series.js?v=20261130e';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC } from './engine/bot.js?v=20261130e';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130e';
-import * as D from './ui/draw.js?v=20261130e';
+import { CANDLES, META } from './data/candles.js?v=20261130f';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130f';
+import { makeSeries, volatility } from './engine/series.js?v=20261130f';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD } from './engine/bot.js?v=20261130f';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130f';
+import * as D from './ui/draw.js?v=20261130f';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -23,7 +23,7 @@ const BAR_LABEL = '10 分钟'; // 一根 K 线 10 分钟
 
 const STAGE = 0.8, CYCLE = STAGE * 6, START_CASH = 10000;
 const WINDOW = 1440; // 实时窗口：最近 1 440 根 10 分钟 K 线（10 天），新 K 线来了就丢最老的那根
-const PAPER_STORE = 'sets:paper-live-v2'; // 模拟盘状态（按币种存本机）；v2：10 分钟一轮 + 30 倍杠杆 + 多空，旧的 1 小时不带杠杆状态作废，从 $10,000 重开
+const PAPER_STORE = 'sets:paper-live-v3'; // 模拟盘状态（按币种存本机）；v3：每档固定 10u，旧的大额档位状态作废，从 $10,000 重开
 const EVO_STORE = 'sets:evo'; // 进化状态（按币种+种子存本机），切后台/重载后接着跑，不从头来
 const GI = Object.fromEntries(GENES.map((G) => [G.key, G]));
 const norm = (key, v) => (v - GI[key].min) / (GI[key].max - GI[key].min);
@@ -408,7 +408,7 @@ function stageText(stage) {
 const PHASES = [[1, '扫描', '读行情'], [1, '扫描', '注入新想法'], [2, '繁殖', '杂交 + 变异'], [3, '测试', '给后代回测'], [3, '淘汰', '过不了关的杀掉'], [4, '部署', '领头进模拟网格']];
 
 // 基因说明 + 进化循环线稿图（6 个环阶段对应 5 块板）
-const GENE_DESC = { family: '领头用的策略类型', lookback: '往回看多少根 K 线算信号', entryZ: '偏离均值多少才入场', levels: '网格分几档挂单', spacing: '每档之间隔多少', mult: '越往下每档买多少倍', tp: '赚多少就收', stop: '亏多少就认' };
+const GENE_DESC = { family: '领头用的策略类型', lookback: '往回看多少根 K 线算信号', entryZ: '偏离均值多少才入场', levels: '网格分几档挂单', spacing: '每档之间隔多少', tp: '赚多少就收', stop: '亏多少就认', sweepLen: '往回看多少根找前高前低', sweepPct: '捅破前高前低多少算扫荡', retestTol: '回踩到突破位附近多少算回踩', exhaustLen: '往回看多少根量缩了算衰竭' };
 const LOOP_STAGES = [['观察', '读行情'], ['变异', '杂交 + 变异'], ['测试', '给后代回测'], ['淘汰', '过不了关的杀掉'], ['部署', '领头进模拟网格']];
 const STAGE2PLATE = [0, 0, 1, 2, 3, 4];
 let loopPlate = -1, loopHover = -1;
@@ -452,7 +452,7 @@ function render() {
   setText($('phaseA'), `第 ${ph[0]} / 4 阶段 · ${ph[1]}`);
   setText($('phaseB'), ph[2]);
   const { births, deaths } = nodeStates();
-  const counts = [0, 0, 0, 0];
+  const counts = new Array(FAMILIES.length).fill(0);
   for (const n of st.nodes.values()) if (!n.dying && n.alpha > 0) counts[n.fam]++;
   setHTML($('legend'), FAMILIES.map((f, i) => `<div><i style="background:${D.SPECIES[i].color}"></i>${f} <em>${counts[i]}</em></div>`).join(''));
   setText($('meshCount'), `第 ${rep.gen} 代 · 出生 ${fmt(evo.born)} · 杀掉 ${fmt(evo.killed)}`);
@@ -469,7 +469,7 @@ function renderGenome() {
   setText($('genomeId'), `g${ind.id} · 出生于第 ${ind.gen} 代`);
   const flash = !n && st.geneFlash && st.t - st.geneFlash.t < 2.2 ? st.geneFlash.keys : [];
   setHTML($('genes'), '<div class="stack">' + GENES.map((G, i) => {
-    const v = ind.genome[G.key], f = G.key === 'family' ? (v + 1) / 4 : norm(G.key, v);
+    const v = ind.genome[G.key], f = G.key === 'family' ? (v + 1) / FAMILIES.length : norm(G.key, v);
     return `<div class="plate${flash.includes(G.key) ? ' mut' : ''}${st.geneSel === G.key ? ' sel' : ''}" data-k="${G.key}" style="--i:${i}"><span class="pn">${G.label}</span><span class="pbar"><i style="width:${Math.round(f * 100)}%"></i></span><span class="pv">${G.fmt(v)}</span></div>`;
   }).join('') + '</div>');
   setHTML($('genomeFoot'), `<span>训练 <b>${pct(ind.train.ret)}</b> 回撤 ${(ind.train.maxDD * 100).toFixed(1)}% · ${ind.train.trades} 笔</span><span>样本外 <b>${pct(ind.val.ret)}</b> 回撤 ${(ind.val.maxDD * 100).toFixed(1)}% · ${ind.val.trades} 笔</span>`);
@@ -523,8 +523,7 @@ function renderTrade() {
     const px = livePrice || S.close[i];
     sigNow = signal(g, S, Math.max(1, S.n - 2));
     const dir = sigNow.dir || 1;
-    let w = 0; for (let k = 0; k < g.levels; k++) w += Math.pow(g.mult, k);
-    preview = Array.from({ length: g.levels }, (_, k) => ({ name: 'L' + (k + 1), price: dir === 1 ? px * (1 - g.spacing * k) : px * (1 + g.spacing * k), usd: (bot.cash * LEV / w) * Math.pow(g.mult, k), filled: false }));
+    preview = Array.from({ length: g.levels }, (_, k) => ({ name: 'L' + (k + 1), price: dir === 1 ? px * (1 - g.spacing * k) : px * (1 + g.spacing * k), usd: ORDER_USD, filled: false }));
   }
   const chartPrice = D.drawChart(cv.chart, { s: S, from: st.evo.valFrom, i, frac, bot, preview, marks: st.marks, empty: bot ? '' : '等第一个幸存者出现', live: livePrice || undefined });
   const price = livePrice || chartPrice;
@@ -598,7 +597,7 @@ function renderTrade() {
     setText($('ctDir'), '空仓');
     ['ctEntry', 'ctTp', 'ctStop', 'ctUnr', 'ctElapsed'].forEach((id) => setText($(id), '—'));
   }
-  setText($('tradeCycle'), `每 10 分钟一轮 · 固定 ${LEV} 倍 · ${bot && bot.inPos ? '进行中' : '等下一根 K 线'}`);
+  setText($('tradeCycle'), `每 10 分钟一轮 · 固定 ${LEV} 倍 · 每档 ${ORDER_USD}u · ${bot && bot.inPos ? '进行中' : '等下一根 K 线'}`);
 }
 
 function frame(now) {

@@ -9,6 +9,10 @@ export const SPECIES = [
   { color: '#3b82f6', cx: 0.80, cy: 0.55 },
   { color: '#60a5fa', cx: 0.20, cy: 0.55 },
   { color: '#22d3ee', cx: 0.52, cy: 0.80 },
+  { color: '#a78bfa', cx: 0.15, cy: 0.25 },
+  { color: '#f472b6', cx: 0.85, cy: 0.25 },
+  { color: '#34d399', cx: 0.15, cy: 0.80 },
+  { color: '#fbbf24', cx: 0.85, cy: 0.80 },
 ];
 export const STAGES = ['观察', '假设', '变异', '回测', '淘汰', '部署'];
 

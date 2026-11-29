@@ -1,18 +1,21 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES } from './bot.js?v=20261130e';
-import { mulberry32, gauss } from './rng.js?v=20261130e';
+import { backtest, FAMILIES } from './bot.js?v=20261130f';
+import { mulberry32, gauss } from './rng.js?v=20261130f';
 
 export const GENES = [
-  { key: 'family', label: '策略家族', min: 0, max: 3, int: true, fmt: (v) => FAMILIES[v] },
+  { key: 'family', label: '策略家族', min: 0, max: 7, int: true, fmt: (v) => FAMILIES[v] },
   { key: 'lookback', label: '回看周期', min: 10, max: 200, int: true, fmt: (v) => v + ' 根' },
   { key: 'entryZ', label: '入场 Z 值', min: 0.2, max: 2.5, fmt: (v) => v.toFixed(2) + 'σ' },
   { key: 'levels', label: '网格档位', min: 2, max: 8, int: true, fmt: (v) => String(v) },
   { key: 'spacing', label: '档位间距', min: 0.003, max: 0.03, fmt: (v) => (v * 100).toFixed(2) + '%' },
-  { key: 'mult', label: '数量倍数', min: 1, max: 2, fmt: (v) => v.toFixed(2) + 'x' },
   { key: 'tp', label: '止盈', min: 0.001, max: 0.02, fmt: (v) => (v * 100).toFixed(2) + '%' },
   { key: 'stop', label: '止损', min: 0.01, max: 0.12, fmt: (v) => (v * 100).toFixed(1) + '%' },
+  { key: 'sweepLen', label: '扫荡回看', min: 5, max: 60, int: true, fmt: (v) => v + ' 根' },
+  { key: 'sweepPct', label: '扫荡幅度', min: 0.0005, max: 0.01, fmt: (v) => (v * 100).toFixed(2) + '%' },
+  { key: 'retestTol', label: '回踩容差', min: 0.0005, max: 0.01, fmt: (v) => (v * 100).toFixed(2) + '%' },
+  { key: 'exhaustLen', label: '衰竭回看', min: 5, max: 60, int: true, fmt: (v) => v + ' 根' },
 ];
 
 const fix = (G, v) => { v = Math.min(G.max, Math.max(G.min, v)); return G.int ? Math.round(v) : v; };
@@ -33,7 +36,7 @@ export function mutate(g, r, p = 0.18, scale = 0.12) {
   const out = { ...g }, changed = [];
   for (const G of GENES) {
     if (r() >= p) continue;
-    if (G.key === 'family') { if (r() < 0.2) out.family = Math.floor(r() * 4); }
+    if (G.key === 'family') { if (r() < 0.2) out.family = Math.floor(r() * FAMILIES.length); }
     else out[G.key] = fix(G, g[G.key] + gauss(r) * scale * (G.max - G.min));
     if (out[G.key] !== g[G.key]) changed.push(G.key);
   }
@@ -124,14 +127,15 @@ export class Evolution {
     return best;
   }
 
-  // Each family (species) gets a share of the offspring by rank, never less than ~12%,
+  // Each family (species) gets a share of the offspring by rank, never less than ~5%,
   // so one lucky species cannot wipe out the others.
   _quotas(total) {
-    const bestOf = [0, 1, 2, 3].map((f) => { const m = this.pop.find((x) => x.genome.family === f); return { f, fit: m ? m.fit : -9 }; });
+    const NF = FAMILIES.length;
+    const bestOf = Array.from({ length: NF }, (_, f) => { const m = this.pop.find((x) => x.genome.family === f); return { f, fit: m ? m.fit : -9 }; });
     bestOf.sort((a, b) => b.fit - a.fit);
-    const w = [0.4, 0.26, 0.2, 0.14], q = [0, 0, 0, 0];
+    const w = [0.25, 0.18, 0.15, 0.12, 0.10, 0.08, 0.07, 0.05], q = new Array(NF).fill(0);
     let left = total;
-    bestOf.forEach((b, i) => { const n = i === 3 ? left : Math.round(total * w[i]); q[b.f] = n; left -= n; });
+    bestOf.forEach((b, i) => { const n = i === NF - 1 ? left : Math.round(total * w[i]); q[b.f] = n; left -= n; });
     return q;
   }
 
@@ -139,13 +143,13 @@ export class Evolution {
   step() {
     this.gen++;
     // elites: the overall top plus the best of every species
-    const keep = new Set(this.pop.slice(0, this.E - 4).map((x) => x.id));
-    for (let f = 0; f < 4; f++) { const m = this.pop.find((x) => x.genome.family === f && !keep.has(x.id)); if (m) keep.add(m.id); }
+    const keep = new Set(this.pop.slice(0, Math.max(0, this.E - FAMILIES.length)).map((x) => x.id));
+    for (let f = 0; f < FAMILIES.length; f++) { const m = this.pop.find((x) => x.genome.family === f && !keep.has(x.id)); if (m) keep.add(m.id); }
     const elites = this.pop.filter((x) => keep.has(x.id));
     const immigrants = [], offspring = [];
     for (let k = 0; k < this.I; k++) immigrants.push(this._make(randomGenome(this.r), [], []));
     const quota = this._quotas(this.N - elites.length - immigrants.length);
-    for (let f = 0; f < 4; f++) {
+    for (let f = 0; f < FAMILIES.length; f++) {
       const own = this.pop.filter((x) => x.genome.family === f), pool = own.length ? own : this.pop;
       for (let k = 0; k < quota[f]; k++) {
         const a = this._tournament(pool), b = this._tournament(this.r() < 0.8 ? pool : this.pop);
