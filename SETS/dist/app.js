@@ -2,6 +2,7 @@
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
 import { CANDLES, META } from './data/candles.js';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js';
 import { makeSeries, volatility } from './engine/series.js';
 import { GridBot, signal, FAMILIES } from './engine/bot.js';
 import { Evolution, GENES } from './engine/evolution.js';
@@ -22,7 +23,26 @@ const tapeTime = (sec) => { const d = new Date(sec * 1000); return `${String(d.g
 const STAGE = 0.8, CYCLE = STAGE * 6, BAR_T = 0.4, START_CASH = 10000;
 const GI = Object.fromEntries(GENES.map((G) => [G.key, G]));
 const norm = (key, v) => (v - GI[key].min) / (GI[key].max - GI[key].min);
-const S = makeSeries(CANDLES);
+
+// 实时数据：窗口是活的，S 跟着重建；Evolution 只换 series，不动种群
+function rebuildSeries() {
+  S = makeSeries(candles);
+  if (st) st.evo.setSeries(S);
+  seriesDirty = false;
+}
+function updateMeta() {
+  const end = tapeTime(candles[candles.length - 1][0]);
+  const start = tapeTime(candles[0][0]);
+  const state = liveState === 'live' ? '● 实时' : historyLive ? '● 实时（轮询）' : liveState === 'failed' ? '○ 实时失败 · 历史数据' : '○ 历史数据';
+  const price = livePrice ? ` · 实时价 ${money(livePrice)}` : '';
+  setText($('meta'), `${state} · ${META.symbol} ${META.interval} · ${fmt(candles.length)} 根 K 线 · ${start} → ${end} UTC${price} · 训练 70% / 样本外 30%`);
+}
+let candles = CANDLES.slice(); // 活窗口：最旧在前；实时到了就往后长
+let S = makeSeries(candles);
+let seriesDirty = false;
+let liveState = 'history'; // history | connecting | live | reconnecting | failed（WS 的状态）
+let historyLive = false; // 历史是不是刚从 OKX 拉的
+let livePrice = null;
 const q = new URLSearchParams(location.search);
 
 const cv = {};
@@ -358,6 +378,7 @@ function renderTrade() {
 
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (seriesDirty) rebuildSeries();
   if (running) update(dt * speed);
   render();
   requestAnimationFrame(frame);
@@ -426,12 +447,50 @@ cv.mesh.el.addEventListener('pointermove', (e) => { st.hover = pick(e); cv.mesh.
 cv.mesh.el.addEventListener('pointerleave', () => { st.hover = null; });
 cv.mesh.el.addEventListener('click', (e) => { st.inspect = pick(e); });
 
-setText($('meta'), `${META.symbol} ${META.interval} · ${fmt(META.count)} 根 K 线 · ${tapeTime(META.from)} → ${tapeTime(META.to)} UTC · 训练 70% / 样本外 30%`);
 $('sym').textContent = META.symbol;
 setSpeed(speed);
 setRunning(running);
 restart(clamp(parseInt(q.get('seed'), 10) || 2026, 1, 999999), clamp(parseInt(q.get('warm'), 10) || 0, 0, 500));
+updateMeta();
 requestAnimationFrame(frame);
+// 实时数据：先拉历史，再开 WS；拉不到就用自带的历史 K 线，页面不坏
+fetchHistory(2400).then((rows) => {
+  if (!rows || rows.length < 500) { liveState = 'failed'; updateMeta(); return; }
+  candles = rows;
+  historyLive = true;
+  seriesDirty = true;
+  liveState = 'connecting';
+  updateMeta();
+  connectLive({
+    onCandle: (c) => {
+      const last = candles[candles.length - 1];
+      if (last && last[0] === c[0]) candles[candles.length - 1] = c;
+      else if (!last || c[0] > last[0]) candles.push(c);
+      else return;
+      seriesDirty = true;
+    },
+    onTicker: (px) => { livePrice = px; updateMeta(); },
+    onState: (s) => { liveState = s === 'connected' ? 'live' : s; updateMeta(); },
+  });
+}).catch(() => { liveState = 'failed'; updateMeta(); });
+// WS 不通时（比如有的网络拦 WS），用 REST 轮询兜底：5 秒拉一次价，60 秒拉一次最新 K 线
+setInterval(() => {
+  if (liveState === 'live' || document.hidden) return;
+  fetchTicker().then((px) => { if (px) { livePrice = px; updateMeta(); } }).catch(() => {});
+}, 5000);
+setInterval(() => {
+  if (liveState === 'live' || document.hidden) return;
+  fetchLatestCandles().then((rows) => {
+    if (!rows || !rows.length) return;
+    let changed = false;
+    for (const c of rows) {
+      const last = candles[candles.length - 1];
+      if (last && last[0] === c[0]) { candles[candles.length - 1] = c; changed = true; }
+      else if (!last || c[0] > last[0]) { candles.push(c); changed = true; }
+    }
+    if (changed) seriesDirty = true;
+  }).catch(() => {});
+}, 60000);
 
 // small read-only hook for debugging and automated checks
 window.SETS = { get state() { return st; }, step, setSpeed, setRunning, restart, advance(dt) { update(dt); render(); } };

@@ -54,6 +54,7 @@ const genomeKey = (g) => GENES.map((G) => (G.int ? g[G.key] : g[G.key].toFixed(5
 export class Evolution {
   constructor(series, { seed = 2026, pop = 96, elite = 8, immigrants = 8, split = 0.7, warmup = 200 } = {}) {
     this.s = series;
+    this.splitRatio = split;
     this.seed = seed;
     this.r = mulberry32(seed);
     this.N = pop; this.E = elite; this.I = immigrants;
@@ -68,6 +69,13 @@ export class Evolution {
     for (let k = 0; k < this.N; k++) this.pop.push(this._make(randomGenome(this.r), [], []));
     this._rank();
     this._record([], [], this.pop.map((x) => x.id));
+  }
+
+  // 换一批 K 线（实时窗口滑动/增长）：只换数据和切分点，种群不动；新出生个体会用新数据测。
+  setSeries(series) {
+    this.s = series;
+    this.split = Math.floor(series.n * this.splitRatio);
+    this.valFrom = this.split; this.valTo = series.n;
   }
 
   _make(genome, parents, changed) {
