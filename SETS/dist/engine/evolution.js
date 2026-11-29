@@ -1,8 +1,8 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES } from './bot.js?v=20261130c';
-import { mulberry32, gauss } from './rng.js?v=20261130c';
+import { backtest, FAMILIES } from './bot.js?v=20261130d';
+import { mulberry32, gauss } from './rng.js?v=20261130d';
 
 export const GENES = [
   { key: 'family', label: '策略家族', min: 0, max: 3, int: true, fmt: (v) => FAMILIES[v] },
@@ -52,7 +52,7 @@ export function passesGate(m) {
 const genomeKey = (g) => GENES.map((G) => (G.int ? g[G.key] : g[G.key].toFixed(5))).join('|');
 
 export class Evolution {
-  constructor(series, { seed = 2026, pop = 96, elite = 8, immigrants = 8, split = 0.7, warmup = 200 } = {}) {
+  constructor(series, { seed = 2026, pop = 96, elite = 8, immigrants = 8, split = 0.7, warmup = 200, skipInit = false } = {}) {
     this.s = series;
     this.splitRatio = split;
     this.seed = seed;
@@ -66,9 +66,11 @@ export class Evolution {
     this.history = [];
     this.leader = null;
     this.pop = [];
-    for (let k = 0; k < this.N; k++) this.pop.push(this._make(randomGenome(this.r), [], []));
-    this._rank();
-    this._record([], [], this.pop.map((x) => x.id));
+    if (!skipInit) {
+      for (let k = 0; k < this.N; k++) this.pop.push(this._make(randomGenome(this.r), [], []));
+      this._rank();
+      this._record([], [], this.pop.map((x) => x.id));
+    }
   }
 
   // 换一批 K 线（实时窗口滑动/增长）：只换数据和切分点，种群不动；新出生个体会用新数据测。
@@ -76,6 +78,34 @@ export class Evolution {
     this.s = series;
     this.split = Math.floor(series.n * this.splitRatio);
     this.valFrom = this.split; this.valTo = series.n;
+  }
+
+  // 进化状态存本机：只存基因组，恢复时在当前数据上重测一遍，代数/回测数/种群接着跑，不从头来。
+  snapshot() {
+    return {
+      gen: this.gen, nextId: this.nextId,
+      tested: this.tested, born: this.born, killed: this.killed,
+      history: this.history.slice(-500),
+      pop: this.pop.map((x) => ({ id: x.id, genome: x.genome, parents: x.parents, changed: x.changed, gen: x.gen })),
+    };
+  }
+  restoreFrom(snap) {
+    this.gen = snap.gen;
+    this.history = snap.history || [];
+    this.pop = snap.pop.map((sv) => {
+      const ind = this._make(sv.genome, sv.parents || [], sv.changed || []);
+      ind.id = sv.id; ind.gen = sv.gen;
+      return ind;
+    });
+    this.tested = snap.tested; this.born = snap.born; this.killed = snap.killed;
+    this.nextId = snap.nextId;
+    this._rank();
+    const survivors = this.pop.filter((x) => x.pass);
+    this.leader = survivors[0] || null;
+    const fits = this.pop.map((x) => x.fit);
+    this.last = { gen: this.gen, best: fits[0], mean: fits.reduce((a, b) => a + b, 0) / fits.length,
+      immigrants: [], offspring: [], died: [], survivors: survivors.length,
+      leader: this.leader, promoted: false, prevLeader: null };
   }
 
   _make(genome, parents, changed) {

@@ -1,7 +1,7 @@
 // Long-only grid-DCA bot. The same class runs the backtests and the paper-trading replay,
 // so what the dashboard shows is exactly what the fitness function measured.
 
-import { rolling, zscore } from './series.js?v=20261130c';
+import { rolling, zscore } from './series.js?v=20261130d';
 
 export const FAMILIES = ['动量', '均值回归', '波动突破', '区间网格'];
 export const FEE = 0.0004; // per fill, taker-like

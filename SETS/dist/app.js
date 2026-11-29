@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130c';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130c';
-import { makeSeries, volatility } from './engine/series.js?v=20261130c';
-import { GridBot, signal, FAMILIES } from './engine/bot.js?v=20261130c';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130c';
-import * as D from './ui/draw.js?v=20261130c';
+import { CANDLES, META } from './data/candles.js?v=20261130d';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130d';
+import { makeSeries, volatility } from './engine/series.js?v=20261130d';
+import { GridBot, signal, FAMILIES } from './engine/bot.js?v=20261130d';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130d';
+import * as D from './ui/draw.js?v=20261130d';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -23,6 +23,7 @@ const tapeTime = (sec) => { const d = new Date(sec * 1000); return `${String(d.g
 const STAGE = 0.8, CYCLE = STAGE * 6, START_CASH = 10000;
 const WINDOW = 1440; // 实时窗口：最近 1 440 根 1 小时 K 线（60 天），新 K 线来了就丢最老的那根
 const PAPER_STORE = 'sets:paper-live'; // 模拟盘状态（按币种存本机）
+const EVO_STORE = 'sets:evo'; // 进化状态（按币种+种子存本机），切后台/重载后接着跑，不从头来
 const GI = Object.fromEntries(GENES.map((G) => [G.key, G]));
 const norm = (key, v) => (v - GI[key].min) / (GI[key].max - GI[key].min);
 
@@ -155,6 +156,21 @@ function savePaper() {
   };
   try { localStorage.setItem(PAPER_STORE, JSON.stringify(m)); } catch (e) {}
 }
+function readEvoSnap(seed) {
+  try {
+    const all = JSON.parse(localStorage.getItem(EVO_STORE) || '{}') || {};
+    const e = all[instId + ':' + seed];
+    return e && e.instId === instId && e.seed === seed ? e.snap : null;
+  } catch (err) { return null; }
+}
+function saveEvo() {
+  if (!st || !st.evo) return;
+  try {
+    const all = JSON.parse(localStorage.getItem(EVO_STORE) || '{}') || {};
+    all[instId + ':' + st.seed] = { instId, seed: st.seed, snap: st.evo.snapshot() };
+    localStorage.setItem(EVO_STORE, JSON.stringify(all));
+  } catch (err) {}
+}
 function restorePaper() {
   const m = loadPaperMap(), s = m[instId];
   if (!s || !s.genome) return false;
@@ -216,8 +232,10 @@ const cv = {};
 let st; // whole simulation state; rebuilt on restart
 
 function restart(seed, warm = 0) {
-  const evo = new Evolution(S, { seed });
-  for (let k = 0; k < warm; k++) evo.step();
+  const snap = readEvoSnap(seed);
+  const evo = new Evolution(S, { seed, skipInit: !!snap });
+  if (snap) evo.restoreFrom(snap);
+  else for (let k = 0; k < warm; k++) evo.step();
   st = {
     seed, evo, ct: CYCLE * 0.999, t: 0, rep: evo.last,
     nodes: new Map(), edges: [], lineage: [],
@@ -228,6 +246,7 @@ function restart(seed, warm = 0) {
   evo.pop.forEach((ind) => addNode(ind, -1));
   rankNodes(); buildEdges();
   restorePaper(); // 本机有模拟盘状态就接着跑（持仓、盈亏都在）
+  saveEvo(); // 进化状态也存本机，切后台回来接着跑
   if (evo.leader) promote(evo.leader, true);
   $('seed').value = seed;
   syncUrl();
@@ -284,6 +303,7 @@ function startGeneration() {
   st.deployed = false;
   const vol = volatility(S, S.n - 1) * 100;
   pushLog('扫描', 'ev', `第 ${rep.gen} 代 · 行情波动 σ ${vol.toFixed(2)}%/小时 · ${rep.immigrants.length + rep.offspring.length} 个新配置`);
+  saveEvo();
 }
 
 function deploy() {
@@ -648,7 +668,8 @@ setInterval(() => {
 }, 60000);
 
 // small read-only hook for debugging and automated checks
-addEventListener('beforeunload', savePaper);
+addEventListener('beforeunload', () => { savePaper(); saveEvo(); });
+addEventListener('pagehide', () => { savePaper(); saveEvo(); });
 window.SETS = {
   get state() { return st; }, step, setSpeed, setRunning, restart,
   advance(dt) { update(dt); render(); },
