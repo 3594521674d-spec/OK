@@ -1,8 +1,8 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261130au';
-import { mulberry32, gauss } from './rng.js?v=20261130au';
+import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261130aw';
+import { mulberry32, gauss } from './rng.js?v=20261130aw';
 
 export const GENES = [
   // 组合预测的权重：9 个家族各一个权重（0-1），信号是 9 个家族加权投票，不是只用一个家族

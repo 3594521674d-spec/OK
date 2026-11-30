@@ -1,15 +1,16 @@
-// 1 小时一轮、固定 30 倍杠杆、多空双向的网格机器人。
+// 15 分钟一轮、固定 30 倍杠杆、多空双向的网格机器人。
 // 永续合约式记账：cash 是保证金，qty 是持仓数量（正数），side 是方向（+1 做多 / -1 做空）。
 // 每根 K 线必开一单（没有“不开单”）：方向永远由领头给，强弱只影响显示。
-// 持仓满 1 根 K 线（1 小时）就按开盘价平仓，止盈/止损/强平先到先平。
+// 持仓满 15 分钟就按市价平仓，止盈/止损/强平先到先平。
 // 同一个类跑回测和实时模拟盘，面板上显示的和适应度量的是一回事。
 
-import { rolling, zscore, volatility } from './series.js?v=20261130au';
+import { rolling, zscore, volatility } from './series.js?v=20261130aw';
 
 export const FAMILIES = ['动量', '均值回归', '波动突破', '区间网格', '止损扫荡', '突破回踩', '量能衰竭', '量价分布', '量价同向'];
 export const FEE = 0.0004; // per fill, taker-like
 export const LEV = 30;     // 固定杠杆 30 倍
-export const BAR_SEC = 3600; // 一根 K 线 1 小时
+export const BAR_SEC = 900; // 一根 K 线 15 分钟
+export const HOLD_SEC = 900; // 持仓 15 分钟：方向只管后边十五分钟，单子也只拿十五分钟
 export const ORDER_USD = 10; // 每档保证金固定 10u，名义仓位 = 10 × 杠杆
 export const DIR_LABEL = { 1: '做多', '-1': '做空' };
 
@@ -156,7 +157,7 @@ export class GridBot {
   step(s, i) {
     const ev = [];
     const g = this.g;
-    // 到时平仓：上一根开的仓，这根开盘就平（持仓满 1 小时）
+    // 兜底：上一根没平掉的仓（正常不会发生），这根开盘就平
     if (this.inPos && this.openedAt < i) {
       this._close(s.open[i], i, 'TIME', ev, i - this.openedAt);
     }
@@ -168,6 +169,10 @@ export class GridBot {
     if (this.inPos) {
       // adverse-first ordering inside a bar: grid fills, then liquidation, then stop, then take-profit
       this._barMoves(s, i, ev);
+    }
+    // 到时平仓：持仓 15 分钟。K 线是 15 分钟，根内没有更细的价，所以止盈止损没打到就按收盘价平
+    if (this.inPos && this.openedAt === i) {
+      this._close(s.close[i], i, 'TIME', ev, 0);
     }
     const eq = this.equity(s.close[i]);
     this.peak = Math.max(this.peak, eq);
@@ -225,9 +230,9 @@ export class GridBot {
     ev = ev || [];
     const g = this.g;
     if (!this.inPos) return ev;
-    // 到时平仓（墙上时钟）：开仓满 1 小时就按市价平
-    if (this.openedTs && Date.now() / 1000 - this.openedTs >= BAR_SEC) {
-      const bars = Math.max(1, Math.round((Date.now() / 1000 - this.openedTs) / BAR_SEC));
+    // 到时平仓（墙上时钟）：开仓满 15 分钟就按市价平
+    if (this.openedTs && Date.now() / 1000 - this.openedTs >= HOLD_SEC) {
+      const bars = Math.max(1, Math.round((Date.now() / 1000 - this.openedTs) / HOLD_SEC));
       this._close(price, i, 'TIME', ev, bars);
       return ev;
     }
