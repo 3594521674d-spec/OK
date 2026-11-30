@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130at';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130at';
-import { makeSeries, volatility } from './engine/series.js?v=20261130at';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130at';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130at';
-import * as D from './ui/draw.js?v=20261130at';
+import { CANDLES, META } from './data/candles.js?v=20261130au';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130au';
+import { makeSeries, volatility } from './engine/series.js?v=20261130au';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130au';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130au';
+import * as D from './ui/draw.js?v=20261130au';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -111,11 +111,9 @@ function onBarClose() {
   if (!b2 || b2.inPos) { savePaper(); return; }
   const sig = signal(b2.g, S, j);
   if (sig.dir === 0) { savePaper(); return; }
-  // 一小时预测：只挂单，不立即成交；入场价是预测出来的（方向 × 波动率 × 0.5），价格到了才进场
+  // 一小时预测：只挂单，不立即成交；预测的是后边十分钟的方向，入场价就是实时价（新根开盘价），不算预测价
   const g = b2.g;
-  const volBar = volatility(S, j);
-  const moveBar = Math.max(volBar * 0.5, 0.0002);
-  const entryPx = S.open[ni] * (1 + sig.dir * moveBar);
+  const entryPx = S.open[ni];
   const tpPx = sig.dir === 1 ? entryPx * (1 + g.tp) : entryPx * (1 - g.tp);
   const slPx = sig.dir === 1 ? entryPx * (1 - g.stop) : entryPx * (1 + g.stop);
   p.pending = { dir: sig.dir, entryPx, tpPx, slPx, barIdx: ni, createdTs: S.time[ni] };
@@ -139,8 +137,7 @@ function logCloseEvents(p, ev, i) {
 // 实时价跳动：挂单先触发（价格到了入场价才进场），持仓才处理，网格档位碰到就成交，强平/止盈/止损碰到就实时平仓（不等 K 线收完），满 1 小时也按市价平。
 function onTick(px) {
   const p = st.paper, bot = p.bot;
-  // 信号不实时跳，也不卡点预测：每 10 分钟一个窗口，在窗口快走完前 1 秒预测下一个窗口，用那一秒的数据直接挂入场单。
-  // 卡点预测下单就晚了。预测用前面数据（最近 10-20 分钟 + 正在走的快走完这根），入场价 = 当前价 + 方向 × 波动率 × 0.5，挂好就定在那等价格来。
+  // 信号不实时跳：每 10 分钟一个窗口，在窗口快走完前 1 秒预测后边十分钟的方向。1 秒贴不贴边界跟预测没关系，预测算的是后边十分钟的数据；入场价就是最后一秒的实时价，直接挂入场单，不算预测价。
   // 一小时只开一场：这根 K 线已经开过仓的，不再预测挂单。10 分钟预测只是没开仓之前磨入场价，不是开好几场。
   if (bot && !bot.inPos && p.lastTradeBar !== S.n - 1) {
     const nowMs = Date.now();
@@ -154,9 +151,7 @@ function onTick(px) {
       else {
         const gLive = bot.g;
         const jLive = S.n - 1;
-        const volLive = volatility(S, jLive); // 预测的变动指数：一根线通常能走多少
-        const moveLive = Math.max(volLive * 0.5, 0.0002); // 往前看约 15 分钟的走幅，保底 0.02%
-        const entryLive = px * (1 + sigLive.dir * moveLive);
+        const entryLive = px; // 最后一秒的实时价，直接入场
         p.pending = {
           dir: sigLive.dir,
           entryPx: entryLive,
