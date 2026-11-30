@@ -5,15 +5,15 @@ export const C = {
   sky: '#38bdf8', light: '#7aa7e8', pale: '#152238', navy: '#dbe7ff', white: '#ffffff', grey: '#5b6b8c',
 };
 export const SPECIES = [
-  { color: '#2563eb', cx: 0.50, cy: 0.28 },
-  { color: '#3b82f6', cx: 0.80, cy: 0.55 },
-  { color: '#60a5fa', cx: 0.20, cy: 0.55 },
-  { color: '#22d3ee', cx: 0.52, cy: 0.80 },
-  { color: '#a78bfa', cx: 0.15, cy: 0.25 },
+  { color: '#3b82f6', cx: 0.50, cy: 0.28 },
+  { color: '#22d3ee', cx: 0.80, cy: 0.55 },
+  { color: '#34d399', cx: 0.20, cy: 0.55 },
+  { color: '#fbbf24', cx: 0.52, cy: 0.80 },
+  { color: '#f97316', cx: 0.15, cy: 0.25 },
   { color: '#f472b6', cx: 0.85, cy: 0.25 },
-  { color: '#34d399', cx: 0.15, cy: 0.80 },
-  { color: '#fbbf24', cx: 0.85, cy: 0.80 },
-  { color: '#f97316', cx: 0.35, cy: 0.45 },
+  { color: '#a78bfa', cx: 0.15, cy: 0.80 },
+  { color: '#e879f9', cx: 0.85, cy: 0.80 },
+  { color: '#f87171', cx: 0.35, cy: 0.45 },
 ];
 export const STAGES = ['观察', '假设', '变异', '回测', '淘汰', '部署'];
 
@@ -223,16 +223,23 @@ export function drawMesh(cv, { nodes, edges, lineage, ct, t, leaderId, inspectId
       g.fillStyle = hg; g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.fill();
     }
   });
-  // nodes
+  // nodes：渐变填充 + 领头光晕，家族一眼分得清
   nodes.forEach((n) => {
     if (!vis(n)) return;
     const [x, y] = P.get(n.id), col = SPECIES[n.fam].color;
     const rr = n.r * n.scale;
     g.globalAlpha = n.alpha;
+    if (n.id === leaderId) {
+      const glow = g.createRadialGradient(x, y, 0, x, y, rr + 14);
+      glow.addColorStop(0, hexA(col, 0.45)); glow.addColorStop(1, hexA(col, 0));
+      g.fillStyle = glow; g.beginPath(); g.arc(x, y, rr + 14, 0, Math.PI * 2); g.fill();
+    }
     if (n.halo) { g.fillStyle = hexA(col, 0.14); g.beginPath(); g.arc(x, y, rr + 5 + 2 * Math.sin(t * 2 + n.ph), 0, Math.PI * 2); g.fill(); }
+    const grad = g.createRadialGradient(x - rr * 0.3, y - rr * 0.3, rr * 0.1, x, y, rr);
+    grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.25, col); grad.addColorStop(1, col);
     g.beginPath(); g.arc(x, y, Math.max(0.5, rr), 0, Math.PI * 2);
     if (n.dying) { g.fillStyle = C.white; g.fill(); g.strokeStyle = C.grey; g.lineWidth = 1.2; g.stroke(); }
-    else { g.fillStyle = hexA(col, 0.92); g.fill(); g.strokeStyle = C.white; g.lineWidth = 0.8; g.stroke(); }
+    else { g.fillStyle = grad; g.fill(); g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 1; g.stroke(); }
     g.globalAlpha = 1;
   });
   // birth / death rings
@@ -263,34 +270,6 @@ export function drawMesh(cv, { nodes, edges, lineage, ct, t, leaderId, inspectId
   if (inspectId && inspectId !== leaderId) mark(inspectId, '查看 g' + inspectId, C.royal, true);
   if (leaderId) mark(leaderId, '运行中 g' + leaderId, C.royal, false);
   return P;
-}
-
-// ---------------- kelly ----------------
-export function drawKelly(cv, { W, R, t }) {
-  const { g, w, h } = cv;
-  g.clearRect(0, 0, w, h);
-  const f = Math.max(0, W - (1 - W) / R);
-  const G = (x) => W * Math.log(1 + x * R) + (1 - W) * Math.log(1 - x);
-  const fx = clamp(Math.max(0.3, f * 2.4), 0.3, 0.95), top = Math.max(0.004, G(f)), lo = -top * 0.8;
-  const X = (x) => 6 + (x / fx) * (w - 12), Y = (v) => 10 + (1 - (v - lo) / (top * 1.3 - lo)) * (h - 24);
-  g.strokeStyle = C.line; g.lineWidth = 1; line(g, [[6, Y(0)], [w - 6, Y(0)]]); g.stroke();
-  const pts = []; for (let i = 0; i <= 80; i++) { const x = (i / 80) * fx; pts.push([X(x), Y(Math.max(lo, G(x)))]); }
-  line(g, [[X(0), Y(0)], ...pts, [X(fx), Y(0)]]); g.closePath();
-  const ag = g.createLinearGradient(0, 0, 0, h); ag.addColorStop(0, 'rgba(37,99,235,0.18)'); ag.addColorStop(1, 'rgba(37,99,235,0)'); g.fillStyle = ag; g.fill();
-  line(g, pts); g.strokeStyle = C.royal; g.lineWidth = 2; g.stroke();
-  g.font = '700 8.5px "JetBrains Mono"';
-  if (f > 0) {
-    const hx = X(f / 2);
-    g.setLineDash([3, 3]); g.strokeStyle = C.sky; g.lineWidth = 1.2; line(g, [[hx, Y(G(f / 2))], [hx, Y(0) + 4]]); g.stroke(); g.setLineDash([]);
-    g.fillStyle = C.sky; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText('½K', hx, Y(0) + 13);
-    const px = X(f), py = Y(G(f)), pul = 0.5 + 0.5 * Math.sin(t * 4);
-    g.fillStyle = hexA(C.royal, 0.18 + 0.12 * pul); g.beginPath(); g.arc(px, py, 9 + 3 * pul, 0, Math.PI * 2); g.fill();
-    g.fillStyle = C.royal; g.beginPath(); g.arc(px, py, 4, 0, Math.PI * 2); g.fill();
-    g.fillStyle = C.navy; g.textAlign = px > w - 60 ? 'right' : 'left'; g.fillText('f* ' + Math.round(f * 100) + '%', px + (px > w - 60 ? -12 : 12), py - 4);
-  } else {
-    g.fillStyle = C.mute; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('没有优势 · 别下注', w / 2, h / 2);
-  }
-  g.fillStyle = C.mute; g.font = '500 8px "JetBrains Mono"'; g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.fillText('下注比例 f → 增长', w - 6, h - 1);
 }
 
 // ---------------- paper chart ----------------

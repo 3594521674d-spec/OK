@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130z';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130z';
-import { makeSeries, volatility } from './engine/series.js?v=20261130z';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130z';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130z';
-import * as D from './ui/draw.js?v=20261130z';
+import { CANDLES, META } from './data/candles.js?v=20261130aa';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130aa';
+import { makeSeries, volatility } from './engine/series.js?v=20261130aa';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130aa';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130aa';
+import * as D from './ui/draw.js?v=20261130aa';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -119,7 +119,7 @@ function onBarClose() {
   const tpPx = sig.dir === 1 ? entryPx * (1 + g.tp) : entryPx * (1 - g.tp);
   const slPx = sig.dir === 1 ? entryPx * (1 - g.stop) : entryPx * (1 + g.stop);
   p.pending = { dir: sig.dir, entryPx, tpPx, slPx, barIdx: ni, createdTs: S.time[ni] };
-  pushLog('预测', '', `${DIR_LABEL[sig.dir]} 挂单 @ ${money(entryPx)} · 止盈 ${money(tpPx)} · 止损 ${money(slPx)} · ${LEV} 倍 · 每档 ${ORDER_USD}u`, ni);
+  pushLog('预测', '', `${DIR_LABEL[sig.dir]} 挂单 @ ${money(entryPx)} · 止盈 ${money(tpPx)} · 止损 ${money(slPx)}`, ni);
   savePaper();
 }
 
@@ -150,7 +150,7 @@ function onTick(px) {
       for (const e of ev) {
         e.t = ts;
         st.marks.push(e);
-        if (e.type === 'BUY') pushLog('入场', '', `${DIR_LABEL[e.side]} ${e.level} 入场 @ ${money(e.price)} · 名义 $${fmt(e.usd)} · ${LEV} 倍`, i);
+        if (e.type === 'BUY') pushLog('入场', '', `${DIR_LABEL[e.side]} ${e.level} @ ${money(e.price)}`, i);
       }
       if (st.marks.length > 60) st.marks = st.marks.slice(-60);
       savePaper();
@@ -165,7 +165,7 @@ function onTick(px) {
     st.marks.push(e);
     if (e.type === 'BUY') {
       p.lastFillAt = Date.now(); p.lastFillLevel = e.level;
-      pushLog('买入', '', `${DIR_LABEL[e.side]} ${e.level} 成交 @ ${money(e.price)} · 名义 $${fmt(e.usd)}`, i);
+      pushLog('买入', '', `${e.level} 成交 @ ${money(e.price)}`, i);
     }
   }
   logCloseEvents(p, ev.filter((e) => e.type !== 'BUY'), i);
@@ -180,7 +180,7 @@ function onTick(px) {
       const tpPx2 = sig.dir === 1 ? px * (1 + g2.tp) : px * (1 - g2.tp);
       const slPx2 = sig.dir === 1 ? px * (1 - g2.stop) : px * (1 + g2.stop);
       p.pending = { dir: sig.dir, entryPx: px, tpPx: tpPx2, slPx: slPx2, barIdx: i, createdTs: Math.floor(Date.now() / 1000) };
-      pushLog('预测', '', `${DIR_LABEL[sig.dir]} 挂单 @ ${money(px)} · 止盈 ${money(tpPx2)} · 止损 ${money(slPx2)} · ${g2.lev || LEV} 倍 · 每档 ${ORDER_USD}u`, i);
+      pushLog('预测', '', `${DIR_LABEL[sig.dir]} 挂单 @ ${money(px)} · 止盈 ${money(tpPx2)} · 止损 ${money(slPx2)}`, i);
     }
   }
   savePaper();
@@ -277,7 +277,7 @@ function syncKeyState() {
 }
 
 const cv = {};
-['logo', 'spark', 'ring', 'fit', 'mesh', 'kelly', 'chart'].forEach((id) => { cv[id] = D.sized($(id)); });
+['logo', 'spark', 'ring', 'fit', 'mesh', 'chart'].forEach((id) => { cv[id] = D.sized($(id)); });
 
 let st; // whole simulation state; rebuilt on restart
 
@@ -352,7 +352,7 @@ function startGeneration() {
   st.pending = rep.promoted ? rep.leader : null;
   st.deployed = false;
   const vol = volatility(S, S.n - 1) * 100;
-  pushLog('扫描', 'ev', `第 ${rep.gen} 代 · 行情波动 σ ${vol.toFixed(2)}%/10分钟 · ${rep.immigrants.length + rep.offspring.length} 个新配置`);
+  pushLog('扫描', 'ev', `第 ${rep.gen} 代 · ${rep.immigrants.length + rep.offspring.length} 个新配置`);
   saveEvo();
 }
 
@@ -487,7 +487,7 @@ function render() {
   setHTML($('legend'), FAMILIES.map((f, i) => `<div><i style="background:${D.SPECIES[i].color}"></i>${f} <em>${counts[i]}</em></div>`).join(''));
   setText($('meshCount'), `第 ${rep.gen} 代 · 出生 ${fmt(evo.born)} · 杀掉 ${fmt(evo.killed)}`);
   st.P = D.drawMesh(cv.mesh, { nodes: st.nodes, edges: st.edges, lineage: st.lineage, ct, t, leaderId: st.shown && st.shown.id, inspectId: st.inspect, hoverId: st.hover, births, deaths });
-  renderGenome(); renderSelection(stage, sp); renderKelly(t); renderTrade();
+  renderGenome(); renderSelection(stage, sp); renderTrade();
 }
 
 function renderGenome() {
@@ -520,27 +520,7 @@ function renderSelection(stage, sp) {
       `<span class="bar"><i class="p" style="width:${wv.toFixed(1)}%"></i><i class="c" style="width:${(wv * f).toFixed(1)}%"></i></span></div>`;
   }).join(''));
   setText($('selGen'), '第 ' + r.gen + ' 代');
-}
-
-// Small samples lie, so both inputs are shrunk: W towards 50% (Beta(2,2) prior) and, when a config
-// has never lost, R falls back to what its own geometry implies (take-profit vs. a typical stopped loss).
-function kellyInputs(ind) {
-  const a = ind.train, b = ind.val, n = a.trades + b.trades, g = ind.genome;
-  const wins = Math.round(a.winRate * a.trades) + Math.round(b.winRate * b.trades);
-  const structural = g.tp / ((g.spacing * (g.levels - 1)) / 2 + g.stop);
-  const seen = a.payoff > 0 && a.payoff < 9 ? a.payoff : b.payoff > 0 && b.payoff < 9 ? b.payoff : structural;
-  return { W: (wins + 2) / (n + 4), R: clamp(Math.min(seen, Math.max(structural, seen * 0.5)), 0.2, 4), n };
-}
-
-function renderKelly(t) {
-  const ind = st.shown;
-  if (!ind) { setText($('kPct'), '—'); ['kW', 'kR', 'kH', 'kE'].forEach((id) => setText($(id), '—')); setText($('kN'), '没有领头'); D.drawKelly(cv.kelly, { W: 0.5, R: 1, t }); return; }
-  const { W, R, n } = kellyInputs(ind), f = Math.max(0, W - (1 - W) / R);
-  setText($('kPct'), Math.round(f * 100) + '%');
-  setText($('kW'), Math.round(W * 100) + '%'); setText($('kR'), R.toFixed(2));
-  setText($('kH'), Math.round(f * 50) + '%'); setText($('kE'), (W * R - (1 - W) >= 0 ? '+' : '−') + Math.abs(W * R - (1 - W)).toFixed(2));
-  setText($('kN'), `${n} 笔交易 · 已收缩`);
-  D.drawKelly(cv.kelly, { W, R, t });
+  setText($('gateCond'), `样本外收益 > ${(st.evo.gateRet * 100).toFixed(2)}% · 回撤 < 50% · ≥3 笔交易`);
 }
 
 function renderTrade() {
@@ -578,7 +558,7 @@ function renderTrade() {
   const rows = [];
   if (bot && bot.inPos) {
     const tpArrow = bot.side === 1 ? '↑' : '↓';
-    rows.push(`<div class="grow2 tp"><span class="l">TP</span><span>${money(bot.tp)}</span><span>100%</span><span class="s">${pct(bot.tp / price - 1, 2)} ${tpArrow}</span></div>`);
+    rows.push(`<div class="grow2 tp"><span class="l">TP</span><span>${money(bot.tp)}</span><span>止盈</span><span class="s">${pct(bot.tp / price - 1, 2)} ${tpArrow}</span></div>`);
     const next = bot.levels.find((L) => !L.filled);
     bot.levels.forEach((L) => {
       const flash = L.filled && L.name === p.lastFillLevel && Date.now() - p.lastFillAt < 5000;
@@ -598,13 +578,14 @@ function renderTrade() {
     setHTML($('sig'), `信号 <b>${sg.dir ? DIR_LABEL[sg.dir] : '—'}${sg.ok ? ' · 强信号' : ' · 弱信号'}</b> · z ${sg.z.toFixed(2)} · 需要 ${sg.need} · 本根收完挂单`);
   } else if (bot) {
     const mins = bot.openedTs ? Math.max(0, Math.round((Date.now() / 1000 - bot.openedTs) / 60)) : 0;
-    setHTML($('sig'), `交易中 <b>${DIR_LABEL[bot.side]} · 已跑 ${mins} 分钟</b> · 止盈 ${money(bot.tp)} · 止损 ${money(bot.stop)} · ${LEV} 倍`);
+    setHTML($('sig'), `交易中 <b>${DIR_LABEL[bot.side]} · 已跑 ${mins} 分钟</b>`);
   }
   else setHTML($('sig'), '');
   setHTML($('log'), st.log.slice(-6).map((e) => `<div class="${st.t - e.t < 0.8 ? 'new' : ''}"><b class="${e.cls}">${e.k}</b>${tapeTime(e.time)} <span>${e.txt}</span></div>`).join(''));
   // 一小时预测面板：上面上一笔，下面当前预测
   const exitLabel = { TP: '止盈', STOP: '止损', TIME: '到时', LIQ: '强平', EOD: '收盘' };
   const last = bot && bot.trades.length ? bot.trades[bot.trades.length - 1] : null;
+  $('lastBlock').hidden = !last;
   if (last) {
     setText($('ltDir'), DIR_LABEL[last.side] || '—');
     setText($('ltEntry'), money(last.entry));
@@ -639,7 +620,7 @@ function renderTrade() {
     setText($('ctDir'), '空仓');
     ['ctEntry', 'ctTp', 'ctStop', 'ctUnr', 'ctElapsed', 'ctFilled'].forEach((id) => setText($(id), '—'));
   }
-  setText($('tradeCycle'), `每 1 小时一轮 · ${LEV} 倍 · 每档 ${ORDER_USD}u · ${bot && bot.inPos ? '进行中' : '等下一根 K 线'}`);
+  setText($('tradeCycle'), bot && bot.inPos ? '进行中' : '等下一根 K 线');
 }
 
 function frame(now) {
@@ -796,7 +777,7 @@ window.SETS = {
     const i = S.n - 1, ts = candles[candles.length - 1][0];
     const dir = side || (signal(g, S, Math.max(1, S.n - 2)).dir || 1);
     const ev = b.openLive(px, ts, i, [], dir);
-    ev.forEach((e) => { e.t = ts; st.marks.push(e); pushLog('买入', '', `${DIR_LABEL[e.side]} ${e.level} 成交 @ ${money(e.price)} · 名义 $${fmt(e.usd)} · ${LEV} 倍`, i); });
+    ev.forEach((e) => { e.t = ts; st.marks.push(e); pushLog('买入', '', `${e.level} 成交 @ ${money(e.price)}`, i); });
     savePaper();
     return true;
   },

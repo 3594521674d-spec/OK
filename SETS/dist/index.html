@@ -9,7 +9,7 @@
 <title>进化机 · SETS MACHINE · 自我进化交易系统</title>
 <meta name="description" content="遗传算法在真实 BTC K 线上养网格策略，通不过样本外那关的杀掉，活下来的模拟跑。直接在浏览器里跑。">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="style.css?v=20261130z">
+<link rel="stylesheet" href="style.css?v=20261130aa">
 </head>
 <body>
 <main id="app">
@@ -33,12 +33,6 @@
   <nav class="panel bar" aria-label="Simulation controls">
     <button id="bPlay" class="btn pri" aria-label="暂停">❚❚ 暂停</button>
     <button id="bStep" class="btn" title="下一代 (→)">下一代 ›</button>
-    <div class="seg" role="group" aria-label="Speed">
-      <button class="btn" data-speed="1">1×</button><button class="btn" data-speed="2">2×</button><button class="btn" data-speed="4">4×</button><button class="btn" data-speed="8">8×</button>
-    </div>
-    <label class="seed">种子 <input id="seed" type="number" min="1" max="999999" inputmode="numeric"></label>
-    <button id="bSeed" class="btn" title="用这个种子重开">重开</button>
-    <button id="bRand" class="btn" title="随机种子">换种子</button>
     <div class="seg" role="group" aria-label="Coin">
       <button class="btn" data-coin="BTC-USDT-SWAP">BTC</button><button class="btn" data-coin="SOXL-USDT-SWAP">SOXL</button><button class="btn" data-coin="PIEVERSE-USDT-SWAP">PIEVERSE</button>
     </div>
@@ -47,6 +41,14 @@
     <button id="bKey" class="btn" title="填自己的 OKX Key">设置 Key</button>
     <span class="keystate" id="keyState">Key：未填</span>
     <span class="meta" id="meta"></span>
+    <details class="dev"><summary>更多</summary>
+      <div class="seg" role="group" aria-label="Speed">
+        <button class="btn" data-speed="1">1×</button><button class="btn" data-speed="2">2×</button><button class="btn" data-speed="4">4×</button><button class="btn" data-speed="8">8×</button>
+      </div>
+      <label class="seed">种子 <input id="seed" type="number" min="1" max="999999" inputmode="numeric"></label>
+      <button id="bSeed" class="btn" title="用这个种子重开">重开</button>
+      <button id="bRand" class="btn" title="随机种子">换种子</button>
+    </details>
   </nav>
 
   <section class="panel keyp" id="keyForm" hidden>
@@ -61,17 +63,7 @@
   <section class="row evo">
     <div class="panel ringp">
       <div class="ph"><h2>进化循环</h2><span class="tag">自我改写</span></div>
-      <div class="loopfig">
-  <svg id="loopFig" viewBox="0 0 320 56" role="img" aria-label="进化循环：观察、变异、测试、淘汰、部署">
-    <line x1="8" y1="52" x2="312" y2="52" class="lf-base"/>
-    <g class="lp" data-i="0"><path d="M32 10 L58 26 L32 42 L6 26 Z"/><line x1="32" y1="42" x2="32" y2="52"/></g>
-    <g class="lp" data-i="1"><path d="M96 10 L122 26 L96 42 L70 26 Z"/><line x1="96" y1="42" x2="96" y2="52"/></g>
-    <g class="lp" data-i="2"><path d="M160 10 L186 26 L160 42 L134 26 Z"/><line x1="160" y1="42" x2="160" y2="52"/></g>
-    <g class="lp" data-i="3"><path d="M224 10 L250 26 L224 42 L198 26 Z"/><line x1="224" y1="42" x2="224" y2="52"/></g>
-    <g class="lp" data-i="4"><path d="M288 10 L314 26 L288 42 L262 26 Z"/><line x1="288" y1="42" x2="288" y2="52"/></g>
-  </svg>
-  <div class="loopread"><b id="loopStage">观察</b><span id="loopText">读行情</span></div>
-</div>
+      <div class="loopread"><b id="loopStage">观察</b><span id="loopText">读行情</span></div>
       <canvas id="ring" class="grow" role="img" aria-label="Current stage of the evolution loop"></canvas>
     </div>
     <div class="panel fitp">
@@ -108,18 +100,7 @@
       <div class="ph"><h2>自然选择</h2><span class="r" id="selGen"></span></div>
       <div class="phs">这一代谁能活下来</div>
       <div id="funnel" class="funnel"></div>
-      <div class="pf"><span>过关条件 <b>样本外收益 &gt; 1% · 回撤 &lt; 50% · ≥3 笔交易 · 胜率 ≥ 50%</b></span></div>
-    </div>
-    <div class="panel kelp">
-      <div class="ph"><h2>凯利仓位</h2><span class="r" id="kN"></span></div>
-      <div class="kbig"><b id="kPct"></b><span>最优下注比例 f*<br><em>g(f) = W·ln(1+fR) + (1−W)·ln(1−f)</em></span></div>
-      <canvas id="kelly" class="grow" role="img" aria-label="Kelly growth curve"></canvas>
-      <div class="kv2">
-        <div><label>胜率 W</label><b id="kW"></b></div>
-        <div><label>盈亏比 R</label><b id="kR"></b></div>
-        <div><label>半凯利</label><b id="kH" class="acc"></b></div>
-        <div><label>优势</label><b id="kE" class="acc"></b></div>
-      </div>
+      <div class="pf"><span>过关条件 <b id="gateCond"></b></span></div>
     </div>
   </section>
 
@@ -152,7 +133,7 @@
 
   <section class="panel tradep">
     <div class="ph"><h2>一小时预测 · 30 倍杠杆 · 每档 10u</h2><span class="r" id="tradeCycle">每 1 小时一轮</span></div>
-    <div class="tblock">
+    <div class="tblock" id="lastBlock" hidden>
       <div class="tbh">上一笔</div>
       <div class="kv6">
         <div><label>方向</label><b id="ltDir">—</b></div>
@@ -178,10 +159,9 @@
   </section>
 
   <footer class="foot">
-    一小时预测：每 1 小时预测一次，挂单等价格到了才入场，止盈 / 止损 / 到时先到先平，入场只是信号触发，不是真实下单。用 OKX 实时价跑，不回放历史。可填自己的 OKX Key（只存本机），没有真实下单。不是投资建议。
-    · MIT licensed
+    一小时预测 · 模拟盘，不是真实下单。
   </footer>
 </main>
-<script type="module" src="app.js?v=20261130z"></script>
+<script type="module" src="app.js?v=20261130aa"></script>
 </body>
 </html>
