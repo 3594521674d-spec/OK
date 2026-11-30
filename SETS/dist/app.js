@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130aa';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130aa';
-import { makeSeries, volatility } from './engine/series.js?v=20261130aa';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130aa';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130aa';
-import * as D from './ui/draw.js?v=20261130aa';
+import { CANDLES, META } from './data/candles.js?v=20261130ab';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130ab';
+import { makeSeries, volatility } from './engine/series.js?v=20261130ab';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130ab';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130ab';
+import * as D from './ui/draw.js?v=20261130ab';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -393,7 +393,7 @@ function pushLog(k, cls, txt, i = S.n - 1) {
 }
 
 // ---------------- frame ----------------
-let running = !q.has('paused'), speed = [1, 2, 4, 8].includes(+q.get('speed')) ? +q.get('speed') : 1, last = performance.now();
+let running = !q.has('paused'), speed = 8, last = performance.now();
 
 function update(dt) {
   st.t += dt;
