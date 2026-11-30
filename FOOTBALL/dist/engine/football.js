@@ -1,7 +1,7 @@
 // 足球预测进化机：雏形
 // 数据是比赛（不是 K 线），因子是球队数据（不是交易指标），成绩是预测胜平负的准度（不是交易收益）
 
-export const FACTORS = ['进攻', '防守', '射正', '主场', '近况', '交手', '联赛均值', '平局倾向'];
+export const FACTORS = ['进攻', '防守', '射正', '主场', '近况', '交手', '联赛均值', '平局倾向', '伤病', '阵容'];
 
 // 基因：8 个因子权重 + 主场系数 + 客场系数 + 平局权重 + 平局阈值
 export const GENES = [
@@ -75,21 +75,23 @@ export function predict(g, st, m, leagueAvg) {
   const key = m[2] < m[3] ? m[2] + '_' + m[3] : m[3] + '_' + m[2];
   const hh = st.h2h.get(key);
   const h2hH = hh ? (hh.h > hh.a ? 1.1 : hh.h < hh.a ? 0.9 : 1) : 1; // 交手
+  const injH = 1, lineH = 1; // 伤病、阵容：没数据时中性 1，有伤病/轮换数据时再接（数据源待定）
   const attA = (A.gf / an) / half;
   const defA = (A.ga / an) / half;
   const stA = A.n >= 5 ? (A.st / an * 0.32) / half : 1;
   const formA = A.form.length ? A.form.reduce((a, b) => a + b, 0) / A.form.length / 1.5 : 1;
   const h2hA = 2 - h2hH;
+  const injA = 1, lineA = 1;
   // 加权：主队期望进球 = 各因子加权；客队同理
   const w = (i) => g['w' + i] || 0;
   const wSum = FACTORS.reduce((s, _, i) => s + w(i), 0) || 1;
   const lh = Math.max(0.15, (
     w(0) * attH * defA + w(1) * (2 - defH) * (2 - attA) + w(2) * stH + w(3) * g.homeMult +
-    w(4) * formH + w(5) * h2hH + w(6) * 1 + w(7) * 1
+    w(4) * formH + w(5) * h2hH + w(6) * 1 + w(7) * 1 + w(8) * injH + w(9) * lineH
   ) / wSum * half * g.homeMult);
   const la = Math.max(0.15, (
     w(0) * attA * defH + w(1) * (2 - defA) * (2 - attH) + w(2) * stA + w(3) * 1 +
-    w(4) * formA + w(5) * h2hA + w(6) * 1 + w(7) * 1
+    w(4) * formA + w(5) * h2hA + w(6) * 1 + w(7) * 1 + w(8) * injA + w(9) * lineA
   ) / wSum * half * g.awayMult);
   const ph = [], pa = [];
   for (let k = 0; k < N; k++) { ph.push(Math.exp(-lh) * Math.pow(lh, k) / FACT[k]); pa.push(Math.exp(-la) * Math.pow(la, k) / FACT[k]); }

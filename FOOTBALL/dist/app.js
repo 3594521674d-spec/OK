@@ -1,6 +1,7 @@
-import { DATA } from './data/matches.js?v=20261130fb3';
-import { Evolution, FACTORS, predict, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=20261130fb3';
-import * as D from './ui/draw.js?v=20261130fb3';
+import { DATA } from './data/matches.js?v=20261130fb4';
+import { FIXTURES } from './data/fixtures.js?v=20261130fb4';
+import { Evolution, FACTORS, predict, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=20261130fb4';
+import * as D from './ui/draw.js?v=20261130fb4';
 
 const $ = (id) => document.getElementById(id);
 const pct = (v) => (v * 100).toFixed(1) + '%';
@@ -73,6 +74,28 @@ function render() {
     return `<div class="frow"><span class="fname" style="border-left:3px solid ${D.SPECIES[i].color}">${f}</span><span class="fw">权重 ${w.toFixed(2)}</span></div>`;
   }).join('') + `<div class="frow"><span class="fname" style="border-left:3px solid #e6edf3">主场系数</span><span class="fw">${g.homeMult.toFixed(2)}</span></div><div class="frow"><span class="fname" style="border-left:3px solid #e6edf3">客场系数</span><span class="fw">${g.awayMult.toFixed(2)}</span></div><div class="frow"><span class="fname" style="border-left:3px solid #e6edf3">平局权重</span><span class="fw">${g.drawW.toFixed(2)}</span></div>`;
   renderPreds(g);
+  renderFixtures(g);
+}
+
+function renderFixtures(g) {
+  const el = $('fixtureList');
+  if (!el || !FIXTURES || !FIXTURES.fixtures) return;
+  // 用领头的基因组给未来 7 天的比赛做预测（球队状态取最新）
+  const st = buildTeamState(matches);
+  for (const m of matches) updateState(st, m);
+  const rows = [];
+  for (const f of FIXTURES.fixtures) {
+    if (f.hi == null || f.ai == null) continue;
+    const m = [f.date, 0, f.hi, f.ai, 0, 0, null, null];
+    const p = predict(g, st, m, leagueAvg);
+    const pred = p.hw >= p.dr && p.hw >= p.aw ? '胜' : p.aw >= p.dr ? '负' : '平';
+    rows.push({ f, p, pred });
+  }
+  el.innerHTML = rows.map((r) => {
+    const home = DATA.teams[r.f.hi], away = DATA.teams[r.f.ai];
+    return `<div class="prow"><span class="pteams">${home} vs ${away}<em>${r.f.date} · ${r.f.league} · 预测 ${r.pred} · 预期 ${r.p.xg}</em></span><span class="pprob">胜 <b>${(r.p.hw * 100).toFixed(0)}%</b> · 平 <b>${(r.p.dr * 100).toFixed(0)}%</b> · 负 <b>${(r.p.aw * 100).toFixed(0)}%</b></span></div>`;
+  }).join('') || '<div class="prow">暂无可预测的近期比赛</div>';
+  $('fixtureCount').textContent = `未来 7 天 ${rows.length} 场可预测（${FIXTURES.updated} 更新）`;
 }
 
 function renderPreds(g) {
@@ -92,7 +115,7 @@ function renderPreds(g) {
     const home = DATA.teams[r.m[2]], away = DATA.teams[r.m[3]];
     const lg = DATA.leagues[r.m[1]];
     const score = r.m[4] + '-' + r.m[5];
-    return `<div class="prow"><span class="pteams">${home} vs ${away}<em>${r.m[0]} · ${lg} · 实际 ${score} · 预测比分 ${r.p.bs}</em></span><span class="pprob">胜 <b>${(r.p.hw * 100).toFixed(0)}%</b> · 平 <b>${(r.p.dr * 100).toFixed(0)}%</b> · 负 <b>${(r.p.aw * 100).toFixed(0)}%</b></span><span class="pmark ${r.ok ? 'ok' : 'no'}">${r.ok ? '✓' : '✗'}</span></div>`;
+    return `<div class="prow"><span class="pteams">${home} vs ${away}<em>${r.m[0]} · ${lg} · 实际 ${score} · 预期 ${r.p.xg}</em></span><span class="pprob">胜 <b>${(r.p.hw * 100).toFixed(0)}%</b> · 平 <b>${(r.p.dr * 100).toFixed(0)}%</b> · 负 <b>${(r.p.aw * 100).toFixed(0)}%</b></span><span class="pmark ${r.ok ? 'ok' : 'no'}">${r.ok ? '✓' : '✗'}</span></div>`;
   }).join('');
 }
 

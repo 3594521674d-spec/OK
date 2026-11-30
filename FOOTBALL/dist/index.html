@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>足球预测进化机</title>
-<link rel="stylesheet" href="style.css?v=20261130fb3">
+<link rel="stylesheet" href="style.css?v=20261130fb4">
 </head>
 <body>
 <header class="top">
@@ -34,12 +34,18 @@
 </section>
 
 <section class="panel">
+  <div class="ph"><h2>今日 / 近期比赛 · 实时预测</h2><span class="phs" id="fixtureCount"></span></div>
+  <div class="phs">未来 7 天的比赛，领头实时预测；比完了结果会进数据库，球队状态跟着更新</div>
+  <div class="predlist" id="fixtureList"></div>
+</section>
+
+<section class="panel">
   <div class="ph"><h2>预测 · 最近 20 场（领头）</h2></div>
   <div class="phs">胜 / 平 / 负 三个百分比，最高那个就是预测结果；对勾是猜对了，叉是猜错了</div>
   <div class="predlist" id="predList"></div>
 </section>
 
 <footer class="foot">数据：滚动窗口，只拉当前赛季 + 上个赛季（2026-27 / 2025-26，巴甲 2026 / 2025），6541 场，9 个联赛 · 训练 70% / 样本外 30% · 每代 48 个基因组，8 个精英留种，8 个全新移民</footer>
-<script type="module" src="app.js?v=20261130fb3"></script>
+<script type="module" src="app.js?v=20261130fb4"></script>
 </body>
 </html>
