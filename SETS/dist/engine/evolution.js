@@ -1,8 +1,8 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261130aw';
-import { mulberry32, gauss } from './rng.js?v=20261130aw';
+import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261130ax';
+import { mulberry32, gauss } from './rng.js?v=20261130ax';
 
 export const GENES = [
   // 组合预测的权重：9 个家族各一个权重（0-1），信号是 9 个家族加权投票，不是只用一个家族
@@ -18,6 +18,7 @@ export const GENES = [
   { key: 'retestTol', label: '回踩容差', min: 0.0005, max: 0.01, fmt: (v) => (v * 100).toFixed(2) + '%' },
   { key: 'exhaustLen', label: '衰竭回看', min: 5, max: 60, int: true, fmt: (v) => v + ' 根' },
   { key: 'volMult', label: '量能倍数', min: 0.5, max: 2, fmt: (v) => v.toFixed(2) + 'x' },
+  { key: 'lev', label: '杠杆', min: 5, max: 100, int: true, fmt: (v) => v + 'x' },
 ];
 
 const fix = (G, v) => { v = Math.min(G.max, Math.max(G.min, v)); return G.int ? Math.round(v) : v; };
@@ -121,6 +122,8 @@ export class Evolution {
       }
       // 窗口缩到 7 天后回看不能超 100：老基因组 clamp 回来
       if (genome.lookback !== undefined && genome.lookback > 100) genome.lookback = 100;
+      // 老存档没有 lev 基因（原来写死 30 倍）：默认给 30 倍，进化再往上/下调
+      if (genome.lev === undefined) genome.lev = 30;
       const ind = this._make(genome, sv.parents || [], sv.changed || []);
       ind.id = sv.id; ind.gen = sv.gen;
       return ind;
