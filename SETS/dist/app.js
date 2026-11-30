@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130g';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130g';
-import { makeSeries, volatility } from './engine/series.js?v=20261130g';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD } from './engine/bot.js?v=20261130g';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130g';
-import * as D from './ui/draw.js?v=20261130g';
+import { CANDLES, META } from './data/candles.js?v=20261130h';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130h';
+import { makeSeries, volatility } from './engine/series.js?v=20261130h';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD } from './engine/bot.js?v=20261130h';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130h';
+import * as D from './ui/draw.js?v=20261130h';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -720,6 +720,20 @@ setInterval(() => {
     for (const c of rows) ingestCandle(c);
   }).catch(() => {});
 }, 60000);
+// 兜底：WS 活着但 K 线不来（或 WS 刚断）也不让开仓停摆。墙上时钟每 30 秒看一次：当前 10 分钟窗口已经超过最后一根 K 线，说明上一根收完了，拉最新 K 线来收线开仓。WS 正常时这段基本不触发（WS 会先推过来）。
+setInterval(() => {
+  if (document.hidden) return;
+  const last = candles[candles.length - 1];
+  if (!last) return;
+  const nowSec = Math.floor(Date.now() / 1000);
+  const curT = Math.floor(nowSec / 600) * 600;
+  if (curT <= last[0]) return;
+  const pollInst = instId;
+  fetchLatestCandles(instId).then((rows) => {
+    if (!rows || !rows.length || pollInst !== instId) return;
+    for (const c of rows) ingestCandle(c);
+  }).catch(() => {});
+}, 30000);
 
 // small read-only hook for debugging and automated checks
 addEventListener('beforeunload', () => { savePaper(); saveEvo(); });
