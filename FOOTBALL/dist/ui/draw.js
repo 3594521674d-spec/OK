@@ -15,6 +15,7 @@ export const SPECIES = [
   { color: '#d6409f', cx: 0.85, cy: 0.80 },
   { color: '#ff6363', cx: 0.35, cy: 0.50 },
   { color: '#6c8cff', cx: 0.65, cy: 0.50 },
+  { color: '#a3e635', cx: 0.50, cy: 0.50 }, // 赔率
 ];
 export const STAGES = ['观察', '假设', '变异', '回测', '淘汰', '部署'];
 

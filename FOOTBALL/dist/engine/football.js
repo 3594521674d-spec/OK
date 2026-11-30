@@ -1,9 +1,11 @@
 // 足球预测进化机：雏形
 // 数据是比赛（不是 K 线），因子是球队数据（不是交易指标），成绩是预测胜平负的准度（不是交易收益）
 
-export const FACTORS = ['进攻', '防守', '射正', '主场', '近况', '交手', '联赛均值', '平局倾向', '伤病', '阵容'];
+export const FACTORS = ['进攻', '防守', '射正', '主场', '近况', '交手', '联赛均值', '平局倾向', '伤病', '阵容', '赔率'];
+// 赔率因子（w10）：把赛前赔率的隐含概率反推成期望进球 (lhO,laO)，按 w10 跟 Poisson 期望进球混合，
+// 再统一算胜平负概率和比分。这样比分也反映赔率。没赔率的比赛不混合；w10=0 时等于 15 基因版。
 
-// 基因：10 个因子权重 + 主场系数 + 客场系数 + 平局权重 + 变异率 + 变异步长
+// 基因：11 个因子权重（含赔率 w10）+ 主场系数 + 客场系数 + 平局权重 + 变异率 + 变异步长
 // 变异率/步长本身也是基因（自适应变异），由进化自己调，不写死。
 // w6–w9（联赛均值/平局倾向/伤病/阵容）实测是常数/摆设，但拿掉反而让双比分准度掉 1.25 个点，
 // 所以留着当平滑项，不删。
@@ -21,6 +23,45 @@ export const GENES = [
 
 const FACT = [1, 1, 2, 6, 24, 120, 720, 5040, 40320];
 const N = 9;
+
+// ---- 赔率隐含概率 -> 期望进球 反推表 ----
+// 对 (lh,la) 网格算 Poisson 胜平负概率；再对 (qH,qD) 网格找最接近的 (lh,la)，建成查找表。
+// 这样 predict() 里反推只是 O(1) 查表，不会拖慢进化。
+function _poisProbs(lh, la) {
+  const ph = [], pa = [];
+  for (let k = 0; k < N; k++) { ph.push(Math.exp(-lh) * Math.pow(lh, k) / FACT[k]); pa.push(Math.exp(-la) * Math.pow(la, k) / FACT[k]); }
+  let hw = 0, dr = 0, aw = 0;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    if (i > j) hw += ph[i] * pa[j];
+    else if (i === j) dr += ph[i] * pa[j];
+    else aw += ph[i] * pa[j];
+  }
+  const s = hw + dr + aw;
+  return [hw / s, dr / s, aw / s];
+}
+const _ODDS_LUT = (() => {
+  const grid = [];
+  for (let lh = 0.15; lh <= 3.001; lh += 0.05)
+    for (let la = 0.15; la <= 3.001; la += 0.05)
+      grid.push([lh, la, ..._poisProbs(lh, la)]);
+  const lut = new Map();
+  for (let qh = 0.05; qh <= 0.951; qh += 0.01)
+    for (let qd = 0.05; qd <= 0.451; qd += 0.01) {
+      const qa = 1 - qh - qd;
+      if (qa < 0.03) continue;
+      let best = null, bd = 1e9;
+      for (const [lh, la, hw, dr, aw] of grid) {
+        const d = (hw - qh) ** 2 + (dr - qd) ** 2 + (aw - qa) ** 2;
+        if (d < bd) { bd = d; best = [lh, la]; }
+      }
+      lut.set(Math.round(qh * 100) + ',' + Math.round(qd * 100), best);
+    }
+  return lut;
+})();
+export function oddsToGoals(qh, qd) {
+  const k = Math.round(qh * 100) + ',' + Math.round(qd * 100);
+  return _ODDS_LUT.get(k) || [1.35, 1.15];
+}
 
 function mulberry32(a) {
   return function () {
@@ -125,14 +166,24 @@ export function predict(g, st, m, leagueAvg) {
   // 加权：主队期望进球 = 各因子加权；客队同理
   const w = (i) => g['w' + i] || 0;
   const wSum = FACTORS.reduce((s, _, i) => s + w(i), 0) || 1;
-  const lh = Math.max(0.15, (
-    w(0) * attH * defA + w(1) * (2 - defH) * (2 - attA) + w(2) * stH + w(3) * g.homeMult +
-    w(4) * formH + w(5) * h2hH + w(6) * 1 + w(7) * 1 + w(8) * injH + w(9) * lineH
-  ) / wSum * half * g.homeMult);
-  const la = Math.max(0.15, (
+  let lh = 0; // 下方混合后赋值（赔率反推期望进球）
+  let la = Math.max(0.15, (
     w(0) * attA * defH + w(1) * (2 - defA) * (2 - attH) + w(2) * stA + w(3) * 1 +
     w(4) * formA + w(5) * h2hA + w(6) * 1 + w(7) * 1 + w(8) * injA + w(9) * lineA
   ) / wSum * half * g.awayMult);
+  // 赔率进期望进球：m[10]/m[11]/m[12] 是赛前赔率。隐含概率反推成期望进球，按 w10 混合。
+  // 没赔率的比赛不混合；w10=0 时跟线上完全一致。
+  lh = Math.max(0.15, (
+    w(0) * attH * defA + w(1) * (2 - defH) * (2 - attA) + w(2) * stH + w(3) * g.homeMult +
+    w(4) * formH + w(5) * h2hH + w(6) * 1 + w(7) * 1 + w(8) * injH + w(9) * lineH
+  ) / wSum * half * g.homeMult);
+  if (m[10] && m[11] && m[12]) {
+    const ih = 1 / m[10], id = 1 / m[11], ia = 1 / m[12], os = ih + id + ia;
+    const [lhO, laO] = oddsToGoals(ih / os, id / os);
+    const a = g.w10 || 0;
+    lh = lh * (1 - a) + lhO * a;
+    la = la * (1 - a) + laO * a;
+  }
   const ph = [], pa = [];
   for (let k = 0; k < N; k++) { ph.push(Math.exp(-lh) * Math.pow(lh, k) / FACT[k]); pa.push(Math.exp(-la) * Math.pow(la, k) / FACT[k]); }
   let hw = 0, dr = 0, aw = 0;
