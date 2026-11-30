@@ -6,6 +6,12 @@ export const FACTORS = ['进攻', '防守', '射正', '主场', '近况', '交�
 // 再统一算胜平负概率和比分。这样比分也反映赔率。没赔率的比赛不混合；w10=0 时等于 15 基因版。
 
 // 基因：11 个因子权重（含赔率 w10）+ 主场系数 + 客场系数 + 平局权重 + 变异率 + 变异步长
+// 比分公式基因（2026-12-01，公式自己进化，不写死）：scoreDist（分布：Poisson/Dixon-Coles/经验分布）
+// + scoreRule（top2 规则：概率最高两个/不同赛果/胜平负对齐）是分类基因，scoreRho（DC 相关）是浮动基因。
+// 选拔压力默认 fitMode='top2'（胜平负 + 0.5×双比分）：比分公式靠它进化、淘汰——
+// 实测 EVO-A（经验分布 + 胜平负对齐）样本外胜平负 53.78%、双比分 78.33%，top1 再也没 1-1，
+// Dixon-Coles 两个种子都被淘汰。经验分布表由 buildEmpiricalTable() 在页面里从历史比赛现建，
+// 没有表时退回 Poisson，不影响跑。
 // 变异率/步长本身也是基因（自适应变异），由进化自己调，不写死。
 // w6–w9（联赛均值/平局倾向/伤病/阵容）实测是常数/摆设，但拿掉反而让双比分准度掉 1.25 个点，
 // 所以留着当平滑项，不删。
@@ -19,6 +25,7 @@ export const GENES = [
   { key: 'drawW', label: '平局权重', min: 0.8, max: 1.5, fmt: (v) => v.toFixed(2) },
   { key: 'mutP', label: '变异率', min: 0.02, max: 0.5, fmt: (v) => v.toFixed(2) },
   { key: 'mutS', label: '变异步长', min: 0.02, max: 0.4, fmt: (v) => v.toFixed(2) },
+  { key: 'scoreRho', label: 'DC相关', min: -0.2, max: 0.2, fmt: (v) => v.toFixed(2) },
 ];
 
 const FACT = [1, 1, 2, 6, 24, 120, 720, 5040, 40320];
@@ -82,11 +89,16 @@ const fix = (G, v) => { v = Math.min(G.max, Math.max(G.min, v)); return G.int ? 
 export function randomGenome(r) {
   const g = {};
   for (const G of GENES) g[G.key] = G.min + r() * (G.max - G.min);
+  // 比分公式分类基因：scoreDist 0=Poisson 1=Dixon-Coles 2=经验分布；scoreRule 0=概率最高两个 1=不同赛果 2=胜平负对齐
+  g.scoreDist = Math.floor(r() * 3);
+  g.scoreRule = Math.floor(r() * 3);
   return g;
 }
 export function crossover(a, b, r) {
   const g = {};
   for (const G of GENES) g[G.key] = r() < 0.5 ? a[G.key] : b[G.key];
+  g.scoreDist = r() < 0.5 ? (a.scoreDist ?? 0) : (b.scoreDist ?? 0);
+  g.scoreRule = r() < 0.5 ? (a.scoreRule ?? 0) : (b.scoreRule ?? 0);
   return g;
 }
 export function mutate(g, r, p = 0.18, scale = 0.12) {
@@ -95,6 +107,8 @@ export function mutate(g, r, p = 0.18, scale = 0.12) {
     if (r() >= p) continue;
     out[G.key] = fix(G, g[G.key] + gauss(r) * scale * (G.max - G.min));
   }
+  if (r() < p) out.scoreDist = Math.floor(r() * 3);
+  if (r() < p) out.scoreRule = Math.floor(r() * 3);
   return out;
 }
 
@@ -112,6 +126,8 @@ export function mutateAdaptive(g, r) {
     if (r() >= p) continue;
     out[G.key] = fix(G, g[G.key] + gauss(r) * sc * (G.max - G.min));
   }
+  if (r() < p) out.scoreDist = Math.floor(r() * 3);
+  if (r() < p) out.scoreRule = Math.floor(r() * 3);
   return out;
 }
 
@@ -128,19 +144,68 @@ export function buildTeamState(matches) {
   return { get, h2h, teams };
 }
 
-// 概率最高的两个比分：9x9 网格（0-8 球），Poisson 概率 P(主进球)xP(客进球)排前两名
-// 跟测试脚本同一套算法；o 是比分的结果：H 主胜 / D 平 / A 客胜
-export function topScores(lh, la) {
+// ---- 比分公式基因（郝爷：算比分的公式不能写死，要自己进化） ----
+// scoreDist：比分分布 0=Poisson / 1=Dixon-Coles（rho 修正） / 2=经验分布（训练数据学的比分频率）
+// scoreRule：top2 选取规则 0=概率最高两个 / 1=top1+不同赛果里概率最高的 / 2=跟胜平负预测对齐
+// scoreRho：Dixon-Coles 相关系数（scoreDist=1 时用），GENES 里的浮动基因
+// 胜平负概率（hw/dr/aw）还是 Poisson 算的，不动；比分公式只决定 scores。
+// 所以选拔压力必须包含比分指标（fitMode top2/exact2），不然比分基因是中性的、进化不动它。
+// 旧存档缺这三个基因时默认 scoreDist=0、scoreRule=0、scoreRho=0，跟线上完全一致。
+export const SCORE_DISTS = ['Poisson', 'DixonColes', '经验分布'];
+export const SCORE_RULES = ['概率最高两个', '不同赛果', '胜平负对齐'];
+let _EMP = null; // 经验分布表：{ 'lh桶,la桶': Float64Array(81) }，setEmpirical() 注入；没有或桶太稀就退回 Poisson
+export function setEmpirical(table) { _EMP = table; }
+export function getEmpirical() { return _EMP; }
+
+// 给定 (lh,la) 和基因组，算 81 个比分格子的概率（9x9，0-8 球）
+function _scoreProbs(lh, la, g) {
+  const dist = g.scoreDist ?? 0;
+  if (dist === 2 && _EMP) {
+    const key = Math.round(lh * 2) / 2 + ',' + Math.round(la * 2) / 2;
+    const tab = _EMP[key];
+    if (tab) return tab;
+  }
   const ph = [], pa = [];
   for (let k = 0; k < N; k++) { ph.push(Math.exp(-lh) * Math.pow(lh, k) / FACT[k]); pa.push(Math.exp(-la) * Math.pow(la, k) / FACT[k]); }
-  let b1 = null, b2 = null;
+  const P = new Float64Array(81);
+  const rho = dist === 1 ? (g.scoreRho ?? 0) : 0;
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-    const p = ph[i] * pa[j];
-    const s = { h: i, a: j, s: i + '-' + j, p, o: i > j ? 'H' : i < j ? 'A' : 'D' };
-    if (!b1 || p > b1.p) { b2 = b1; b1 = s; }
-    else if (!b2 || p > b2.p) { b2 = s; }
+    let p = ph[i] * pa[j];
+    if (rho !== 0) {
+      if (i === 0 && j === 0) p *= (1 - lh * la * rho);
+      else if (i === 1 && j === 0) p *= (1 + la * rho);
+      else if (i === 0 && j === 1) p *= (1 + lh * rho);
+      else if (i === 1 && j === 1) p *= (1 - rho);
+    }
+    P[i * 9 + j] = Math.max(0, p);
   }
-  return [b1, b2];
+  return P;
+}
+
+// 概率最高的两个比分：跟线上同一套返回格式 { h, a, s, p, o }；o 是比分的结果 H/D/A
+// order：胜平负赛果按概率从高到低排（predict 里算好传进来），rule=2 用它来对齐
+export function topScores(lh, la, g = {}, order = null) {
+  const P = _scoreProbs(lh, la, g);
+  const cells = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    cells.push({ h: i, a: j, s: i + '-' + j, p: P[i * 9 + j], o: i > j ? 'H' : i < j ? 'A' : 'D' });
+  }
+  cells.sort((a, b) => b.p - a.p);
+  const rule = g.scoreRule ?? 0;
+  if (rule === 1) {
+    // top1 + 不同赛果里概率最高的：两个比分永远覆盖两个不同赛果
+    const b1 = cells[0];
+    const b2 = cells.find((c) => c.o !== b1.o) || cells[1];
+    return [b1, b2];
+  }
+  if (rule === 2 && order && order.length >= 2) {
+    // 跟胜平负预测对齐：第一个是预测赛果里概率最高的比分，第二个是第二可能赛果里概率最高的
+    const bestOf = (o) => cells.find((c) => c.o === o);
+    const b1 = bestOf(order[0]) || cells[0];
+    const b2 = bestOf(order[1]) || cells.find((c) => c.o !== b1.o) || cells[1];
+    return [b1, b2];
+  }
+  return [cells[0], cells[1]];
 }
 
 // 预测一场比赛：返回 { hw, dr, aw, xg, bs, scores }，hw/dr/aw 是胜/平/负概率
@@ -196,7 +261,8 @@ export function predict(g, st, m, leagueAvg) {
   const s = hw + dr + aw;
   let best = [0, 0], bp = -1;
   for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { const p = ph[i] * pa[j]; if (p > bp) { bp = p; best = [i, j]; } }
-  return { hw: hw / s, dr: dr / s, aw: aw / s, xg: lh.toFixed(2) + '-' + la.toFixed(2), bs: best[0] + '-' + best[1], lh, la, scores: topScores(lh, la) };
+  const order = [['H', hw], ['D', dr], ['A', aw]].sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+  return { hw: hw / s, dr: dr / s, aw: aw / s, xg: lh.toFixed(2) + '-' + la.toFixed(2), bs: best[0] + '-' + best[1], lh, la, scores: topScores(lh, la, g, order) };
 }
 
 // 结合预测：前 k 名按准度加权，一起算胜平负概率，不只看领头一个
@@ -209,7 +275,8 @@ export function predictEnsemble(pop, st, m, leagueAvg, k = 8) {
     hw += p.hw * w; dr += p.dr * w; aw += p.aw * w; lh += p.lh * w; la += p.la * w; wSum += w;
   }
   hw /= wSum; dr /= wSum; aw /= wSum; lh /= wSum; la /= wSum;
-  return { hw, dr, aw, xg: lh.toFixed(2) + '-' + la.toFixed(2), lh, la, scores: topScores(lh, la) };
+  const order = [['H', hw], ['D', dr], ['A', aw]].sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+  return { hw, dr, aw, xg: lh.toFixed(2) + '-' + la.toFixed(2), lh, la, scores: topScores(lh, la, top[0].genome, order) };
 }
 
 // 前 k 名的平均基因：结合预测的因子权重，表里显示这个
@@ -327,6 +394,65 @@ export function evaluateEnsembleTop2(pop, matches, leagueAvg, from = 0, to = mat
   return { acc: n ? correct / n : 0, n, correct };
 }
 
+// 在一组比赛上一次过测胜平负 + 双比分 + 精确比分：
+// acc 胜平负准度；acc2 双比分（两个比分里有一个赛果对）；exact1 top1 比分恰好等于实际比分；
+// exact2 两个比分里有一个恰好等于实际比分。郝爷要的是“两个赛果跟实际赛果一样”，exact2 就是这个数。
+export function evaluateFull(g, matches, leagueAvg, from = 0, to = matches.length) {
+  const st = buildTeamState(matches);
+  let correct = 0, correct2 = 0, exact1 = 0, exact2 = 0, n = 0, sumD = 0;
+  for (let i = 0; i < matches.length; i++) {
+    const m = matches[i];
+    const scoring = i >= from && i < to;
+    if (scoring && st.get(m[2]).n >= 5 && st.get(m[3]).n >= 5) {
+      const p = predict(g, st, m, leagueAvg);
+      const pred = p.hw >= p.dr && p.hw >= p.aw ? 'H' : p.aw >= p.dr ? 'A' : 'D';
+      const actual = m[4] > m[5] ? 'H' : m[4] < m[5] ? 'A' : 'D';
+      const S = pred === actual ? 1 : 0;
+      const E = actual === 'H' ? p.hw : actual === 'D' ? p.dr : p.aw;
+      sumD += ELO_K * (S - E);
+      if (S) correct++;
+      if (p.scores[0].o === actual || p.scores[1].o === actual) correct2++;
+      const actualS = m[4] + '-' + m[5];
+      if (p.scores[0].s === actualS) exact1++;
+      if (p.scores[0].s === actualS || p.scores[1].s === actualS) exact2++;
+      n++;
+    }
+    updateState(st, m);
+  }
+  const meanD = n ? sumD / n : 0;
+  return { acc: n ? correct / n : 0, acc2: n ? correct2 / n : 0, exact1: n ? exact1 / n : 0, exact2: n ? exact2 / n : 0, n, correct, correct2, exact1n: exact1, exact2n: exact2, score: ELO_BASE + 100 * meanD };
+}
+
+// 从历史比赛建经验比分表：按领头基因组算出的 (lh,la) 分桶（0.5 一档），桶里记各比分实际出现过多少次。
+// 只用 [from,to) 内的比赛（线上是全部历史比赛，预测的是未来赛程，不偷看）；桶里不到 30 场就不要，
+// 用的时候退回 Poisson。add-1 平滑。页面打开时建一次、每 30 分钟重建一次，领头变了、数据新了表也跟着新。
+export function buildEmpiricalTable(matches, refGenome, leagueAvg, from = 0, to = matches.length) {
+  const g0 = { ...refGenome, scoreDist: 0, scoreRule: 0, scoreRho: 0 };
+  const st = buildTeamState(matches);
+  const buckets = new Map();
+  for (let i = 0; i < matches.length; i++) {
+    const m = matches[i];
+    if (i >= from && i < to && st.get(m[2]).n >= 5 && st.get(m[3]).n >= 5) {
+      const p = predict(g0, st, m, leagueAvg);
+      const key = Math.round(p.lh * 2) / 2 + ',' + Math.round(p.la * 2) / 2;
+      let b = buckets.get(key);
+      if (!b) { b = { n: 0, c: new Float64Array(81) }; buckets.set(key, b); }
+      b.n++;
+      b.c[Math.min(8, m[4]) * 9 + Math.min(8, m[5])]++;
+    }
+    updateState(st, m);
+  }
+  const table = {};
+  for (const [k, b] of buckets) {
+    if (b.n < 30) continue;
+    const P = new Float64Array(81);
+    const denom = b.n + 81;
+    for (let c = 0; c < 81; c++) P[c] = (b.c[c] + 1) / denom;
+    table[k] = P;
+  }
+  return table;
+}
+
 export function updateState(st, m, tau = 240) {
   const H = st.get(m[2]), A = st.get(m[3]);
   // 球队状态带时间衰减：同一支队两场比赛之间隔得越久，旧数据权重越小（τ=240 天，实测最优：
@@ -361,7 +487,8 @@ export function updateState(st, m, tau = 240) {
 // 进化：96 个基因组，每代按训练集准度排名，好的留种、交叉变异，8 个全新随机移民
 // seedGenomes：上次存下来的精英权重，接着跑，不从头来
 export class Evolution {
-  constructor(matches, split, leagueAvg, { seed = 2026, pop = 96, elite = 8, immigrants = 8, seedGenomes = [] } = {}) {
+    constructor(matches, split, leagueAvg, { seed = 2026, pop = 96, elite = 8, immigrants = 8, seedGenomes = [], fitMode = 'top2' } = {}) {
+    this.fitMode = fitMode;
     this.matches = matches; this.split = split; this.leagueAvg = leagueAvg;
     this.r = mulberry32(seed);
     this.N = pop; this.E = elite; this.I = immigrants;
@@ -380,14 +507,29 @@ export class Evolution {
     }
     for (let k = this.pop.length; k < this.N; k++) this.pop.push(this._make(randomGenome(this.r)));
     this._rank();
+    this.shareLog = [this._shares()];
   }
   _make(genome, parents = []) {
-    const train = evaluate(genome, this.matches, this.leagueAvg, 500, this.split);
+    // 选拔压力：fitMode=wdl 只看胜平负（比分基因中性，进化不动它——对照机制）；
+    // top2/exact2 把比分指标加进适应度（胜平负还是主指标，比分是副指标，权重 0.5），
+    // 比分公式才能被选拔、进化、淘汰。
+    const train = this.fitMode === 'wdl'
+      ? evaluate(genome, this.matches, this.leagueAvg, 500, this.split)
+      : evaluateFull(genome, this.matches, this.leagueAvg, 500, this.split);
     const val = evaluate(genome, this.matches, this.leagueAvg, this.split, this.matches.length);
     this.tested++;
-    // score 是 Elo 式策略分（训练集上算的），只当记分和显示用；选拔还是按 fit（训练准度），
-    // 实测拿分选拔比拿准度选拔差约 1.3 个点，不换。
-    return { id: this.nextId++, genome, parents, train, val, fit: train.acc, score: train.score };
+    let fit = train.acc;
+    if (this.fitMode === 'top2') fit = train.acc + 0.5 * (train.acc2 || 0);
+    else if (this.fitMode === 'exact2') fit = train.acc + 0.5 * (train.exact2 || 0);
+    return { id: this.nextId++, genome, parents, train, val, fit, score: train.score };
+  }
+  _shares() {
+    const countsD = [0, 0, 0], countsR = [0, 0, 0];
+    for (const ind of this.pop) {
+      countsD[ind.genome.scoreDist ?? 0]++;
+      countsR[ind.genome.scoreRule ?? 0]++;
+    }
+    return { gen: this.gen, dist: countsD, rule: countsR };
   }
   _rank() {
     this.pop.sort((a, b) => b.fit - a.fit);
@@ -413,6 +555,7 @@ export class Evolution {
     const died = [...oldIds].filter((id) => !newIds.has(id));
     this.history.push({ gen: this.gen, best: this.leader.fit, val: this.leader.val.acc });
     if (this.history.length > 500) this.history.shift();
+    this.shareLog.push(this._shares());
     return { leader: this.leader, newborn, died };
   }
 }

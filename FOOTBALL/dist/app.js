@@ -1,8 +1,8 @@
-import { DATA } from './data/matches.js?v=202612010148';
-import { FIXTURES } from './data/fixtures.js?v=202612010148';
-import { canon } from './data/names.js?v=202612010148';
-import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, evaluateEnsembleTop2, avgGenome, explain, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=202612010148';
-import * as D from './ui/draw.js?v=202612010148';
+import { DATA } from './data/matches.js?v=202612010211';
+import { FIXTURES } from './data/fixtures.js?v=202612010211';
+import { canon } from './data/names.js?v=202612010211';
+import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, evaluateEnsembleTop2, avgGenome, explain, buildTeamState, updateState, dominantFactor, setEmpirical, buildEmpiricalTable } from './engine/football.js?v=202612010211';
+import * as D from './ui/draw.js?v=202612010211';
 
 // 终端自己拉数据的代理地址：FC football-fetch 函数的公开 URL，部署后填入。
 // 没填之前不走代理拉赛程，沿用打包进来的 fixtures.js（虚拟机每 2 小时还在推，当备份）。
@@ -27,6 +27,17 @@ const EVO_KEY = 'football:evo-v1';
 const savedEvo = loadEvo();
 const evo = new Evolution(matches, split, leagueAvg, { pop: 48, elite: 8, immigrants: 8, seedGenomes: savedEvo.genomes });
 if (savedEvo.gen) { evo.gen = savedEvo.gen; evo.tested = savedEvo.tested; }
+
+// 经验比分表：从历史比赛学每个 (lh,la) 桶里各比分实际出现过多少次，比分公式用它排比分。
+// 领头基因组定桶；建好就交给引擎，没有表时比分公式退回 Poisson，不影响跑。
+// 打开建一次，之后每 50 代和每 30 分钟各重建一次——表对领头敏感（随机领头建的表验证集
+// 只覆盖 33.5%，训练好的领头建的表覆盖 93.6%），领头一训练好表就跟着好起来，不用等。
+function rebuildEmpirical() {
+  try {
+    if (evo.leader) setEmpirical(buildEmpiricalTable(matches, evo.leader.genome, leagueAvg, 500, split));
+  } catch (e) { /* 建表失败就继续用 Poisson */ }
+}
+rebuildEmpirical();
 const cvMesh = D.sized($('mesh'));
 
 // 自动保存：把前 8 名的权重存下来，下次打开接着跑，不从头来；存坏了也不让页面死
@@ -168,7 +179,8 @@ function renderFixtures(pop) {
     const tm = r.f.time ? r.f.date.slice(5) + ' ' + r.f.time : r.f.date;
     const hw = Math.round(r.p.hw * 100), dr = Math.round(r.p.dr * 100), aw = Math.round(r.p.aw * 100);
     const odds = r.f.odds ? `<span class="odds">竞彩 ${r.f.odds}</span> · ` : '';
-    // 两个最可能的比分，给郝爷看概率：1-1 和 0-1 说明这场很接近，要么平、要么只赢一球
+    // 两个最可能的比分，给郝爷看概率：比分公式自己进化出来的（经验分布 + 跟胜平负对齐），
+    // 比如 2-1 和 1-0 说明这场主胜面大、可能赢一到两球，不再是每场 1-1、1-0
     const oc = { H: 'w', D: 'd', A: 'l' }, on = { H: '主胜', D: '平局', A: '客胜' };
     const chips = r.p.scores.map((s) => `<span class="score ${oc[s.o]}"><b>${s.s}</b><span>${on[s.o]}</span></span>`).join('');
     return `<article class="mcard" style="--i:${i};${fixturesFirst ? '' : 'animation:none'}">
@@ -464,6 +476,7 @@ async function runLiveFetch() {
     const p = shanghaiParts(new Date());
     const tm = isoDate(p.y, p.m, p.d);
     liveStatus = '终端自拉 ' + tm + '：新完赛 ' + added + ' 场' + (nFix ? '、赛程 ' + nFix + ' 场' : '') + (nTable ? '、积分榜 ' + nTable + ' 个联赛' : '');
+    rebuildEmpirical();
     if (window.console) console.log('[live-fetch]', liveStatus);
   } catch (e) {
     if (window.console) console.log('[live-fetch] failed, keep old data', e);
@@ -481,6 +494,7 @@ draw();
       const rep = evo.step();
       syncNodes(rep.newborn, rep.died);
       saveEvo();
+      if (evo.gen % 50 === 0) rebuildEmpirical();
       render();
     } catch (e) { console.error(e); }
     loop();
