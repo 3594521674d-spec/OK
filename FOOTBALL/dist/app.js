@@ -1,7 +1,12 @@
-import { DATA } from './data/matches.js?v=202611300748';
-import { FIXTURES } from './data/fixtures.js?v=202611300748';
-import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, avgGenome, explain, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=202611300748';
-import * as D from './ui/draw.js?v=202611300748';
+import { DATA } from './data/matches.js?v=202611300754';
+import { FIXTURES } from './data/fixtures.js?v=202611300754';
+import { canon } from './data/names.js?v=202611300754';
+import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, avgGenome, explain, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=202611300754';
+import * as D from './ui/draw.js?v=202611300754';
+
+// 终端自己拉数据的代理地址：FC football-fetch 函数的公开 URL，部署后填入。
+// 没填之前不走代理拉赛程，沿用打包进来的 fixtures.js（虚拟机每 2 小时还在推，当备份）。
+const PROXY_URL = '';
 
 const $ = (id) => document.getElementById(id);
 const pct = (v) => (v * 100).toFixed(1) + '%';
@@ -11,9 +16,12 @@ const hash = (k) => { let x = Math.imul(k ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 
 // 数据本身就是滚动窗口：只含当前赛季 + 上个赛季（2026-27/2025-26，巴甲是 2026/2025），不拉全部
 const matches = DATA.matches;
 const split = Math.floor(matches.length * 0.7);
-let tot = 0;
-for (const m of matches) tot += m[4] + m[5];
-const leagueAvg = (tot / matches.length) / 2;
+let leagueAvg = calcLeagueAvg();
+function calcLeagueAvg() {
+  let tot = 0;
+  for (const m of matches) tot += m[4] + m[5];
+  return matches.length ? (tot / matches.length) / 2 : 1.35;
+}
 
 const EVO_KEY = 'football:evo-v1';
 const savedEvo = loadEvo();
@@ -96,7 +104,7 @@ function render() {
   const frow = (name, color, w) => `<div class="frow"><span class="fname"><i style="background:${color}"></i>${name}</span><span class="fbar"><i style="width:${Math.round((w / wMax) * 100)}%"></i></span><span class="fw">${w.toFixed(2)}</span></div>`;
   $('factorList').innerHTML = FACTORS.map((f, i) => frow(f, D.SPECIES[i].color, g['w' + i] || 0)).join('')
     + frow('主场系数', '#e6edf3', g.homeMult) + frow('客场系数', '#e6edf3', g.awayMult) + frow('平局权重', '#e6edf3', g.drawW);
-  $('foot').textContent = '数据：滚动窗口，只拉当前赛季加前一个赛季，' + matches.length + ' 场，' + DATA.leagues.length + ' 个联赛 · 训练 70%加样本外 30% · 每代 48 个基因组，8 个精英留种，8 个全新移民';
+  $('foot').textContent = '数据：滚动窗口，只拉当前赛季加前一个赛季，' + matches.length + ' 场，' + DATA.leagues.length + ' 个联赛 · 训练 70%加样本外 30% · 每代 48 个基因组，8 个精英留种，8 个全新移民' + (liveStatus ? ' · ' + liveStatus : '');
   renderFixtures(evo.pop);
 }
 
@@ -107,16 +115,20 @@ function whyText(ex) {
   return '主因：' + top.map((x) => x.name + (x.push > 0 ? '→主' : '→客')).join('、');
 }
 
+// 赛程用一份可替换的活数据：初始是打包进来的 fixtures.js，终端自己拉到新赛程就换掉它
+let liveFixtures = (FIXTURES.fixtures || []).slice();
+let liveFixturesUpdated = FIXTURES.updated || '';
+let liveStatus = '';
 let fixturesFirst = true;
 function renderFixtures(pop) {
   const el = $('fixtureList');
-  if (!el || !FIXTURES || !FIXTURES.fixtures) return;
+  if (!el) return;
   // 前 8 名加权一起算，给竞彩今天 + 明天的未开赛场次做预测（球队状态取最新）
   const g = avgGenome(pop, 8);
   const st = buildTeamState(matches);
   for (const m of matches) updateState(st, m);
   const rows = [];
-  for (const f of FIXTURES.fixtures) {
+  for (const f of liveFixtures) {
     if (f.hi == null || f.ai == null) continue;
     const m = [f.date, 0, f.hi, f.ai, 0, 0, null, null];
     const p = predictEnsemble(pop, st, m, leagueAvg, 8);
@@ -141,7 +153,7 @@ function renderFixtures(pop) {
     </article>`;
   }).join('') || '<div class="empty">暂无可预测的近期比赛</div>';
   fixturesFirst = false;
-  $('fixtureCount').textContent = `今天加明天 ${rows.length} 场 · ${FIXTURES.updated} 更新`;
+  $('fixtureCount').textContent = `今天加明天 ${rows.length} 场 · ${liveFixturesUpdated} 更新`;
 }
 
 // 画气泡：一直动（碰撞感来自节点来回晃 + 连线）
@@ -150,6 +162,283 @@ function draw() {
   D.drawMesh(cvMesh, { nodes, edges, lineage: [], ct: 0, t, leaderId: evo.leader ? evo.leader.id : null, inspectId: null, hoverId: null, births: [], deaths: [] });
   requestAnimationFrame(draw);
 }
+
+// ---------------- 终端自己拉数据：打开拉一次，之后每 30 分钟再拉一次 ----------------
+// 拉三样：懂球帝今天加明天的竞彩赛程（走 FC 代理，浏览器直连会被拦）、
+// ESPN 各联赛最近两天的完赛结果（浏览器直连，ESPN 发 Access-Control-Allow-Origin: *）、
+// ESPN 14 个联赛积分榜（浏览器直连，面板不展示，只留数据）。
+// 拉不到某一路时不报错、不白屏，旧数据继续显示；新完赛按比分签名去重后并进内存，球队状态跟着更新。
+const SH_TZ = 'Asia/Shanghai';
+const ESPN_SCOREBOARD = [
+  ['eng.1', '英超', 'aug', 'Europe/London'], ['eng.2', '英冠', 'aug', 'Europe/London'],
+  ['esp.1', '西甲', 'aug', 'Europe/Madrid'], ['ita.1', '意甲', 'aug', 'Europe/Rome'],
+  ['ger.1', '德甲', 'aug', 'Europe/Berlin'], ['ger.2', '德乙', 'aug', 'Europe/Berlin'],
+  ['fra.1', '法甲', 'aug', 'Europe/Paris'], ['ned.1', '荷甲', 'aug', 'Europe/Amsterdam'],
+  ['por.1', '葡超', 'aug', 'Europe/Lisbon'], ['bra.1', '巴甲', 'cal', 'America/Sao_Paulo'],
+  ['nor.1', '挪超', 'cal', 'Europe/Oslo'], ['afc.champions', '亚冠精英', 'aug', 'Asia/Shanghai'],
+  ['ger.dfb_pokal', '德国杯', 'aug', 'Europe/Berlin'], ['ned.cup', '荷兰杯', 'aug', 'Europe/Amsterdam'],
+  ['ita.coppa_italia', '意大利杯', 'aug', 'Europe/Rome'], ['chn.1', '中超', 'cal', 'Asia/Shanghai'],
+  ['jpn.1', '日职联', 'cal', 'Asia/Tokyo'], ['tha.1', '泰超', 'cal', 'Asia/Bangkok'],
+  ['mys.1', '马超', 'cal', 'Asia/Kuala_Lumpur'], ['aus.1', '澳超', 'cal', 'Australia/Sydney'],
+];
+const ESPN_STANDINGS = {
+  '英超': ['eng.1', 'aug'], '西甲': ['esp.1', 'aug'], '意甲': ['ita.1', 'aug'],
+  '德甲': ['ger.1', 'aug'], '法甲': ['fra.1', 'aug'], '荷甲': ['ned.1', 'aug'],
+  '葡超': ['por.1', 'aug'], '巴甲': ['bra.1', 'cal'], '英冠': ['eng.2', 'aug'],
+  '德乙': ['ger.2', 'aug'], '挪超': ['nor.1', 'cal'], '中超': ['chn.1', 'cal'],
+  '日职联': ['jpn.1', 'cal'], '泰超': ['tha.1', 'cal'], '马超': ['mys.1', 'cal'],
+  '澳超': ['aus.1', 'cal'],
+};
+let liveStandings = null;
+
+function shanghaiParts(d) {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: SH_TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
+  const o = {};
+  for (const x of p) o[x.type] = x.value;
+  return { y: +o.year, m: +o.month, d: +o.day };
+}
+function isoDate(y, m, d) {
+  return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+}
+function recentDays(n) {
+  const out = [];
+  const now = new Date();
+  for (let i = 0; i < n; i++) {
+    const t = new Date(now.getTime() - i * 86400000);
+    const p = shanghaiParts(t);
+    out.push(isoDate(p.y, p.m, p.d));
+  }
+  return out;
+}
+function espnSeason(typ, dt) {
+  if (typ === 'cal') return String(dt.getFullYear());
+  const y = dt.getFullYear(), m = dt.getMonth() + 1;
+  return m >= 8 ? y + '-' + String(y + 1).slice(2) : (y - 1) + '-' + String(y).slice(2);
+}
+function localDateTime(iso, tz) {
+  const d = new Date(iso);
+  const dp = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  const tp = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+  return { date: dp, time: tp };
+}
+async function fetchJson(url, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms || 15000);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function fetchText(url, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms || 15000);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal });
+    if (!r.ok) return null;
+    return await r.text();
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+// 并发上限 6，分批跑，免得一次 40 个请求把 ESPN 堵住
+async function pool(tasks, limit) {
+  const out = [];
+  for (let i = 0; i < tasks.length; i += limit) {
+    const chunk = tasks.slice(i, i + limit).map((fn) => fn().catch(() => null));
+    out.push(...(await Promise.all(chunk)));
+  }
+  return out;
+}
+function teamIndex(name) {
+  const c = canon(name);
+  let i = DATA.teams.indexOf(c);
+  if (i < 0) {
+    // 赛程/新结果里出现的新队：照样加进 teams 表，没历史就是中性状态，照样能预测
+    DATA.teams.push(c);
+    i = DATA.teams.length - 1;
+  }
+  return i;
+}
+function leagueIndex(cnName) {
+  return DATA.leagues.indexOf(cnName);
+}
+// 已有比赛的去重键：队名键 + 比分签名（跟虚拟机 merge_pkl 同一套规则）
+const seenKey = new Set();
+const seenSig = new Set();
+function buildSeen() {
+  seenKey.clear();
+  seenSig.clear();
+  for (const m of matches) {
+    seenKey.add(m[0] + '|' + m[1] + '|' + m[2] + '|' + m[3]);
+    seenSig.add(m[0] + '|' + m[1] + '|' + m[4] + '|' + m[5] + '|' + (m[6] == null ? '' : m[6]) + '|' + (m[7] == null ? '' : m[7]));
+  }
+}
+function mergeResults(rows) {
+  if (!rows.length) return 0;
+  if (!seenKey.size) buildSeen();
+  let added = 0;
+  for (const r of rows) {
+    const li = leagueIndex(r.league);
+    if (li < 0) continue;
+    const hi = teamIndex(r.home), ai = teamIndex(r.away);
+    const key = r.date + '|' + li + '|' + hi + '|' + ai;
+    const sig = r.date + '|' + li + '|' + r.hg + '|' + r.ag + '|' + (r.hst == null ? '' : r.hst) + '|' + (r.ast == null ? '' : r.ast);
+    if (seenKey.has(key) || seenSig.has(sig)) continue;
+    seenKey.add(key);
+    seenSig.add(sig);
+    matches.push([r.date, li, hi, ai, r.hg, r.ag, r.hst == null ? null : r.hst, r.ast == null ? null : r.ast]);
+    added++;
+  }
+  if (added) {
+    matches.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1] || a[2] - b[2]));
+    leagueAvg = calcLeagueAvg();
+    try { evo.leagueAvg = leagueAvg; } catch (e) { /* ignore */ }
+  }
+  return added;
+}
+function espnSog(comp) {
+  for (const s of comp.statistics || []) {
+    if (s.name === 'shotsOnTarget') {
+      const v = parseFloat(s.displayValue);
+      return isNaN(v) ? null : v;
+    }
+  }
+  return null;
+}
+function parseEspnEvent(ev, leagueCn, typ, tz) {
+  const comp = (ev.competitions || [{}])[0];
+  if ((comp.status || {}).type == null || comp.status.type.name !== 'STATUS_FULL_TIME') return null;
+  let home = null, away = null, hg = null, ag = null, hst = null, ast = null;
+  for (const c of comp.competitors || []) {
+    const sc = parseInt(c.score, 10);
+    if (isNaN(sc)) return null;
+    const nm = (c.team || {}).displayName || '';
+    if (c.homeAway === 'home') { home = nm; hg = sc; hst = espnSog(c); }
+    else if (c.homeAway === 'away') { away = nm; ag = sc; ast = espnSog(c); }
+  }
+  if (!home || !away) return null;
+  const lt = localDateTime(ev.date, tz);
+  return { season: espnSeason(typ, new Date(ev.date)), league: leagueCn, date: lt.date, time: lt.time, home, away, hg, ag, hst, ast };
+}
+async function fetchEspnResults() {
+  const days = recentDays(2);
+  const tasks = [];
+  for (const [code, leagueCn, typ, tz] of ESPN_SCOREBOARD) {
+    for (const d of days) {
+      const yyyymmdd = d.replace(/-/g, '');
+      tasks.push(async () => {
+        const data = await fetchJson('https://site.api.espn.com/apis/site/v2/sports/soccer/' + code + '/scoreboard?dates=' + yyyymmdd);
+        if (!data || !Array.isArray(data.events)) return [];
+        const rows = [];
+        for (const ev of data.events) {
+          const r = parseEspnEvent(ev, leagueCn, typ, tz);
+          if (r) rows.push(r);
+        }
+        return rows;
+      });
+    }
+  }
+  const chunks = await pool(tasks, 6);
+  const all = [];
+  for (const c of chunks) if (c) all.push(...c);
+  return mergeResults(all);
+}
+async function fetchStandings() {
+  const now = new Date();
+  const p = shanghaiParts(now);
+  const tables = {};
+  const tasks = Object.entries(ESPN_STANDINGS).map(([leagueCn, [code, typ]]) => async () => {
+    const year = typ === 'cal' ? p.y : (p.m >= 8 ? p.y : p.y - 1);
+    const d = await fetchJson('https://site.api.espn.com/apis/v2/sports/soccer/' + code + '/standings?season=' + year);
+    if (!d) return null;
+    const rows = [];
+    for (const ch of d.children || []) {
+      const st = ch.standings || {};
+      for (const e of st.entries || []) {
+        const stats = {};
+        for (const s of e.stats || []) stats[s.name] = s.displayValue;
+        rows.push({
+          team: canon((e.team || {}).displayName || ''), rank: stats.rank, points: stats.points,
+          played: stats.gamesPlayed, wins: stats.wins, draws: stats.ties, losses: stats.losses,
+          gf: stats.pointsFor, ga: stats.pointsAgainst, group: ch.name,
+        });
+      }
+    }
+    return rows.length ? [leagueCn, rows] : null;
+  });
+  const res = await pool(tasks, 6);
+  for (const r of res) if (r) tables[r[0]] = r[1];
+  if (Object.keys(tables).length) {
+    liveStandings = { updated: isoDate(p.y, p.m, p.d), tables };
+  }
+  return Object.keys(tables).length;
+}
+const DQ_RE = /<span class="tag"[^>]*>([^<]+)<\/span><span class="vs"[^>]*><i[^>]*>([^<]+)<\/i>([^<]+)<b[^>]*>vs<\/b>([^<]+)<\/span>(?:<span class="od"[^>]*>([^<]*)<\/span>|<!---->)/g;
+async function fetchLiveFixtures() {
+  if (!PROXY_URL) return 0;
+  const p = shanghaiParts(new Date());
+  const today = new Date(p.y, p.m - 1, p.d);
+  const rows = [];
+  const nowMs = Date.now();
+  for (let off = 0; off <= 1; off++) {
+    const d = new Date(today.getTime() + off * 86400000);
+    const ds = isoDate(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    const html = await fetchText(PROXY_URL + '/?url=' + encodeURIComponent('https://m.dongqiudi.com/jingcai/riqi/' + ds));
+    if (!html) continue;
+    DQ_RE.lastIndex = 0;
+    let m;
+    while ((m = DQ_RE.exec(html)) !== null) {
+      const num = (m[1] || '').trim();
+      const mm = /^周[一二三四五六日](\d+)$/.exec(num);
+      if (!mm || +mm[1] >= 100) continue;
+      const parts = (m[2] || '').trim().split(/\s+/);
+      if (parts.length < 3) continue;
+      const league = parts[0], md = parts[1], hm = parts[2];
+      const mdp = md.split('-'), hmp = hm.split(':');
+      if (mdp.length !== 2 || hmp.length !== 2) continue;
+      let year = d.getFullYear();
+      if (+mdp[0] === 1 && d.getMonth() === 11) year += 1;
+      const ko = new Date(year + '-' + mdp[0].padStart(2, '0') + '-' + mdp[1].padStart(2, '0') + 'T' + hmp[0].padStart(2, '0') + ':' + hmp[1].padStart(2, '0') + ':00+08:00').getTime();
+      if (isNaN(ko) || ko <= nowMs) continue;
+      const home = (m[3] || '').trim(), away = (m[4] || '').trim();
+      if (!home || !away) continue;
+      rows.push({
+        date: isoDate(year, +mdp[0], +mdp[1]), time: hmp[0].padStart(2, '0') + ':' + hmp[1].padStart(2, '0'),
+        num, league, home, away, odds: (m[5] || '').trim() || null,
+        hi: teamIndex(home), ai: teamIndex(away),
+      });
+    }
+  }
+  rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.time < b.time ? -1 : a.time > b.time ? 1 : (a.num < b.num ? -1 : 1)));
+  if (!rows.length) return 0;
+  liveFixtures = rows;
+  liveFixturesUpdated = isoDate(p.y, p.m, p.d);
+  return rows.length;
+}
+async function runLiveFetch() {
+  try {
+    const [added, nFix, nTable] = await Promise.all([
+      fetchEspnResults().catch(() => 0),
+      fetchLiveFixtures().catch(() => 0),
+      fetchStandings().catch(() => 0),
+    ]);
+    const p = shanghaiParts(new Date());
+    const tm = isoDate(p.y, p.m, p.d);
+    liveStatus = '终端自拉 ' + tm + '：新完赛 ' + added + ' 场' + (nFix ? '、赛程 ' + nFix + ' 场' : '') + (nTable ? '、积分榜 ' + nTable + ' 个联赛' : '');
+    if (window.console) console.log('[live-fetch]', liveStatus);
+  } catch (e) {
+    if (window.console) console.log('[live-fetch] failed, keep old data', e);
+  }
+}
+setTimeout(runLiveFetch, 800);
+setInterval(runLiveFetch, 30 * 60 * 1000);
 
 render();
 draw();
