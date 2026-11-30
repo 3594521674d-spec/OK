@@ -4,11 +4,11 @@
 // 持仓满 15 分钟就按市价平仓，止盈/止损/强平先到先平。
 // 同一个类跑回测和实时模拟盘，面板上显示的和适应度量的是一回事。
 
-import { rolling, zscore, volatility } from './series.js?v=20261130ay';
+import { rolling, zscore, volatility } from './series.js?v=20261130az';
 
 export const FAMILIES = ['动量', '均值回归', '波动突破', '区间网格', '止损扫荡', '突破回踩', '量能衰竭', '量价分布', '量价同向'];
 export const FEE = 0.0004; // per fill, taker-like
-export const LEV = 30;     // 默认杠杆 30 倍（老基因组没 lev 基因时用这个）；新基因组用 g.lev，进化自动调
+export const LEV = 5;      // 默认杠杆 5 倍（最低倍数，老基因组没 lev 基因时用这个）；新基因组用 g.lev，进化自动调
 export const BAR_SEC = 900; // 一根 K 线 15 分钟
 export const HOLD_SEC = 900; // 持仓 15 分钟：方向只管后边十五分钟，单子也只拿十五分钟
 export const ORDER_USD = 10; // 每档保证金固定 10u，名义仓位 = 10 × 杠杆
