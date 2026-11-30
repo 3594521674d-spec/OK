@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130aj';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130aj';
-import { makeSeries, volatility } from './engine/series.js?v=20261130aj';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130aj';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130aj';
-import * as D from './ui/draw.js?v=20261130aj';
+import { CANDLES, META } from './data/candles.js?v=20261130ak';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130ak';
+import { makeSeries, volatility } from './engine/series.js?v=20261130ak';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130ak';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130ak';
+import * as D from './ui/draw.js?v=20261130ak';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -137,17 +137,21 @@ function logCloseEvents(p, ev, i) {
 // 实时价跳动：挂单先触发（价格到了入场价才进场），持仓才处理，网格档位碰到就成交，强平/止盈/止损碰到就实时平仓（不等 K 线收完），满 1 小时也按市价平。
 function onTick(px) {
   const p = st.paper, bot = p.bot;
-  // 挂单是活的：有挂单没持仓时，每个价跳都用正在走的这根重新算信号，方向、入场价、止盈止损都跟着实时价走，不是一小时定死一次
+  // 挂单是活的：有挂单没持仓时，每个价跳都用正在走的这根重新算信号，提前挂在预测要到的位置等着
+  // 做多挂在正在走的这根的最低点等回踩，做空挂在最高点等反弹；方向变了挂单跟着变，没方向就撤单
+  // 入场价不是现在这个已经过去的实时价，是往前看的等着价格来的位置
   if (bot && !bot.inPos && p.pending) {
     const sigLive = signal(bot.g, S, Math.max(1, S.n - 1));
     if (sigLive.dir === 0) { p.pending = null; }
     else {
       const gLive = bot.g;
+      const jLive = S.n - 1;
+      const entryLive = sigLive.dir === 1 ? S.low[jLive] : S.high[jLive];
       p.pending.dir = sigLive.dir;
-      p.pending.entryPx = px;
-      p.pending.tpPx = sigLive.dir === 1 ? px * (1 + gLive.tp) : px * (1 - gLive.tp);
-      p.pending.slPx = sigLive.dir === 1 ? px * (1 - gLive.stop) : px * (1 + gLive.stop);
-      p.pending.barIdx = S.n - 1;
+      p.pending.entryPx = entryLive;
+      p.pending.tpPx = sigLive.dir === 1 ? entryLive * (1 + gLive.tp) : entryLive * (1 - gLive.tp);
+      p.pending.slPx = sigLive.dir === 1 ? entryLive * (1 - gLive.stop) : entryLive * (1 + gLive.stop);
+      p.pending.barIdx = jLive;
     }
   }
   // 挂单触发：价格到了入场价才进场（限价单：做多价 <= 入场价，做空价 >= 入场价，带 0.05% 容差）
