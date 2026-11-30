@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130ab';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130ab';
-import { makeSeries, volatility } from './engine/series.js?v=20261130ab';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130ab';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130ab';
-import * as D from './ui/draw.js?v=20261130ab';
+import { CANDLES, META } from './data/candles.js?v=20261130ac';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130ac';
+import { makeSeries, volatility } from './engine/series.js?v=20261130ac';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130ac';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130ac';
+import * as D from './ui/draw.js?v=20261130ac';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -649,7 +649,6 @@ function step() {
 }
 
 $('bPlay').onclick = () => setRunning(!running);
-$('bStep').onclick = step;
 document.querySelectorAll('[data-speed]').forEach((b) => { b.onclick = () => setSpeed(+b.dataset.speed); });
 $('bSeed').onclick = () => restart(clamp(Math.round(+$('seed').value) || 1, 1, 999999));
 $('bRand').onclick = () => restart(1 + Math.floor(Math.random() * 999999));
