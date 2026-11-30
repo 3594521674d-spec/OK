@@ -77,7 +77,7 @@ async function okxGet(path) {
 export function lastSignedAt() { return lastSigned; }
 
 // 拉最近 target 根 1 小时 K 线（最新在前翻页，回来倒成最旧在前）
-export async function fetchHistory(instId, target = 720) {
+export async function fetchHistory(instId, target = 168) {
   let rows = [];
   let after = null;
   while (rows.length < target) {

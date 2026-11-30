@@ -1,13 +1,13 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261130w';
-import { mulberry32, gauss } from './rng.js?v=20261130w';
+import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261130x';
+import { mulberry32, gauss } from './rng.js?v=20261130x';
 
 export const GENES = [
   // 组合预测的权重：9 个家族各一个权重（0-1），信号是 9 个家族加权投票，不是只用一个家族
   ...FAMILIES.map((f, i) => ({ key: 'w' + i, label: f + '权重', min: 0, max: 1, fmt: (v) => v.toFixed(2) })),
-  { key: 'lookback', label: '回看周期', min: 10, max: 200, int: true, fmt: (v) => v + ' 根' },
+  { key: 'lookback', label: '回看周期', min: 10, max: 100, int: true, fmt: (v) => v + ' 根' },
   { key: 'entryZ', label: '入场 Z 值', min: 0.2, max: 2.5, fmt: (v) => v.toFixed(2) + 'σ' },
   { key: 'levels', label: '网格档位', min: 2, max: 8, int: true, fmt: (v) => String(v) },
   { key: 'spacing', label: '档位间距', min: 0.003, max: 0.03, fmt: (v) => (v * 100).toFixed(2) + '%' },
@@ -59,7 +59,7 @@ export function passesGate(m, gateRet = 0) {
 const genomeKey = (g) => GENES.map((G) => (G.int ? g[G.key] : g[G.key].toFixed(5))).join('|');
 
 export class Evolution {
-  constructor(series, { seed = 2026, pop = 96, elite = 8, immigrants = 8, split = 0.7, warmup = 200, skipInit = false } = {}) {
+  constructor(series, { seed = 2026, pop = 96, elite = 8, immigrants = 8, split = 0.7, warmup = 50, skipInit = false } = {}) {
     this.s = series;
     this.splitRatio = split;
     this.seed = seed;
@@ -122,6 +122,8 @@ export class Evolution {
       }
       // 老存档没杠杆基因：默认 30 倍
       if (genome.lev === undefined) genome.lev = 30;
+      // 窗口缩到 7 天后回看不能超 100：老基因组 clamp 回来
+      if (genome.lookback !== undefined && genome.lookback > 100) genome.lookback = 100;
       const ind = this._make(genome, sv.parents || [], sv.changed || []);
       ind.id = sv.id; ind.gen = sv.gen;
       return ind;

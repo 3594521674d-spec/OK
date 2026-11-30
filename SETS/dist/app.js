@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130w';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130w';
-import { makeSeries, volatility } from './engine/series.js?v=20261130w';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130w';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130w';
-import * as D from './ui/draw.js?v=20261130w';
+import { CANDLES, META } from './data/candles.js?v=20261130x';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130x';
+import { makeSeries, volatility } from './engine/series.js?v=20261130x';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130x';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130x';
+import * as D from './ui/draw.js?v=20261130x';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -22,7 +22,7 @@ const tapeTime = (sec) => { const d = new Date(sec * 1000); return `${String(d.g
 const BAR_LABEL = '1 小时'; // 一根 K 线 1 小时
 
 const STAGE = 0.8, CYCLE = STAGE * 6, START_CASH = 10000;
-const WINDOW = 720; // 实时窗口：最近 720 根 1 小时 K 线（30 天），新 K 线来了就丢最老的那根
+const WINDOW = 168; // 实时窗口：最近 168 根 1 小时 K 线（7 天），新 K 线来了就丢最老的那根；7 天前的数据对 1 小时仓没用，市场变了
 const PAPER_STORE = 'sets:paper-live-v4'; // 模拟盘状态（按币种存本机）；v4：1 小时一轮，旧的 10 分钟状态作废，从 $10,000 重开
 const EVO_STORE = 'sets:evo'; // 进化状态（按币种+种子存本机），切后台/重载后接着跑，不从头来
 const GI = Object.fromEntries(GENES.map((G) => [G.key, G]));
@@ -65,7 +65,7 @@ function bootLive() {
   updateMeta();
   return fetchHistory(instId, WINDOW).then((rows) => {
     if (bootInst !== instId) return; // 切币种了，这次结果作废
-    if (!rows || rows.length < 500) throw new Error('history too short');
+    if (!rows || rows.length < 100) throw new Error('history too short');
     candles = rows.slice(-WINDOW);
     historyLive = true;
     seriesDirty = true;
