@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130j';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130j';
-import { makeSeries, volatility } from './engine/series.js?v=20261130j';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD } from './engine/bot.js?v=20261130j';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130j';
-import * as D from './ui/draw.js?v=20261130j';
+import { CANDLES, META } from './data/candles.js?v=20261130k';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130k';
+import { makeSeries, volatility } from './engine/series.js?v=20261130k';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD } from './engine/bot.js?v=20261130k';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130k';
+import * as D from './ui/draw.js?v=20261130k';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -154,6 +154,20 @@ function onTick(px) {
   logCloseEvents(p, ev.filter((e) => e.type !== 'BUY'), i);
   if (st.marks.length > 60) st.marks = st.marks.slice(-60);
   if (!bot.inPos && p.queued) { p.bot = swapBot(p.queued); p.queued = null; pushLog('换帅', 'ev', '排队的领头接手', i); }
+  // 挂单和开仓分开：止盈/止损/到时平仓后，马上按当前价再开一单，不等下一根收线，挂单一直是活的
+  const b2 = st.paper.bot;
+  if (b2 && !b2.inPos) {
+    const sig = signal(b2.g, S, Math.max(1, S.n - 2));
+    if (sig.dir !== 0) {
+      const ev2 = b2.openLive(px, Math.floor(Date.now() / 1000), i, [], sig.dir);
+      for (const e of ev2) {
+        e.t = ts;
+        st.marks.push(e);
+        if (e.type === 'BUY') pushLog('买入', '', `${DIR_LABEL[e.side]} ${e.level} 成交 @ ${money(e.price)} · 名义 $${fmt(e.usd)} · ${LEV} 倍`, i);
+      }
+      if (st.marks.length > 60) st.marks = st.marks.slice(-60);
+    }
+  }
   savePaper();
 }
 
