@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130h';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130h';
-import { makeSeries, volatility } from './engine/series.js?v=20261130h';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD } from './engine/bot.js?v=20261130h';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130h';
-import * as D from './ui/draw.js?v=20261130h';
+import { CANDLES, META } from './data/candles.js?v=20261130i';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130i';
+import { makeSeries, volatility } from './engine/series.js?v=20261130i';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD } from './engine/bot.js?v=20261130i';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130i';
+import * as D from './ui/draw.js?v=20261130i';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -593,9 +593,11 @@ function renderTrade() {
     const ctU = $('ctUnr'); setText(ctU, (unr2 >= 0 ? '+$' : '−$') + Math.abs(unr2).toFixed(2)); ctU.style.color = unr2 >= 0 ? D.C.royal : D.C.ink;
     const mins2 = bot.openedTs ? Math.max(0, Math.round((Date.now() / 1000 - bot.openedTs) / 60)) : 0;
     setText($('ctElapsed'), `${mins2} 分钟 / 10 分钟`);
+    const filled = bot.levels.filter((L) => L.filled);
+    setText($('ctFilled'), filled.length ? `${filled.map((L) => L.name).join(' ')} · 共 ${filled.length * ORDER_USD}u` : '—');
   } else {
     setText($('ctDir'), '空仓');
-    ['ctEntry', 'ctTp', 'ctStop', 'ctUnr', 'ctElapsed'].forEach((id) => setText($(id), '—'));
+    ['ctEntry', 'ctTp', 'ctStop', 'ctUnr', 'ctElapsed', 'ctFilled'].forEach((id) => setText($(id), '—'));
   }
   setText($('tradeCycle'), `每 10 分钟一轮 · 固定 ${LEV} 倍 · 每档 ${ORDER_USD}u · ${bot && bot.inPos ? '进行中' : '等下一根 K 线'}`);
 }
