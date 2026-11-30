@@ -110,7 +110,7 @@ function whyText(ex) {
 function renderFixtures(pop) {
   const el = $('fixtureList');
   if (!el || !FIXTURES || !FIXTURES.fixtures) return;
-  // 前 8 名加权一起算，给未来 7 天的比赛做预测（球队状态取最新）
+  // 前 8 名加权一起算，给竞彩今天 + 明天的未开赛场次做预测（球队状态取最新）
   const g = avgGenome(pop, 8);
   const st = buildTeamState(matches);
   for (const m of matches) updateState(st, m);
@@ -123,10 +123,13 @@ function renderFixtures(pop) {
     rows.push({ f, p, pred, why: whyText(explain(g, st, m, leagueAvg)) });
   }
   el.innerHTML = rows.map((r) => {
-    const home = DATA.teams[r.f.hi], away = DATA.teams[r.f.ai];
-    return `<div class="prow"><span class="pteams">${home} vs ${away}<em>${r.f.date} · ${r.f.league} · 预测 ${r.pred} · 预期 ${r.p.xg}</em><em class="why">${r.why}</em></span><span class="pprob">胜 <b>${(r.p.hw * 100).toFixed(0)}%</b> · 平 <b>${(r.p.dr * 100).toFixed(0)}%</b> · 负 <b>${(r.p.aw * 100).toFixed(0)}%</b></span></div>`;
+    const home = r.f.home || DATA.teams[r.f.hi], away = r.f.away || DATA.teams[r.f.ai];
+    const num = r.f.num ? r.f.num + ' · ' : '';
+    const tm = r.f.time ? r.f.date.slice(5) + ' ' + r.f.time : r.f.date;
+    const odds = r.f.odds ? ` · 竞彩 ${r.f.odds}` : '';
+    return `<div class="prow"><span class="pteams">${home} vs ${away}<em>${num}${r.f.league} · ${tm} · 预测 ${r.pred} · 预期 ${r.p.xg}${odds}</em><em class="why">${r.why}</em></span><span class="pprob">胜 <b>${(r.p.hw * 100).toFixed(0)}%</b> · 平 <b>${(r.p.dr * 100).toFixed(0)}%</b> · 负 <b>${(r.p.aw * 100).toFixed(0)}%</b></span></div>`;
   }).join('') || '<div class="prow">暂无可预测的近期比赛</div>';
-  $('fixtureCount').textContent = `未来 7 天 ${rows.length} 场可预测（${FIXTURES.updated} 更新）`;
+  $('fixtureCount').textContent = `竞彩今天 + 明天 ${rows.length} 场（${FIXTURES.updated} 更新）`;
 }
 
 function renderPreds(pop) {
