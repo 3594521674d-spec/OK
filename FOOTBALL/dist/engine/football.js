@@ -146,7 +146,7 @@ export class Evolution {
     this.matches = matches; this.split = split; this.leagueAvg = leagueAvg;
     this.r = mulberry32(seed);
     this.N = pop; this.E = elite; this.I = immigrants;
-    this.gen = 0; this.tested = 0;
+    this.gen = 0; this.tested = 0; this.nextId = 1;
     this.leader = null;
     this.history = [];
     this.pop = [];
@@ -157,7 +157,7 @@ export class Evolution {
     const train = evaluate(genome, this.matches, this.leagueAvg, 500, this.split);
     const val = evaluate(genome, this.matches, this.leagueAvg, this.split, this.matches.length);
     this.tested++;
-    return { genome, parents, train, val, fit: train.acc };
+    return { id: this.nextId++, genome, parents, train, val, fit: train.acc };
   }
   _rank() {
     this.pop.sort((a, b) => b.fit - a.fit);
@@ -165,18 +165,34 @@ export class Evolution {
   }
   step() {
     const elite = this.pop.slice(0, this.E);
+    const oldIds = new Set(this.pop.map((x) => x.id));
     const next = [...elite];
+    const newborn = [];
     while (next.length < this.N - this.I) {
       const a = elite[Math.floor(this.r() * elite.length)];
       const b = elite[Math.floor(this.r() * elite.length)];
-      next.push(this._make(mutate(crossover(a.genome, b.genome, this.r), this.r), [a.genome, b.genome]));
+      const kid = this._make(mutate(crossover(a.genome, b.genome, this.r), this.r), [a.id, b.id]);
+      newborn.push(kid.id);
+      next.push(kid);
     }
-    for (let k = 0; k < this.I; k++) next.push(this._make(randomGenome(this.r)));
+    for (let k = 0; k < this.I; k++) { const im = this._make(randomGenome(this.r)); newborn.push(im.id); next.push(im); }
     this.pop = next;
     this.gen++;
     this._rank();
+    const newIds = new Set(this.pop.map((x) => x.id));
+    const died = [...oldIds].filter((id) => !newIds.has(id));
     this.history.push({ gen: this.gen, best: this.leader.fit, val: this.leader.val.acc });
     if (this.history.length > 500) this.history.shift();
-    return this.leader;
+    return { leader: this.leader, newborn, died };
   }
+}
+
+// 主导因子：权重最大的那个，气泡颜色和分组用它
+export function dominantFactor(g) {
+  let best = 0, bestW = -1;
+  for (let f = 0; f < FACTORS.length; f++) {
+    const w = g['w' + f] || 0;
+    if (w > bestW) { bestW = w; best = f; }
+  }
+  return best;
 }

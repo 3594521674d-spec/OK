@@ -1,18 +1,61 @@
-import { DATA } from './data/matches.js?v=20261130fb1';
-import { Evolution, FACTORS, GENES, predict, buildTeamState, updateState } from './engine/football.js?v=20261130fb1';
+import { DATA } from './data/matches.js?v=20261130fb2';
+import { Evolution, FACTORS, predict, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=20261130fb2';
+import * as D from './ui/draw.js?v=20261130fb2';
 
 const $ = (id) => document.getElementById(id);
 const pct = (v) => (v * 100).toFixed(1) + '%';
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const hash = (k) => { let x = Math.imul(k ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 4294967296; };
 
 // 最近 6000 场做进化（训练 70% / 样本外 30%，按日期切）
 const matches = DATA.matches.slice(-6000);
 const split = Math.floor(matches.length * 0.7);
-// 联赛平均进球：一场平均进几个球的一半
 let tot = 0;
 for (const m of matches) tot += m[4] + m[5];
 const leagueAvg = (tot / matches.length) / 2;
 
 const evo = new Evolution(matches, split, leagueAvg, { pop: 48, elite: 8, immigrants: 8 });
+const cvMesh = D.sized($('mesh'));
+
+// ---------------- 碰撞气泡：一个节点 = 一个基因组，按主导因子着色，大小 = 准度排名 ----------------
+const nodes = new Map();
+let edges = [];
+let t = 0;
+
+function addNode(ind) {
+  const g = ind.genome, fam = dominantFactor(g), sp = D.SPECIES[fam];
+  nodes.set(ind.id, {
+    id: ind.id, fam, born: -1, dies: null, ph: hash(ind.id) * 6.28,
+    x: clamp(sp.cx + (hash(ind.id * 3 + 1) - 0.5) * 0.3, 0.04, 0.96),
+    y: clamp(sp.cy + (hash(ind.id * 7 + 2) - 0.5) * 0.34, 0.07, 0.95),
+    r: 3, halo: false, alpha: 1, scale: 1, dying: false,
+  });
+}
+function rankNodes() {
+  const N = evo.pop.length;
+  evo.pop.forEach((ind, rank) => {
+    const n = nodes.get(ind.id); if (!n) return;
+    n.r = 2.6 + 8 * Math.pow(1 - rank / N, 2.5); n.halo = rank < evo.E;
+  });
+}
+function buildEdges() {
+  const list = [...nodes.values()];
+  const out = [];
+  list.forEach((n, i) => {
+    const same = list.filter((m) => m !== n && m.fam === n.fam)
+      .map((m) => [m.id, (m.x - n.x) ** 2 + (m.y - n.y) ** 2]).sort((a, b) => a[1] - b[1]);
+    same.slice(0, 2).forEach(([id]) => { if (n.id < id) out.push([n.id, id, false]); });
+    if (hash(n.id * 13) < 0.35) { const m = list[Math.floor(hash(n.id * 17 + i) * list.length)]; if (m && m.fam !== n.fam) out.push([n.id, m.id, true]); }
+  });
+  edges = out;
+}
+function syncNodes(newborn, died) {
+  for (const id of died) nodes.delete(id);
+  for (const id of newborn) { const ind = evo.pop.find((x) => x.id === id); if (ind) addNode(ind); }
+  rankNodes(); buildEdges();
+}
+evo.pop.forEach((ind) => addNode(ind));
+rankNodes(); buildEdges();
 
 function render() {
   const L = evo.leader;
@@ -22,20 +65,21 @@ function render() {
   $('sVal').textContent = pct(L.val.acc) + ' (' + L.val.n + '场)';
   $('sTested').textContent = evo.tested;
   const g = L.genome;
+  const counts = new Array(FACTORS.length).fill(0);
+  for (const n of nodes.values()) counts[n.fam]++;
+  $('legend').innerHTML = FACTORS.map((f, i) => `<div><i style="background:${D.SPECIES[i].color}"></i>${f} <em>${counts[i]}</em></div>`).join('');
   $('factorList').innerHTML = FACTORS.map((f, i) => {
     const w = g['w' + i] || 0;
-    return `<div class="frow"><span class="fname" style="border-left:3px solid ${['#e5484d', '#f76b15', '#ffd60a', '#30a46c', '#0090ff', '#8e4ec6', '#12a594', '#d6409f'][i]}">${f}</span><span class="fw">权重 ${w.toFixed(2)}</span></div>`;
+    return `<div class="frow"><span class="fname" style="border-left:3px solid ${D.SPECIES[i].color}">${f}</span><span class="fw">权重 ${w.toFixed(2)}</span></div>`;
   }).join('') + `<div class="frow"><span class="fname" style="border-left:3px solid #e6edf3">主场系数</span><span class="fw">${g.homeMult.toFixed(2)}</span></div><div class="frow"><span class="fname" style="border-left:3px solid #e6edf3">客场系数</span><span class="fw">${g.awayMult.toFixed(2)}</span></div><div class="frow"><span class="fname" style="border-left:3px solid #e6edf3">平局权重</span><span class="fw">${g.drawW.toFixed(2)}</span></div>`;
-  renderPreds(L.genome);
+  renderPreds(g);
 }
 
 function renderPreds(g) {
-  // 最近 20 场比赛：用领头预测，对照实际结果
   const st = buildTeamState(matches);
   const rows = [];
   for (let i = 0; i < matches.length; i++) {
     const m = matches[i];
-    // 更新状态前先预测（只预测最后 20 场）
     if (i >= matches.length - 20 && st.get(m[2]).n >= 5 && st.get(m[3]).n >= 5) {
       const p = predict(g, st, m, leagueAvg);
       const pred = p.hw >= p.dr && p.hw >= p.aw ? 'H' : p.aw >= p.dr ? 'A' : 'D';
@@ -52,8 +96,23 @@ function renderPreds(g) {
   }).join('');
 }
 
+// 画气泡：一直动（碰撞感来自节点来回晃 + 连线）
+function draw() {
+  t += 0.016;
+  D.drawMesh(cvMesh, { nodes, edges, lineage: [], ct: 0, t, leaderId: evo.leader ? evo.leader.id : null, inspectId: null, hoverId: null, births: [], deaths: [] });
+  requestAnimationFrame(draw);
+}
+
 render();
+draw();
 // 跑一代歇 100 毫秒再跑下一代，一直跑给他看
 (function loop() {
-  setTimeout(() => { try { evo.step(); render(); } catch (e) { console.error(e); } loop(); }, 100);
+  setTimeout(() => {
+    try {
+      const rep = evo.step();
+      syncNodes(rep.newborn, rep.died);
+      render();
+    } catch (e) { console.error(e); }
+    loop();
+  }, 100);
 })();
