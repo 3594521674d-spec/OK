@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130ah';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130ah';
-import { makeSeries, volatility } from './engine/series.js?v=20261130ah';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130ah';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130ah';
-import * as D from './ui/draw.js?v=20261130ah';
+import { CANDLES, META } from './data/candles.js?v=20261130ai';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130ai';
+import { makeSeries, volatility } from './engine/series.js?v=20261130ai';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130ai';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130ai';
+import * as D from './ui/draw.js?v=20261130ai';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -548,7 +548,7 @@ function renderTrade() {
 }
 
 function frame(now) {
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const dt = Math.min(0.5, (now - last) / 1000); last = now;
   if (seriesDirty) rebuildSeries();
   if (running) update(dt * speed);
   render();
