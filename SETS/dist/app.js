@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130p';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130p';
-import { makeSeries, volatility } from './engine/series.js?v=20261130p';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD } from './engine/bot.js?v=20261130p';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130p';
-import * as D from './ui/draw.js?v=20261130p';
+import { CANDLES, META } from './data/candles.js?v=20261130q';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130q';
+import { makeSeries, volatility } from './engine/series.js?v=20261130q';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130q';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130q';
+import * as D from './ui/draw.js?v=20261130q';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -304,11 +304,11 @@ function restart(seed, warm = 0) {
 
 // ---------------- gene pool nodes ----------------
 function addNode(ind, born) {
-  const g = ind.genome, sp = D.SPECIES[g.family];
+  const g = ind.genome, sp = D.SPECIES[dominantFamily(g)];
   const nx = norm('lookback', g.lookback) * 0.6 + norm('entryZ', g.entryZ) * 0.4 - 0.5;
   const ny = norm('spacing', g.spacing) * 0.5 + norm('tp', g.tp) * 0.5 - 0.5;
   st.nodes.set(ind.id, {
-    id: ind.id, ind, fam: g.family, born, dies: null, ph: hash(ind.id) * 6.28,
+    id: ind.id, ind, fam: dominantFamily(g), born, dies: null, ph: hash(ind.id) * 6.28,
     // genes set the neighbourhood, a stable per-id scatter keeps near-clones readable
     x: clamp(sp.cx + nx * 0.16 + (hash(ind.id * 3 + 1) - 0.5) * 0.22, 0.04, 0.96),
     y: clamp(sp.cy + ny * 0.18 + (hash(ind.id * 7 + 2) - 0.5) * 0.26, 0.07, 0.95),
@@ -437,7 +437,8 @@ function stageText(stage) {
 const PHASES = [[1, '扫描', '读行情'], [1, '扫描', '注入新想法'], [2, '繁殖', '杂交 + 变异'], [3, '测试', '给后代回测'], [3, '淘汰', '过不了关的杀掉'], [4, '部署', '领头进模拟网格']];
 
 // 基因说明 + 进化循环线稿图（6 个环阶段对应 5 块板）
-const GENE_DESC = { family: '领头用的策略类型', lookback: '往回看多少根 K 线算信号', entryZ: '偏离均值多少才入场', levels: '网格分几档挂单', spacing: '每档之间隔多少', tp: '赚多少就收', stop: '亏多少就认', sweepLen: '往回看多少根找前高前低', sweepPct: '捅破前高前低多少算扫荡', retestTol: '回踩到突破位附近多少算回踩', exhaustLen: '往回看多少根量缩了算衰竭', volMult: '量要放出来几倍才算数据同向' };
+const GENE_DESC = { lookback: '往回看多少根 K 线算信号', entryZ: '偏离均值多少才入场', levels: '网格分几档挂单', spacing: '每档之间隔多少', tp: '赚多少就收', stop: '亏多少就认', sweepLen: '往回看多少根找前高前低', sweepPct: '捅破前高前低多少算扫荡', retestTol: '回踩到突破位附近多少算回踩', exhaustLen: '往回看多少根量缩了算衰竭', volMult: '量要放出来几倍才算数据同向',
+  ...Object.fromEntries(FAMILIES.map((f, i) => ['w' + i, f + '这个家族在组合投票里占多大份量，1 是说了算，0 是不参与'])) };
 const LOOP_STAGES = [['观察', '读行情'], ['变异', '杂交 + 变异'], ['测试', '给后代回测'], ['淘汰', '过不了关的杀掉'], ['部署', '领头进模拟网格']];
 const STAGE2PLATE = [0, 0, 1, 2, 3, 4];
 let loopPlate = -1, loopHover = -1;
@@ -498,7 +499,7 @@ function renderGenome() {
   setText($('genomeId'), `g${ind.id} · 出生于第 ${ind.gen} 代`);
   const flash = !n && st.geneFlash && st.t - st.geneFlash.t < 2.2 ? st.geneFlash.keys : [];
   setHTML($('genes'), '<div class="stack">' + GENES.map((G, i) => {
-    const v = ind.genome[G.key], f = G.key === 'family' ? (v + 1) / FAMILIES.length : norm(G.key, v);
+    const v = ind.genome[G.key], f = norm(G.key, v);
     return `<div class="plate${flash.includes(G.key) ? ' mut' : ''}${st.geneSel === G.key ? ' sel' : ''}" data-k="${G.key}" style="--i:${i}"><span class="pn">${G.label}</span><span class="pbar"><i style="width:${Math.round(f * 100)}%"></i></span><span class="pv">${G.fmt(v)}</span></div>`;
   }).join('') + '</div>');
   setHTML($('genomeFoot'), `<span>训练 <b>${pct(ind.train.ret)}</b> 回撤 ${(ind.train.maxDD * 100).toFixed(1)}% · ${ind.train.trades} 笔</span><span>样本外 <b>${pct(ind.val.ret)}</b> 回撤 ${(ind.val.maxDD * 100).toFixed(1)}% · ${ind.val.trades} 笔</span>`);
@@ -561,7 +562,8 @@ function renderTrade() {
   setText($('chSym'), instId);
   if (!bot) { setText($('chCfg'), '还没有领头'); setText($('chState'), '空仓'); }
   else {
-    setText($('chCfg'), `领头 g${st.shown ? st.shown.id : '?'} · ${FAMILIES[g.family]} · ${g.levels} 档 · 间距 ${(g.spacing * 100).toFixed(2)}% · 止盈 ${(g.tp * 100).toFixed(2)}% · 固定 ${LEV} 倍`);
+    const topW = FAMILIES.map((f, i) => ({ f, w: g['w' + i] || 0 })).sort((a, b) => b.w - a.w).slice(0, 3).map((x) => `${x.f}${x.w.toFixed(2)}`).join(' · ');
+    setText($('chCfg'), `领头 g${st.shown ? st.shown.id : '?'} · 组合 ${topW} · ${g.levels} 档 · 间距 ${(g.spacing * 100).toFixed(2)}% · 止盈 ${(g.tp * 100).toFixed(2)}% · 固定 ${LEV} 倍`);
     setText($('chState'), bot.inPos ? `持仓中 · ${DIR_LABEL[bot.side]} · 已成交 ${bot.levels.filter((L) => L.filled).length}/${bot.levels.length}` : '空仓 · 等下一根 K 线');
   }
   const eq = bot ? bot.equity(price) : START_CASH;

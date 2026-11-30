@@ -4,7 +4,7 @@
 // 持仓满 1 根 K 线（1 小时）就按开盘价平仓，止盈/止损/强平先到先平。
 // 同一个类跑回测和实时模拟盘，面板上显示的和适应度量的是一回事。
 
-import { rolling, zscore } from './series.js?v=20261130p';
+import { rolling, zscore } from './series.js?v=20261130q';
 
 export const FAMILIES = ['动量', '均值回归', '波动突破', '区间网格', '止损扫荡', '突破回踩', '量能衰竭', '量价分布', '量价同向'];
 export const FEE = 0.0004; // per fill, taker-like
@@ -13,40 +13,38 @@ export const BAR_SEC = 3600; // 一根 K 线 1 小时
 export const ORDER_USD = 10; // 每档挂单固定 10u，每次买入就是 10 个，好测算
 export const DIR_LABEL = { 1: '做多', '-1': '做空' };
 
-// 方向永远有（dir +1 / -1）；ok 只是不是强信号，显示用。
-// Entry signal decided on the close of bar j, executed at the open of bar j + 1.
-export function signal(g, s, j) {
-  if (j < g.lookback) return { dir: 0, ok: false, z: 0, need: '数据不够' };
-  const z = zscore(s, g.lookback, j);
-  switch (g.family) {
+// 组合预测：9 个家族各出一票，按基因权重加权，得分过半才算强信号。
+// 每个家族算自己的方向和强弱，权重是基因 w0-w8（0-1），基因互相配合出信号，不是只用一个家族。
+function familySignal(f, g, s, j, z) {
+  switch (f) {
     case 0: { // 动量：均线上方做多，下方做空
       const rising = s.close[j] > s.close[j - 1];
       const dir = z >= 0 ? 1 : -1;
       const ok = Math.abs(z) > g.entryZ && ((dir === 1 && rising) || (dir === -1 && !rising));
-      return { dir, ok, z, need: `|z| > ${g.entryZ.toFixed(2)}` };
+      return { dir, ok };
     }
     case 1: { // 均值回归：均线下方做多，上方做空
       const ok = Math.abs(z) > g.entryZ;
-      return { dir: z <= 0 ? 1 : -1, ok, z, need: `|z| > ${g.entryZ.toFixed(2)}` };
+      return { dir: z <= 0 ? 1 : -1, ok };
     }
     case 2: { // 波动突破：破前高做多，破前低做空
       const r = rolling(s, g.lookback);
       const up = s.close[j] > r.hh[j] * (1 + g.entryZ * 0.001);
       const down = s.close[j] < r.ll[j] * (1 - g.entryZ * 0.001);
       const dir = up ? 1 : down ? -1 : (z >= 0 ? 1 : -1);
-      return { dir, ok: up || down, z, need: `破 ${up ? '前高' : down ? '前低' : '区间'}` };
+      return { dir, ok: up || down };
     }
     case 3: { // 区间网格：靠近下沿做多，靠近上沿做空
       const r = rolling(s, g.lookback), width = r.std[j] / r.mean[j];
       const ok = Math.abs(z) < g.entryZ * 0.5 && width < 0.02;
-      return { dir: z <= 0 ? 1 : -1, ok, z, need: `|z| < ${(g.entryZ * 0.5).toFixed(2)}` };
+      return { dir: z <= 0 ? 1 : -1, ok };
     }
     case 4: { // 止损扫荡：价格捅破前高/前低又收回来，是做市商扫止损，反着做
       const r = rolling(s, g.sweepLen);
       const sweepUp = s.high[j] > r.hh[j] * (1 + g.sweepPct) && s.close[j] < r.hh[j];
       const sweepDown = s.low[j] < r.ll[j] * (1 - g.sweepPct) && s.close[j] > r.ll[j];
       const dir = sweepUp ? -1 : sweepDown ? 1 : (z >= 0 ? 1 : -1);
-      return { dir, ok: sweepUp || sweepDown, z, need: sweepUp ? '扫高回落' : sweepDown ? '扫低回升' : '等扫荡' };
+      return { dir, ok: sweepUp || sweepDown };
     }
     case 5: { // 突破回踩：上一根刚破前高/前低，这根回踩到突破位又弹起来就跟
       const r = rolling(s, g.lookback);
@@ -55,7 +53,7 @@ export function signal(g, s, j) {
       const reLong = brokeUp && s.low[j] <= r.hh[j - 1] * (1 + g.retestTol) && s.close[j] > r.hh[j - 1];
       const reShort = brokeDown && s.high[j] >= r.ll[j - 1] * (1 - g.retestTol) && s.close[j] < r.ll[j - 1];
       const dir = reLong ? 1 : reShort ? -1 : (z >= 0 ? 1 : -1);
-      return { dir, ok: reLong || reShort, z, need: reLong ? '回踩做多' : reShort ? '回踩做空' : '等回踩' };
+      return { dir, ok: reLong || reShort };
     }
     case 6: { // 量能衰竭：价格创新高/新低但量缩了，买卖盘衰竭，反着做
       const L = g.exhaustLen, from = Math.max(0, j - L + 1);
@@ -64,7 +62,7 @@ export function signal(g, s, j) {
       const avgVol = volSum / (j - from + 1);
       const newHigh = s.close[j] >= maxC, newLow = s.close[j] <= minC, volWeak = s.volume[j] < avgVol;
       const dir = newHigh && volWeak ? -1 : newLow && volWeak ? 1 : (z >= 0 ? 1 : -1);
-      return { dir, ok: (newHigh || newLow) && volWeak, z, need: newHigh && volWeak ? '买盘衰竭' : newLow && volWeak ? '卖盘衰竭' : '等衰竭' };
+      return { dir, ok: (newHigh || newLow) && volWeak };
     }
     case 7: { // 量价分布：成交量加权均价（POC 近似）下方做多，上方做空
       const L = g.lookback, from = Math.max(0, j - L + 1);
@@ -74,7 +72,7 @@ export function signal(g, s, j) {
       const r = rolling(s, g.lookback), sd = r.std[j];
       const zv = sd > 0 ? (s.close[j] - vwap) / sd : 0;
       const ok = Math.abs(zv) > g.entryZ;
-      return { dir: zv <= 0 ? 1 : -1, ok, z: zv, need: `|z| > ${g.entryZ.toFixed(2)}` };
+      return { dir: zv <= 0 ? 1 : -1, ok };
     }
     default: { // 量价同向：价格破前高/前低，量也放出来（数据与方向同向）才跟，没量不跟
       const r = rolling(s, g.lookback);
@@ -86,9 +84,43 @@ export function signal(g, s, j) {
       const up = s.close[j] > r.hh[j] * (1 + g.entryZ * 0.001);
       const down = s.close[j] < r.ll[j] * (1 - g.entryZ * 0.001);
       const dir = up && volOk ? 1 : down && volOk ? -1 : (z >= 0 ? 1 : -1);
-      return { dir, ok: (up || down) && volOk, z, need: up && volOk ? '放量破高' : down && volOk ? '放量破低' : '等放量' };
+      return { dir, ok: (up || down) && volOk };
     }
   }
+}
+
+// 主导家族：权重最大的那个，界面颜色和物种分组用它
+export function dominantFamily(g) {
+  let best = 0, bestW = -1;
+  for (let f = 0; f < FAMILIES.length; f++) {
+    const w = g['w' + f] || 0;
+    if (w > bestW) { bestW = w; best = f; }
+  }
+  return best;
+}
+
+// 方向永远有（dir +1 / -1）；ok 只是不是强信号，显示用。
+// Entry signal decided on the close of bar j, executed at the open of bar j + 1.
+export function signal(g, s, j) {
+  if (j < g.lookback) return { dir: 0, ok: false, z: 0, need: '数据不够' };
+  const z = zscore(s, g.lookback, j);
+  let sum = 0, wSum = 0;
+  const contrib = [];
+  for (let f = 0; f < FAMILIES.length; f++) {
+    const w = g['w' + f] || 0;
+    const one = familySignal(f, g, s, j, z);
+    // 强信号算满票，弱信号算四分之一票
+    const vote = one.dir * (one.ok ? 1 : 0.25);
+    sum += w * vote;
+    wSum += w;
+    contrib.push({ f, w, dir: one.dir, ok: one.ok, c: Math.abs(w * vote) });
+  }
+  const score = wSum > 0 ? sum / wSum : 0;
+  const dir = score > 0 ? 1 : score < 0 ? -1 : (z >= 0 ? 1 : -1);
+  const ok = Math.abs(score) >= 0.5;
+  contrib.sort((a, b) => b.c - a.c);
+  const top = contrib.slice(0, 3).map((c) => `${FAMILIES[c.f]}${c.dir > 0 ? '↑' : '↓'}${c.w.toFixed(2)}`).join(' · ');
+  return { dir, ok, z: score, need: `${top} · 得分 ${score.toFixed(2)}` };
 }
 
 export class GridBot {

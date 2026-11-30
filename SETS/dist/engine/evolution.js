@@ -1,11 +1,12 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES } from './bot.js?v=20261130p';
-import { mulberry32, gauss } from './rng.js?v=20261130p';
+import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261130q';
+import { mulberry32, gauss } from './rng.js?v=20261130q';
 
 export const GENES = [
-  { key: 'family', label: '策略家族', min: 0, max: 8, int: true, fmt: (v) => FAMILIES[v] },
+  // 组合预测的权重：9 个家族各一个权重（0-1），信号是 9 个家族加权投票，不是只用一个家族
+  ...FAMILIES.map((f, i) => ({ key: 'w' + i, label: f + '权重', min: 0, max: 1, fmt: (v) => v.toFixed(2) })),
   { key: 'lookback', label: '回看周期', min: 10, max: 200, int: true, fmt: (v) => v + ' 根' },
   { key: 'entryZ', label: '入场 Z 值', min: 0.2, max: 2.5, fmt: (v) => v.toFixed(2) + 'σ' },
   { key: 'levels', label: '网格档位', min: 2, max: 8, int: true, fmt: (v) => String(v) },
@@ -37,8 +38,7 @@ export function mutate(g, r, p = 0.18, scale = 0.12) {
   const out = { ...g }, changed = [];
   for (const G of GENES) {
     if (r() >= p) continue;
-    if (G.key === 'family') { if (r() < 0.2) out.family = Math.floor(r() * FAMILIES.length); }
-    else out[G.key] = fix(G, g[G.key] + gauss(r) * scale * (G.max - G.min));
+    out[G.key] = fix(G, g[G.key] + gauss(r) * scale * (G.max - G.min));
     if (out[G.key] !== g[G.key]) changed.push(G.key);
   }
   return { genome: out, changed };
@@ -102,7 +102,13 @@ export class Evolution {
     // 老存档（没 gateV）门槛还是 2%，重置到 0% 起步爬；新存档按存的门槛接着爬
     this.gateRet = (snap.gateV === 1) ? (snap.gateRet ?? 0) : 0;
     this.pop = snap.pop.map((sv) => {
-      const ind = this._make(sv.genome, sv.parents || [], sv.changed || []);
+      const genome = { ...sv.genome };
+      // 老存档是 12 基因（单家族）：把 family 转成权重，选中的家族权重 1，其他 0，信号和原来一样
+      if (genome.family !== undefined && genome.w0 === undefined) {
+        for (let i = 0; i < FAMILIES.length; i++) genome['w' + i] = i === genome.family ? 1 : 0;
+        delete genome.family;
+      }
+      const ind = this._make(genome, sv.parents || [], sv.changed || []);
       ind.id = sv.id; ind.gen = sv.gen;
       return ind;
     });
@@ -134,9 +140,10 @@ export class Evolution {
 
   // Each family (species) gets a share of the offspring by rank, never less than ~5%,
   // so one lucky species cannot wipe out the others.
+  // 物种 = 主导家族（权重最大的那个），组合预测里每个基因组都用全部 9 个家族，物种只用来保多样性
   _quotas(total) {
     const NF = FAMILIES.length;
-    const bestOf = Array.from({ length: NF }, (_, f) => { const m = this.pop.find((x) => x.genome.family === f); return { f, fit: m ? m.fit : -9 }; });
+    const bestOf = Array.from({ length: NF }, (_, f) => { const m = this.pop.find((x) => dominantFamily(x.genome) === f); return { f, fit: m ? m.fit : -9 }; });
     bestOf.sort((a, b) => b.fit - a.fit);
     const w = [0.22, 0.16, 0.14, 0.12, 0.10, 0.09, 0.07, 0.06, 0.04], q = new Array(NF).fill(0);
     let left = total;
@@ -149,17 +156,21 @@ export class Evolution {
     this.gen++;
     // elites: the overall top plus the best of every species
     const keep = new Set(this.pop.slice(0, Math.max(0, this.E - FAMILIES.length)).map((x) => x.id));
-    for (let f = 0; f < FAMILIES.length; f++) { const m = this.pop.find((x) => x.genome.family === f && !keep.has(x.id)); if (m) keep.add(m.id); }
+    for (let f = 0; f < FAMILIES.length; f++) { const m = this.pop.find((x) => dominantFamily(x.genome) === f && !keep.has(x.id)); if (m) keep.add(m.id); }
     const elites = this.pop.filter((x) => keep.has(x.id));
     const immigrants = [], offspring = [];
     for (let k = 0; k < this.I; k++) immigrants.push(this._make(randomGenome(this.r), [], []));
     const quota = this._quotas(this.N - elites.length - immigrants.length);
     for (let f = 0; f < FAMILIES.length; f++) {
-      const own = this.pop.filter((x) => x.genome.family === f), pool = own.length ? own : this.pop;
+      const own = this.pop.filter((x) => dominantFamily(x.genome) === f), pool = own.length ? own : this.pop;
       for (let k = 0; k < quota[f]; k++) {
         const a = this._tournament(pool), b = this._tournament(this.r() < 0.8 ? pool : this.pop);
         const child = crossover(a.genome, b.genome, this.r);
-        child.family = f;
+        // 确保孩子的主导家族还是 f：把 f 的权重和当前最大权重互换，不抬高权重
+        const wKeys = FAMILIES.map((_, i) => 'w' + i);
+        let maxF = 0, maxW = -1;
+        for (let i = 0; i < FAMILIES.length; i++) { if (child[wKeys[i]] > maxW) { maxW = child[wKeys[i]]; maxF = i; } }
+        if (maxF !== f) { const tmp = child[wKeys[f]]; child[wKeys[f]] = maxW; child[wKeys[maxF]] = tmp; }
         const m = mutate(child, this.r);
         offspring.push(this._make(m.genome, [a.id, b.id], m.changed));
       }
