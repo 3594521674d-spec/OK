@@ -9,7 +9,7 @@
 <title>进化机 · SETS MACHINE · 自我进化交易系统</title>
 <meta name="description" content="遗传算法在真实 BTC K 线上养网格策略，通不过样本外那关的杀掉，活下来的模拟跑。直接在浏览器里跑。">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="style.css?v=20261130ad">
+<link rel="stylesheet" href="style.css?v=20261130ag">
 </head>
 <body>
 <main id="app">
@@ -37,8 +37,6 @@
     </div>
     <label class="seed">自定义 <input id="coinCustom" class="wide" type="text" placeholder="如 ETH-USDT-SWAP" autocapitalize="characters" autocomplete="off"></label>
     <button id="bCoinGo" class="btn" title="切换到自定义币种">切换</button>
-    <button id="bKey" class="btn" title="填自己的 OKX Key">设置 Key</button>
-    <span class="keystate" id="keyState">Key：未填</span>
     <span class="meta" id="meta"></span>
     <details class="dev"><summary>更多</summary>
       <label class="seed">种子 <input id="seed" type="number" min="1" max="999999" inputmode="numeric"></label>
@@ -47,57 +45,12 @@
     </details>
   </nav>
 
-  <section class="panel keyp" id="keyForm" hidden>
-    <div class="ph"><h2>OKX Key 设置</h2><span class="r" id="keyFormState">未填</span></div>
-    <div class="phs">只存在你这台手机的浏览器里，不上传、不进仓库；只用来给 OKX 请求签名。公开数据不用 Key 也能跑。</div>
-    <div class="krow"><label>API Key</label><input id="kApi" type="password" autocomplete="off" placeholder="OKX API Key"></div>
-    <div class="krow"><label>Secret Key</label><input id="kSec" type="password" autocomplete="off" placeholder="OKX Secret Key"></div>
-    <div class="krow"><label>Passphrase</label><input id="kPass" type="password" autocomplete="off" placeholder="OKX Passphrase"></div>
-    <div class="krow"><button id="bKeySave" class="btn pri">保存</button><button id="bKeyClear" class="btn">清除</button><span class="keystate" id="keyMsg"></span></div>
-  </section>
-
-  <section class="row evo">
-    <div class="panel ringp">
-      <div class="ph"><h2>进化循环</h2><span class="tag">自我改写</span></div>
-      <div class="loopread"><b id="loopStage">观察</b><span id="loopText">读行情</span></div>
-      <canvas id="ring" class="grow" role="img" aria-label="Current stage of the evolution loop"></canvas>
-    </div>
-    <div class="panel fitp">
-      <div class="ph"><h2>适应度 · 本代最强</h2><span class="r" id="fitNow"></span></div>
-      <div class="phs">训练收益 − 0.6 × 最大回撤 · 精英保留，最强只升不降</div>
-      <canvas id="fit" class="grow" role="img" aria-label="Best and mean fitness per generation"></canvas>
-      <div class="kv4">
-        <div><label>种群</label><b id="fPop"></b></div>
-        <div><label>每代后代</label><b id="fOff"></b></div>
-        <div><label>保留精英</label><b id="fElite"></b></div>
-        <div><label>适应度变化 · 10 代</label><b id="fDelta" class="acc"></b></div>
-      </div>
-      <div class="stageline"><span class="dot"></span><b id="stName"></b><span id="stText"></span></div>
-    </div>
-  </section>
-
   <section class="panel meshp">
     <div class="ph"><h2>基因池 · 策略实时图</h2><div class="phase"><b id="phaseA"></b><span id="phaseB"></span></div></div>
     <div class="phs">位置 = 基因 · 大小 = 排名 · 点节点看它的基因</div>
     <div class="legend" id="legend"></div>
     <canvas id="mesh" class="grow" role="img" aria-label="Population graph grouped by species"></canvas>
     <div class="pf"><span>一个节点 = 一个配置 · 连线 = 父母 → 孩子 · 圆圈 = 出生 / 死亡</span><span id="meshCount"></span></div>
-  </section>
-
-  <section class="row trio">
-    <div class="panel genep">
-      <div class="ph"><h2 id="genomeTitle">基因 · 当前领头</h2><span class="r" id="genomeId"></span></div>
-      <div class="phs" id="genomeSub">正在模拟跑的那个配置的 DNA</div>
-    <div class="xrow"><label for="xplode">拆开</label><input id="xplode" type="range" min="0" max="100" value="0"><span id="xread">点一块看它的意思</span></div>
-      <div id="genes" class="genes"></div>
-      <div class="pf" id="genomeFoot"></div>
-    </div>
-    <div class="panel selp">
-      <div class="ph"><h2>自然选择</h2><span class="r" id="selGen"></span></div>
-      <div class="phs">这一代谁能活下来</div>
-      <div id="funnel" class="funnel"></div>
-      <div class="pf"><span>过关条件 <b id="gateCond"></b></span></div>
-    </div>
   </section>
 
   <section class="row trade">
@@ -158,6 +111,6 @@
     一小时预测 · 模拟盘，不是真实下单。
   </footer>
 </main>
-<script type="module" src="app.js?v=20261130ad"></script>
+<script type="module" src="app.js?v=20261130ag"></script>
 </body>
 </html>
