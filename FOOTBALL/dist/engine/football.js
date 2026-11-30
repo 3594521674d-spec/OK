@@ -192,6 +192,14 @@ export function topScores(lh, la, g = {}, order = null) {
   }
   cells.sort((a, b) => b.p - a.p);
   const rule = g.scoreRule ?? 0;
+  // 两个比分永远都在预测赛果里：先按预测赛果过滤，再取概率最高的两个。
+  // 这是硬性要求，不是可进化的选项：比分必须跟着预测走。
+  if (order && order.length >= 1) {
+    const inOutcome = cells.filter((c) => c.o === order[0]);
+    const b1 = inOutcome[0] || cells[0];
+    const b2 = inOutcome[1] || cells.find((c) => c.o !== b1.o) || cells[1];
+    return [b1, b2];
+  }
   if (rule === 1) {
     // top1 + 不同赛果里概率最高的：两个比分永远覆盖两个不同赛果
     const b1 = cells[0];
