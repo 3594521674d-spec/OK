@@ -4,7 +4,7 @@
 // 持仓满 1 根 K 线（1 小时）就按开盘价平仓，止盈/止损/强平先到先平。
 // 同一个类跑回测和实时模拟盘，面板上显示的和适应度量的是一回事。
 
-import { rolling, zscore } from './series.js?v=20261130ao';
+import { rolling, zscore, volatility } from './series.js?v=20261130ap';
 
 export const FAMILIES = ['动量', '均值回归', '波动突破', '区间网格', '止损扫荡', '突破回踩', '量能衰竭', '量价分布', '量价同向'];
 export const FEE = 0.0004; // per fill, taker-like
@@ -160,10 +160,17 @@ export class GridBot {
     if (this.inPos && this.openedAt < i) {
       this._close(s.open[i], i, 'TIME', ev, i - this.openedAt);
     }
-    // 空仓就开新仓：每根必开，方向看领头
+    // 空仓就开新仓：方向看领头，入场价是预测出来的（开盘价 + 方向 × 波动率 × 0.5），
+    // 价格走到才进（做多看这根最高价到没到，做空看最低价），走不到这根就不开，跟实盘一个逻辑
     if (!this.inPos && i > 0 && this.cash > 0) {
       const sig = signal(g, s, i - 1);
-      if (sig.dir !== 0) this._open(s.open[i], i, ev, sig.dir);
+      if (sig.dir !== 0) {
+        const volBt = volatility(s, i - 1);
+        const moveBt = Math.max(volBt * 0.5, 0.0002);
+        const entryBt = s.open[i] * (1 + sig.dir * moveBt);
+        const reached = sig.dir === 1 ? s.high[i] >= entryBt : s.low[i] <= entryBt;
+        if (reached) this._open(entryBt, i, ev, sig.dir);
+      }
     }
     if (this.inPos) {
       // adverse-first ordering inside a bar: grid fills, then liquidation, then stop, then take-profit
