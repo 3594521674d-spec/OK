@@ -1,7 +1,7 @@
-import { DATA } from './data/matches.js?v=202611301514';
-import { FIXTURES } from './data/fixtures.js?v=202611301514';
-import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, avgGenome, explain, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=202611301514';
-import * as D from './ui/draw.js?v=202611301514';
+import { DATA } from './data/matches.js?v=202611301517';
+import { FIXTURES } from './data/fixtures.js?v=202611301517';
+import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, avgGenome, explain, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=202611301517';
+import * as D from './ui/draw.js?v=202611301517';
 
 const $ = (id) => document.getElementById(id);
 const pct = (v) => (v * 100).toFixed(1) + '%';

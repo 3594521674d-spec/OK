@@ -3,8 +3,8 @@
 body{background:var(--bg);color:var(--tx);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:12px;max-width:720px;margin:0 auto}
 .top h1{font-size:20px}
 .top .sub{color:var(--mut);font-size:12px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 8px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 8px;text-align:center;min-width:0}
 .stat span{display:block;color:var(--mut);font-size:11px}
 .stat b{font-size:17px;font-variant-numeric:tabular-nums}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:12px 0;overflow:hidden}
