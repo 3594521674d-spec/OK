@@ -31,6 +31,11 @@ export const hash = (k) => { let x = Math.imul(k ^ 0x9e3779b9, 0x85ebca6b); x ^=
 
 // Keeps a canvas sharp at any size / DPR.
 export function sized(el) {
+  if (!el) {
+    // 画布被删了（新旧版本对不上时）也不让页面死：给个空画笔，画了等于没画
+    const noop = new Proxy(() => {}, { get: () => noop, set: () => true, apply: () => undefined });
+    return { el: null, g: noop, w: 1, h: 1 };
+  }
   const o = { el, g: el.getContext('2d'), w: 1, h: 1 };
   const fit = () => {
     const r = el.getBoundingClientRect(), d = window.devicePixelRatio || 1;

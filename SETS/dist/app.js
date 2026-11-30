@@ -1,17 +1,17 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130ag';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130ag';
-import { makeSeries, volatility } from './engine/series.js?v=20261130ag';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130ag';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130ag';
-import * as D from './ui/draw.js?v=20261130ag';
+import { CANDLES, META } from './data/candles.js?v=20261130ah';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130ah';
+import { makeSeries, volatility } from './engine/series.js?v=20261130ah';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130ah';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130ah';
+import * as D from './ui/draw.js?v=20261130ah';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
-const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
-const setHTML = (el, s) => { if (el.__h !== s) { el.innerHTML = s; el.__h = s; } };
+const setText = (el, s) => { if (el && el.textContent !== s) el.textContent = s; };
+const setHTML = (el, s) => { if (el && el.__h !== s) { el.innerHTML = s; el.__h = s; } };
 // 数值变了就闪一下（次层动效）
 function setStat(id, s) {
   const el = $(id);
