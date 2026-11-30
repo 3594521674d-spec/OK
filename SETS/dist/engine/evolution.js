@@ -1,8 +1,8 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261130x';
-import { mulberry32, gauss } from './rng.js?v=20261130x';
+import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261130y';
+import { mulberry32, gauss } from './rng.js?v=20261130y';
 
 export const GENES = [
   // 组合预测的权重：9 个家族各一个权重（0-1），信号是 9 个家族加权投票，不是只用一个家族
@@ -131,7 +131,13 @@ export class Evolution {
     this.tested = snap.tested; this.born = snap.born; this.killed = snap.killed;
     this.nextId = snap.nextId;
     this._rank();
-    const survivors = this.pop.filter((x) => x.pass);
+    // 重开后门槛可能太高没人过关：门槛往下降，直到有人过关，显示不归零
+    let survivors = this.pop.filter((x) => x.pass);
+    while (survivors.length === 0 && this.gateRet > 0) {
+      this.gateRet = Math.max(0, this.gateRet - 0.0005);
+      for (const x of this.pop) x.pass = passesGate(x.val, this.gateRet);
+      survivors = this.pop.filter((x) => x.pass);
+    }
     this.leader = survivors[0] || this.pop[0] || null;
     const fits = this.pop.map((x) => x.fit);
     this.last = { gen: this.gen, best: fits[0], mean: fits.reduce((a, b) => a + b, 0) / fits.length,
