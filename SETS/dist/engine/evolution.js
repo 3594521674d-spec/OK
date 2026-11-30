@@ -1,8 +1,8 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261130y';
-import { mulberry32, gauss } from './rng.js?v=20261130y';
+import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261130z';
+import { mulberry32, gauss } from './rng.js?v=20261130z';
 
 export const GENES = [
   // 组合预测的权重：9 个家族各一个权重（0-1），信号是 9 个家族加权投票，不是只用一个家族
@@ -18,8 +18,6 @@ export const GENES = [
   { key: 'retestTol', label: '回踩容差', min: 0.0005, max: 0.01, fmt: (v) => (v * 100).toFixed(2) + '%' },
   { key: 'exhaustLen', label: '衰竭回看', min: 5, max: 60, int: true, fmt: (v) => v + ' 根' },
   { key: 'volMult', label: '量能倍数', min: 0.5, max: 2, fmt: (v) => v.toFixed(2) + 'x' },
-  // 杠杆是策略的一部分，由进化调：名义仓位 = 每档保证金 × 杠杆，杠杆越大盈亏越大、强平越近
-  { key: 'lev', label: '杠杆倍数', min: 5, max: 50, int: true, fmt: (v) => v + '倍' },
 ];
 
 const fix = (G, v) => { v = Math.min(G.max, Math.max(G.min, v)); return G.int ? Math.round(v) : v; };
@@ -81,11 +79,12 @@ export class Evolution {
     }
   }
 
-  // 换一批 K 线（实时窗口滑动/增长）：换数据和切分点，全员在新课本和新试卷上重考一遍，分数更新，领头重选
+  // 换一批 K 线（实时窗口滑动/增长）：换数据和切分点，全员在新课本和新试卷上重考一遍，分数更新，领头重选；数据一更新门槛归零，重新从 0 往上爬
   setSeries(series) {
     this.s = series;
     this.split = Math.floor(series.n * this.splitRatio);
     this.valFrom = this.split; this.valTo = series.n;
+    this.gateRet = 0;
     for (const x of this.pop) {
       x.train = backtest(x.genome, this.s, this.trainFrom, this.split);
       x.val = backtest(x.genome, this.s, this.valFrom, this.valTo);
@@ -120,8 +119,6 @@ export class Evolution {
         for (let i = 0; i < FAMILIES.length; i++) genome['w' + i] = i === genome.family ? 1 : 0;
         delete genome.family;
       }
-      // 老存档没杠杆基因：默认 30 倍
-      if (genome.lev === undefined) genome.lev = 30;
       // 窗口缩到 7 天后回看不能超 100：老基因组 clamp 回来
       if (genome.lookback !== undefined && genome.lookback > 100) genome.lookback = 100;
       const ind = this._make(genome, sv.parents || [], sv.changed || []);

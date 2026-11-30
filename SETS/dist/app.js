@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130y';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130y';
-import { makeSeries, volatility } from './engine/series.js?v=20261130y';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130y';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130y';
-import * as D from './ui/draw.js?v=20261130y';
+import { CANDLES, META } from './data/candles.js?v=20261130z';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130z';
+import { makeSeries, volatility } from './engine/series.js?v=20261130z';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130z';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130z';
+import * as D from './ui/draw.js?v=20261130z';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -119,7 +119,7 @@ function onBarClose() {
   const tpPx = sig.dir === 1 ? entryPx * (1 + g.tp) : entryPx * (1 - g.tp);
   const slPx = sig.dir === 1 ? entryPx * (1 - g.stop) : entryPx * (1 + g.stop);
   p.pending = { dir: sig.dir, entryPx, tpPx, slPx, barIdx: ni, createdTs: S.time[ni] };
-  pushLog('预测', '', `${DIR_LABEL[sig.dir]} 挂单 @ ${money(entryPx)} · 止盈 ${money(tpPx)} · 止损 ${money(slPx)} · ${g.lev || LEV} 倍 · 每档 ${ORDER_USD}u`, ni);
+  pushLog('预测', '', `${DIR_LABEL[sig.dir]} 挂单 @ ${money(entryPx)} · 止盈 ${money(tpPx)} · 止损 ${money(slPx)} · ${LEV} 倍 · 每档 ${ORDER_USD}u`, ni);
   savePaper();
 }
 
@@ -150,7 +150,7 @@ function onTick(px) {
       for (const e of ev) {
         e.t = ts;
         st.marks.push(e);
-        if (e.type === 'BUY') pushLog('入场', '', `${DIR_LABEL[e.side]} ${e.level} 入场 @ ${money(e.price)} · 名义 $${fmt(e.usd)} · ${bot.g.lev || LEV} 倍`, i);
+        if (e.type === 'BUY') pushLog('入场', '', `${DIR_LABEL[e.side]} ${e.level} 入场 @ ${money(e.price)} · 名义 $${fmt(e.usd)} · ${LEV} 倍`, i);
       }
       if (st.marks.length > 60) st.marks = st.marks.slice(-60);
       savePaper();
@@ -437,7 +437,7 @@ function stageText(stage) {
 const PHASES = [[1, '扫描', '读行情'], [1, '扫描', '注入新想法'], [2, '繁殖', '杂交 + 变异'], [3, '测试', '给后代回测'], [3, '淘汰', '过不了关的杀掉'], [4, '部署', '领头进模拟网格']];
 
 // 基因说明 + 进化循环线稿图（6 个环阶段对应 5 块板）
-const GENE_DESC = { lookback: '往回看多少根 K 线算信号', entryZ: '偏离均值多少才入场', levels: '网格分几档挂单', spacing: '每档之间隔多少', tp: '赚多少就收', stop: '亏多少就认', sweepLen: '往回看多少根找前高前低', sweepPct: '捅破前高前低多少算扫荡', retestTol: '回踩到突破位附近多少算回踩', exhaustLen: '往回看多少根量缩了算衰竭', volMult: '量要放出来几倍才算数据同向', lev: '杠杆多少倍，名义仓位 = 每档保证金 × 杠杆',
+const GENE_DESC = { lookback: '往回看多少根 K 线算信号', entryZ: '偏离均值多少才入场', levels: '网格分几档挂单', spacing: '每档之间隔多少', tp: '赚多少就收', stop: '亏多少就认', sweepLen: '往回看多少根找前高前低', sweepPct: '捅破前高前低多少算扫荡', retestTol: '回踩到突破位附近多少算回踩', exhaustLen: '往回看多少根量缩了算衰竭', volMult: '量要放出来几倍才算数据同向',
   ...Object.fromEntries(FAMILIES.map((f, i) => ['w' + i, f + '这个家族在组合投票里占多大份量，1 是说了算，0 是不参与'])) };
 const LOOP_STAGES = [['观察', '读行情'], ['变异', '杂交 + 变异'], ['测试', '给后代回测'], ['淘汰', '过不了关的杀掉'], ['部署', '领头进模拟网格']];
 const STAGE2PLATE = [0, 0, 1, 2, 3, 4];
@@ -563,7 +563,7 @@ function renderTrade() {
   if (!bot) { setText($('chCfg'), '还没有领头'); setText($('chState'), '空仓'); }
   else {
     const topW = FAMILIES.map((f, i) => ({ f, w: g['w' + i] || 0 })).sort((a, b) => b.w - a.w).slice(0, 3).map((x) => `${x.f}${x.w.toFixed(2)}`).join(' · ');
-    setText($('chCfg'), `领头 g${st.shown ? st.shown.id : '?'} · 组合 ${topW} · ${g.levels} 档 · 间距 ${(g.spacing * 100).toFixed(2)}% · 止盈 ${(g.tp * 100).toFixed(2)}% · ${g.lev || LEV} 倍`);
+    setText($('chCfg'), `领头 g${st.shown ? st.shown.id : '?'} · 组合 ${topW} · ${g.levels} 档 · 间距 ${(g.spacing * 100).toFixed(2)}% · 止盈 ${(g.tp * 100).toFixed(2)}% · ${LEV} 倍`);
     setText($('chState'), bot.inPos ? `持仓中 · ${DIR_LABEL[bot.side]} · 已成交 ${bot.levels.filter((L) => L.filled).length}/${bot.levels.length}` : '空仓 · 等下一根 K 线');
   }
   const eq = bot ? bot.equity(price) : START_CASH;
@@ -598,7 +598,7 @@ function renderTrade() {
     setHTML($('sig'), `信号 <b>${sg.dir ? DIR_LABEL[sg.dir] : '—'}${sg.ok ? ' · 强信号' : ' · 弱信号'}</b> · z ${sg.z.toFixed(2)} · 需要 ${sg.need} · 本根收完挂单`);
   } else if (bot) {
     const mins = bot.openedTs ? Math.max(0, Math.round((Date.now() / 1000 - bot.openedTs) / 60)) : 0;
-    setHTML($('sig'), `交易中 <b>${DIR_LABEL[bot.side]} · 已跑 ${mins} 分钟</b> · 止盈 ${money(bot.tp)} · 止损 ${money(bot.stop)} · ${bot.g.lev || LEV} 倍`);
+    setHTML($('sig'), `交易中 <b>${DIR_LABEL[bot.side]} · 已跑 ${mins} 分钟</b> · 止盈 ${money(bot.tp)} · 止损 ${money(bot.stop)} · ${LEV} 倍`);
   }
   else setHTML($('sig'), '');
   setHTML($('log'), st.log.slice(-6).map((e) => `<div class="${st.t - e.t < 0.8 ? 'new' : ''}"><b class="${e.cls}">${e.k}</b>${tapeTime(e.time)} <span>${e.txt}</span></div>`).join(''));
@@ -639,7 +639,7 @@ function renderTrade() {
     setText($('ctDir'), '空仓');
     ['ctEntry', 'ctTp', 'ctStop', 'ctUnr', 'ctElapsed', 'ctFilled'].forEach((id) => setText($(id), '—'));
   }
-  setText($('tradeCycle'), `每 1 小时一轮 · ${bot ? (bot.g.lev || LEV) : LEV} 倍 · 每档 ${ORDER_USD}u · ${bot && bot.inPos ? '进行中' : '等下一根 K 线'}`);
+  setText($('tradeCycle'), `每 1 小时一轮 · ${LEV} 倍 · 每档 ${ORDER_USD}u · ${bot && bot.inPos ? '进行中' : '等下一根 K 线'}`);
 }
 
 function frame(now) {
@@ -796,7 +796,7 @@ window.SETS = {
     const i = S.n - 1, ts = candles[candles.length - 1][0];
     const dir = side || (signal(g, S, Math.max(1, S.n - 2)).dir || 1);
     const ev = b.openLive(px, ts, i, [], dir);
-    ev.forEach((e) => { e.t = ts; st.marks.push(e); pushLog('买入', '', `${DIR_LABEL[e.side]} ${e.level} 成交 @ ${money(e.price)} · 名义 $${fmt(e.usd)} · ${g.lev || LEV} 倍`, i); });
+    ev.forEach((e) => { e.t = ts; st.marks.push(e); pushLog('买入', '', `${DIR_LABEL[e.side]} ${e.level} 成交 @ ${money(e.price)} · 名义 $${fmt(e.usd)} · ${LEV} 倍`, i); });
     savePaper();
     return true;
   },

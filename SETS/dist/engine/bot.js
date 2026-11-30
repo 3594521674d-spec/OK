@@ -4,11 +4,11 @@
 // 持仓满 1 根 K 线（1 小时）就按开盘价平仓，止盈/止损/强平先到先平。
 // 同一个类跑回测和实时模拟盘，面板上显示的和适应度量的是一回事。
 
-import { rolling, zscore } from './series.js?v=20261130y';
+import { rolling, zscore } from './series.js?v=20261130z';
 
 export const FAMILIES = ['动量', '均值回归', '波动突破', '区间网格', '止损扫荡', '突破回踩', '量能衰竭', '量价分布', '量价同向'];
 export const FEE = 0.0004; // per fill, taker-like
-export const LEV = 30;     // 默认杠杆（老基因组没 lev 基因时用）；新基因组杠杆是基因，由进化调
+export const LEV = 30;     // 固定杠杆 30 倍
 export const BAR_SEC = 3600; // 一根 K 线 1 小时
 export const ORDER_USD = 10; // 每档保证金固定 10u，名义仓位 = 10 × 杠杆
 export const DIR_LABEL = { 1: '做多', '-1': '做空' };
@@ -272,10 +272,9 @@ export class GridBot {
   }
 
   _fill(L, price, i, ev) {
-    const usd = L.usd; // 保证金（不动），名义仓位 = 保证金 × 杠杆
+    const usd = L.usd; // 保证金（不动），名义仓位 = 保证金 × 杠杆（固定 30 倍）
     if (usd <= 0) return;
-    const lev = this.g.lev || LEV;
-    const notional = usd * lev;
+    const notional = usd * LEV;
     this.qty += notional / price;
     this.cost += notional;
     this.openNotional += notional;
@@ -288,7 +287,7 @@ export class GridBot {
     const fee = FEE * (this.openNotional + this.qty * price);
     const pnl = gross - fee;
     this.trades.push({
-      pnl, ret: this.cost > 0 ? pnl / (this.cost / (this.g.lev || LEV)) : 0,
+      pnl, ret: this.cost > 0 ? pnl / (this.cost / LEV) : 0,
       bars: bars !== undefined ? bars : i - this.openedAt, exit: why, i,
       side: this.side, entry: this.avg, tp: this.tp, stop: this.stop, t: this.openedTs,
     });
