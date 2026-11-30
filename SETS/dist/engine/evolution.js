@@ -1,8 +1,8 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES } from './bot.js?v=20261130o';
-import { mulberry32, gauss } from './rng.js?v=20261130o';
+import { backtest, FAMILIES } from './bot.js?v=20261130p';
+import { mulberry32, gauss } from './rng.js?v=20261130p';
 
 export const GENES = [
   { key: 'family', label: '策略家族', min: 0, max: 8, int: true, fmt: (v) => FAMILIES[v] },
@@ -49,7 +49,7 @@ export function fitness(m) {
   return m.ret - 0.6 * m.maxDD - (m.trades < 4 ? 0.15 : 0);
 }
 
-export function passesGate(m, gateRet = 0.02) {
+export function passesGate(m, gateRet = 0) {
   // 郝爷定的标准（2026-11-30）：样本外收益至少 gateRet，不要求胜率；没门槛筛不出好策略，全是低能儿
   return m.ret >= gateRet && m.maxDD < 0.5 && m.trades >= 3;
 }
@@ -68,7 +68,7 @@ export class Evolution {
     this.valFrom = this.split; this.valTo = series.n;
     this.gen = 0; this.nextId = 1;
     this.tested = 0; this.born = 0; this.killed = 0;
-    this.gateRet = 0.02; // 过关门槛（样本外收益），自己往上爬：有人做到就 +1%
+    this.gateRet = 0; // 过关门槛（样本外收益），自己往上爬：有人做到就 +1%（0%→1%→2%…），逼进化找更赚钱的
     this.history = [];
     this.leader = null;
     this.pop = [];
@@ -91,7 +91,7 @@ export class Evolution {
     return {
       gen: this.gen, nextId: this.nextId,
       tested: this.tested, born: this.born, killed: this.killed,
-      gateRet: this.gateRet,
+      gateRet: this.gateRet, gateV: 1,
       history: this.history.slice(-500),
       pop: this.pop.map((x) => ({ id: x.id, genome: x.genome, parents: x.parents, changed: x.changed, gen: x.gen })),
     };
@@ -99,7 +99,8 @@ export class Evolution {
   restoreFrom(snap) {
     this.gen = snap.gen;
     this.history = snap.history || [];
-    this.gateRet = snap.gateRet || 0.02;
+    // 老存档（没 gateV）门槛还是 2%，重置到 0% 起步爬；新存档按存的门槛接着爬
+    this.gateRet = (snap.gateV === 1) ? (snap.gateRet ?? 0) : 0;
     this.pop = snap.pop.map((sv) => {
       const ind = this._make(sv.genome, sv.parents || [], sv.changed || []);
       ind.id = sv.id; ind.gen = sv.gen;
@@ -173,9 +174,9 @@ export class Evolution {
   _record(immigrants, offspring, died) {
     const prev = this.leader;
     const survivors = this.pop.filter((x) => x.pass);
-    // 门槛自己往上爬：有人做到当前门槛，就 +1%（2%→3%→4%…），逼进化找更赚钱的
+    // 门槛自己往上爬：只有当有人已经达到更高一级，才 +1%（0%→1%→2%…），不然门槛会跳到没人够得着的地方
     const bestRet = this.pop.reduce((m, x) => Math.max(m, x.val ? x.val.ret : -9), -9);
-    if (bestRet >= this.gateRet) this.gateRet = Math.round((this.gateRet + 0.01) * 100) / 100;
+    if (bestRet >= this.gateRet + 0.01) this.gateRet = Math.round((this.gateRet + 0.01) * 100) / 100;
     // 过关的最强优先；没人过关就用适应度最高的——纸上也得有领头带队交易，不能空着
     let leader = survivors[0] || this.pop[0] || null;
     if (leader && prev && genomeKey(leader.genome) === genomeKey(prev.genome)) leader = prev; // a clone is not a promotion
