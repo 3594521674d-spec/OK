@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130n';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130n';
-import { makeSeries, volatility } from './engine/series.js?v=20261130n';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD } from './engine/bot.js?v=20261130n';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130n';
-import * as D from './ui/draw.js?v=20261130n';
+import { CANDLES, META } from './data/candles.js?v=20261130o';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadOkxKey, saveOkxKey, clearOkxKey, lastSignedAt } from './data/live.js?v=20261130o';
+import { makeSeries, volatility } from './engine/series.js?v=20261130o';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD } from './engine/bot.js?v=20261130o';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130o';
+import * as D from './ui/draw.js?v=20261130o';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -19,11 +19,11 @@ function setStat(id, s) {
 }
 const pct = (x, d = 1) => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(d) + '%';
 const tapeTime = (sec) => { const d = new Date(sec * 1000); return `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
-const BAR_LABEL = '10 分钟'; // 一根 K 线 10 分钟
+const BAR_LABEL = '1 小时'; // 一根 K 线 1 小时
 
 const STAGE = 0.8, CYCLE = STAGE * 6, START_CASH = 10000;
-const WINDOW = 1440; // 实时窗口：最近 1 440 根 10 分钟 K 线（10 天），新 K 线来了就丢最老的那根
-const PAPER_STORE = 'sets:paper-live-v3'; // 模拟盘状态（按币种存本机）；v3：每档固定 10u，旧的大额档位状态作废，从 $10,000 重开
+const WINDOW = 720; // 实时窗口：最近 720 根 1 小时 K 线（30 天），新 K 线来了就丢最老的那根
+const PAPER_STORE = 'sets:paper-live-v4'; // 模拟盘状态（按币种存本机）；v4：1 小时一轮，旧的 10 分钟状态作废，从 $10,000 重开
 const EVO_STORE = 'sets:evo'; // 进化状态（按币种+种子存本机），切后台/重载后接着跑，不从头来
 const GI = Object.fromEntries(GENES.map((G) => [G.key, G]));
 const norm = (key, v) => (v - GI[key].min) / (GI[key].max - GI[key].min);
@@ -96,7 +96,7 @@ function ingestCandle(c) {
   onBarClose();
 }
 
-// 上一根 K 线刚收完：先把上一根开的仓按新 K 线开盘价平掉（持仓满 10 分钟），再按领头方向开新仓。
+// 上一根 K 线刚收完：先把上一根开的仓按新 K 线开盘价平掉（持仓满 1 小时），再按领头方向开新仓。
 // 每根必开一单（没有“不开单”），方向看刚收完那根的信号，执行价是新 K 线的开盘价（和回测同一条因果规则）。
 function onBarClose() {
   const p = st.paper, bot = p.bot;
@@ -113,7 +113,7 @@ function onBarClose() {
   if (!b2 || b2.inPos) { savePaper(); return; }
   const sig = signal(b2.g, S, j);
   if (sig.dir === 0) { savePaper(); return; }
-  // 十分钟预测：只挂单，不立即成交；价格到了入场价才进场（限价单逻辑），进场只是信号触发，不是真实成交
+  // 一小时预测：只挂单，不立即成交；价格到了入场价才进场（限价单逻辑），进场只是信号触发，不是真实成交
   const entryPx = S.open[ni];
   const g = b2.g;
   const tpPx = sig.dir === 1 ? entryPx * (1 + g.tp) : entryPx * (1 - g.tp);
@@ -136,7 +136,7 @@ function logCloseEvents(p, ev, i) {
   if (st.marks.length > 60) st.marks = st.marks.slice(-60);
 }
 
-// 实时价跳动：挂单先触发（价格到了入场价才进场），持仓才处理，网格档位碰到就成交，强平/止盈/止损碰到就实时平仓（不等 K 线收完），满 10 分钟也按市价平。
+// 实时价跳动：挂单先触发（价格到了入场价才进场），持仓才处理，网格档位碰到就成交，强平/止盈/止损碰到就实时平仓（不等 K 线收完），满 1 小时也按市价平。
 function onTick(px) {
   const p = st.paper, bot = p.bot;
   // 挂单触发：价格到了入场价才进场（限价单：做多价 <= 入场价，做空价 >= 入场价，带 0.05% 容差）
@@ -545,7 +545,7 @@ function renderKelly(t) {
 function renderTrade() {
   const p = st.paper, bot = p.bot, g = bot ? bot.g : null;
   const i = S.n - 1; // 最新一根（正在走的 K 线）
-  const frac = clamp((Date.now() / 1000 - S.time[i]) / BAR_SEC, 0, 1); // 本根 K 线（10 分钟）真实进度
+  const frac = clamp((Date.now() / 1000 - S.time[i]) / BAR_SEC, 0, 1); // 本根 K 线（1 小时）真实进度
   let preview = null;
   let sigNow = null;
   if (bot && !bot.inPos) {
@@ -600,7 +600,7 @@ function renderTrade() {
   }
   else setHTML($('sig'), '');
   setHTML($('log'), st.log.slice(-6).map((e) => `<div class="${st.t - e.t < 0.8 ? 'new' : ''}"><b class="${e.cls}">${e.k}</b>${tapeTime(e.time)} <span>${e.txt}</span></div>`).join(''));
-  // 十分钟交易面板：上面上一笔，下面当前这笔
+  // 一小时预测面板：上面上一笔，下面当前预测
   const exitLabel = { TP: '止盈', STOP: '止损', TIME: '到时', LIQ: '强平', EOD: '收盘' };
   const last = bot && bot.trades.length ? bot.trades[bot.trades.length - 1] : null;
   if (last) {
@@ -621,7 +621,7 @@ function renderTrade() {
     const unr2 = bot.unreal(price);
     const ctU = $('ctUnr'); setText(ctU, (unr2 >= 0 ? '+$' : '−$') + Math.abs(unr2).toFixed(2)); ctU.style.color = unr2 >= 0 ? D.C.royal : D.C.ink;
     const mins2 = bot.openedTs ? Math.max(0, Math.round((Date.now() / 1000 - bot.openedTs) / 60)) : 0;
-    setText($('ctElapsed'), `${mins2} 分钟 / 10 分钟`);
+    setText($('ctElapsed'), `${mins2} 分钟 / 60 分钟`);
     const filled = bot.levels.filter((L) => L.filled);
     setText($('ctFilled'), filled.length ? `${filled.map((L) => L.name).join(' ')} · 共 ${filled.length * ORDER_USD}u` : '—');
   } else if (p.pending) {
@@ -637,7 +637,7 @@ function renderTrade() {
     setText($('ctDir'), '空仓');
     ['ctEntry', 'ctTp', 'ctStop', 'ctUnr', 'ctElapsed', 'ctFilled'].forEach((id) => setText($(id), '—'));
   }
-  setText($('tradeCycle'), `每 10 分钟一轮 · 固定 ${LEV} 倍 · 每档 ${ORDER_USD}u · ${bot && bot.inPos ? '进行中' : '等下一根 K 线'}`);
+  setText($('tradeCycle'), `每 1 小时一轮 · 固定 ${LEV} 倍 · 每档 ${ORDER_USD}u · ${bot && bot.inPos ? '进行中' : '等下一根 K 线'}`);
 }
 
 function frame(now) {
@@ -760,13 +760,13 @@ setInterval(() => {
     for (const c of rows) ingestCandle(c);
   }).catch(() => {});
 }, 60000);
-// 兜底：WS 活着但 K 线不来（或 WS 刚断）也不让开仓停摆。墙上时钟每 30 秒看一次：当前 10 分钟窗口已经超过最后一根 K 线，说明上一根收完了，拉最新 K 线来收线开仓。WS 正常时这段基本不触发（WS 会先推过来）。
+// 兜底：WS 活着但 K 线不来（或 WS 刚断）也不让开仓停摆。墙上时钟每 30 秒看一次：当前 1 小时窗口已经超过最后一根 K 线，说明上一根收完了，拉最新 K 线来收线开仓。WS 正常时这段基本不触发（WS 会先推过来）。
 setInterval(() => {
   if (document.hidden) return;
   const last = candles[candles.length - 1];
   if (!last) return;
   const nowSec = Math.floor(Date.now() / 1000);
-  const curT = Math.floor(nowSec / 600) * 600;
+  const curT = Math.floor(nowSec / 3600) * 3600;
   if (curT <= last[0]) return;
   const pollInst = instId;
   fetchLatestCandles(instId).then((rows) => {

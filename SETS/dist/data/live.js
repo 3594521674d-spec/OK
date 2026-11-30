@@ -3,8 +3,7 @@
 // 签名头名是 OKX 官方要的 OK-ACCESS-*（不是 OKX-ACCESS-*，OKX 不认那个）。
 // 和策略终端同一条路：https://www.okx.com/api/v5 + wss://ws.okx.com:443/ws/v5/public。
 // 注意：OKX 的 after 是往旧翻页（before 是往新翻），实测确认过。
-// 10 分钟 K 线是 OKX 没有的档位（bar=10m 报 Parameter bar error），
-// 所以用 5 分钟 K 线两根合成一根 10 分钟（窗口按 UTC 10 分钟对齐）。
+// 1 小时 K 线是 OKX 原生的档位（bar=1H），直接拉，不用合成。
 const OKX_REST = 'https://www.okx.com/api/v5';
 const OKX_WS = 'wss://ws.okx.com:443/ws/v5/public';
 
@@ -32,27 +31,6 @@ export function clearOkxKey() {
 
 function toRow(d) {
   return [Math.floor(+d[0] / 1000), +d[1], +d[2], +d[3], +d[4], +d[5]];
-}
-
-// 5 分钟 K 线（最旧在前）合成 10 分钟 K 线（最旧在前）。
-// 窗口按 UTC 10 分钟对齐：[T, T+600)，T 是 600 的倍数。
-export function agg10m(rows) {
-  const out = [];
-  let cur = null;
-  for (const r of rows) {
-    const T = Math.floor(r[0] / 600) * 600;
-    if (!cur || cur[0] !== T) {
-      if (cur) out.push(cur);
-      cur = [T, r[1], r[2], r[3], r[4], r[5]];
-    } else {
-      cur[2] = Math.max(cur[2], r[2]);
-      cur[3] = Math.min(cur[3], r[3]);
-      cur[4] = r[4];
-      cur[5] += r[5];
-    }
-  }
-  if (cur) out.push(cur);
-  return out;
 }
 
 // 有 Key 就签，没 Key 就返回空头（公开调用）。GET 的 body 是空串。
@@ -98,28 +76,25 @@ async function okxGet(path) {
 // 上一次带签名的请求成功的时间（0 = 还没有）。给面板显示“Key 已接几点”用。
 export function lastSignedAt() { return lastSigned; }
 
-// 拉最近 target 根 10 分钟 K 线：先拉 target*2 根 5 分钟 K 线再合成（最新在前翻页，回来倒成最旧在前）
-export async function fetchHistory(instId, target = 1440) {
-  const need5m = target * 2;
+// 拉最近 target 根 1 小时 K 线（最新在前翻页，回来倒成最旧在前）
+export async function fetchHistory(instId, target = 720) {
   let rows = [];
   let after = null;
-  while (rows.length < need5m) {
-    const path = `/market/candles?instId=${instId}&bar=5m&limit=300${after ? '&after=' + after : ''}`;
+  while (rows.length < target) {
+    const path = `/market/candles?instId=${instId}&bar=1H&limit=300${after ? '&after=' + after : ''}`;
     const data = await okxGet(path);
     if (!Array.isArray(data) || !data.length) break;
     rows = rows.concat(data);
     if (data.length < 300) break;
     after = data[data.length - 1][0];
   }
-  const five = rows.slice(0, need5m).reverse().map(toRow);
-  return agg10m(five).slice(-target);
+  return rows.slice(0, target).reverse().map(toRow);
 }
 
-// 最新 2 根 10 分钟 K 线（兜底轮询用）：拉 4 根 5 分钟合成
+// 最新 2 根 1 小时 K 线（兜底轮询用）
 export async function fetchLatestCandles(instId) {
-  const data = await okxGet(`/market/candles?instId=${instId}&bar=5m&limit=4`);
-  const five = (Array.isArray(data) ? data : []).reverse().map(toRow);
-  return agg10m(five);
+  const data = await okxGet(`/market/candles?instId=${instId}&bar=1H&limit=2`);
+  return (Array.isArray(data) ? data : []).reverse().map(toRow);
 }
 
 // 最新价（兜底轮询用）
@@ -129,32 +104,9 @@ export async function fetchTicker(instId) {
   return +data[0].last;
 }
 
-// WS 实时推：5 分钟 K 线 + 最新价，5 分钟在本地合成 10 分钟再交出去。连不上会自动重连 10 次。公共频道不用认证。
+// WS 实时推：1 小时 K 线 + 最新价，1 小时直接交出去，不用合成。连不上会自动重连 10 次。公共频道不用认证。
 export function connectLive({ instId, onCandle, onTicker, onState }) {
   let ws = null, tries = 0, closed = false;
-  // 正在合成的 10 分钟 K 线 + 上一根 5 分钟 K 线（量是累计的，更新时要先减后加，防重复算）
-  let cur10 = null, last5 = null;
-  function feed5m(d) {
-    const r = toRow(d);
-    const T = Math.floor(r[0] / 600) * 600;
-    if (!cur10 || cur10[0] !== T) {
-      cur10 = [T, r[1], r[2], r[3], r[4], r[5]];
-      last5 = r;
-    } else if (last5 && last5[0] === r[0]) {
-      cur10[2] = Math.max(cur10[2], r[2]);
-      cur10[3] = Math.min(cur10[3], r[3]);
-      cur10[4] = r[4];
-      cur10[5] = cur10[5] - last5[5] + r[5];
-      last5 = r;
-    } else {
-      cur10[2] = Math.max(cur10[2], r[2]);
-      cur10[3] = Math.min(cur10[3], r[3]);
-      cur10[4] = r[4];
-      cur10[5] += r[5];
-      last5 = r;
-    }
-    return [...cur10];
-  }
   function schedule() {
     tries++;
     if (tries > 10) { onState('failed'); return; }
@@ -168,7 +120,7 @@ export function connectLive({ instId, onCandle, onTicker, onState }) {
       tries = 0;
       onState('connected');
       ws.send(JSON.stringify({ op: 'subscribe', args: [
-        { channel: 'candle5m', instId },
+        { channel: 'candle1H', instId },
         { channel: 'tickers', instId },
       ] }));
     };
@@ -177,7 +129,7 @@ export function connectLive({ instId, onCandle, onTicker, onState }) {
       try { j = JSON.parse(ev.data); } catch (e) { return; }
       if (!j || !j.data || !j.data.length || !j.arg) return;
       if (j.arg.instId && j.arg.instId !== instId) return; // 切币种后旧连接的迟到消息
-      if (j.arg.channel === 'candle5m') onCandle(feed5m(j.data[0]));
+      if (j.arg.channel === 'candle1H') onCandle(toRow(j.data[0]));
       else if (j.arg.channel === 'tickers') onTicker(+j.data[0].last);
     };
     ws.onclose = () => { if (!closed) schedule(); };

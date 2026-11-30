@@ -1,15 +1,15 @@
-// 10 分钟一轮、固定 30 倍杠杆、多空双向的网格机器人。
+// 1 小时一轮、固定 30 倍杠杆、多空双向的网格机器人。
 // 永续合约式记账：cash 是保证金，qty 是持仓数量（正数），side 是方向（+1 做多 / -1 做空）。
 // 每根 K 线必开一单（没有“不开单”）：方向永远由领头给，强弱只影响显示。
-// 持仓满 1 根 K 线（10 分钟）就按开盘价平仓，止盈/止损/强平先到先平。
+// 持仓满 1 根 K 线（1 小时）就按开盘价平仓，止盈/止损/强平先到先平。
 // 同一个类跑回测和实时模拟盘，面板上显示的和适应度量的是一回事。
 
-import { rolling, zscore } from './series.js?v=20261130n';
+import { rolling, zscore } from './series.js?v=20261130o';
 
 export const FAMILIES = ['动量', '均值回归', '波动突破', '区间网格', '止损扫荡', '突破回踩', '量能衰竭', '量价分布', '量价同向'];
 export const FEE = 0.0004; // per fill, taker-like
 export const LEV = 30;     // 固定杠杆 30 倍
-export const BAR_SEC = 600; // 一根 K 线 10 分钟
+export const BAR_SEC = 3600; // 一根 K 线 1 小时
 export const ORDER_USD = 10; // 每档挂单固定 10u，每次买入就是 10 个，好测算
 export const DIR_LABEL = { 1: '做多', '-1': '做空' };
 
@@ -124,7 +124,7 @@ export class GridBot {
   step(s, i) {
     const ev = [];
     const g = this.g;
-    // 到时平仓：上一根开的仓，这根开盘就平（持仓满 10 分钟）
+    // 到时平仓：上一根开的仓，这根开盘就平（持仓满 1 小时）
     if (this.inPos && this.openedAt < i) {
       this._close(s.open[i], i, 'TIME', ev, i - this.openedAt);
     }
@@ -179,7 +179,7 @@ export class GridBot {
     return ev;
   }
 
-  // 新 K 线开盘：上一根开的仓到时平仓（持仓满 10 分钟），按开盘价平。
+  // 新 K 线开盘：上一根开的仓到时平仓（持仓满 1 小时），按开盘价平。
   closeLive(price, i, ev) {
     ev = ev || [];
     if (!this.inPos) return ev;
@@ -187,13 +187,13 @@ export class GridBot {
     return ev;
   }
 
-  // 实时价跳动：网格档位碰到就成交（按档位价），再先强平、止损、后止盈；到时（墙上时钟满 10 分钟）按市价平。
+  // 实时价跳动：网格档位碰到就成交（按档位价），再先强平、止损、后止盈；到时（墙上时钟满 1 小时）按市价平。
   // 空仓时不处理，入场只在 K 线收完时看信号，不在这里开。
   tickLive(price, ts, i, ev) {
     ev = ev || [];
     const g = this.g;
     if (!this.inPos) return ev;
-    // 到时平仓（墙上时钟）：开仓满 10 分钟就按市价平
+    // 到时平仓（墙上时钟）：开仓满 1 小时就按市价平
     if (this.openedTs && Date.now() / 1000 - this.openedTs >= BAR_SEC) {
       const bars = Math.max(1, Math.round((Date.now() / 1000 - this.openedTs) / BAR_SEC));
       this._close(price, i, 'TIME', ev, bars);
