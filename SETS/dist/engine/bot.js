@@ -4,7 +4,7 @@
 // 持仓满 1 根 K 线（1 小时）就按开盘价平仓，止盈/止损/强平先到先平。
 // 同一个类跑回测和实时模拟盘，面板上显示的和适应度量的是一回事。
 
-import { rolling, zscore } from './series.js?v=20261130al';
+import { rolling, zscore } from './series.js?v=20261130am';
 
 export const FAMILIES = ['动量', '均值回归', '波动突破', '区间网格', '止损扫荡', '突破回踩', '量能衰竭', '量价分布', '量价同向'];
 export const FEE = 0.0004; // per fill, taker-like
@@ -257,11 +257,11 @@ export class GridBot {
   _open(price, i, ev, side) {
     const g = this.g, eq = this.cash;
     if (eq <= 0) return;
-    // 每档固定 10u，不按倍数翻：名义本金就是 10 × 档位，好测算
+    // 一把进：只建 1 档（L1），预测价到了就全仓进，不等回踩加仓。网格已撤，levels/spacing 基因不再用。
     this.side = side;
     this.levels = [];
-    for (let k = 0; k < g.levels; k++) {
-      const p = side === 1 ? price * (1 - g.spacing * k) : price * (1 + g.spacing * k);
+    for (let k = 0; k < 1; k++) {
+      const p = price;
       this.levels.push({ name: 'L' + (k + 1), price: p, usd: ORDER_USD, filled: false, t: -1 });
     }
     const last = this.levels[this.levels.length - 1].price;

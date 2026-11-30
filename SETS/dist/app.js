@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130al';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130al';
-import { makeSeries, volatility } from './engine/series.js?v=20261130al';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130al';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130al';
-import * as D from './ui/draw.js?v=20261130al';
+import { CANDLES, META } from './data/candles.js?v=20261130am';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130am';
+import { makeSeries, volatility } from './engine/series.js?v=20261130am';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130am';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130am';
+import * as D from './ui/draw.js?v=20261130am';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -484,7 +484,7 @@ function renderTrade() {
     const px = livePrice || S.close[i];
     sigNow = signal(g, S, Math.max(1, S.n - 2));
     const dir = sigNow.dir || 1;
-    preview = Array.from({ length: g.levels }, (_, k) => ({ name: 'L' + (k + 1), price: dir === 1 ? px * (1 - g.spacing * k) : px * (1 + g.spacing * k), usd: ORDER_USD, filled: false }));
+    preview = Array.from({ length: 1 }, (_, k) => ({ name: 'L' + (k + 1), price: px, usd: ORDER_USD, filled: false }));
   }
   const chartPrice = D.drawChart(cv.chart, { s: S, from: st.evo.valFrom, i, frac, bot, preview, marks: st.marks, empty: bot ? '' : '等第一个幸存者出现', live: livePrice || undefined });
   const price = livePrice || chartPrice;
@@ -494,7 +494,7 @@ function renderTrade() {
   if (!bot) { setText($('chCfg'), '还没有领头'); setText($('chState'), '空仓'); }
   else {
     const topW = FAMILIES.map((f, i) => ({ f, w: g['w' + i] || 0 })).sort((a, b) => b.w - a.w).slice(0, 3).map((x) => `${x.f}${x.w.toFixed(2)}`).join(' · ');
-    setText($('chCfg'), `领头 g${st.shown ? st.shown.id : '?'} · 组合 ${topW} · ${g.levels} 档 · 间距 ${(g.spacing * 100).toFixed(2)}% · 止盈 ${(g.tp * 100).toFixed(2)}% · ${LEV} 倍`);
+    setText($('chCfg'), `领头 g${st.shown ? st.shown.id : '?'} · 组合 ${topW} · 一把进 1 档 · 止盈 ${(g.tp * 100).toFixed(2)}% · ${LEV} 倍`);
     setText($('chState'), bot.inPos ? `持仓中 · ${DIR_LABEL[bot.side]} · 已成交 ${bot.levels.filter((L) => L.filled).length}/${bot.levels.length}` : '空仓 · 等下一根 K 线');
   }
   const eq = bot ? bot.equity(price) : START_CASH;
