@@ -1,11 +1,11 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES } from './bot.js?v=20261130f';
-import { mulberry32, gauss } from './rng.js?v=20261130f';
+import { backtest, FAMILIES } from './bot.js?v=20261130g';
+import { mulberry32, gauss } from './rng.js?v=20261130g';
 
 export const GENES = [
-  { key: 'family', label: '策略家族', min: 0, max: 7, int: true, fmt: (v) => FAMILIES[v] },
+  { key: 'family', label: '策略家族', min: 0, max: 8, int: true, fmt: (v) => FAMILIES[v] },
   { key: 'lookback', label: '回看周期', min: 10, max: 200, int: true, fmt: (v) => v + ' 根' },
   { key: 'entryZ', label: '入场 Z 值', min: 0.2, max: 2.5, fmt: (v) => v.toFixed(2) + 'σ' },
   { key: 'levels', label: '网格档位', min: 2, max: 8, int: true, fmt: (v) => String(v) },
@@ -16,6 +16,7 @@ export const GENES = [
   { key: 'sweepPct', label: '扫荡幅度', min: 0.0005, max: 0.01, fmt: (v) => (v * 100).toFixed(2) + '%' },
   { key: 'retestTol', label: '回踩容差', min: 0.0005, max: 0.01, fmt: (v) => (v * 100).toFixed(2) + '%' },
   { key: 'exhaustLen', label: '衰竭回看', min: 5, max: 60, int: true, fmt: (v) => v + ' 根' },
+  { key: 'volMult', label: '量能倍数', min: 0.5, max: 2, fmt: (v) => v.toFixed(2) + 'x' },
 ];
 
 const fix = (G, v) => { v = Math.min(G.max, Math.max(G.min, v)); return G.int ? Math.round(v) : v; };
@@ -133,7 +134,7 @@ export class Evolution {
     const NF = FAMILIES.length;
     const bestOf = Array.from({ length: NF }, (_, f) => { const m = this.pop.find((x) => x.genome.family === f); return { f, fit: m ? m.fit : -9 }; });
     bestOf.sort((a, b) => b.fit - a.fit);
-    const w = [0.25, 0.18, 0.15, 0.12, 0.10, 0.08, 0.07, 0.05], q = new Array(NF).fill(0);
+    const w = [0.22, 0.16, 0.14, 0.12, 0.10, 0.09, 0.07, 0.06, 0.04], q = new Array(NF).fill(0);
     let left = total;
     bestOf.forEach((b, i) => { const n = i === NF - 1 ? left : Math.round(total * w[i]); q[b.f] = n; left -= n; });
     return q;

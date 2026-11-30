@@ -4,9 +4,9 @@
 // 持仓满 1 根 K 线（10 分钟）就按开盘价平仓，止盈/止损/强平先到先平。
 // 同一个类跑回测和实时模拟盘，面板上显示的和适应度量的是一回事。
 
-import { rolling, zscore } from './series.js?v=20261130f';
+import { rolling, zscore } from './series.js?v=20261130g';
 
-export const FAMILIES = ['动量', '均值回归', '波动突破', '区间网格', '止损扫荡', '突破回踩', '量能衰竭', '量价分布'];
+export const FAMILIES = ['动量', '均值回归', '波动突破', '区间网格', '止损扫荡', '突破回踩', '量能衰竭', '量价分布', '量价同向'];
 export const FEE = 0.0004; // per fill, taker-like
 export const LEV = 30;     // 固定杠杆 30 倍
 export const BAR_SEC = 600; // 一根 K 线 10 分钟
@@ -66,7 +66,7 @@ export function signal(g, s, j) {
       const dir = newHigh && volWeak ? -1 : newLow && volWeak ? 1 : (z >= 0 ? 1 : -1);
       return { dir, ok: (newHigh || newLow) && volWeak, z, need: newHigh && volWeak ? '买盘衰竭' : newLow && volWeak ? '卖盘衰竭' : '等衰竭' };
     }
-    default: { // 量价分布：成交量加权均价（POC 近似）下方做多，上方做空
+    case 7: { // 量价分布：成交量加权均价（POC 近似）下方做多，上方做空
       const L = g.lookback, from = Math.max(0, j - L + 1);
       let pv = 0, vv = 0;
       for (let i = from; i <= j; i++) { pv += s.close[i] * s.volume[i]; vv += s.volume[i]; }
@@ -75,6 +75,18 @@ export function signal(g, s, j) {
       const zv = sd > 0 ? (s.close[j] - vwap) / sd : 0;
       const ok = Math.abs(zv) > g.entryZ;
       return { dir: zv <= 0 ? 1 : -1, ok, z: zv, need: `|z| > ${g.entryZ.toFixed(2)}` };
+    }
+    default: { // 量价同向：价格破前高/前低，量也放出来（数据与方向同向）才跟，没量不跟
+      const r = rolling(s, g.lookback);
+      const from = Math.max(0, j - g.lookback + 1);
+      let volSum = 0;
+      for (let i = from; i <= j; i++) volSum += s.volume[i];
+      const avgVol = volSum / (j - from + 1);
+      const volOk = s.volume[j] > avgVol * g.volMult;
+      const up = s.close[j] > r.hh[j] * (1 + g.entryZ * 0.001);
+      const down = s.close[j] < r.ll[j] * (1 - g.entryZ * 0.001);
+      const dir = up && volOk ? 1 : down && volOk ? -1 : (z >= 0 ? 1 : -1);
+      return { dir, ok: (up || down) && volOk, z, need: up && volOk ? '放量破高' : down && volOk ? '放量破低' : '等放量' };
     }
   }
 }

@@ -13,6 +13,7 @@ export const SPECIES = [
   { color: '#f472b6', cx: 0.85, cy: 0.25 },
   { color: '#34d399', cx: 0.15, cy: 0.80 },
   { color: '#fbbf24', cx: 0.85, cy: 0.80 },
+  { color: '#f97316', cx: 0.35, cy: 0.45 },
 ];
 export const STAGES = ['观察', '假设', '变异', '回测', '淘汰', '部署'];
 
