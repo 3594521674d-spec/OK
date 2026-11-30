@@ -1,8 +1,8 @@
-import { DATA } from './data/matches.js?v=202611301148';
-import { FIXTURES } from './data/fixtures.js?v=202611301148';
-import { canon } from './data/names.js?v=202611301148';
-import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, avgGenome, explain, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=202611301148';
-import * as D from './ui/draw.js?v=202611301148';
+import { DATA } from './data/matches.js?v=202611302116';
+import { FIXTURES } from './data/fixtures.js?v=202611302116';
+import { canon } from './data/names.js?v=202611302116';
+import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, evaluateEnsembleTop2, avgGenome, explain, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=202611302116';
+import * as D from './ui/draw.js?v=202611302116';
 
 // 终端自己拉数据的代理地址：FC football-fetch 函数的公开 URL，部署后填入。
 // 没填之前不走代理拉赛程，沿用打包进来的 fixtures.js（虚拟机每 2 小时还在推，当备份）。
@@ -44,6 +44,27 @@ function saveEvo() {
     const top = evo.pop.slice(0, evo.E).map((ind) => ind.genome);
     localStorage.setItem(EVO_KEY, JSON.stringify({ gen: evo.gen, tested: evo.tested, genomes: top }));
   } catch (e) { /* 存不下也不影响跑 */ }
+}
+
+// 最高点：样本外双比分准度的历史最高，破了就记（值、训练准度、代数、时间、领头基因组），
+// 存单独的 key，跟进化状态分开，关了页面再打开还在，一直累积
+const PEAK_KEY = 'football:peak-v1';
+function loadPeak() {
+  try {
+    const raw = localStorage.getItem(PEAK_KEY);
+    if (!raw) return { acc: 0, train: 0, gen: 0, time: 0, genome: null };
+    const s = JSON.parse(raw);
+    if (!s || typeof s.acc !== 'number' || s.acc <= 0 || s.acc > 1) return { acc: 0, train: 0, gen: 0, time: 0, genome: null };
+    return { acc: s.acc, train: s.train || 0, gen: s.gen || 0, time: s.time || 0, genome: s.genome && typeof s.genome === 'object' ? s.genome : null };
+  } catch (e) { return { acc: 0, train: 0, gen: 0, time: 0, genome: null }; }
+}
+let peak = loadPeak();
+function savePeak() {
+  try { localStorage.setItem(PEAK_KEY, JSON.stringify(peak)); } catch (e) { /* 存不下也不影响跑 */ }
+}
+function fmtPeakTime(ts) {
+  if (!ts) return '';
+  return new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ts)).replace(/\//g, '-');
 }
 
 // ---------------- 碰撞气泡：一个节点 = 一个基因组，按主导因子着色，大小 = 准度排名 ----------------
@@ -90,12 +111,19 @@ function render() {
   const L = evo.leader;
   if (!L) return;
   $('sGen').textContent = '#' + evo.gen;
-  // 准度是前 8 名结合算出来的，不是领头一个人的
-  const ensTrain = evaluateEnsemble(evo.pop, matches, leagueAvg, 500, split, 8);
-  const ensVal = evaluateEnsemble(evo.pop, matches, leagueAvg, split, matches.length, 8);
+  // 准度是前 8 名结合算出来的，不是领头一个人的；按双比分算：两个比分里有一个结果对了就算对
+  const ensTrain = evaluateEnsembleTop2(evo.pop, matches, leagueAvg, 500, split, 8);
+  const ensVal = evaluateEnsembleTop2(evo.pop, matches, leagueAvg, split, matches.length, 8);
   $('sAcc').innerHTML = pct(ensTrain.acc) + ' <small>' + ensTrain.n + '场</small>';
   $('sVal').innerHTML = pct(ensVal.acc) + ' <small>' + ensVal.n + '场</small>';
   $('sTested').textContent = evo.tested;
+  // 最高点：样本外双比分准度超过历史最高就记下来，破了才写 localStorage
+  if (ensVal.acc > peak.acc && evo.leader) {
+    peak = { acc: ensVal.acc, train: ensTrain.acc, gen: evo.gen, time: Date.now(), genome: { ...evo.leader.genome } };
+    savePeak();
+  }
+  $('sPeak').textContent = peak.acc > 0 ? pct(peak.acc) : '—';
+  $('sPeakMeta').textContent = peak.acc > 0 ? '训练 ' + pct(peak.train) + ' · 第 ' + peak.gen + ' 代 · ' + fmtPeakTime(peak.time) : '—';
   const g = avgGenome(evo.pop, 8);
   const counts = new Array(FACTORS.length).fill(0);
   for (const n of nodes.values()) counts[n.fam]++;
@@ -104,7 +132,7 @@ function render() {
   const frow = (name, color, w) => `<div class="frow"><span class="fname"><i style="background:${color}"></i>${name}</span><span class="fbar"><i style="width:${Math.round((w / wMax) * 100)}%"></i></span><span class="fw">${w.toFixed(2)}</span></div>`;
   $('factorList').innerHTML = FACTORS.map((f, i) => frow(f, D.SPECIES[i].color, g['w' + i] || 0)).join('')
     + frow('主场系数', '#e6edf3', g.homeMult) + frow('客场系数', '#e6edf3', g.awayMult) + frow('平局权重', '#e6edf3', g.drawW);
-  $('foot').textContent = '数据：滚动窗口，只拉当前赛季加前一个赛季，' + matches.length + ' 场，' + DATA.leagues.length + ' 个联赛 · 训练 70%加样本外 30% · 每代 48 个基因组，8 个精英留种，8 个全新移民' + (liveStatus ? ' · ' + liveStatus : '');
+  $('foot').textContent = '数据：滚动窗口，只拉当前赛季加前一个赛季，' + matches.length + ' 场，' + DATA.leagues.length + ' 个联赛 · 训练 70%加样本外 30% · 每代 48 个基因组，8 个精英留种，8 个全新移民 · 准度按双比分算：两个比分里有一个结果对了就算对' + (liveStatus ? ' · ' + liveStatus : '');
   renderFixtures(evo.pop);
 }
 
@@ -140,6 +168,9 @@ function renderFixtures(pop) {
     const tm = r.f.time ? r.f.date.slice(5) + ' ' + r.f.time : r.f.date;
     const hw = Math.round(r.p.hw * 100), dr = Math.round(r.p.dr * 100), aw = Math.round(r.p.aw * 100);
     const odds = r.f.odds ? `<span class="odds">竞彩 ${r.f.odds}</span> · ` : '';
+    // 两个最可能的比分，给郝爷看概率：1-1 和 0-1 说明这场很接近，要么平、要么只赢一球
+    const oc = { H: 'w', D: 'd', A: 'l' }, on = { H: '主胜', D: '平局', A: '客胜' };
+    const chips = r.p.scores.map((s) => `<span class="score ${oc[s.o]}"><b>${s.s}</b><span>${on[s.o]}</span></span>`).join('');
     return `<article class="mcard" style="--i:${i};${fixturesFirst ? '' : 'animation:none'}">
       <div class="mtop"><span class="num">${r.f.num || ''}</span><span class="lg">${r.f.league}</span><span class="tm">${tm}</span></div>
       <div class="teams"><span class="home">${home}</span><span class="vs">vs</span><span>${away}</span></div>
@@ -149,6 +180,7 @@ function renderFixtures(pop) {
         <span class="${r.pred === '平' ? 'on' : ''}">平局<b>${dr}%</b></span>
         <span class="${r.pred === '负' ? 'on' : ''}">客胜<b>${aw}%</b></span>
       </div>
+      <div class="scores" aria-label="最可能的两个比分">${chips}</div>
       <div class="meta">${odds}预期进球 ${r.p.xg} · <span class="why">${r.why}</span></div>
     </article>`;
   }).join('') || '<div class="empty">暂无可预测的近期比赛</div>';

@@ -36,6 +36,9 @@ body{background:var(--bg);color:var(--tx);font-family:-apple-system,"PingFang SC
 .stat span{display:block;color:var(--mut);font-size:11px;margin-bottom:2px}
 .stat b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .stat b small{font-size:12px;color:var(--mut);font-weight:400}
+/* 最高点：占满一行，样本外双比分准度的历史最高 */
+.stat.peak{grid-column:1/-1}
+.peakmeta{font-size:11px;color:var(--mut);margin-top:2px;font-variant-numeric:tabular-nums}
 
 /* 面板：四级表面，一级亮度一档，1px 细线，不用阴影 */
 .panel{background:var(--s1);border:1px solid var(--line);border-radius:16px;margin:0 0 16px;overflow:hidden}
@@ -66,6 +69,14 @@ body{background:var(--bg);color:var(--tx);font-family:-apple-system,"PingFang SC
 .pnums .on b{color:var(--acc)}
 .pnums .on{color:var(--tx)}
 .pnums .on::after{content:"预测";display:inline-block;font-size:10px;color:var(--acc);border:1px solid rgba(63,185,80,.4);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px}
+/* 两个最可能的比分：比分大字，结果小字按胜平负着色，跟概率条同一套颜色 */
+.scores{display:flex;gap:8px;margin-top:10px}
+.score{flex:1;display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:var(--s3);border:1px solid var(--line);border-radius:var(--r-sm);padding:7px 10px;font-variant-numeric:tabular-nums}
+.score b{font-size:16px;font-weight:700}
+.score span{font-size:11px;font-weight:600}
+.score.w span{color:var(--win)}
+.score.d span{color:var(--draw)}
+.score.l span{color:var(--loss)}
 .meta{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:var(--mut);line-height:1.6}
 .meta .odds{color:var(--tx);font-variant-numeric:tabular-nums}
 .meta .why{color:var(--amber)}

@@ -62,7 +62,22 @@ export function buildTeamState(matches) {
   return { get, h2h, teams };
 }
 
-// 预测一场比赛：返回 { hw, dr, aw, xg, bs }，hw/dr/aw 是胜/平/负概率
+// 概率最高的两个比分：9x9 网格（0-8 球），Poisson 概率 P(主进球)xP(客进球)排前两名
+// 跟测试脚本同一套算法；o 是比分的结果：H 主胜 / D 平 / A 客胜
+export function topScores(lh, la) {
+  const ph = [], pa = [];
+  for (let k = 0; k < N; k++) { ph.push(Math.exp(-lh) * Math.pow(lh, k) / FACT[k]); pa.push(Math.exp(-la) * Math.pow(la, k) / FACT[k]); }
+  let b1 = null, b2 = null;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const p = ph[i] * pa[j];
+    const s = { h: i, a: j, s: i + '-' + j, p, o: i > j ? 'H' : i < j ? 'A' : 'D' };
+    if (!b1 || p > b1.p) { b2 = b1; b1 = s; }
+    else if (!b2 || p > b2.p) { b2 = s; }
+  }
+  return [b1, b2];
+}
+
+// 预测一场比赛：返回 { hw, dr, aw, xg, bs, scores }，hw/dr/aw 是胜/平/负概率
 export function predict(g, st, m, leagueAvg) {
   const H = st.get(m[2]), A = st.get(m[3]);
   const hn = Math.max(1, H.n), an = Math.max(1, A.n);
@@ -105,7 +120,7 @@ export function predict(g, st, m, leagueAvg) {
   const s = hw + dr + aw;
   let best = [0, 0], bp = -1;
   for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { const p = ph[i] * pa[j]; if (p > bp) { bp = p; best = [i, j]; } }
-  return { hw: hw / s, dr: dr / s, aw: aw / s, xg: lh.toFixed(2) + '-' + la.toFixed(2), bs: best[0] + '-' + best[1], lh, la };
+  return { hw: hw / s, dr: dr / s, aw: aw / s, xg: lh.toFixed(2) + '-' + la.toFixed(2), bs: best[0] + '-' + best[1], lh, la, scores: topScores(lh, la) };
 }
 
 // 结合预测：前 k 名按准度加权，一起算胜平负概率，不只看领头一个
@@ -118,7 +133,7 @@ export function predictEnsemble(pop, st, m, leagueAvg, k = 8) {
     hw += p.hw * w; dr += p.dr * w; aw += p.aw * w; lh += p.lh * w; la += p.la * w; wSum += w;
   }
   hw /= wSum; dr /= wSum; aw /= wSum; lh /= wSum; la /= wSum;
-  return { hw, dr, aw, xg: lh.toFixed(2) + '-' + la.toFixed(2), lh, la };
+  return { hw, dr, aw, xg: lh.toFixed(2) + '-' + la.toFixed(2), lh, la, scores: topScores(lh, la) };
 }
 
 // 前 k 名的平均基因：结合预测的因子权重，表里显示这个
@@ -195,6 +210,25 @@ export function evaluateEnsemble(pop, matches, leagueAvg, from = 0, to = matches
       const pred = p.hw >= p.dr && p.hw >= p.aw ? 'H' : p.aw >= p.dr ? 'A' : 'D';
       const actual = m[4] > m[5] ? 'H' : m[4] < m[5] ? 'A' : 'D';
       if (pred === actual) correct++;
+      n++;
+    }
+    updateState(st, m);
+  }
+  return { acc: n ? correct / n : 0, n, correct };
+}
+
+// 双比分准度：前 k 名结合预测，每场取概率最高的两个比分，其中一个比分的结果
+// （胜/平/负）和实际结果一样就算对。郝爷定的算法，不用比分对比分。
+export function evaluateEnsembleTop2(pop, matches, leagueAvg, from = 0, to = matches.length, k = 8) {
+  const st = buildTeamState(matches);
+  let correct = 0, n = 0;
+  for (let i = 0; i < matches.length; i++) {
+    const m = matches[i];
+    const scoring = i >= from && i < to;
+    if (scoring && st.get(m[2]).n >= 5 && st.get(m[3]).n >= 5) {
+      const p = predictEnsemble(pop, st, m, leagueAvg, k);
+      const actual = m[4] > m[5] ? 'H' : m[4] < m[5] ? 'A' : 'D';
+      if (p.scores[0].o === actual || p.scores[1].o === actual) correct++;
       n++;
     }
     updateState(st, m);

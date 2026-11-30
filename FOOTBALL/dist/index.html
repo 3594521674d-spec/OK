@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>足球预测</title>
-<link rel="stylesheet" href="style.css?v=202611301148">
+<link rel="stylesheet" href="style.css?v=202611302116">
 </head>
 <body>
 <header class="top">
@@ -13,7 +13,7 @@
     <h1>足球预测</h1>
     <span class="live"><i></i>实时</span>
   </div>
-  <p class="sub">竞彩今天加明天凌晨 · 前 8 名加权结合算 · 10 个因子一起看</p>
+  <p class="sub">竞彩今天加明天凌晨 · 前 8 名加权结合算 · 每场两个比分</p>
 </header>
 
 <section class="stats" aria-label="进化状态">
@@ -21,6 +21,7 @@
   <div class="stat"><span>训练准度</span><b id="sAcc"></b></div>
   <div class="stat"><span>样本外准度</span><b id="sVal"></b></div>
   <div class="stat"><span>已测基因组</span><b id="sTested">0</b></div>
+  <div class="stat peak"><span>最高点 · 样本外</span><b id="sPeak">—</b><div class="peakmeta" id="sPeakMeta">—</div></div>
 </section>
 
 <section class="panel hero" aria-label="竞彩预测">
@@ -45,6 +46,6 @@
 </section>
 
 <footer class="foot" id="foot"></footer>
-<script type="module" src="app.js?v=202611301148"></script>
+<script type="module" src="app.js?v=202611302116"></script>
 </body>
 </html>
