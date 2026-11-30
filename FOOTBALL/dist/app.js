@@ -1,7 +1,7 @@
-import { DATA } from './data/matches.js?v=20261130fb6';
-import { FIXTURES } from './data/fixtures.js?v=20261130fb6';
-import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, avgGenome, explain, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=20261130fb6';
-import * as D from './ui/draw.js?v=20261130fb6';
+import { DATA } from './data/matches.js?v=20261130fb7';
+import { FIXTURES } from './data/fixtures.js?v=20261130fb7';
+import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, avgGenome, explain, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=20261130fb7';
+import * as D from './ui/draw.js?v=20261130fb7';
 
 const $ = (id) => document.getElementById(id);
 const pct = (v) => (v * 100).toFixed(1) + '%';
@@ -15,8 +15,28 @@ let tot = 0;
 for (const m of matches) tot += m[4] + m[5];
 const leagueAvg = (tot / matches.length) / 2;
 
-const evo = new Evolution(matches, split, leagueAvg, { pop: 48, elite: 8, immigrants: 8 });
+const EVO_KEY = 'football:evo-v1';
+const savedEvo = loadEvo();
+const evo = new Evolution(matches, split, leagueAvg, { pop: 48, elite: 8, immigrants: 8, seedGenomes: savedEvo.genomes });
+if (savedEvo.gen) { evo.gen = savedEvo.gen; evo.tested = savedEvo.tested; }
 const cvMesh = D.sized($('mesh'));
+
+// 自动保存：把前 8 名的权重存下来，下次打开接着跑，不从头来；存坏了也不让页面死
+function loadEvo() {
+  try {
+    const raw = localStorage.getItem(EVO_KEY);
+    if (!raw) return { gen: 0, tested: 0, genomes: [] };
+    const s = JSON.parse(raw);
+    if (!s || !Array.isArray(s.genomes)) return { gen: 0, tested: 0, genomes: [] };
+    return { gen: s.gen || 0, tested: s.tested || 0, genomes: s.genomes.filter((g) => g && typeof g === 'object') };
+  } catch (e) { return { gen: 0, tested: 0, genomes: [] }; }
+}
+function saveEvo() {
+  try {
+    const top = evo.pop.slice(0, evo.E).map((ind) => ind.genome);
+    localStorage.setItem(EVO_KEY, JSON.stringify({ gen: evo.gen, tested: evo.tested, genomes: top }));
+  } catch (e) { /* 存不下也不影响跑 */ }
+}
 
 // ---------------- 碰撞气泡：一个节点 = 一个基因组，按主导因子着色，大小 = 准度排名 ----------------
 const nodes = new Map();
@@ -149,12 +169,13 @@ function draw() {
 
 render();
 draw();
-// 跑一代歇 100 毫秒再跑下一代，一直跑给他看
+// 跑一代歇 100 毫秒再跑下一代，一直跑给他看；每代存一次前 8 名
 (function loop() {
   setTimeout(() => {
     try {
       const rep = evo.step();
       syncNodes(rep.newborn, rep.died);
+      saveEvo();
       render();
     } catch (e) { console.error(e); }
     loop();

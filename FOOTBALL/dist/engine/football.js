@@ -217,8 +217,9 @@ export function updateState(st, m) {
 }
 
 // 进化：96 个基因组，每代按训练集准度排名，好的留种、交叉变异，8 个全新随机移民
+// seedGenomes：上次存下来的精英权重，接着跑，不从头来
 export class Evolution {
-  constructor(matches, split, leagueAvg, { seed = 2026, pop = 96, elite = 8, immigrants = 8 } = {}) {
+  constructor(matches, split, leagueAvg, { seed = 2026, pop = 96, elite = 8, immigrants = 8, seedGenomes = [] } = {}) {
     this.matches = matches; this.split = split; this.leagueAvg = leagueAvg;
     this.r = mulberry32(seed);
     this.N = pop; this.E = elite; this.I = immigrants;
@@ -226,7 +227,8 @@ export class Evolution {
     this.leader = null;
     this.history = [];
     this.pop = [];
-    for (let k = 0; k < this.N; k++) this.pop.push(this._make(randomGenome(this.r)));
+    for (const g of seedGenomes.slice(0, this.N)) this.pop.push(this._make(g));
+    for (let k = this.pop.length; k < this.N; k++) this.pop.push(this._make(randomGenome(this.r)));
     this._rank();
   }
   _make(genome, parents = []) {
