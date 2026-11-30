@@ -3,43 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>足球预测进化机</title>
-<link rel="stylesheet" href="style.css?v=202611301517">
+<title>足球预测</title>
+<link rel="stylesheet" href="style.css?v=202611301526">
 </head>
 <body>
 <header class="top">
-  <h1>⚽ 足球预测进化机</h1>
-  <span class="sub">雏形 · 胜平负预测 · 前 8 名加权结合算 · 10 个因子一起看</span>
+  <div class="brand">
+    <span class="ball" aria-hidden="true"></span>
+    <h1>足球预测</h1>
+    <span class="live"><i></i>实时</span>
+  </div>
+  <p class="sub">竞彩今天加明天凌晨 · 前 8 名加权结合算 · 10 个因子一起看</p>
 </header>
 
-<section class="stats">
+<section class="stats" aria-label="进化状态">
   <div class="stat"><span>第几代</span><b id="sGen">#0</b></div>
-  <div class="stat"><span>训练准度</span><b id="sAcc">—</b></div>
-  <div class="stat"><span>样本外准度</span><b id="sVal">—</b></div>
+  <div class="stat"><span>训练准度</span><b id="sAcc"></b></div>
+  <div class="stat"><span>样本外准度</span><b id="sVal"></b></div>
   <div class="stat"><span>已测基因组</span><b id="sTested">0</b></div>
 </section>
 
-<section class="panel meshp">
-  <div class="ph"><h2>基因池 · 足球策略实时图</h2></div>
-  <div class="phs">一个气泡 = 一个基因组 · 大小 = 准度排名 · 颜色 = 主导因子 · 气泡来回晃就是碰撞</div>
-  <div class="legend" id="legend"></div>
-  <canvas id="mesh" class="grow" role="img" aria-label="Population graph grouped by factor"></canvas>
-  <div class="pf"><span>好的留种、差的淘汰，每代 8 个全新移民</span><span id="meshCount"></span></div>
-</section>
-
-<section class="panel">
-  <div class="ph"><h2>因子 · 前 8 名平均权重（结合预测）</h2></div>
-  <div class="phs">10 个因子一起加权算，哪个因子准就信哪个多一点；这里是前 8 名的平均权重</div>
-  <div class="factorlist" id="factorList"></div>
-</section>
-
-<section class="panel">
-  <div class="ph"><h2>今日 / 近期比赛 · 实时预测</h2><span class="phs" id="fixtureCount"></span></div>
-  <div class="phs">未来 7 天的比赛，前 8 名加权一起算；比完了结果会进数据库，球队状态跟着更新</div>
+<section class="panel hero" aria-label="竞彩预测">
+  <div class="ph">
+    <h2>今日竞彩</h2>
+    <span class="count" id="fixtureCount"></span>
+  </div>
   <div class="predlist" id="fixtureList"></div>
 </section>
 
-<footer class="foot">数据：滚动窗口，只拉当前赛季 + 上个赛季（2026-27 / 2025-26，巴甲 2026 / 2025），6541 场，9 个联赛 · 训练 70% / 样本外 30% · 每代 48 个基因组，8 个精英留种，8 个全新移民</footer>
-<script type="module" src="app.js?v=202611301517"></script>
+<section class="panel meshp">
+  <div class="ph"><h2>基因池</h2><span class="phs" id="meshCount"></span></div>
+  <div class="legend" id="legend"></div>
+  <canvas id="mesh" class="grow" role="img" aria-label="Population graph grouped by factor"></canvas>
+  <div class="pf"><span>好的留种、差的淘汰，每代 8 个全新移民</span></div>
+</section>
+
+<section class="panel">
+  <div class="ph"><h2>因子权重</h2></div>
+  <div class="phs">前 8 名的平均权重，哪个因子准就信哪个多一点</div>
+  <div class="factorlist" id="factorList"></div>
+</section>
+
+<footer class="foot" id="foot"></footer>
+<script type="module" src="app.js?v=202611301526"></script>
 </body>
 </html>

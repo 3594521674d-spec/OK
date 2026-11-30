@@ -1,7 +1,7 @@
-import { DATA } from './data/matches.js?v=202611301517';
-import { FIXTURES } from './data/fixtures.js?v=202611301517';
-import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, avgGenome, explain, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=202611301517';
-import * as D from './ui/draw.js?v=202611301517';
+import { DATA } from './data/matches.js?v=202611301526';
+import { FIXTURES } from './data/fixtures.js?v=202611301526';
+import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, avgGenome, explain, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=202611301526';
+import * as D from './ui/draw.js?v=202611301526';
 
 const $ = (id) => document.getElementById(id);
 const pct = (v) => (v * 100).toFixed(1) + '%';
@@ -85,17 +85,18 @@ function render() {
   // 准度是前 8 名结合算出来的，不是领头一个人的
   const ensTrain = evaluateEnsemble(evo.pop, matches, leagueAvg, 500, split, 8);
   const ensVal = evaluateEnsemble(evo.pop, matches, leagueAvg, split, matches.length, 8);
-  $('sAcc').textContent = pct(ensTrain.acc) + ' (' + ensTrain.n + '场)';
-  $('sVal').textContent = pct(ensVal.acc) + ' (' + ensVal.n + '场)';
+  $('sAcc').innerHTML = pct(ensTrain.acc) + ' <small>' + ensTrain.n + '场</small>';
+  $('sVal').innerHTML = pct(ensVal.acc) + ' <small>' + ensVal.n + '场</small>';
   $('sTested').textContent = evo.tested;
   const g = avgGenome(evo.pop, 8);
   const counts = new Array(FACTORS.length).fill(0);
   for (const n of nodes.values()) counts[n.fam]++;
   $('legend').innerHTML = FACTORS.map((f, i) => `<div><i style="background:${D.SPECIES[i].color}"></i>${f} <em>${counts[i]}</em></div>`).join('');
-  $('factorList').innerHTML = FACTORS.map((f, i) => {
-    const w = g['w' + i] || 0;
-    return `<div class="frow"><span class="fname" style="border-left:3px solid ${D.SPECIES[i].color}">${f}</span><span class="fw">权重 ${w.toFixed(2)}</span></div>`;
-  }).join('') + `<div class="frow"><span class="fname" style="border-left:3px solid #e6edf3">主场系数</span><span class="fw">${g.homeMult.toFixed(2)}</span></div><div class="frow"><span class="fname" style="border-left:3px solid #e6edf3">客场系数</span><span class="fw">${g.awayMult.toFixed(2)}</span></div><div class="frow"><span class="fname" style="border-left:3px solid #e6edf3">平局权重</span><span class="fw">${g.drawW.toFixed(2)}</span></div>`;
+  const wMax = Math.max(0.01, ...FACTORS.map((f, i) => g['w' + i] || 0), g.homeMult, g.awayMult, g.drawW);
+  const frow = (name, color, w) => `<div class="frow"><span class="fname"><i style="background:${color}"></i>${name}</span><span class="fbar"><i style="width:${Math.round((w / wMax) * 100)}%"></i></span><span class="fw">${w.toFixed(2)}</span></div>`;
+  $('factorList').innerHTML = FACTORS.map((f, i) => frow(f, D.SPECIES[i].color, g['w' + i] || 0)).join('')
+    + frow('主场系数', '#e6edf3', g.homeMult) + frow('客场系数', '#e6edf3', g.awayMult) + frow('平局权重', '#e6edf3', g.drawW);
+  $('foot').textContent = '数据：滚动窗口，只拉当前赛季加前一个赛季，' + matches.length + ' 场，' + DATA.leagues.length + ' 个联赛 · 训练 70%加样本外 30% · 每代 48 个基因组，8 个精英留种，8 个全新移民';
   renderFixtures(evo.pop);
 }
 
@@ -121,14 +122,24 @@ function renderFixtures(pop) {
     const pred = p.hw >= p.dr && p.hw >= p.aw ? '胜' : p.aw >= p.dr ? '负' : '平';
     rows.push({ f, p, pred, why: whyText(explain(g, st, m, leagueAvg)) });
   }
-  el.innerHTML = rows.map((r) => {
+  el.innerHTML = rows.map((r, i) => {
     const home = r.f.home || DATA.teams[r.f.hi], away = r.f.away || DATA.teams[r.f.ai];
-    const num = r.f.num ? r.f.num + ' · ' : '';
     const tm = r.f.time ? r.f.date.slice(5) + ' ' + r.f.time : r.f.date;
-    const odds = r.f.odds ? ` · 竞彩 ${r.f.odds}` : '';
-    return `<div class="prow"><span class="pteams">${home} vs ${away}<em>${num}${r.f.league} · ${tm} · 预测 ${r.pred} · 预期 ${r.p.xg}${odds}</em><em class="why">${r.why}</em></span><span class="pprob">胜 <b>${(r.p.hw * 100).toFixed(0)}%</b> · 平 <b>${(r.p.dr * 100).toFixed(0)}%</b> · 负 <b>${(r.p.aw * 100).toFixed(0)}%</b></span></div>`;
-  }).join('') || '<div class="prow">暂无可预测的近期比赛</div>';
-  $('fixtureCount').textContent = `竞彩今天 + 明天 ${rows.length} 场（${FIXTURES.updated} 更新）`;
+    const hw = Math.round(r.p.hw * 100), dr = Math.round(r.p.dr * 100), aw = Math.round(r.p.aw * 100);
+    const odds = r.f.odds ? `<span class="odds">竞彩 ${r.f.odds}</span> · ` : '';
+    return `<article class="mcard" style="--i:${i}">
+      <div class="mtop"><span class="num">${r.f.num || ''}</span><span class="lg">${r.f.league}</span><span class="tm">${tm}</span></div>
+      <div class="teams"><span class="home">${home}</span><span class="vs">vs</span><span>${away}</span></div>
+      <div class="pbar" aria-label="胜平负概率"><i class="w" style="width:${hw}%"></i><i class="d" style="width:${dr}%"></i><i class="l" style="width:${aw}%"></i></div>
+      <div class="pnums">
+        <span class="${r.pred === '胜' ? 'on' : ''}">主胜<b>${hw}%</b></span>
+        <span class="${r.pred === '平' ? 'on' : ''}">平局<b>${dr}%</b></span>
+        <span class="${r.pred === '负' ? 'on' : ''}">客胜<b>${aw}%</b></span>
+      </div>
+      <div class="meta">${odds}预期进球 ${r.p.xg} · <span class="why">${r.why}</span></div>
+    </article>`;
+  }).join('') || '<div class="empty">暂无可预测的近期比赛</div>';
+  $('fixtureCount').textContent = `今天加明天 ${rows.length} 场 · ${FIXTURES.updated} 更新`;
 }
 
 // 画气泡：一直动（碰撞感来自节点来回晃 + 连线）
