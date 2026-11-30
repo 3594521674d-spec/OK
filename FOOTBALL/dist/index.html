@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>足球预测进化机</title>
-<link rel="stylesheet" href="style.css?v=20261130fb5">
+<link rel="stylesheet" href="style.css?v=20261130fb6">
 </head>
 <body>
 <header class="top">
   <h1>⚽ 足球预测进化机</h1>
-  <span class="sub">雏形 · 胜平负预测 · 进化自动调因子权重</span>
+  <span class="sub">雏形 · 胜平负预测 · 前 8 名加权结合算 · 10 个因子一起看</span>
 </header>
 
 <section class="stats">
@@ -28,24 +28,24 @@
 </section>
 
 <section class="panel">
-  <div class="ph"><h2>因子 · 8 个足球因子权重（领头）</h2></div>
-  <div class="phs">权重是进化调出来的，哪个因子准就信哪个多一点</div>
+  <div class="ph"><h2>因子 · 前 8 名平均权重（结合预测）</h2></div>
+  <div class="phs">10 个因子一起加权算，哪个因子准就信哪个多一点；这里是前 8 名的平均权重</div>
   <div class="factorlist" id="factorList"></div>
 </section>
 
 <section class="panel">
   <div class="ph"><h2>今日 / 近期比赛 · 实时预测</h2><span class="phs" id="fixtureCount"></span></div>
-  <div class="phs">未来 7 天的比赛，领头实时预测；比完了结果会进数据库，球队状态跟着更新</div>
+  <div class="phs">未来 7 天的比赛，前 8 名加权一起算；比完了结果会进数据库，球队状态跟着更新</div>
   <div class="predlist" id="fixtureList"></div>
 </section>
 
 <section class="panel">
-  <div class="ph"><h2>预测 · 最近 20 场（领头）</h2></div>
+  <div class="ph"><h2>预测 · 最近 20 场（前 8 名结合）</h2></div>
   <div class="phs">胜 / 平 / 负 三个百分比，最高那个就是预测结果；对勾是猜对了，叉是猜错了</div>
   <div class="predlist" id="predList"></div>
 </section>
 
 <footer class="foot">数据：滚动窗口，只拉当前赛季 + 上个赛季（2026-27 / 2025-26，巴甲 2026 / 2025），6541 场，9 个联赛 · 训练 70% / 样本外 30% · 每代 48 个基因组，8 个精英留种，8 个全新移民</footer>
-<script type="module" src="app.js?v=20261130fb5"></script>
+<script type="module" src="app.js?v=20261130fb6"></script>
 </body>
 </html>

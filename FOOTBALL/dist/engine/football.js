@@ -105,7 +105,32 @@ export function predict(g, st, m, leagueAvg) {
   const s = hw + dr + aw;
   let best = [0, 0], bp = -1;
   for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { const p = ph[i] * pa[j]; if (p > bp) { bp = p; best = [i, j]; } }
-  return { hw: hw / s, dr: dr / s, aw: aw / s, xg: lh.toFixed(2) + '-' + la.toFixed(2), bs: best[0] + '-' + best[1] };
+  return { hw: hw / s, dr: dr / s, aw: aw / s, xg: lh.toFixed(2) + '-' + la.toFixed(2), bs: best[0] + '-' + best[1], lh, la };
+}
+
+// 结合预测：前 k 名按准度加权，一起算胜平负概率，不只看领头一个
+export function predictEnsemble(pop, st, m, leagueAvg, k = 8) {
+  const top = pop.slice(0, k);
+  let hw = 0, dr = 0, aw = 0, lh = 0, la = 0, wSum = 0;
+  for (const ind of top) {
+    const w = Math.max(0.01, ind.fit || 0);
+    const p = predict(ind.genome, st, m, leagueAvg);
+    hw += p.hw * w; dr += p.dr * w; aw += p.aw * w; lh += p.lh * w; la += p.la * w; wSum += w;
+  }
+  hw /= wSum; dr /= wSum; aw /= wSum; lh /= wSum; la /= wSum;
+  return { hw, dr, aw, xg: lh.toFixed(2) + '-' + la.toFixed(2), lh, la };
+}
+
+// 前 k 名的平均基因：结合预测的因子权重，表里显示这个
+export function avgGenome(pop, k = 8) {
+  const top = pop.slice(0, k);
+  const g = {};
+  for (const G of GENES) {
+    let s = 0;
+    for (const ind of top) s += ind.genome[G.key] || 0;
+    g[G.key] = s / top.length;
+  }
+  return g;
 }
 
 // 解释一次预测：每个因子往主胜推了多少（正数推主胜，负数推客胜），按影响力排好
@@ -148,6 +173,25 @@ export function evaluate(g, matches, leagueAvg, from = 0, to = matches.length) {
     const scoring = i >= from && i < to;
     if (scoring && st.get(m[2]).n >= 5 && st.get(m[3]).n >= 5) {
       const p = predict(g, st, m, leagueAvg);
+      const pred = p.hw >= p.dr && p.hw >= p.aw ? 'H' : p.aw >= p.dr ? 'A' : 'D';
+      const actual = m[4] > m[5] ? 'H' : m[4] < m[5] ? 'A' : 'D';
+      if (pred === actual) correct++;
+      n++;
+    }
+    updateState(st, m);
+  }
+  return { acc: n ? correct / n : 0, n, correct };
+}
+
+// 在一组比赛上测结合预测的准度：前 k 名加权一起算，只给 [from, to) 内的比赛计分
+export function evaluateEnsemble(pop, matches, leagueAvg, from = 0, to = matches.length, k = 8) {
+  const st = buildTeamState(matches);
+  let correct = 0, n = 0;
+  for (let i = 0; i < matches.length; i++) {
+    const m = matches[i];
+    const scoring = i >= from && i < to;
+    if (scoring && st.get(m[2]).n >= 5 && st.get(m[3]).n >= 5) {
+      const p = predictEnsemble(pop, st, m, leagueAvg, k);
       const pred = p.hw >= p.dr && p.hw >= p.aw ? 'H' : p.aw >= p.dr ? 'A' : 'D';
       const actual = m[4] > m[5] ? 'H' : m[4] < m[5] ? 'A' : 'D';
       if (pred === actual) correct++;

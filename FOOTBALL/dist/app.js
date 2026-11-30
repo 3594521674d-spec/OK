@@ -1,7 +1,7 @@
-import { DATA } from './data/matches.js?v=20261130fb5';
-import { FIXTURES } from './data/fixtures.js?v=20261130fb5';
-import { Evolution, FACTORS, predict, explain, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=20261130fb5';
-import * as D from './ui/draw.js?v=20261130fb5';
+import { DATA } from './data/matches.js?v=20261130fb6';
+import { FIXTURES } from './data/fixtures.js?v=20261130fb6';
+import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, avgGenome, explain, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=20261130fb6';
+import * as D from './ui/draw.js?v=20261130fb6';
 
 const $ = (id) => document.getElementById(id);
 const pct = (v) => (v * 100).toFixed(1) + '%';
@@ -62,10 +62,13 @@ function render() {
   const L = evo.leader;
   if (!L) return;
   $('sGen').textContent = '#' + evo.gen;
-  $('sAcc').textContent = pct(L.train.acc) + ' (' + L.train.n + '场)';
-  $('sVal').textContent = pct(L.val.acc) + ' (' + L.val.n + '场)';
+  // 准度是前 8 名结合算出来的，不是领头一个人的
+  const ensTrain = evaluateEnsemble(evo.pop, matches, leagueAvg, 500, split, 8);
+  const ensVal = evaluateEnsemble(evo.pop, matches, leagueAvg, split, matches.length, 8);
+  $('sAcc').textContent = pct(ensTrain.acc) + ' (' + ensTrain.n + '场)';
+  $('sVal').textContent = pct(ensVal.acc) + ' (' + ensVal.n + '场)';
   $('sTested').textContent = evo.tested;
-  const g = L.genome;
+  const g = avgGenome(evo.pop, 8);
   const counts = new Array(FACTORS.length).fill(0);
   for (const n of nodes.values()) counts[n.fam]++;
   $('legend').innerHTML = FACTORS.map((f, i) => `<div><i style="background:${D.SPECIES[i].color}"></i>${f} <em>${counts[i]}</em></div>`).join('');
@@ -73,8 +76,8 @@ function render() {
     const w = g['w' + i] || 0;
     return `<div class="frow"><span class="fname" style="border-left:3px solid ${D.SPECIES[i].color}">${f}</span><span class="fw">权重 ${w.toFixed(2)}</span></div>`;
   }).join('') + `<div class="frow"><span class="fname" style="border-left:3px solid #e6edf3">主场系数</span><span class="fw">${g.homeMult.toFixed(2)}</span></div><div class="frow"><span class="fname" style="border-left:3px solid #e6edf3">客场系数</span><span class="fw">${g.awayMult.toFixed(2)}</span></div><div class="frow"><span class="fname" style="border-left:3px solid #e6edf3">平局权重</span><span class="fw">${g.drawW.toFixed(2)}</span></div>`;
-  renderPreds(g);
-  renderFixtures(g);
+  renderPreds(evo.pop);
+  renderFixtures(evo.pop);
 }
 
 
@@ -84,17 +87,18 @@ function whyText(ex) {
   return '主因：' + top.map((x) => x.name + (x.push > 0 ? '→主' : '→客')).join('、');
 }
 
-function renderFixtures(g) {
+function renderFixtures(pop) {
   const el = $('fixtureList');
   if (!el || !FIXTURES || !FIXTURES.fixtures) return;
-  // 用领头的基因组给未来 7 天的比赛做预测（球队状态取最新）
+  // 前 8 名加权一起算，给未来 7 天的比赛做预测（球队状态取最新）
+  const g = avgGenome(pop, 8);
   const st = buildTeamState(matches);
   for (const m of matches) updateState(st, m);
   const rows = [];
   for (const f of FIXTURES.fixtures) {
     if (f.hi == null || f.ai == null) continue;
     const m = [f.date, 0, f.hi, f.ai, 0, 0, null, null];
-    const p = predict(g, st, m, leagueAvg);
+    const p = predictEnsemble(pop, st, m, leagueAvg, 8);
     const pred = p.hw >= p.dr && p.hw >= p.aw ? '胜' : p.aw >= p.dr ? '负' : '平';
     rows.push({ f, p, pred, why: whyText(explain(g, st, m, leagueAvg)) });
   }
@@ -105,13 +109,14 @@ function renderFixtures(g) {
   $('fixtureCount').textContent = `未来 7 天 ${rows.length} 场可预测（${FIXTURES.updated} 更新）`;
 }
 
-function renderPreds(g) {
+function renderPreds(pop) {
+  const g = avgGenome(pop, 8);
   const st = buildTeamState(matches);
   const rows = [];
   for (let i = 0; i < matches.length; i++) {
     const m = matches[i];
     if (i >= matches.length - 20 && st.get(m[2]).n >= 5 && st.get(m[3]).n >= 5) {
-      const p = predict(g, st, m, leagueAvg);
+      const p = predictEnsemble(pop, st, m, leagueAvg, 8);
       const pred = p.hw >= p.dr && p.hw >= p.aw ? 'H' : p.aw >= p.dr ? 'A' : 'D';
       const actual = m[4] > m[5] ? 'H' : m[4] < m[5] ? 'A' : 'D';
       const ex = explain(g, st, m, leagueAvg);
