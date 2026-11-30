@@ -1,8 +1,8 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261130s';
-import { mulberry32, gauss } from './rng.js?v=20261130s';
+import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261130t';
+import { mulberry32, gauss } from './rng.js?v=20261130t';
 
 export const GENES = [
   // 组合预测的权重：9 个家族各一个权重（0-1），信号是 9 个家族加权投票，不是只用一个家族
@@ -184,10 +184,19 @@ export class Evolution {
 
   _record(immigrants, offspring, died) {
     const prev = this.leader;
-    const survivors = this.pop.filter((x) => x.pass);
-    // 门槛自己往上爬：有人达到更高一级就 +0.05%，只升不降
+    // 门槛自己往上爬：有人达到更高一级就 +0.05%
     const bestRet = this.pop.reduce((m, x) => Math.max(m, x.val ? x.val.ret : -9), -9);
     if (bestRet >= this.gateRet + 0.0005) this.gateRet = Math.round((this.gateRet + 0.0005) * 10000) / 10000;
+    // 按当前门槛重算过关（门槛爬升后旧的 pass 标记就过期了），没人过关就把门槛降回来一格，保证总有幸存者
+    const calcSurvivors = () => {
+      for (const x of this.pop) x.pass = passesGate(x.val, this.gateRet);
+      return this.pop.filter((x) => x.pass);
+    };
+    let survivors = calcSurvivors();
+    if (survivors.length === 0 && this.gateRet > 0) {
+      this.gateRet = Math.round((this.gateRet - 0.0005) * 10000) / 10000;
+      survivors = calcSurvivors();
+    }
     // 过关的最强优先；没人过关就用适应度最高的——纸上也得有领头带队交易，不能空着
     let leader = survivors[0] || this.pop[0] || null;
     if (leader && prev && genomeKey(leader.genome) === genomeKey(prev.genome)) leader = prev; // a clone is not a promotion
