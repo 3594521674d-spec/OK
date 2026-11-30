@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130az';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130az';
-import { makeSeries, volatility } from './engine/series.js?v=20261130az';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130az';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130az';
-import * as D from './ui/draw.js?v=20261130az';
+import { CANDLES, META } from './data/candles.js?v=20261130ba';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130ba';
+import { makeSeries, volatility } from './engine/series.js?v=20261130ba';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130ba';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130ba';
+import * as D from './ui/draw.js?v=20261130ba';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -523,45 +523,6 @@ function renderTrade() {
   }
   else setHTML($('sig'), '');
   setHTML($('log'), st.log.slice(-6).map((e) => `<div class="${st.t - e.t < 0.8 ? 'new' : ''}"><b class="${e.cls}">${e.k}</b>${tapeTime(e.time)} <span>${e.txt}</span></div>`).join(''));
-  // 十五分钟预测面板：上面上一笔，下面当前预测
-  const exitLabel = { TP: '止盈', STOP: '止损', TIME: '到时', LIQ: '强平', EOD: '收盘' };
-  const last = bot && bot.trades.length ? bot.trades[bot.trades.length - 1] : null;
-  $('lastBlock').hidden = !last;
-  if (last) {
-    setText($('ltDir'), DIR_LABEL[last.side] || '—');
-    setText($('ltEntry'), money(last.entry));
-    setText($('ltTp'), money(last.tp));
-    setText($('ltStop'), money(last.stop));
-    const ltP = $('ltPnl'); setText(ltP, (last.pnl >= 0 ? '+$' : '−$') + Math.abs(last.pnl).toFixed(2)); ltP.style.color = last.pnl >= 0 ? D.C.royal : D.C.ink;
-    setText($('ltExit'), exitLabel[last.exit] || last.exit);
-  } else {
-    ['ltDir', 'ltEntry', 'ltTp', 'ltStop', 'ltPnl', 'ltExit'].forEach((id) => setText($(id), '—'));
-  }
-  if (bot && bot.inPos) {
-    setText($('ctDir'), DIR_LABEL[bot.side] + ' · 已入场');
-    setText($('ctEntry'), money(bot.avg));
-    setText($('ctTp'), money(bot.tp));
-    setText($('ctStop'), money(bot.stop));
-    const unr2 = bot.unreal(price);
-    const ctU = $('ctUnr'); setText(ctU, (unr2 >= 0 ? '+$' : '−$') + Math.abs(unr2).toFixed(2)); ctU.style.color = unr2 >= 0 ? D.C.royal : D.C.ink;
-    const mins2 = bot.openedTs ? Math.max(0, Math.round((Date.now() / 1000 - bot.openedTs) / 60)) : 0;
-    setText($('ctElapsed'), `${mins2} 分钟 / 60 分钟`);
-    const filled = bot.levels.filter((L) => L.filled);
-    setText($('ctFilled'), filled.length ? `${filled.map((L) => L.name).join(' ')} · 共 ${filled.length * ORDER_USD}u` : '—');
-  } else if (p.pending) {
-    const pd = p.pending;
-    setText($('ctDir'), DIR_LABEL[pd.dir] + ' · 待入场');
-    setText($('ctEntry'), money(pd.entryPx));
-    setText($('ctTp'), money(pd.tpPx));
-    setText($('ctStop'), money(pd.slPx));
-    setText($('ctUnr'), '—');
-    setText($('ctElapsed'), '等价格到挂单');
-    setText($('ctFilled'), '—');
-  } else {
-    setText($('ctDir'), '空仓');
-    ['ctEntry', 'ctTp', 'ctStop', 'ctUnr', 'ctElapsed', 'ctFilled'].forEach((id) => setText($(id), '—'));
-  }
-  setText($('tradeCycle'), bot && bot.inPos ? '进行中' : '等下一根 K 线');
 }
 
 function frame(now) {

@@ -4,7 +4,7 @@
 // 持仓满 15 分钟就按市价平仓，止盈/止损/强平先到先平。
 // 同一个类跑回测和实时模拟盘，面板上显示的和适应度量的是一回事。
 
-import { rolling, zscore, volatility } from './series.js?v=20261130az';
+import { rolling, zscore, volatility } from './series.js?v=20261130ba';
 
 export const FAMILIES = ['动量', '均值回归', '波动突破', '区间网格', '止损扫荡', '突破回踩', '量能衰竭', '量价分布', '量价同向'];
 export const FEE = 0.0004; // per fill, taker-like
