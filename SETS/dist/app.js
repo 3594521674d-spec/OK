@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130ar';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130ar';
-import { makeSeries, volatility } from './engine/series.js?v=20261130ar';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130ar';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130ar';
-import * as D from './ui/draw.js?v=20261130ar';
+import { CANDLES, META } from './data/candles.js?v=20261130as';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130as';
+import { makeSeries, volatility } from './engine/series.js?v=20261130as';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130as';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130as';
+import * as D from './ui/draw.js?v=20261130as';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -40,7 +40,7 @@ function updateMeta() {
   const start = tapeTime(candles[0][0]);
   const state = liveState === 'live' ? '● 实时' : historyLive ? '● 实时（轮询）' : liveState === 'failed' ? '○ 实时失败 · 历史数据' : '○ 历史数据';
   const price = livePrice ? ` · 实时价 ${money(livePrice)}` : '';
-  const paperBit = lastTickTs ? ` · 实时模拟盘 ${hhmm(lastTickTs)}` : ' · 实时模拟盘';
+  const paperBit = lastTickTs ? ` · 实时价 ${hhmm(lastTickTs)}` : '';
   setText($('meta'), `${state} · ${instId} ${BAR_LABEL} · ${fmt(candles.length)} 根 K 线 · ${start} → ${end} UTC${price}${paperBit} · 训练 70% / 样本外 30%`);
 }
 let candles = CANDLES.slice(-WINDOW); // 活窗口：最旧在前，只留最近 1 440 根；实时到了就往后长、最老的丢掉
@@ -139,7 +139,7 @@ function logCloseEvents(p, ev, i) {
 // 实时价跳动：挂单先触发（价格到了入场价才进场），持仓才处理，网格档位碰到就成交，强平/止盈/止损碰到就实时平仓（不等 K 线收完），满 1 小时也按市价平。
 function onTick(px) {
   const p = st.paper, bot = p.bot;
-  // 信号不实时跳，也不卡点预测：每 10 分钟一个窗口，在窗口快走完前 2 分钟预测下一个窗口，提前把单挂好等着。
+  // 信号不实时跳，也不卡点预测：每 10 分钟一个窗口，在窗口快走完前 10 秒预测下一个窗口，提前把单挂好等着。
   // 卡点预测下单就晚了。预测用前面数据（最近 10-20 分钟 + 正在走的快走完这根），入场价 = 当前价 + 方向 × 波动率 × 0.5，挂好就定在那等价格来。
   // 一小时只开一场：这根 K 线已经开过仓的，不再预测挂单。10 分钟预测只是没开仓之前磨入场价，不是开好几场。
   if (bot && !bot.inPos && p.lastTradeBar !== S.n - 1) {
@@ -147,7 +147,7 @@ function onTick(px) {
     const winLen = 600000; // 10 分钟
     const nextWinKey = Math.floor(nowMs / winLen) + 1; // 下一个窗口
     const msToNext = nextWinKey * winLen - nowMs; // 离下一个窗口边界还剩多少毫秒
-    if (msToNext <= 120000 && p._lastPredWin !== nextWinKey) {
+    if (msToNext <= 10000 && p._lastPredWin !== nextWinKey) {
       p._lastPredWin = nextWinKey;
       const sigLive = signal(bot.g, S, Math.max(1, S.n - 1));
       if (sigLive.dir === 0) { p.pending = null; }
@@ -497,8 +497,8 @@ function renderTrade() {
   setText($('cTp'), bot && bot.inPos ? money(bot.tp) : '—');
   setText($('cPos'), bot && bot.inPos ? money(bot.cost) : '$0');
   const unr = bot && bot.inPos ? bot.qty * price - bot.cost : 0;
-  const u = $('cUnr'); setText(u, (unr >= 0 ? '+$' : '−$') + Math.abs(unr).toFixed(2)); u.style.color = unr > 0 ? D.C.royal : D.C.ink;
-  const rl = $('cReal'); setText(rl, (p.realized >= 0 ? '+$' : '−$') + Math.abs(p.realized).toFixed(2)); rl.style.color = p.realized >= 0 ? D.C.royal : D.C.ink;
+  const u = $('cUnr'); setText(u, (unr >= 0 ? '+$' : '−$') + Math.abs(unr).toFixed(2)); if (u) u.style.color = unr > 0 ? D.C.royal : D.C.ink;
+  const rl = $('cReal'); setText(rl, (p.realized >= 0 ? '+$' : '−$') + Math.abs(p.realized).toFixed(2)); if (rl) rl.style.color = p.realized >= 0 ? D.C.royal : D.C.ink;
   setText($('cEq'), money(eq));
   // order grid
   const rows = [];
@@ -518,7 +518,7 @@ function renderTrade() {
   }
   setHTML($('grows'), rows.join(''));
   const badge = $('gridBadge');
-  setText(badge, bot && bot.inPos ? '已挂好' : '待触发'); badge.classList.toggle('off', !(bot && bot.inPos));
+  setText(badge, bot && bot.inPos ? '已挂好' : '待触发'); if (badge) badge.classList.toggle('off', !(bot && bot.inPos));
   if (bot && !bot.inPos) {
     const sg = sigNow || signal(g, S, Math.max(1, S.n - 2)); // 信号看刚收完那根，本根收完就开
     setHTML($('sig'), `信号 <b>${sg.dir ? DIR_LABEL[sg.dir] : '—'}${sg.ok ? ' · 强信号' : ' · 弱信号'}</b> · z ${sg.z.toFixed(2)} · 需要 ${sg.need} · 本根收完挂单`);

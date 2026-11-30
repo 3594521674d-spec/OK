@@ -9,7 +9,7 @@
 <title>进化机 · SETS MACHINE · 自我进化交易系统</title>
 <meta name="description" content="遗传算法在真实 BTC K 线上养网格策略，通不过样本外那关的杀掉，活下来的模拟跑。直接在浏览器里跑。">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="style.css?v=20261130ar">
+<link rel="stylesheet" href="style.css?v=20261130as">
 </head>
 <body>
 <main id="app">
@@ -18,7 +18,7 @@
     <canvas id="logo" class="logo" aria-hidden="true"></canvas>
     <div class="brand">
       <h1>进化<span>机</span></h1>
-      <div class="sub">SETS MACHINE · 自我进化交易系统 · <span id="sym">BTCUSDT</span> · 实时模拟盘 · 非托管</div>
+      <div class="sub">SETS MACHINE · 自我进化交易系统 · <span id="sym">BTCUSDT</span> · 非托管</div>
     </div>
     <div class="stats">
       <div class="stat"><label>代数</label><b id="sGen">#0</b></div>
@@ -53,33 +53,6 @@
     <div class="pf"><span>一个节点 = 一个配置 · 连线 = 父母 → 孩子 · 圆圈 = 出生 / 死亡</span><span id="meshCount"></span></div>
   </section>
 
-  <section class="row trade">
-    <div class="panel chartp">
-      <div class="ph"><h2>网格引擎 · <span class="acc" id="chSym">BTCUSDT</span> · 实时模拟盘</h2><span class="r" id="chState"></span></div>
-      <div class="phs" id="chCfg"></div>
-      <div class="ohlc" id="ohlc"></div>
-      <canvas id="chart" class="grow" role="img" aria-label="Live paper trading on real-time OKX candles"></canvas>
-      <div class="kv6">
-        <div><label>均价</label><b id="cAvg"></b></div>
-        <div><label>止盈</label><b id="cTp" class="acc"></b></div>
-        <div><label>持仓</label><b id="cPos"></b></div>
-        <div><label>未实现盈亏</label><b id="cUnr"></b></div>
-        <div><label>已实现盈亏</label><b id="cReal"></b></div>
-        <div><label>净值</label><b id="cEq"></b></div>
-      </div>
-    </div>
-    <div class="panel gridp">
-      <div class="ph"><h2>挂单网格</h2><span class="badge" id="gridBadge">已挂好</span></div>
-      <div class="gtable">
-        <div class="gth"><span>档位</span><span>价格</span><span>数量</span><span>状态</span></div>
-        <div id="grows"></div>
-      </div>
-      <div class="sig" id="sig"></div>
-      <div class="logh">成交日志</div>
-      <div id="log" class="log" aria-live="off"></div>
-    </div>
-  </section>
-
   <section class="panel tradep">
     <div class="ph"><h2>一小时预测 · 30 倍杠杆 · 每档 10u</h2><span class="r" id="tradeCycle">每 1 小时一轮</span></div>
     <div class="tblock" id="lastBlock" hidden>
@@ -108,9 +81,9 @@
   </section>
 
   <footer class="foot">
-    一小时预测 · 模拟盘，不是真实下单。
+    一小时预测 · 不是真实下单。
   </footer>
 </main>
-<script type="module" src="app.js?v=20261130ar"></script>
+<script type="module" src="app.js?v=20261130as"></script>
 </body>
 </html>
