@@ -1,8 +1,8 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES } from './bot.js?v=20261130k';
-import { mulberry32, gauss } from './rng.js?v=20261130k';
+import { backtest, FAMILIES } from './bot.js?v=20261130l';
+import { mulberry32, gauss } from './rng.js?v=20261130l';
 
 export const GENES = [
   { key: 'family', label: '策略家族', min: 0, max: 8, int: true, fmt: (v) => FAMILIES[v] },
@@ -50,8 +50,8 @@ export function fitness(m) {
 }
 
 export function passesGate(m) {
-  // 郝爷定的标准（2026-11-30）：只要不亏钱就行，不要求胜率、不要求赚多少
-  return m.ret >= 0 && m.maxDD < 0.5 && m.trades >= 3;
+  // 郝爷定的标准（2026-11-30）：样本外收益至少 2%，不要求胜率；没门槛筛不出好策略，全是低能儿
+  return m.ret >= 0.02 && m.maxDD < 0.5 && m.trades >= 3;
 }
 
 const genomeKey = (g) => GENES.map((G) => (G.int ? g[G.key] : g[G.key].toFixed(5))).join('|');
