@@ -108,6 +108,36 @@ export function predict(g, st, m, leagueAvg) {
   return { hw: hw / s, dr: dr / s, aw: aw / s, xg: lh.toFixed(2) + '-' + la.toFixed(2), bs: best[0] + '-' + best[1] };
 }
 
+// 解释一次预测：每个因子往主胜推了多少（正数推主胜，负数推客胜），按影响力排好
+// 用来看“为什么这场预测主胜/客胜/平”，算错了也能看到是哪个因子带偏的
+export function explain(g, st, m, leagueAvg) {
+  const H = st.get(m[2]), A = st.get(m[3]);
+  const hn = Math.max(1, H.n), an = Math.max(1, A.n);
+  const half = leagueAvg / 2;
+  const attH = (H.gf / hn) / half, defH = (H.ga / hn) / half;
+  const stH = H.n >= 5 ? (H.st / hn * 0.32) / half : 1;
+  const formH = H.form.length ? H.form.reduce((a, b) => a + b, 0) / H.form.length / 1.5 : 1;
+  const key = m[2] < m[3] ? m[2] + '_' + m[3] : m[3] + '_' + m[2];
+  const hh = st.h2h.get(key);
+  const h2hH = hh ? (hh.h > hh.a ? 1.1 : hh.h < hh.a ? 0.9 : 1) : 1;
+  const attA = (A.gf / an) / half, defA = (A.ga / an) / half;
+  const stA = A.n >= 5 ? (A.st / an * 0.32) / half : 1;
+  const formA = A.form.length ? A.form.reduce((a, b) => a + b, 0) / A.form.length / 1.5 : 1;
+  const h2hA = 2 - h2hH;
+  const w = (i) => g['w' + i] || 0;
+  const wSum = FACTORS.reduce((s, _, i) => s + w(i), 0) || 1;
+  const vals = [
+    [w(0) * (attH * defA - attA * defH), '进攻'],
+    [w(1) * ((2 - defH) * (2 - attA) - (2 - defA) * (2 - attH)), '防守'],
+    [w(2) * (stH - stA), '射正'],
+    [w(3) * (g.homeMult - 1), '主场'],
+    [w(4) * (formH - formA), '近况'],
+    [w(5) * (h2hH - h2hA), '交手'],
+  ];
+  const out = vals.map(([push, name]) => ({ name, push: push / wSum * half })).sort((a, b) => Math.abs(b.push) - Math.abs(a.push));
+  return out;
+}
+
 // 在一组比赛上测一个基因组：从头跑建球队状态，只给 [from, to) 内的比赛计分
 // 返回 { acc, n, correct }，acc 是胜平负预测准度
 export function evaluate(g, matches, leagueAvg, from = 0, to = matches.length) {

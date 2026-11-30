@@ -1,7 +1,7 @@
-import { DATA } from './data/matches.js?v=20261130fb4';
-import { FIXTURES } from './data/fixtures.js?v=20261130fb4';
-import { Evolution, FACTORS, predict, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=20261130fb4';
-import * as D from './ui/draw.js?v=20261130fb4';
+import { DATA } from './data/matches.js?v=20261130fb5';
+import { FIXTURES } from './data/fixtures.js?v=20261130fb5';
+import { Evolution, FACTORS, predict, explain, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=20261130fb5';
+import * as D from './ui/draw.js?v=20261130fb5';
 
 const $ = (id) => document.getElementById(id);
 const pct = (v) => (v * 100).toFixed(1) + '%';
@@ -77,6 +77,13 @@ function render() {
   renderFixtures(g);
 }
 
+
+function whyText(ex) {
+  const top = ex.slice(0, 2).filter((x) => Math.abs(x.push) > 0.005);
+  if (!top.length) return '各因子差不多';
+  return '主因：' + top.map((x) => x.name + (x.push > 0 ? '→主' : '→客')).join('、');
+}
+
 function renderFixtures(g) {
   const el = $('fixtureList');
   if (!el || !FIXTURES || !FIXTURES.fixtures) return;
@@ -89,11 +96,11 @@ function renderFixtures(g) {
     const m = [f.date, 0, f.hi, f.ai, 0, 0, null, null];
     const p = predict(g, st, m, leagueAvg);
     const pred = p.hw >= p.dr && p.hw >= p.aw ? '胜' : p.aw >= p.dr ? '负' : '平';
-    rows.push({ f, p, pred });
+    rows.push({ f, p, pred, why: whyText(explain(g, st, m, leagueAvg)) });
   }
   el.innerHTML = rows.map((r) => {
     const home = DATA.teams[r.f.hi], away = DATA.teams[r.f.ai];
-    return `<div class="prow"><span class="pteams">${home} vs ${away}<em>${r.f.date} · ${r.f.league} · 预测 ${r.pred} · 预期 ${r.p.xg}</em></span><span class="pprob">胜 <b>${(r.p.hw * 100).toFixed(0)}%</b> · 平 <b>${(r.p.dr * 100).toFixed(0)}%</b> · 负 <b>${(r.p.aw * 100).toFixed(0)}%</b></span></div>`;
+    return `<div class="prow"><span class="pteams">${home} vs ${away}<em>${r.f.date} · ${r.f.league} · 预测 ${r.pred} · 预期 ${r.p.xg}</em><em class="why">${r.why}</em></span><span class="pprob">胜 <b>${(r.p.hw * 100).toFixed(0)}%</b> · 平 <b>${(r.p.dr * 100).toFixed(0)}%</b> · 负 <b>${(r.p.aw * 100).toFixed(0)}%</b></span></div>`;
   }).join('') || '<div class="prow">暂无可预测的近期比赛</div>';
   $('fixtureCount').textContent = `未来 7 天 ${rows.length} 场可预测（${FIXTURES.updated} 更新）`;
 }
@@ -107,7 +114,16 @@ function renderPreds(g) {
       const p = predict(g, st, m, leagueAvg);
       const pred = p.hw >= p.dr && p.hw >= p.aw ? 'H' : p.aw >= p.dr ? 'A' : 'D';
       const actual = m[4] > m[5] ? 'H' : m[4] < m[5] ? 'A' : 'D';
-      rows.push({ m, p, pred, actual, ok: pred === actual });
+      const ex = explain(g, st, m, leagueAvg);
+      const why = whyText(ex);
+      // 猜错了：看是哪个因子往错的方向推得最狠
+      let miss = '';
+      if (pred !== actual) {
+        // 猜错了：找往错方向推得最狠的因子；平局是没分出方向，各因子都没压住
+        const bad = ex.filter((x) => (actual === 'H' && x.push < -0.005) || (actual === 'A' && x.push > 0.005) || (actual === 'D' && Math.abs(x.push) > 0.02)).sort((a, b) => Math.abs(b.push) - Math.abs(a.push))[0];
+        miss = bad ? `错因：${bad.name}带偏了` : '错因：各因子都没看准';
+      }
+      rows.push({ m, p, pred, actual, ok: pred === actual, why, miss });
     }
     updateState(st, m);
   }
@@ -115,7 +131,7 @@ function renderPreds(g) {
     const home = DATA.teams[r.m[2]], away = DATA.teams[r.m[3]];
     const lg = DATA.leagues[r.m[1]];
     const score = r.m[4] + '-' + r.m[5];
-    return `<div class="prow"><span class="pteams">${home} vs ${away}<em>${r.m[0]} · ${lg} · 实际 ${score} · 预期 ${r.p.xg}</em></span><span class="pprob">胜 <b>${(r.p.hw * 100).toFixed(0)}%</b> · 平 <b>${(r.p.dr * 100).toFixed(0)}%</b> · 负 <b>${(r.p.aw * 100).toFixed(0)}%</b></span><span class="pmark ${r.ok ? 'ok' : 'no'}">${r.ok ? '✓' : '✗'}</span></div>`;
+    return `<div class="prow"><span class="pteams">${home} vs ${away}<em>${r.m[0]} · ${lg} · 实际 ${score} · 预期 ${r.p.xg}</em><em class="why">${r.ok ? r.why : r.miss}</em></span><span class="pprob">胜 <b>${(r.p.hw * 100).toFixed(0)}%</b> · 平 <b>${(r.p.dr * 100).toFixed(0)}%</b> · 负 <b>${(r.p.aw * 100).toFixed(0)}%</b></span><span class="pmark ${r.ok ? 'ok' : 'no'}">${r.ok ? '✓' : '✗'}</span></div>`;
   }).join('');
 }
 
