@@ -503,6 +503,10 @@ export class Evolution {
         if (ng[G.key] == null || typeof ng[G.key] !== 'number' || isNaN(ng[G.key])) ng[G.key] = G.min + this.r() * (G.max - G.min);
         else ng[G.key] = fix(G, ng[G.key]);
       }
+      // 比分公式基因缺的也随机补：不补就全是 Poisson(0)，旧领头永远占着第一名，新公式接管不了
+      if (ng.scoreDist == null || ![0, 1, 2].includes(ng.scoreDist)) ng.scoreDist = Math.floor(this.r() * 3);
+      if (ng.scoreRule == null || ![0, 1, 2].includes(ng.scoreRule)) ng.scoreRule = Math.floor(this.r() * 3);
+      if (ng.scoreRho == null || typeof ng.scoreRho !== 'number' || isNaN(ng.scoreRho)) ng.scoreRho = -0.2 + this.r() * 0.4;
       this.pop.push(this._make(ng));
     }
     for (let k = this.pop.length; k < this.N; k++) this.pop.push(this._make(randomGenome(this.r)));
