@@ -1,7 +1,7 @@
-import { DATA } from './data/matches.js?v=202611301526';
-import { FIXTURES } from './data/fixtures.js?v=202611301526';
-import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, avgGenome, explain, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=202611301526';
-import * as D from './ui/draw.js?v=202611301526';
+import { DATA } from './data/matches.js?v=202611301528';
+import { FIXTURES } from './data/fixtures.js?v=202611301528';
+import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, avgGenome, explain, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=202611301528';
+import * as D from './ui/draw.js?v=202611301528';
 
 const $ = (id) => document.getElementById(id);
 const pct = (v) => (v * 100).toFixed(1) + '%';
@@ -107,6 +107,7 @@ function whyText(ex) {
   return '主因：' + top.map((x) => x.name + (x.push > 0 ? '→主' : '→客')).join('、');
 }
 
+let fixturesFirst = true;
 function renderFixtures(pop) {
   const el = $('fixtureList');
   if (!el || !FIXTURES || !FIXTURES.fixtures) return;
@@ -127,7 +128,7 @@ function renderFixtures(pop) {
     const tm = r.f.time ? r.f.date.slice(5) + ' ' + r.f.time : r.f.date;
     const hw = Math.round(r.p.hw * 100), dr = Math.round(r.p.dr * 100), aw = Math.round(r.p.aw * 100);
     const odds = r.f.odds ? `<span class="odds">竞彩 ${r.f.odds}</span> · ` : '';
-    return `<article class="mcard" style="--i:${i}">
+    return `<article class="mcard" style="--i:${i};${fixturesFirst ? '' : 'animation:none'}">
       <div class="mtop"><span class="num">${r.f.num || ''}</span><span class="lg">${r.f.league}</span><span class="tm">${tm}</span></div>
       <div class="teams"><span class="home">${home}</span><span class="vs">vs</span><span>${away}</span></div>
       <div class="pbar" aria-label="胜平负概率"><i class="w" style="width:${hw}%"></i><i class="d" style="width:${dr}%"></i><i class="l" style="width:${aw}%"></i></div>
@@ -139,6 +140,7 @@ function renderFixtures(pop) {
       <div class="meta">${odds}预期进球 ${r.p.xg} · <span class="why">${r.why}</span></div>
     </article>`;
   }).join('') || '<div class="empty">暂无可预测的近期比赛</div>';
+  fixturesFirst = false;
   $('fixtureCount').textContent = `今天加明天 ${rows.length} 场 · ${FIXTURES.updated} 更新`;
 }
 
