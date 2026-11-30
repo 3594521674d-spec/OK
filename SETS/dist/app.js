@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130aq';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130aq';
-import { makeSeries, volatility } from './engine/series.js?v=20261130aq';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130aq';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130aq';
-import * as D from './ui/draw.js?v=20261130aq';
+import { CANDLES, META } from './data/candles.js?v=20261130ar';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130ar';
+import { makeSeries, volatility } from './engine/series.js?v=20261130ar';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130ar';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130ar';
+import * as D from './ui/draw.js?v=20261130ar';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -139,13 +139,16 @@ function logCloseEvents(p, ev, i) {
 // 实时价跳动：挂单先触发（价格到了入场价才进场），持仓才处理，网格档位碰到就成交，强平/止盈/止损碰到就实时平仓（不等 K 线收完），满 1 小时也按市价平。
 function onTick(px) {
   const p = st.paper, bot = p.bot;
-  // 信号不实时跳：每 10 分钟一个窗口，只在窗口边界（:00 :10 :20 :30 :40 :50）预测一次。
-  // 预测用前面数据（上根收完的线 + 正在走的这根），入场价 = 当前价 + 方向 × 波动率 × 0.5，挂好就定在那等价格来，平时不动。
+  // 信号不实时跳，也不卡点预测：每 10 分钟一个窗口，在窗口快走完前 2 分钟预测下一个窗口，提前把单挂好等着。
+  // 卡点预测下单就晚了。预测用前面数据（最近 10-20 分钟 + 正在走的快走完这根），入场价 = 当前价 + 方向 × 波动率 × 0.5，挂好就定在那等价格来。
   // 一小时只开一场：这根 K 线已经开过仓的，不再预测挂单。10 分钟预测只是没开仓之前磨入场价，不是开好几场。
   if (bot && !bot.inPos && p.lastTradeBar !== S.n - 1) {
-    const winKey = Math.floor(Date.now() / 600000); // 10 分钟窗口编号
-    if (p._lastPredWin !== winKey) {
-      p._lastPredWin = winKey;
+    const nowMs = Date.now();
+    const winLen = 600000; // 10 分钟
+    const nextWinKey = Math.floor(nowMs / winLen) + 1; // 下一个窗口
+    const msToNext = nextWinKey * winLen - nowMs; // 离下一个窗口边界还剩多少毫秒
+    if (msToNext <= 120000 && p._lastPredWin !== nextWinKey) {
+      p._lastPredWin = nextWinKey;
       const sigLive = signal(bot.g, S, Math.max(1, S.n - 1));
       if (sigLive.dir === 0) { p.pending = null; }
       else {
