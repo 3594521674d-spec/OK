@@ -199,10 +199,10 @@ export function topScores(lh, la, g = {}, order = null) {
     return [b1, b2];
   }
   if (rule === 2 && order && order.length >= 2) {
-    // 跟胜平负预测对齐：第一个是预测赛果里概率最高的比分，第二个是第二可能赛果里概率最高的
-    const bestOf = (o) => cells.find((c) => c.o === o);
-    const b1 = bestOf(order[0]) || cells[0];
-    const b2 = bestOf(order[1]) || cells.find((c) => c.o !== b1.o) || cells[1];
+    // 跟胜平负预测对齐：两个比分都在预测赛果里，取该赛果里概率最高的两个
+    const inOutcome = cells.filter((c) => c.o === order[0]);
+    const b1 = inOutcome[0] || cells[0];
+    const b2 = inOutcome[1] || cells.find((c) => c.o !== b1.o) || cells[1];
     return [b1, b2];
   }
   return [cells[0], cells[1]];
