@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130am';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130am';
-import { makeSeries, volatility } from './engine/series.js?v=20261130am';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130am';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130am';
-import * as D from './ui/draw.js?v=20261130am';
+import { CANDLES, META } from './data/candles.js?v=20261130an';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130an';
+import { makeSeries, volatility } from './engine/series.js?v=20261130an';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130an';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130an';
+import * as D from './ui/draw.js?v=20261130an';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -197,15 +197,19 @@ function onTick(px) {
   if (st.marks.length > 60) st.marks = st.marks.slice(-60);
   if (!bot.inPos && p.queued) { p.bot = swapBot(p.queued); p.queued = null; pushLog('换帅', 'ev', '排队的领头接手', i); }
   // 挂单和开仓分开：止盈/止损/到时平仓后，马上挂一个新预测，不等下一根收线，挂单一直是活的
+  // 平仓后新挂的单入场价也是预测出来的（方向 × 波动率 × 0.5），不是当时的实时价，不然下一跳就直接进了
   const b2 = st.paper.bot;
   if (b2 && !b2.inPos && !p.pending) {
     const sig = signal(b2.g, S, Math.max(1, S.n - 2));
     if (sig.dir !== 0) {
       const g2 = b2.g;
-      const tpPx2 = sig.dir === 1 ? px * (1 + g2.tp) : px * (1 - g2.tp);
-      const slPx2 = sig.dir === 1 ? px * (1 - g2.stop) : px * (1 + g2.stop);
-      p.pending = { dir: sig.dir, entryPx: px, tpPx: tpPx2, slPx: slPx2, barIdx: i, createdTs: Math.floor(Date.now() / 1000) };
-      pushLog('预测', '', `${DIR_LABEL[sig.dir]} 挂单 @ ${money(px)} · 止盈 ${money(tpPx2)} · 止损 ${money(slPx2)}`, i);
+      const vol2 = volatility(S, Math.max(1, S.n - 1));
+      const move2 = Math.max(vol2 * 0.5, 0.0002);
+      const entryPx2 = px * (1 + sig.dir * move2);
+      const tpPx2 = sig.dir === 1 ? entryPx2 * (1 + g2.tp) : entryPx2 * (1 - g2.tp);
+      const slPx2 = sig.dir === 1 ? entryPx2 * (1 - g2.stop) : entryPx2 * (1 + g2.stop);
+      p.pending = { dir: sig.dir, entryPx: entryPx2, tpPx: tpPx2, slPx: slPx2, barIdx: i, createdTs: Math.floor(Date.now() / 1000) };
+      pushLog('预测', '', `${DIR_LABEL[sig.dir]} 挂单 @ ${money(entryPx2)} · 止盈 ${money(tpPx2)} · 止损 ${money(slPx2)}`, i);
     }
   }
   savePaper();
