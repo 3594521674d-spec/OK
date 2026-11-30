@@ -1,14 +1,14 @@
-import { DATA } from './data/matches.js?v=20261130fb2';
-import { Evolution, FACTORS, predict, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=20261130fb2';
-import * as D from './ui/draw.js?v=20261130fb2';
+import { DATA } from './data/matches.js?v=20261130fb3';
+import { Evolution, FACTORS, predict, buildTeamState, updateState, dominantFactor } from './engine/football.js?v=20261130fb3';
+import * as D from './ui/draw.js?v=20261130fb3';
 
 const $ = (id) => document.getElementById(id);
 const pct = (v) => (v * 100).toFixed(1) + '%';
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const hash = (k) => { let x = Math.imul(k ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 4294967296; };
 
-// 最近 6000 场做进化（训练 70% / 样本外 30%，按日期切）
-const matches = DATA.matches.slice(-6000);
+// 数据本身就是滚动窗口：只含当前赛季 + 上个赛季（2026-27/2025-26，巴甲是 2026/2025），不拉全部
+const matches = DATA.matches;
 const split = Math.floor(matches.length * 0.7);
 let tot = 0;
 for (const m of matches) tot += m[4] + m[5];
