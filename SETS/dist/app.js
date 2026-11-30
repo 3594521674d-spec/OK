@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130ap';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130ap';
-import { makeSeries, volatility } from './engine/series.js?v=20261130ap';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130ap';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130ap';
-import * as D from './ui/draw.js?v=20261130ap';
+import { CANDLES, META } from './data/candles.js?v=20261130aq';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130aq';
+import { makeSeries, volatility } from './engine/series.js?v=20261130aq';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130aq';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130aq';
+import * as D from './ui/draw.js?v=20261130aq';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -141,7 +141,8 @@ function onTick(px) {
   const p = st.paper, bot = p.bot;
   // 信号不实时跳：每 10 分钟一个窗口，只在窗口边界（:00 :10 :20 :30 :40 :50）预测一次。
   // 预测用前面数据（上根收完的线 + 正在走的这根），入场价 = 当前价 + 方向 × 波动率 × 0.5，挂好就定在那等价格来，平时不动。
-  if (bot && !bot.inPos) {
+  // 一小时只开一场：这根 K 线已经开过仓的，不再预测挂单。10 分钟预测只是没开仓之前磨入场价，不是开好几场。
+  if (bot && !bot.inPos && p.lastTradeBar !== S.n - 1) {
     const winKey = Math.floor(Date.now() / 600000); // 10 分钟窗口编号
     if (p._lastPredWin !== winKey) {
       p._lastPredWin = winKey;
@@ -173,6 +174,7 @@ function onTick(px) {
       const i = S.n - 1, ts = candles[candles.length - 1][0];
       const ev = bot.openLive(pd.entryPx, Math.floor(Date.now() / 1000), i, [], pd.dir);
       p.pending = null;
+      p.lastTradeBar = i; // 这根 K 线开过仓了，这小时不再开第二场
       for (const e of ev) {
         e.t = ts;
         st.marks.push(e);
