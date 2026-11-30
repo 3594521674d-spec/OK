@@ -1,8 +1,8 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261130u';
-import { mulberry32, gauss } from './rng.js?v=20261130u';
+import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261130w';
+import { mulberry32, gauss } from './rng.js?v=20261130w';
 
 export const GENES = [
   // 组合预测的权重：9 个家族各一个权重（0-1），信号是 9 个家族加权投票，不是只用一个家族
@@ -81,11 +81,21 @@ export class Evolution {
     }
   }
 
-  // 换一批 K 线（实时窗口滑动/增长）：只换数据和切分点，种群不动；新出生个体会用新数据测。
+  // 换一批 K 线（实时窗口滑动/增长）：换数据和切分点，全员在新课本和新试卷上重考一遍，分数更新，领头重选
   setSeries(series) {
     this.s = series;
     this.split = Math.floor(series.n * this.splitRatio);
     this.valFrom = this.split; this.valTo = series.n;
+    for (const x of this.pop) {
+      x.train = backtest(x.genome, this.s, this.trainFrom, this.split);
+      x.val = backtest(x.genome, this.s, this.valFrom, this.valTo);
+      x.fit = fitness(x.train);
+      x.pass = passesGate(x.val, this.gateRet);
+      this.tested++;
+    }
+    this._rank();
+    const survivors = this.pop.filter((x) => x.pass);
+    this.leader = survivors[0] || this.pop[0] || null;
   }
 
   // 进化状态存本机：只存基因组，恢复时在当前数据上重测一遍，代数/回测数/种群接着跑，不从头来。

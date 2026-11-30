@@ -134,7 +134,7 @@ label { display: block; color: var(--mute); font-size: 8.5px; letter-spacing: .0
 .trio > .panel { flex: 1; }
 .genes { margin-top: 4px; }
 .stack { --gap: 0px; display: grid; }
-.plate { display: grid; grid-template-columns: 76px 1fr 74px; align-items: center; gap: 8px; background: #111d33; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; transform: translateX(calc(var(--i) * 3px)); transition: margin var(--t-std) var(--ease-sig), border-color var(--t-fast) var(--ease-sig), background var(--t-fast) var(--ease-sig), box-shadow var(--t-std) var(--ease-sig); box-shadow: 0 2px 6px -2px rgba(11, 42, 107, .18); }
+.plate { display: grid; grid-template-columns: 76px 1fr 74px; align-items: center; gap: 8px; background: #111d33; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; transition: margin var(--t-std) var(--ease-sig), border-color var(--t-fast) var(--ease-sig), background var(--t-fast) var(--ease-sig), box-shadow var(--t-std) var(--ease-sig); box-shadow: 0 2px 6px -2px rgba(11, 42, 107, .18); }
 .plate + .plate { margin-top: var(--gap); }
 .plate .pn { color: var(--mute); letter-spacing: .05em; font-size: 9.5px; }
 .plate .pv { text-align: right; font-weight: 700; font-size: 10px; white-space: nowrap; }
