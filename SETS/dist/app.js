@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130as';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130as';
-import { makeSeries, volatility } from './engine/series.js?v=20261130as';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130as';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130as';
-import * as D from './ui/draw.js?v=20261130as';
+import { CANDLES, META } from './data/candles.js?v=20261130at';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130at';
+import { makeSeries, volatility } from './engine/series.js?v=20261130at';
+import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130at';
+import { Evolution, GENES } from './engine/evolution.js?v=20261130at';
+import * as D from './ui/draw.js?v=20261130at';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -139,7 +139,7 @@ function logCloseEvents(p, ev, i) {
 // 实时价跳动：挂单先触发（价格到了入场价才进场），持仓才处理，网格档位碰到就成交，强平/止盈/止损碰到就实时平仓（不等 K 线收完），满 1 小时也按市价平。
 function onTick(px) {
   const p = st.paper, bot = p.bot;
-  // 信号不实时跳，也不卡点预测：每 10 分钟一个窗口，在窗口快走完前 10 秒预测下一个窗口，提前把单挂好等着。
+  // 信号不实时跳，也不卡点预测：每 10 分钟一个窗口，在窗口快走完前 1 秒预测下一个窗口，用那一秒的数据直接挂入场单。
   // 卡点预测下单就晚了。预测用前面数据（最近 10-20 分钟 + 正在走的快走完这根），入场价 = 当前价 + 方向 × 波动率 × 0.5，挂好就定在那等价格来。
   // 一小时只开一场：这根 K 线已经开过仓的，不再预测挂单。10 分钟预测只是没开仓之前磨入场价，不是开好几场。
   if (bot && !bot.inPos && p.lastTradeBar !== S.n - 1) {
@@ -147,7 +147,7 @@ function onTick(px) {
     const winLen = 600000; // 10 分钟
     const nextWinKey = Math.floor(nowMs / winLen) + 1; // 下一个窗口
     const msToNext = nextWinKey * winLen - nowMs; // 离下一个窗口边界还剩多少毫秒
-    if (msToNext <= 10000 && p._lastPredWin !== nextWinKey) {
+    if (msToNext <= 1000 && p._lastPredWin !== nextWinKey) {
       p._lastPredWin = nextWinKey;
       const sigLive = signal(bot.g, S, Math.max(1, S.n - 1));
       if (sigLive.dir === 0) { p.pending = null; }
