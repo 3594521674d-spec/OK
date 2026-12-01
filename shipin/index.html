@@ -30,7 +30,7 @@
   /* canvas 的尺寸不要只靠 Tailwind 的类：页面刚打开时视图是藏着的，引擎量不到尺寸
      会先写成 1x1，之后就算显示出来也卡在 1x1（2026-12-02 无头测出来的坑）。
      这里直接写死 CSS 尺寸，显示时 ResizeObserver 重新一量就对了，不依赖 Tailwind 什么时候编译完。 */
-  #view-sets #logo { width: 64px; height: 64px; }
+  #view-sets #logo { width: 48px; height: 48px; }
   #view-sets #spark { width: 110px; height: 34px; }
   #view-sets #mesh { width: 100%; height: 256px; }
 </style>
@@ -101,17 +101,17 @@
     <div id="view-sets" style="display:none;">
     <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body p-4">
       <div class="flex items-center gap-3">
-        <canvas id="logo" class="w-16 h-16 shrink-0" aria-hidden="true"></canvas>
+        <canvas id="logo" class="w-12 h-12 shrink-0" aria-hidden="true"></canvas>
         <div class="flex-1 min-w-0">
-          <div class="text-2xl font-bold">进化<span class="text-amber-400">机</span></div>
+          <div class="flex flex-wrap items-baseline gap-x-2">
+            <div class="text-2xl font-bold whitespace-nowrap">进化<span class="text-amber-400">机</span></div>
+            <b id="clock" class="text-base font-mono">--:--:--</b>
+          </div>
           <div class="text-xs opacity-60 mt-1">SETS MACHINE · 自我进化交易系统 · <span id="sym">BTCUSDT</span> · 非托管</div>
         </div>
-        <div class="text-right shrink-0">
-          <b id="clock" class="block text-lg font-mono">--:--:--</b>
-          <span class="pill"><i></i><em id="lat">PAPER</em></span>
-        </div>
       </div>
-      <div class="grid grid-cols-4 gap-2 mt-3">
+      <div class="mt-2"><span class="pill"><i></i><em id="lat">PAPER</em></span></div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
         <div class="stat p-2"><div class="stat-title text-xs">代数</div><div class="stat-value text-xl" id="sGen">#0</div></div>
         <div class="stat p-2"><div class="stat-title text-xs">回测次数</div><div class="stat-value text-xl" id="sTested">0</div></div>
         <div class="stat p-2"><div class="stat-title text-xs">淘汰率</div><div class="stat-value text-xl" id="sKill">0%</div></div>

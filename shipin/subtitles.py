@@ -136,6 +136,9 @@ def ocr_frame(engine, path_bin):
             continue
         if "本视频只是个人经验分享" in t or "不构成任何投资意见" in t:
             continue
+        # 2026-12-02：ShortSqueeze 这家的水印/免责/幻灯片字会粘进字幕区，整行都是屏上字、不是人说话，丢掉
+        if "ShortSqueeze" in t or "FlowLogic" in t or "只作行业动态分享" in t or "不作为任何投资意见" in t:
+            continue
         parts.append(t)
     return "".join(parts)
 
