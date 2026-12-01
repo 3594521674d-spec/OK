@@ -84,6 +84,9 @@ def clean_text(text):
         return ""
     if not re.search(r"[\u4e00-\u9fa5A-Za-z]", text):
         return ""
+    # 2026-12-02：一个汉字都没有的行不要（GO、G5、G9 这种画面上的图表碎字，不是说话的字幕）。
+    if not re.search(r"[\u4e00-\u9fa5]", text):
+        return ""
     if len(set(text)) == 1:
         return ""
     return text
