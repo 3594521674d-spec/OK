@@ -1,56 +1,46 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="luxury">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="referrer" content="no-referrer">
-<title>视频提取</title>
+<title>字幕提取</title>
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f5f5; color: #222; padding: 16px; }
-  h1 { font-size: 20px; margin: 8px 0 16px; }
-  .box { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-  input[type=text] { width: 100%; font-size: 16px; padding: 12px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 12px; }
-  button { width: 100%; font-size: 17px; padding: 13px; border: none; border-radius: 8px; background: #07c160; color: #fff; }
-  button:disabled { background: #9e9e9e; }
-  button.ghost { background: #fff; color: #1677ff; border: 1px solid #1677ff; margin-top: 12px; }
-  #status { margin-top: 12px; font-size: 14px; color: #666; min-height: 20px; line-height: 1.5; }
-  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-  .card h2 { font-size: 16px; margin-bottom: 8px; }
-  .card .meta { font-size: 14px; color: #666; margin-bottom: 12px; }
-  .card video { width: 100%; border-radius: 8px; background: #000; }
-  .card a.dl { display: block; text-align: center; margin-top: 12px; font-size: 16px; padding: 12px; border-radius: 8px; background: #1677ff; color: #fff; text-decoration: none; }
-  .card details { margin-top: 12px; }
-  .card summary { font-size: 15px; color: #1677ff; padding: 8px 0; }
-  .card .subs { font-size: 14px; line-height: 1.8; color: #333; background: #f7f7f7; border-radius: 8px; padding: 12px; white-space: pre-wrap; max-height: 300px; overflow-y: auto; }
-  .card a.srt { display: block; text-align: center; margin-top: 8px; font-size: 14px; color: #1677ff; }
-  #doc { font-size: 14px; line-height: 1.8; white-space: pre-wrap; max-height: 400px; overflow-y: auto; background: #f7f7f7; border-radius: 8px; padding: 12px; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #111; color: #eee; }
+  .subs { font-size: 14px; line-height: 1.8; white-space: pre-wrap; max-height: 300px; overflow-y: auto; }
+  #doc { font-size: 14px; line-height: 1.8; white-space: pre-wrap; max-height: 400px; overflow-y: auto; }
   #doc h3 { font-size: 16px; margin: 12px 0 4px; }
-  #doc hr { border: none; border-top: 1px solid #ddd; margin: 12px 0; }
-  .hint { font-size: 13px; color: #999; margin-top: 12px; line-height: 1.6; }
-  #empty { font-size: 14px; color: #999; text-align: center; padding: 20px 0; }
+  #doc hr { border: none; border-top: 1px solid rgba(255,255,255,.15); margin: 12px 0; }
 </style>
 </head>
-<body>
-  <h1>视频提取</h1>
-  <div class="box">
-    <input id="link" type="text" placeholder="粘贴抖音视频链接" autocomplete="off">
-    <button id="go">提取视频</button>
-    <div id="status"></div>
-    <div id="tokenBox" style="display:none; margin-top:12px;">
-      <input id="token" type="text" placeholder="粘贴令牌，填一次就行" autocomplete="off">
-      <button id="saveToken" class="ghost" style="margin-top:0">保存令牌</button>
-    </div>
-    <div id="tokenState" style="display:none; margin-top:12px; font-size:14px; color:#666;">令牌已设置 <a href="#" id="changeToken">换令牌</a></div>
-    <div class="hint">点提取就直接开始跑，令牌只存在你手机浏览器里。等一两分钟，回来这里就能看能下载。存到相册最快是：点视频全屏播放，再点分享，选存储视频。</div>
+<body class="min-h-screen">
+  <div class="max-w-2xl mx-auto px-4 py-6">
+    <header class="mb-5">
+      <h1 class="text-2xl font-bold flex items-center gap-2"><i data-lucide="captions" class="w-6 h-6 text-primary"></i>字幕提取</h1>
+      <p class="text-sm opacity-60 mt-1">给个链接，直接出字幕</p>
+    </header>
+    <div class="card bg-base-200 shadow-xl mb-4"><div class="card-body">
+      <input id="link" type="text" placeholder="粘贴抖音视频链接" autocomplete="off" class="input input-bordered w-full">
+      <button id="go" class="btn btn-primary w-full mt-3"><i data-lucide="wand-2" class="w-4 h-4"></i>提取字幕</button>
+      <div id="status" class="text-sm opacity-70 min-h-5 mt-3 leading-relaxed"></div>
+      <div id="tokenBox" style="display:none; margin-top:12px;">
+        <input id="token" type="text" placeholder="粘贴令牌，填一次就行" autocomplete="off" class="input input-bordered w-full">
+        <button id="saveToken" class="btn btn-outline w-full mt-2">保存令牌</button>
+      </div>
+      <div id="tokenState" style="display:none; margin-top:12px;" class="text-sm opacity-70">令牌已设置 <a href="#" id="changeToken" class="link link-primary">换令牌</a></div>
+      <div class="text-xs opacity-50 mt-3 leading-relaxed">点提取就直接开始跑，令牌只存在你手机浏览器里。等一两分钟，回来这里就能看字幕、下载字幕文件。</div>
+    </div></div>
+    <div id="list"></div>
+    <div class="card bg-base-200 shadow-xl mb-4"><div class="card-body">
+      <h2 class="card-title text-base">字幕合集</h2>
+      <div id="doc">还没提过字幕</div>
+      <button class="btn btn-outline w-full mt-3" id="copyDoc"><i data-lucide="copy" class="w-4 h-4"></i>复制合集全文</button>
+    </div></div>
+    <button class="btn btn-ghost w-full" id="refresh"><i data-lucide="refresh-cw" class="w-4 h-4"></i>刷新已提取的视频</button>
   </div>
-  <div id="list"></div>
-  <div class="box">
-    <h2 style="font-size:16px;margin-bottom:8px">字幕合集</h2>
-    <div id="doc">还没提过字幕</div>
-    <button class="ghost" id="copyDoc">复制合集全文</button>
-  </div>
-  <div class="box"><button class="ghost" id="refresh" style="margin-top:0">刷新已提取的视频</button></div>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.js"></script>
 <script>
 var RUN_URL = "https://github.com/3594521674d-spec/OK/actions/workflows/shipin-tiqu.yml";
 var TOKEN_KEY = "shipin_token";
@@ -122,7 +112,7 @@ function fmtDur(ms) {
 
 function render(items) {
   if (!items || !items.length) {
-    listEl.innerHTML = '<div id="empty">还没提过视频</div>';
+    listEl.innerHTML = '<div class="text-center opacity-60 py-6 text-sm">还没提过视频</div>';
     return;
   }
   var html = "";
@@ -131,18 +121,19 @@ function render(items) {
     var src = d.video_file || play;
     var subs = "";
     if (d.subtitles_txt) {
-      subs = '<details><summary>看字幕' + (d.subtitle_lines ? '（' + d.subtitle_lines + ' 条）' : '') + '</summary>'
-        + '<div class="subs" data-src="' + d.subtitles_txt + '">加载中…</div></details>'
-        + (d.subtitles_file ? '<a class="srt" href="' + d.subtitles_file + '" download>下载字幕文件</a>' : '');
+      subs = '<details class="collapse collapse-arrow bg-base-100 rounded-xl mt-3"><summary class="collapse-title font-medium">看字幕' + (d.subtitle_lines ? ' <span class="badge badge-primary badge-sm">' + d.subtitle_lines + ' 条</span>' : '') + '</summary>'
+        + '<div class="collapse-content"><div class="subs" data-src="' + d.subtitles_txt + '">加载中…</div></div></details>'
+        + (d.subtitles_file ? '<a class="btn btn-ghost btn-sm w-full mt-2" href="' + d.subtitles_file + '" download><i data-lucide="download" class="w-4 h-4"></i>下载字幕文件</a>' : '');
     }
-    html += '<div class="card"><h2>' + esc(d.title || "（无标题）") + '</h2>'
-      + '<div class="meta">' + (d.author ? "作者：" + esc(d.author) + "　" : "") + fmtDur(d.duration_ms) + '</div>'
-      + (src ? '<video controls playsinline preload="metadata" referrerpolicy="no-referrer" src="' + src + '"></video>'
-        + '<a class="dl" href="' + src + '" download referrerpolicy="no-referrer">下载视频</a>' : '<div class="meta">没有播放地址</div>')
+    html += '<div class="card bg-base-200 shadow-xl mb-4"><div class="card-body">'
+      + '<h2 class="card-title">' + esc(d.title || "（无标题）") + '</h2>'
+      + '<div class="text-sm opacity-70 mb-3">' + (d.author ? "作者：" + esc(d.author) + "　" : "") + fmtDur(d.duration_ms) + '</div>'
+      + (src ? '<video class="w-full rounded-xl bg-black" controls playsinline preload="metadata" referrerpolicy="no-referrer" src="' + src + '"></video>' : '<div class="text-sm opacity-70">没有播放地址</div>')
       + subs
-      + '</div>';
+      + '</div></div>';
   });
   listEl.innerHTML = html;
+  if (window.lucide) lucide.createIcons();
   listEl.querySelectorAll(".subs").forEach(function (el) {
     fetch(el.getAttribute("data-src") + "?_=" + Date.now())
       .then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
@@ -237,6 +228,7 @@ document.getElementById("refresh").addEventListener("click", function () {
 
 loadList();
 loadDoc();
+if (window.lucide) lucide.createIcons();
 </script>
 </body>
 </html>
