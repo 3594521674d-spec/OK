@@ -1,12 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202b';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261202b';
-import { makeSeries, volatility } from './engine/series.js?v=20261202b';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202b';
-import { Evolution, GENES } from './engine/evolution.js?v=20261202b';
-import * as D from './ui/draw.js?v=20261202b';
+import { CANDLES, META } from './data/candles.js?v=20261202c';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261202c';
+import { pub, startPub } from './data/pub.js?v=20261202c';
+import { makeSeries, volatility } from './engine/series.js?v=20261202c';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202c';
+import { Evolution, GENES } from './engine/evolution.js?v=20261202c';
+import * as D from './ui/draw.js?v=20261202c';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -262,6 +263,7 @@ function switchCoin(next) {
   localStorage.setItem('sets:instId', instId);
   syncCoinButtons();
   $('sym').textContent = instId;
+  startPub(instId); // 公开数据跟着币种走
   updateMeta();
   bootLive().then(() => {
     rebuildSeries();
@@ -275,6 +277,7 @@ function switchCoin(next) {
     liveState = 'failed';
     syncCoinButtons();
     $('sym').textContent = instId;
+    startPub(instId); // 切回旧币种，公开数据也切回去
     updateMeta();
   });
 }
@@ -462,7 +465,25 @@ function render() {
     setHTML($('factorList'), facs.length ? facs.map((x) => `<div class="frow"><span class="fname" style="border-left:3px solid ${D.SPECIES[x.f].color}">${x.name}</span><b class="${x.dir === 1 ? 'up' : x.dir === -1 ? 'dn' : ''}">${x.dir === 1 ? '做多 ↑' : x.dir === -1 ? '做空 ↓' : '—'}</b><span class="fw">${x.ok ? '强' : '弱'} · 权重 ${x.w.toFixed(2)}</span></div>`).join('') : '<div class="frow"><span class="fname">还没配策略</span><span class="fw">旧策略已清掉，等原创策略加进来</span></div>');
   }
   setText($('meshCount'), `第 ${rep.gen} 代 · 出生 ${fmt(evo.born)} · 杀掉 ${fmt(evo.killed)}`);
+  renderPub();
   renderTrade();
+}
+
+
+
+// 公开数据（OKX 公开接口，不用 Key）：只在有这块显示的页面上写，独立 SETS 页没有这些元素，setText 会跳过，不报错
+function renderPub() {
+  const now = Date.now();
+  const online = pub.updatedAt > 0 && now - pub.updatedAt < 120000;
+  const usd = (v) => v == null ? '—' : v >= 1e8 ? '$' + (v / 1e8).toFixed(2) + '亿' : v >= 1e4 ? '$' + (v / 1e4).toFixed(1) + '万' : '$' + fmt(Math.round(v));
+  const vol = (v) => v == null ? '—' : v >= 1e4 ? (v / 1e4).toFixed(1) + '万' : fmt(Math.round(v));
+  setText($('pPubState'), pub.updatedAt === 0 ? (pub.startedAt > 0 && now - pub.startedAt > 30000 ? '公开数据 · 离线' : '公开数据 · 拉取中') : online ? '公开数据 · 在线' : '公开数据 · 离线');
+  setText($('pOi'), usd(pub.oiUsd));
+  setText($('pLs'), pub.lsRatio == null ? '—' : pub.lsRatio.toFixed(2));
+  setText($('pFund'), pub.funding == null ? '—' : (pub.funding >= 0 ? '+' : '−') + Math.abs(pub.funding * 100).toFixed(3) + '%');
+  setText($('pTaker'), pub.takerBuy == null ? '—' : `买 ${vol(pub.takerBuy)} · 卖 ${vol(pub.takerSell)}`);
+  setText($('pLiq'), pub.liqLong == null ? '—' : `多 ${vol(pub.liqLong)} · 空 ${vol(pub.liqShort)}`);
+  setText($('pBook'), pub.bid == null || pub.ask == null ? '—' : `买一 ${money(pub.bid)} · 卖一 ${money(pub.ask)}`);
 }
 
 
@@ -590,6 +611,8 @@ updateMeta();
 requestAnimationFrame(frame);
 // 实时数据：先拉历史，再开 WS；拉不到就用自带的历史 K 线，页面不坏
 bootLive().catch(() => { liveState = 'failed'; updateMeta(); });
+// 公开数据：持仓量/多空比/资金费率/主动买卖量/爆仓单/盘口，不用 Key
+startPub(instId);
 // WS 不通时（比如有的网络拦 WS），用 REST 轮询兜底：5 秒拉一次价，60 秒拉一次最新 K 线
 setInterval(() => {
   if (liveState === 'live' || document.hidden) return;
@@ -626,7 +649,7 @@ window.SETS = {
   get state() { return st; }, step, setSpeed, setRunning, restart,
   advance(dt) { update(dt); render(); },
   paper: () => st.paper, live: () => ({ price: livePrice, state: liveState, inst: instId, lastTick: lastTickTs }),
-  ingestCandle,
+  ingestCandle, pub, // pub：公开数据最新值（只读调试用，测试时可直接写值验显示）
   // 测试用：在当前实时价按领头配置开一单（tp/stop 可收紧，side 可指定方向，方便验证实时平仓）；不是真实下单
   forceOpen(tp, stop, side) {
     const p = st.paper, bot = p.bot;
