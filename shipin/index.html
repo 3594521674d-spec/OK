@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="referrer" content="no-referrer">
 <title>视频提取</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -58,8 +59,8 @@ function render(items) {
     var play = (d.play_urls && d.play_urls[0]) || "";
     html += '<div class="card"><h2>' + esc(d.title || "（无标题）") + '</h2>'
       + '<div class="meta">' + (d.author ? "作者：" + esc(d.author) + "　" : "") + fmtDur(d.duration_ms) + '</div>'
-      + (play ? '<video controls playsinline preload="metadata" src="' + play + '"></video>'
-        + '<a class="dl" href="' + play + '" download>下载视频</a>' : '<div class="meta">没有播放地址</div>')
+      + (play ? '<video controls playsinline preload="metadata" referrerpolicy="no-referrer" src="' + play + '"></video>'
+        + '<a class="dl" href="' + play + '" download referrerpolicy="no-referrer">下载视频</a>' : '<div class="meta">没有播放地址</div>')
       + '</div>';
   });
   listEl.innerHTML = html;
