@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202a';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261202a';
-import { makeSeries, volatility } from './engine/series.js?v=20261202a';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202a';
-import { Evolution, GENES } from './engine/evolution.js?v=20261202a';
-import * as D from './ui/draw.js?v=20261202a';
+import { CANDLES, META } from './data/candles.js?v=20261202b';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261202b';
+import { makeSeries, volatility } from './engine/series.js?v=20261202b';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202b';
+import { Evolution, GENES } from './engine/evolution.js?v=20261202b';
+import * as D from './ui/draw.js?v=20261202b';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -449,6 +449,9 @@ function render() {
   setText($('lat'), liveState === 'live' ? `实时模拟盘 · ${lastTickTs ? hhmm(lastTickTs) : '--:--'}` : liveState === 'failed' ? '实时模拟盘 · 离线' : '实时模拟盘 · 连接中');
   D.drawLogo(cv.logo, t);
   D.drawSpark(cv.spark, evo.history.map((h) => h.survivors), evo.N);
+  // 基因池气泡：节点数据一直在维护，只是画的那句没人调，气泡一直空白（2026-12-02 补回）
+  const ns = nodeStates();
+  D.drawMesh(cv.mesh, { nodes: st.nodes, edges: st.edges, lineage: st.lineage, ct, t, leaderId: rep.leader ? rep.leader.id : null, inspectId: st.inspect, hoverId: st.hover, births: ns.births, deaths: ns.deaths });
   // 策略面板：策略清掉了，显示“还没配策略”
   const ph = PHASES[stage];
   setText($('phaseA'), `第 ${ph[0]} / 4 阶段 · ${ph[1]}`);

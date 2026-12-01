@@ -60,6 +60,18 @@ a { color: var(--royal); }
 .pf b { color: var(--royal); font-weight: 500; }
 label { display: block; color: var(--mute); font-size: 8.5px; letter-spacing: .08em; }
 
+/* 顶栏 + 侧边栏：跟工作台那页一样，左上角三条杠点开切功能（2026-12-02：进化机页本来没带菜单，单独一页回不去） */
+.topbar { display: flex; align-items: center; gap: 12px; padding: 2px 4px; }
+.menu-btn { background: none; border: none; color: var(--royal); font-size: 22px; line-height: 1; padding: 6px 8px; cursor: pointer; }
+.topbar-title { font: 700 20px/1 var(--sans); color: var(--ink); }
+.overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, .5); z-index: 40; }
+.drawer { position: fixed; top: 0; bottom: 0; left: 0; width: 256px; background: var(--panel); border-right: 1px solid var(--line); transform: translateX(-100%); transition: transform .2s; z-index: 50; padding: 20px; display: flex; flex-direction: column; }
+.drawer.open { transform: translateX(0); }
+.drawer-title { font: 700 18px/1.2 var(--sans); color: var(--ink); }
+.drawer-label { font-size: 11px; letter-spacing: .3em; color: var(--mute); margin: 16px 0 8px; }
+.drawer a { display: block; padding: 10px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; font: 400 14px/1.4 var(--sans); }
+.drawer a.cur { background: var(--pale); color: var(--royal); }
+
 /* header */
 .hdr { flex-direction: row; align-items: center; gap: 16px; padding: 12px 18px; }
 .logo { width: 64px; height: 64px; flex: none; }
@@ -117,7 +129,7 @@ label { display: block; color: var(--mute); font-size: 8.5px; letter-spacing: .0
 .legend div { display: flex; align-items: center; gap: 7px; }
 .legend i { width: 9px; height: 9px; border-radius: 2px; }
 .legend em { font-style: normal; color: var(--mute); }
-#mesh { cursor: crosshair; user-select: none; -webkit-user-select: none; }
+#mesh { cursor: crosshair; user-select: none; -webkit-user-select: none; width: 100%; height: 256px; display: block; }
 #mesh.hand { cursor: pointer; }
 
 /* trio */

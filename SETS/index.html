@@ -9,10 +9,23 @@
 <title>进化机 · SETS MACHINE · 自我进化交易系统</title>
 <meta name="description" content="遗传算法在真实 BTC K 线上养网格策略，通不过样本外那关的杀掉，活下来的模拟跑。直接在浏览器里跑。">
 <link rel="icon" type="image/png" href="dist/assets/favicon.png">
-<link rel="stylesheet" href="dist/style.css?v=20261202a">
+<link rel="stylesheet" href="dist/style.css?v=20261202b">
 </head>
 <body>
+<div id="overlay" class="overlay" hidden></div>
+<aside id="drawer" class="drawer" aria-label="功能目录">
+  <div class="drawer-title">工作台</div>
+  <div class="drawer-label">功能目录</div>
+  <a href="../shipin/">主页</a>
+  <a href="../shipin/#zimu">字幕提取</a>
+  <a href="./" class="cur">进化机</a>
+</aside>
 <main id="app">
+
+  <div class="topbar">
+    <button id="menuBtn" class="menu-btn" aria-label="打开侧边栏">☰</button>
+    <span class="topbar-title">进化机</span>
+  </div>
 
   <header class="panel hdr">
     <canvas id="logo" class="logo" aria-hidden="true"></canvas>
@@ -52,12 +65,27 @@
     <div class="pf"><span>自动化还在跑：进化、回测、实时行情都不停；策略空着，不开单</span><span id="meshCount"></span></div>
   </section>
 
+  <section class="panel">
+    <div class="ph"><h2>基因池</h2></div>
+    <canvas id="mesh"></canvas>
+  </section>
+
 
 
   <footer class="foot">
     基因进化 · 不是真实下单。· <a href="../shipin/">← 回工作台</a>
   </footer>
 </main>
-<script type="module" src="dist/app.js?v=20261202a"></script>
+<script type="module" src="dist/app.js?v=20261202b"></script>
+<script>
+(function () {
+  var d = document.getElementById("drawer"), o = document.getElementById("overlay");
+  function open() { d.classList.add("open"); o.hidden = false; }
+  function close() { d.classList.remove("open"); o.hidden = true; }
+  document.getElementById("menuBtn").addEventListener("click", open);
+  o.addEventListener("click", close);
+  d.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", close); });
+})();
+</script>
 </body>
 </html>
