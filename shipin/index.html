@@ -4,29 +4,47 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="referrer" content="no-referrer">
-<title>字幕提取</title>
+<title>工作台</title>
 <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
 <link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme/luxury.css" rel="stylesheet" type="text/css" />
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <style>
   body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
     background: radial-gradient(700px 320px at 50% -80px, oklch(75.687% 0.123 76.89 / 0.13), transparent 70%), var(--color-base-100, #121212); }
-  .subs { font-size: 14px; line-height: 1.8; white-space: pre-wrap; max-height: 300px; overflow-y: auto; color: oklch(92% 0.01 90); }
-  #doc { font-size: 14px; line-height: 1.8; white-space: pre-wrap; max-height: 400px; overflow-y: auto; color: oklch(92% 0.01 90); }
-  #doc h3 { font-size: 16px; margin: 12px 0 4px; }
-  #doc hr { border: none; border-top: 1px solid rgba(255,255,255,.15); margin: 12px 0; }
 </style>
 </head>
 <body class="min-h-screen bg-base-100 text-base-content">
+  <div id="overlay" style="display:none;" class="fixed inset-0 bg-black/50 z-40"></div>
+  <aside id="sidebar" class="fixed inset-y-0 left-0 w-64 bg-base-200 border-r border-white/10 transform -translate-x-full transition-transform duration-200 z-50 flex flex-col">
+    <div class="p-5">
+      <div class="text-lg font-bold">工作台</div>
+      <div class="text-xs tracking-[0.3em] opacity-50 mt-4 mb-2">功能目录</div>
+      <button class="btn btn-ghost w-full justify-start" onclick="showView('home')"><i data-lucide="home" class="w-4 h-4"></i>主页</button>
+      <button class="btn btn-ghost w-full justify-start" onclick="showView('zimu')"><i data-lucide="captions" class="w-4 h-4"></i>字幕提取</button>
+    </div>
+  </aside>
   <div class="max-w-2xl mx-auto px-4 py-6">
-    <header class="mb-6 pt-2">
-      <div class="text-xs tracking-[0.35em] opacity-60 mb-2">抖音 · 视频字幕</div>
-      <h1 class="text-3xl font-bold flex items-center gap-2"><i data-lucide="captions" class="w-7 h-7"></i>字幕提取</h1>
-      <p class="text-sm opacity-60 mt-2">给个链接，直接出字幕</p>
-      <div class="h-px bg-gradient-to-r from-amber-200/50 via-white/10 to-transparent mt-5"></div>
+    <header class="mb-6 pt-2 flex items-center gap-3">
+      <button class="btn btn-ghost btn-circle btn-sm" id="menuBtn" aria-label="打开侧边栏"><i data-lucide="menu" class="w-6 h-6"></i></button>
+      <h1 class="text-3xl font-bold">工作台</h1>
     </header>
+    <div class="h-px bg-gradient-to-r from-amber-200/50 via-white/10 to-transparent mb-6"></div>
+    <div id="view-home">
+      <p class="text-sm opacity-60 mb-4">从下面选一个功能开始</p>
+      <button class="card bg-base-200 shadow-2xl border border-white/10 w-full text-left mb-4" onclick="showView('zimu')">
+        <div class="card-body flex-row items-center gap-3 py-4">
+          <i data-lucide="captions" class="w-6 h-6 shrink-0"></i>
+          <span class="flex-1">
+            <span class="block font-bold">字幕提取</span>
+            <span class="block text-sm opacity-60">粘个链接，直接出字幕</span>
+          </span>
+          <i data-lucide="chevron-right" class="w-5 h-5 opacity-50 shrink-0"></i>
+        </div>
+      </button>
+    </div>
+    <div id="view-zimu" style="display:none;">
     <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body">
-      <input id="link" type="text" placeholder="粘贴抖音视频链接" autocomplete="off" class="input input-bordered w-full">
+      <input id="link" type="text" placeholder="粘贴视频链接" autocomplete="off" class="input input-bordered w-full">
       <button id="go" class="btn btn-primary w-full mt-3"><i data-lucide="wand-2" class="w-4 h-4"></i>提取字幕</button>
       <div id="status" class="text-sm opacity-70 min-h-5 mt-3 leading-relaxed"></div>
       <div id="tokenBox" style="display:none; margin-top:12px;">
@@ -34,16 +52,16 @@
         <button id="saveToken" class="btn btn-outline w-full mt-2">保存令牌</button>
       </div>
       <div id="tokenState" style="display:none; margin-top:12px;" class="text-sm opacity-70">令牌已设置 <a href="#" id="changeToken" class="link link-primary">换令牌</a></div>
-      <div class="text-xs opacity-50 mt-3 leading-relaxed">点提取就直接开始跑，令牌只存在你手机浏览器里。等一两分钟，回来这里就能看字幕、下载字幕文件。</div>
+      <div class="text-xs opacity-50 mt-3 leading-relaxed">点提取就直接开始跑，令牌只存在你手机浏览器里。等一两分钟，回来这里看合集字数，点复制就能拿走。</div>
     </div></div>
-    <div class="flex items-center gap-3 mb-3 mt-6"><span class="text-xs tracking-[0.3em] opacity-50">已提取</span><span class="h-px flex-1 bg-white/10"></span></div>
-    <div id="list"></div>
-    <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body">
-      <h2 class="card-title text-base">字幕合集</h2>
-      <div id="doc">还没提过字幕</div>
-      <button class="btn btn-outline w-full mt-3" id="copyDoc"><i data-lucide="copy" class="w-4 h-4"></i>复制合集全文</button>
+    <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body py-4">
+      <div class="flex items-center gap-2">
+        <span class="flex-1 text-sm"><span class="opacity-70">合集</span> <span id="doc">还没提过字幕</span></span>
+        <button class="btn btn-outline btn-sm" id="copyDoc"><i data-lucide="copy" class="w-4 h-4"></i>复制</button>
+        <button class="btn btn-error btn-outline btn-sm" id="clearDoc"><i data-lucide="trash-2" class="w-4 h-4"></i>删除</button>
+      </div>
     </div></div>
-    <button class="btn btn-ghost w-full" id="refresh"><i data-lucide="refresh-cw" class="w-4 h-4"></i>刷新已提取的视频</button>
+    </div>
   </div>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.js"></script>
 <script>
@@ -72,17 +90,29 @@ function dispatch(url, token) {
 }
 
 function startPolling() {
-  loadList().then(function (items) {
-    lastFirst = items.length ? items[0].aweme_id : "";
+  loadDoc().then(function () {
+    var before = docCount;
     if (pollTimer) clearInterval(pollTimer);
-    pollTimer = setInterval(loadList, 15000);
+    var tries = 0;
+    pollTimer = setInterval(function () {
+      tries++;
+      loadDoc().then(function () {
+        if (docCount > before) {
+          clearInterval(pollTimer); pollTimer = null;
+          statusEl.textContent = "提到了，合集多了 " + (docCount - before) + " 字，点复制就能拿走。";
+        } else if (tries > 20) {
+          clearInterval(pollTimer); pollTimer = null;
+          statusEl.textContent = "还没提出来，等会儿刷新看看。";
+        }
+      });
+    }, 15000);
   });
 }
 
 function runDispatch(url, token) {
   dispatch(url, token).then(function (r) {
     if (r.status === 204) {
-      statusEl.textContent = "已经开始跑了，等一两分钟，回来这里就能看能下载。";
+      statusEl.textContent = "已经开始跑了，等一两分钟，回来这里看合集字数。";
       startPolling();
       goEl.disabled = false;
     } else if (r.status === 401 || r.status === 403) {
@@ -102,46 +132,76 @@ function runDispatch(url, token) {
   });
 }
 
+function showView(name) {
+  document.getElementById("view-home").style.display = name === "home" ? "block" : "none";
+  document.getElementById("view-zimu").style.display = name === "zimu" ? "block" : "none";
+  closeSidebar();
+  window.scrollTo(0, 0);
+}
+function openSidebar() {
+  document.getElementById("sidebar").classList.remove("-translate-x-full");
+  document.getElementById("overlay").style.display = "block";
+}
+function closeSidebar() {
+  document.getElementById("sidebar").classList.add("-translate-x-full");
+  document.getElementById("overlay").style.display = "none";
+}
+document.getElementById("menuBtn").addEventListener("click", openSidebar);
+document.getElementById("overlay").addEventListener("click", closeSidebar);
+
 var linkEl = document.getElementById("link");
 var goEl = document.getElementById("go");
 var statusEl = document.getElementById("status");
-var listEl = document.getElementById("list");
 var pollTimer = null;
-var lastFirst = "";
 
-function entryId(d) {
-  if (d.video_file) { var m = String(d.video_file).match(/(\d+)\.mp4$/); if (m) return m[1]; }
-  return String(d.aweme_id);
+var docEl = document.getElementById("doc");
+var docText = "";
+var docCount = 0;
+function renderDoc(md) {
+  docText = md;
+  var count = 0;
+  md.split("\n").forEach(function (ln) {
+    if (ln.indexOf("## ") === 0 || ln.indexOf("# ") === 0 || ln === "---" || ln.indexOf("- ") === 0 || ln === "") return;
+    count += ln.replace(/\s/g, "").length;
+  });
+  docCount = count;
+  docEl.innerHTML = count
+    ? '<span class="text-lg font-bold">' + count + '</span> 字'
+    : '还没提过字幕';
 }
-
-function dispatchDelete(id) {
+function loadDoc() {
+  return fetch("字幕合集.md?_=" + Date.now())
+    .then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
+    .then(function (md) { renderDoc(md); })
+    .catch(function () { docText = ""; docCount = 0; docEl.textContent = "还没提过字幕"; });
+}
+document.getElementById("clearDoc").addEventListener("click", function () {
   var token = getToken();
   if (!token) {
     statusEl.textContent = "先在下面填一次令牌，填完以后就不用再填了。";
     showTokenBox();
     return;
   }
-  if (!confirm("确定要删掉这条视频和它的字幕吗？删了就找不回来了。")) return;
-  statusEl.textContent = "正在删，等一会儿…";
-  fetch("https://api.github.com/repos/3594521674d-spec/OK/actions/workflows/shipin-shanchu.yml/dispatches", {
+  if (!docCount) { statusEl.textContent = "合集还是空的"; return; }
+  if (!confirm("确定要把合集里的字都删掉吗？删了就找不回来了。")) return;
+  statusEl.textContent = "正在删合集，等一会儿…";
+  fetch("https://api.github.com/repos/3594521674d-spec/OK/actions/workflows/shipin-qingkong.yml/dispatches", {
     method: "POST",
     headers: {
       "Accept": "application/vnd.github+json",
       "Authorization": "Bearer " + token,
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ ref: "main", inputs: { aweme_id: id } })
+    body: JSON.stringify({ ref: "main" })
   }).then(function (r) {
     if (r.status === 204) {
       var tries = 0;
       var t = setInterval(function () {
         tries++;
-        loadList().then(function (items) {
-          var gone = !items.some(function (d) { return entryId(d) === String(id); });
-          if (gone) {
+        loadDoc().then(function () {
+          if (!docCount) {
             clearInterval(t);
-            loadDoc();
-            statusEl.textContent = "删掉了。";
+            statusEl.textContent = "合集删掉了。";
           } else if (tries > 20) {
             clearInterval(t);
             statusEl.textContent = "还没删掉，等会儿刷新看看。";
@@ -158,86 +218,12 @@ function dispatchDelete(id) {
   }).catch(function () {
     statusEl.textContent = "删没成功，等会儿再试。";
   });
-}
-
-function fmtDur(ms) {
-  if (!ms) return "";
-  var s = Math.round(ms / 1000);
-  return "时长：" + Math.floor(s / 60) + "分" + (s % 60) + "秒";
-}
-
-function render(items) {
-  if (!items || !items.length) {
-    listEl.innerHTML = '<div class="text-center opacity-60 py-6 text-sm">还没提过视频</div>';
-    return;
-  }
-  var html = "";
-  items.forEach(function (d) {
-    var subs = "";
-    if (d.subtitles_txt) {
-      subs = '<details class="collapse collapse-arrow bg-base-100 rounded-xl mt-3"><summary class="collapse-title font-medium">看字幕' + (d.subtitle_lines ? ' <span class="badge badge-primary badge-sm">' + d.subtitle_lines + ' 条</span>' : '') + '</summary>'
-        + '<div class="collapse-content"><div class="subs" data-src="' + d.subtitles_txt + '">加载中…</div></div></details>'
-        + (d.subtitles_file ? '<a class="btn btn-ghost btn-sm w-full mt-2" href="' + d.subtitles_file + '" download><i data-lucide="download" class="w-4 h-4"></i>下载字幕文件</a>' : '');
-    }
-    html += '<div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body">'
-      + '<h2 class="card-title">' + esc(d.title || "（无标题）") + '</h2>'
-      + '<div class="text-sm opacity-70 mb-3">' + (d.author ? "作者：" + esc(d.author) + "　" : "") + fmtDur(d.duration_ms) + '</div>'
-      + subs
-      + '<button class="btn btn-error btn-outline btn-sm w-full mt-3" onclick="dispatchDelete(\'' + entryId(d) + '\')"><i data-lucide="trash-2" class="w-4 h-4"></i>删除这条</button>'
-      + '</div></div>';
-  });
-  listEl.innerHTML = html;
-  if (window.lucide) lucide.createIcons();
-  listEl.querySelectorAll(".subs").forEach(function (el) {
-    fetch(el.getAttribute("data-src") + "?_=" + Date.now())
-      .then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
-      .then(function (t) { el.textContent = t || "（没有字幕）"; })
-      .catch(function () { el.textContent = "字幕还没提出来"; });
-  });
-}
-
-function esc(s) {
-  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-function loadList() {
-  return fetch("results/index.json?_=" + Date.now())
-    .then(function (r) { if (!r.ok) throw new Error("none"); return r.json(); })
-    .then(function (items) {
-      var first = items.length ? items[0].aweme_id : "";
-      render(items);
-      if (pollTimer && first && first !== lastFirst) {
-        clearInterval(pollTimer); pollTimer = null;
-        statusEl.textContent = "提到了，在下面。";
-      }
-      lastFirst = first;
-      return items;
-    })
-    .catch(function () { render([]); return []; });
-}
-
-var docEl = document.getElementById("doc");
-var docText = "";
-function renderDoc(md) {
-  docText = md;
-  var html = esc(md).split("\n").map(function (ln) {
-    if (ln.indexOf("## ") === 0) return "<h3>" + ln.slice(3) + "</h3>";
-    if (ln === "---") return "<hr>";
-    if (ln.indexOf("# ") === 0) return "<h3>" + ln.slice(2) + "</h3>";
-    return ln;
-  }).join("\n");
-  docEl.innerHTML = html;
-}
-function loadDoc() {
-  fetch("字幕合集.md?_=" + Date.now())
-    .then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
-    .then(function (md) { renderDoc(md); })
-    .catch(function () { docEl.textContent = "还没提过字幕"; });
-}
+});
 document.getElementById("copyDoc").addEventListener("click", function () {
-  if (!docText) { statusEl.textContent = "合集还是空的"; return; }
+  if (!docCount) { statusEl.textContent = "合集还是空的"; return; }
+  var text = docText.replace(/^# 视频字幕合集\n*/, "");
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(docText).then(function () {
+    navigator.clipboard.writeText(text).then(function () {
       statusEl.textContent = "合集全文已复制";
     }).catch(function () { statusEl.textContent = "复制失败，长按合集手动复制"; });
   } else {
@@ -247,7 +233,7 @@ document.getElementById("copyDoc").addEventListener("click", function () {
 
 goEl.addEventListener("click", function () {
   var url = linkEl.value.trim();
-  if (!url) { statusEl.textContent = "先粘贴一条抖音链接"; return; }
+  if (!url) { statusEl.textContent = "先粘贴一条视频链接"; return; }
   var token = getToken();
   if (!token) {
     statusEl.textContent = "先在下面填一次令牌，填完以后就不用再填了。";
@@ -255,7 +241,7 @@ goEl.addEventListener("click", function () {
     return;
   }
   goEl.disabled = true;
-  statusEl.textContent = "正在开始跑，等一两分钟，回来这里就能看能下载。";
+  statusEl.textContent = "正在开始跑，等一两分钟，回来这里看合集字数涨了就行。";
   runDispatch(url, token);
 });
 
@@ -274,13 +260,6 @@ document.getElementById("changeToken").addEventListener("click", function (e) {
 });
 if (getToken()) { showTokenState(); } else { showTokenBox(); }
 
-document.getElementById("refresh").addEventListener("click", function () {
-  loadList();
-  loadDoc();
-  statusEl.textContent = "";
-});
-
-loadList();
 loadDoc();
 if (window.lucide) lucide.createIcons();
 </script>
