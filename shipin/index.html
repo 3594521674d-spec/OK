@@ -9,20 +9,23 @@
 <link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme/luxury.css" rel="stylesheet" type="text/css" />
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <style>
-  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
-  .subs { font-size: 14px; line-height: 1.8; white-space: pre-wrap; max-height: 300px; overflow-y: auto; }
-  #doc { font-size: 14px; line-height: 1.8; white-space: pre-wrap; max-height: 400px; overflow-y: auto; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(700px 320px at 50% -80px, oklch(75.687% 0.123 76.89 / 0.13), transparent 70%), var(--color-base-100, #121212); }
+  .subs { font-size: 14px; line-height: 1.8; white-space: pre-wrap; max-height: 300px; overflow-y: auto; color: oklch(92% 0.01 90); }
+  #doc { font-size: 14px; line-height: 1.8; white-space: pre-wrap; max-height: 400px; overflow-y: auto; color: oklch(92% 0.01 90); }
   #doc h3 { font-size: 16px; margin: 12px 0 4px; }
   #doc hr { border: none; border-top: 1px solid rgba(255,255,255,.15); margin: 12px 0; }
 </style>
 </head>
 <body class="min-h-screen bg-base-100 text-base-content">
   <div class="max-w-2xl mx-auto px-4 py-6">
-    <header class="mb-5">
-      <h1 class="text-2xl font-bold flex items-center gap-2"><i data-lucide="captions" class="w-6 h-6 text-primary"></i>字幕提取</h1>
-      <p class="text-sm opacity-60 mt-1">给个链接，直接出字幕</p>
+    <header class="mb-6 pt-2">
+      <div class="text-xs tracking-[0.35em] opacity-60 mb-2">抖音 · 视频字幕</div>
+      <h1 class="text-3xl font-bold flex items-center gap-2"><i data-lucide="captions" class="w-7 h-7"></i>字幕提取</h1>
+      <p class="text-sm opacity-60 mt-2">给个链接，直接出字幕</p>
+      <div class="h-px bg-gradient-to-r from-amber-200/50 via-white/10 to-transparent mt-5"></div>
     </header>
-    <div class="card bg-base-200 shadow-xl mb-4"><div class="card-body">
+    <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body">
       <input id="link" type="text" placeholder="粘贴抖音视频链接" autocomplete="off" class="input input-bordered w-full">
       <button id="go" class="btn btn-primary w-full mt-3"><i data-lucide="wand-2" class="w-4 h-4"></i>提取字幕</button>
       <div id="status" class="text-sm opacity-70 min-h-5 mt-3 leading-relaxed"></div>
@@ -33,8 +36,9 @@
       <div id="tokenState" style="display:none; margin-top:12px;" class="text-sm opacity-70">令牌已设置 <a href="#" id="changeToken" class="link link-primary">换令牌</a></div>
       <div class="text-xs opacity-50 mt-3 leading-relaxed">点提取就直接开始跑，令牌只存在你手机浏览器里。等一两分钟，回来这里就能看字幕、下载字幕文件。</div>
     </div></div>
+    <div class="flex items-center gap-3 mb-3 mt-6"><span class="text-xs tracking-[0.3em] opacity-50">已提取</span><span class="h-px flex-1 bg-white/10"></span></div>
     <div id="list"></div>
-    <div class="card bg-base-200 shadow-xl mb-4"><div class="card-body">
+    <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body">
       <h2 class="card-title text-base">字幕合集</h2>
       <div id="doc">还没提过字幕</div>
       <button class="btn btn-outline w-full mt-3" id="copyDoc"><i data-lucide="copy" class="w-4 h-4"></i>复制合集全文</button>
@@ -169,18 +173,15 @@ function render(items) {
   }
   var html = "";
   items.forEach(function (d) {
-    var play = (d.play_urls && d.play_urls[0]) || "";
-    var src = d.video_file || play;
     var subs = "";
     if (d.subtitles_txt) {
       subs = '<details class="collapse collapse-arrow bg-base-100 rounded-xl mt-3"><summary class="collapse-title font-medium">看字幕' + (d.subtitle_lines ? ' <span class="badge badge-primary badge-sm">' + d.subtitle_lines + ' 条</span>' : '') + '</summary>'
         + '<div class="collapse-content"><div class="subs" data-src="' + d.subtitles_txt + '">加载中…</div></div></details>'
         + (d.subtitles_file ? '<a class="btn btn-ghost btn-sm w-full mt-2" href="' + d.subtitles_file + '" download><i data-lucide="download" class="w-4 h-4"></i>下载字幕文件</a>' : '');
     }
-    html += '<div class="card bg-base-200 shadow-xl mb-4"><div class="card-body">'
+    html += '<div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body">'
       + '<h2 class="card-title">' + esc(d.title || "（无标题）") + '</h2>'
       + '<div class="text-sm opacity-70 mb-3">' + (d.author ? "作者：" + esc(d.author) + "　" : "") + fmtDur(d.duration_ms) + '</div>'
-      + (src ? '<video class="w-full rounded-xl bg-black" controls playsinline preload="metadata" referrerpolicy="no-referrer" src="' + src + '"></video>' : '<div class="text-sm opacity-70">没有播放地址</div>')
       + subs
       + '<button class="btn btn-error btn-outline btn-sm w-full mt-3" onclick="dispatchDelete(\'' + entryId(d) + '\')"><i data-lucide="trash-2" class="w-4 h-4"></i>删除这条</button>'
       + '</div></div>';
