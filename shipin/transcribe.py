@@ -17,11 +17,20 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from subtitles import RESULTS_DIR, DOC_PATH, append_to_doc, srt_time, target_mp4
 
+# 转写出来是繁体字，转成简体再存；装不上就原样存，不让转写这步死掉。
+try:
+    from opencc import OpenCC
+    _CC = OpenCC("t2s")
+except Exception:
+    _CC = None
+
 MODEL = "small"
 
 
 def clean_seg(text):
     text = text.strip().replace(" ", "").replace("　", "")
+    if _CC is not None:
+        text = _CC.convert(text)
     return text
 
 
