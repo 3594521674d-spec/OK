@@ -123,6 +123,20 @@
       </div>
     </div></div>
     <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body p-4">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-bold">公开数据</span>
+        <span id="pPubState" class="text-xs opacity-60">公开数据 · 拉取中</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2 mt-2">
+        <div class="stat p-2"><div class="stat-title text-xs">持仓量</div><div class="stat-value text-xl" id="pOi">—</div></div>
+        <div class="stat p-2"><div class="stat-title text-xs">多空比</div><div class="stat-value text-xl" id="pLs">—</div></div>
+        <div class="stat p-2"><div class="stat-title text-xs">资金费率</div><div class="stat-value text-xl" id="pFund">—</div></div>
+        <div class="stat p-2"><div class="stat-title text-xs">主动买 / 卖 · 5 分钟</div><div class="text-base font-bold" id="pTaker">—</div></div>
+        <div class="stat p-2"><div class="stat-title text-xs">最近爆仓</div><div class="text-base font-bold" id="pLiq">—</div></div>
+        <div class="stat p-2"><div class="stat-title text-xs">盘口买一 / 卖一</div><div class="text-base font-bold" id="pBook">—</div></div>
+      </div>
+    </div></div>
+    <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body p-4">
       <div class="flex flex-wrap items-center gap-2">
         <button id="bPlay" class="btn btn-primary" aria-label="暂停">❚❚ 暂停</button>
         <div class="join" role="group" aria-label="Coin">
@@ -209,6 +223,21 @@ function checkRun() {
     .catch(function () { return null; });
 }
 
+// 每次改这个页面就改 APP_VER：页面每 60 秒查一次线上的号，
+// 号变了说明推了新版，自动刷新一次，不用退出重进。
+// 正在贴链接时不刷，等输入框空了再说。
+var APP_VER = "20261202f";
+function checkVer() {
+  if (linkEl.value) return;
+  fetch("index.html?_=" + Date.now()).then(function (r) { return r.text(); }).then(function (t) {
+    var m = t.match(/APP_VER\s*=\s*"([^"]+)"/);
+    if (m && m[1] !== APP_VER) {
+      statusEl.textContent = "有新版，正在更新…";
+      setTimeout(function () { location.href = location.pathname + "?_=" + Date.now() + location.hash; }, 1500);
+    }
+  }).catch(function () {});
+}
+
 // 一直刷：打开面板就知道在不在跑，跑完了字数自己涨上来，
 // 不用手动刷新，也不用只盯提完那 5 分钟（2026-12-02 教训：
 // 刷掉后台再回来，页面不知道还在跑，也不显示正在提取）。
@@ -220,9 +249,13 @@ function refreshLoop() {
         if (lastRunId !== run.id) { lastRunId = run.id; beforeRun = docCount; }
         lastRunStatus = run.status;
         statusEl.textContent = "正在提取…";
+        goEl.disabled = true;
       } else if (run.status === "completed" && lastRunId === run.id && lastRunStatus !== "completed") {
         lastRunStatus = "completed";
-        if (docCount > beforeRun) {
+        goEl.disabled = false;
+        if (run.conclusion === "failure") {
+          statusEl.textContent = "这次没跑成，再点一次提取字幕就行。";
+        } else if (docCount > beforeRun) {
           statusEl.textContent = "提到了，合集多了 " + (docCount - beforeRun) + " 字，点复制就能拿走。";
         } else {
           statusEl.textContent = "跑完了，但合集没多字，这条可能没提到字幕。";
@@ -241,7 +274,6 @@ function runDispatch(url, token) {
     if (r.status === 204) {
       statusEl.textContent = "已经开始跑了，等一两分钟，回来这里看合集字数。";
       startPolling();
-      goEl.disabled = false;
     } else if (r.status === 401 || r.status === 403) {
       clearToken();
       statusEl.textContent = "令牌过期了，重新填一次。";
@@ -394,8 +426,9 @@ refreshLoop();
 if (location.hash === "#zimu") showView("zimu");
 else if (location.hash === "#sets") showView("sets");
 setInterval(refreshLoop, 30000);
+setInterval(checkVer, 60000);
 if (window.lucide) lucide.createIcons();
 </script>
-<script type="module" src="../SETS/dist/app.js?v=20261202a"></script>
+<script type="module" src="../SETS/dist/app.js?v=20261202c"></script>
 </body>
 </html>
