@@ -1,19 +1,11 @@
 // Canvas painters. Each takes a sized canvas {g, w, h} and plain data; no engine state is mutated here.
 
 export const C = {
-  ink: '#e8eefb', mute: '#8fa1c0', line: '#22304d', faint: '#121c30', royal: '#5b9bff',
-  sky: '#38bdf8', light: '#7aa7e8', pale: '#152238', navy: '#dbe7ff', white: '#ffffff', grey: '#5b6b8c',
+  ink: '#f5efe4', mute: '#a39e93', line: '#2e2a25', faint: '#211d19', royal: '#d4a94e',
+  sky: '#e8c87a', light: '#c8a24a', pale: '#2a2419', navy: '#f0dcae', white: '#ffffff', grey: '#8a8378',
 };
 export const SPECIES = [
-  { color: '#3b82f6', cx: 0.50, cy: 0.28 },
-  { color: '#22d3ee', cx: 0.80, cy: 0.55 },
-  { color: '#34d399', cx: 0.20, cy: 0.55 },
-  { color: '#fbbf24', cx: 0.52, cy: 0.80 },
-  { color: '#f97316', cx: 0.15, cy: 0.25 },
-  { color: '#f472b6', cx: 0.85, cy: 0.25 },
-  { color: '#a78bfa', cx: 0.15, cy: 0.80 },
-  { color: '#e879f9', cx: 0.85, cy: 0.80 },
-  { color: '#f87171', cx: 0.35, cy: 0.45 },
+  { color: '#d4a94e', cx: 0.50, cy: 0.50 },
 ];
 export const STAGES = ['观察', '假设', '变异', '回测', '淘汰', '部署'];
 

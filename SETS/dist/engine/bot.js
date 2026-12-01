@@ -3,10 +3,11 @@
 // 每根 K 线必开一单（没有“不开单”）：方向永远由领头给，强弱只影响显示。
 // 持仓满 15 分钟就按市价平仓，止盈/止损/强平先到先平。
 // 同一个类跑回测和实时模拟盘，面板上显示的和适应度量的是一回事。
+//
+// 策略已清掉（2026-12-02 郝爷定：旧的 9 个策略家族和因子全删，等他从视频里合并出原创策略再加）。
+// 现在 FAMILIES 是空的：没有信号方向，进化、回测、实时行情、模拟盘自动化全都在跑，只是不开单。
 
-import { rolling, zscore, volatility } from './series.js?v=20261130ba';
-
-export const FAMILIES = ['动量', '均值回归', '波动突破', '区间网格', '止损扫荡', '突破回踩', '量能衰竭', '量价分布', '量价同向'];
+export const FAMILIES = [];
 export const FEE = 0.0004; // per fill, taker-like
 export const LEV = 5;      // 默认杠杆 5 倍（最低倍数，老基因组没 lev 基因时用这个）；新基因组用 g.lev，进化自动调
 export const BAR_SEC = 900; // 一根 K 线 15 分钟
@@ -14,114 +15,20 @@ export const HOLD_SEC = 900; // 持仓 15 分钟：方向只管后边十五分�
 export const ORDER_USD = 10; // 每档保证金固定 10u，名义仓位 = 10 × 杠杆
 export const DIR_LABEL = { 1: '做多', '-1': '做空' };
 
-// 组合预测：9 个家族各出一票，按基因权重加权，得分过半才算强信号。
-// 每个家族算自己的方向和强弱，权重是基因 w0-w8（0-1），基因互相配合出信号，不是只用一个家族。
-function familySignal(f, g, s, j, z) {
-  switch (f) {
-    case 0: { // 动量：均线上方做多，下方做空
-      const rising = s.close[j] > s.close[j - 1];
-      const dir = z >= 0 ? 1 : -1;
-      const ok = Math.abs(z) > g.entryZ && ((dir === 1 && rising) || (dir === -1 && !rising));
-      return { dir, ok };
-    }
-    case 1: { // 均值回归：均线下方做多，上方做空
-      const ok = Math.abs(z) > g.entryZ;
-      return { dir: z <= 0 ? 1 : -1, ok };
-    }
-    case 2: { // 波动突破：破前高做多，破前低做空
-      const r = rolling(s, g.lookback);
-      const up = s.close[j] > r.hh[j] * (1 + g.entryZ * 0.001);
-      const down = s.close[j] < r.ll[j] * (1 - g.entryZ * 0.001);
-      const dir = up ? 1 : down ? -1 : (z >= 0 ? 1 : -1);
-      return { dir, ok: up || down };
-    }
-    case 3: { // 区间网格：靠近下沿做多，靠近上沿做空
-      const r = rolling(s, g.lookback), width = r.std[j] / r.mean[j];
-      const ok = Math.abs(z) < g.entryZ * 0.5 && width < 0.02;
-      return { dir: z <= 0 ? 1 : -1, ok };
-    }
-    case 4: { // 止损扫荡：价格捅破前高/前低又收回来，是做市商扫止损，反着做
-      const r = rolling(s, g.sweepLen);
-      const sweepUp = s.high[j] > r.hh[j] * (1 + g.sweepPct) && s.close[j] < r.hh[j];
-      const sweepDown = s.low[j] < r.ll[j] * (1 - g.sweepPct) && s.close[j] > r.ll[j];
-      const dir = sweepUp ? -1 : sweepDown ? 1 : (z >= 0 ? 1 : -1);
-      return { dir, ok: sweepUp || sweepDown };
-    }
-    case 5: { // 突破回踩：上一根刚破前高/前低，这根回踩到突破位又弹起来就跟
-      const r = rolling(s, g.lookback);
-      const brokeUp = s.close[j - 1] > r.hh[j - 1];
-      const brokeDown = s.close[j - 1] < r.ll[j - 1];
-      const reLong = brokeUp && s.low[j] <= r.hh[j - 1] * (1 + g.retestTol) && s.close[j] > r.hh[j - 1];
-      const reShort = brokeDown && s.high[j] >= r.ll[j - 1] * (1 - g.retestTol) && s.close[j] < r.ll[j - 1];
-      const dir = reLong ? 1 : reShort ? -1 : (z >= 0 ? 1 : -1);
-      return { dir, ok: reLong || reShort };
-    }
-    case 6: { // 量能衰竭：价格创新高/新低但量缩了，买卖盘衰竭，反着做
-      const L = g.exhaustLen, from = Math.max(0, j - L + 1);
-      let maxC = -Infinity, minC = Infinity, volSum = 0;
-      for (let i = from; i <= j; i++) { if (s.close[i] > maxC) maxC = s.close[i]; if (s.close[i] < minC) minC = s.close[i]; volSum += s.volume[i]; }
-      const avgVol = volSum / (j - from + 1);
-      const newHigh = s.close[j] >= maxC, newLow = s.close[j] <= minC, volWeak = s.volume[j] < avgVol;
-      const dir = newHigh && volWeak ? -1 : newLow && volWeak ? 1 : (z >= 0 ? 1 : -1);
-      return { dir, ok: (newHigh || newLow) && volWeak };
-    }
-    case 7: { // 量价分布：成交量加权均价（POC 近似）下方做多，上方做空
-      const L = g.lookback, from = Math.max(0, j - L + 1);
-      let pv = 0, vv = 0;
-      for (let i = from; i <= j; i++) { pv += s.close[i] * s.volume[i]; vv += s.volume[i]; }
-      const vwap = vv > 0 ? pv / vv : s.close[j];
-      const r = rolling(s, g.lookback), sd = r.std[j];
-      const zv = sd > 0 ? (s.close[j] - vwap) / sd : 0;
-      const ok = Math.abs(zv) > g.entryZ;
-      return { dir: zv <= 0 ? 1 : -1, ok };
-    }
-    default: { // 量价同向：价格破前高/前低，量也放出来（数据与方向同向）才跟，没量不跟
-      const r = rolling(s, g.lookback);
-      const from = Math.max(0, j - g.lookback + 1);
-      let volSum = 0;
-      for (let i = from; i <= j; i++) volSum += s.volume[i];
-      const avgVol = volSum / (j - from + 1);
-      const volOk = s.volume[j] > avgVol * g.volMult;
-      const up = s.close[j] > r.hh[j] * (1 + g.entryZ * 0.001);
-      const down = s.close[j] < r.ll[j] * (1 - g.entryZ * 0.001);
-      const dir = up && volOk ? 1 : down && volOk ? -1 : (z >= 0 ? 1 : -1);
-      return { dir, ok: (up || down) && volOk };
-    }
-  }
-}
-
-// 主导家族：权重最大的那个，界面颜色和物种分组用它
+// 主导家族：现在只有一个物种（策略空着），全员都是 0 号，物种分组只用来保多样性
 export function dominantFamily(g) {
-  let best = 0, bestW = -1;
-  for (let f = 0; f < FAMILIES.length; f++) {
-    const w = g['w' + f] || 0;
-    if (w > bestW) { bestW = w; best = f; }
-  }
-  return best;
+  return 0;
 }
 
-// 方向永远有（dir +1 / -1）；ok 只是不是强信号，显示用。
+// 每个家族的因子信号：策略清掉了，没有家族，返回空列表
+export function familySignals(g, s, j) {
+  return [];
+}
+
+// 没有策略就没有方向：dir 0 表示不开单。进化、回测、实时自动化照常跑，只是不交易。
 // Entry signal decided on the close of bar j, executed at the open of bar j + 1.
 export function signal(g, s, j) {
-  if (j < g.lookback) return { dir: 0, ok: false, z: 0, need: '数据不够' };
-  const z = zscore(s, g.lookback, j);
-  let sum = 0, wSum = 0;
-  const contrib = [];
-  for (let f = 0; f < FAMILIES.length; f++) {
-    const w = g['w' + f] || 0;
-    const one = familySignal(f, g, s, j, z);
-    // 强信号算满票，弱信号算四分之一票
-    const vote = one.dir * (one.ok ? 1 : 0.25);
-    sum += w * vote;
-    wSum += w;
-    contrib.push({ f, w, dir: one.dir, ok: one.ok, c: Math.abs(w * vote) });
-  }
-  const score = wSum > 0 ? sum / wSum : 0;
-  const dir = score > 0 ? 1 : score < 0 ? -1 : (z >= 0 ? 1 : -1);
-  const ok = Math.abs(score) >= 0.5;
-  contrib.sort((a, b) => b.c - a.c);
-  const top = contrib.slice(0, 3).map((c) => `${FAMILIES[c.f]}${c.dir > 0 ? '↑' : '↓'}${c.w.toFixed(2)}`).join(' · ');
-  return { dir, ok, z: score, need: `${top} · 得分 ${score.toFixed(2)}` };
+  return { dir: 0, ok: false, z: 0, need: '还没配策略' };
 }
 
 export class GridBot {

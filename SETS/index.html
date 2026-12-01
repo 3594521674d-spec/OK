@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#060a13">
+<meta name="theme-color" content="#121110">
 <title>进化机 · SETS MACHINE · 自我进化交易系统</title>
 <meta name="description" content="遗传算法在真实 BTC K 线上养网格策略，通不过样本外那关的杀掉，活下来的模拟跑。直接在浏览器里跑。">
 <link rel="icon" type="image/png" href="dist/assets/favicon.png">
-<link rel="stylesheet" href="dist/style.css?v=20261130ba">
+<link rel="stylesheet" href="dist/style.css?v=20261202a">
 </head>
 <body>
 <main id="app">
@@ -46,19 +46,18 @@
   </nav>
 
   <section class="panel meshp">
-    <div class="ph"><h2>基因池 · 策略实时图</h2><div class="phase"><b id="phaseA"></b><span id="phaseB"></span></div></div>
-    <div class="phs">位置 = 基因 · 大小 = 排名 · 点节点看它的基因</div>
-    <div class="legend" id="legend"></div>
-    <canvas id="mesh" class="grow" role="img" aria-label="Population graph grouped by species"></canvas>
-    <div class="pf"><span>一个节点 = 一个配置 · 连线 = 父母 → 孩子 · 圆圈 = 出生 / 死亡</span><span id="meshCount"></span></div>
+    <div class="ph"><h2>策略 · 还没配</h2><div class="phase"><b id="phaseA"></b><span id="phaseB"></span></div></div>
+    <div class="phs">旧的 9 个策略和因子已清掉，等原创策略加进来</div>
+    <div class="factorlist" id="factorList"></div>
+    <div class="pf"><span>自动化还在跑：进化、回测、实时行情都不停；策略空着，不开单</span><span id="meshCount"></span></div>
   </section>
 
 
 
   <footer class="foot">
-    基因进化 · 不是真实下单。
+    基因进化 · 不是真实下单。· <a href="../shipin/">← 回工作台</a>
   </footer>
 </main>
-<script type="module" src="dist/app.js?v=20261130ba"></script>
+<script type="module" src="dist/app.js?v=20261202a"></script>
 </body>
 </html>

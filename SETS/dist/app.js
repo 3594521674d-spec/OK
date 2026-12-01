@@ -1,12 +1,12 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261130ba';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261130ba';
-import { makeSeries, volatility } from './engine/series.js?v=20261130ba';
-import { GridBot, signal, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261130ba';
-import { Evolution, GENES } from './engine/evolution.js?v=20261130ba';
-import * as D from './ui/draw.js?v=20261130ba';
+import { CANDLES, META } from './data/candles.js?v=20261202a';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261202a';
+import { makeSeries, volatility } from './engine/series.js?v=20261202a';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202a';
+import { Evolution, GENES } from './engine/evolution.js?v=20261202a';
+import * as D from './ui/draw.js?v=20261202a';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -23,8 +23,8 @@ const BAR_LABEL = '15 分钟'; // 一根 K 线 15 分钟
 
 const STAGE = 0.8, CYCLE = STAGE * 6, START_CASH = 10000;
 const WINDOW = 200; // 实时窗口：最近 200 根 15 分钟 K 线（50 小时），新 K 线来了就丢最老的那根
-const PAPER_STORE = 'sets:paper-live-v5'; // 模拟盘状态（按币种存本机）；v5：15 分钟一轮，旧的 1 小时状态作废，从 $10,000 重开
-const EVO_STORE = 'sets:evo'; // 进化状态（按币种+种子存本机），切后台/重载后接着跑，不从头来
+const PAPER_STORE = 'sets:paper-live-v6'; // 模拟盘状态（按币种存本机）；v6：策略清掉了，旧的模拟盘状态作废，从 $10,000 重开
+const EVO_STORE = 'sets:evo-v2'; // 进化状态（按币种+种子存本机），切后台/重载后接着跑，不从头来；v2：策略清掉了，旧基因组作废
 const GI = Object.fromEntries(GENES.map((G) => [G.key, G]));
 const norm = (key, v) => (v - GI[key].min) / (GI[key].max - GI[key].min);
 
@@ -315,8 +315,8 @@ function restart(seed, warm = 0) {
 // ---------------- gene pool nodes ----------------
 function addNode(ind, born) {
   const g = ind.genome, sp = D.SPECIES[dominantFamily(g)];
-  const nx = norm('lookback', g.lookback) * 0.6 + norm('entryZ', g.entryZ) * 0.4 - 0.5;
-  const ny = norm('spacing', g.spacing) * 0.5 + norm('tp', g.tp) * 0.5 - 0.5;
+  const nx = norm('tp', g.tp) * 0.6 + norm('stop', g.stop) * 0.4 - 0.5;
+  const ny = norm('lev', g.lev) * 0.5 + norm('tp', g.tp) * 0.5 - 0.5;
   st.nodes.set(ind.id, {
     id: ind.id, ind, fam: dominantFamily(g), born, dies: null, ph: hash(ind.id) * 6.28,
     // genes set the neighbourhood, a stable per-id scatter keeps near-clones readable
@@ -449,16 +449,16 @@ function render() {
   setText($('lat'), liveState === 'live' ? `实时模拟盘 · ${lastTickTs ? hhmm(lastTickTs) : '--:--'}` : liveState === 'failed' ? '实时模拟盘 · 离线' : '实时模拟盘 · 连接中');
   D.drawLogo(cv.logo, t);
   D.drawSpark(cv.spark, evo.history.map((h) => h.survivors), evo.N);
-  // mesh
+  // 策略面板：策略清掉了，显示“还没配策略”
   const ph = PHASES[stage];
   setText($('phaseA'), `第 ${ph[0]} / 4 阶段 · ${ph[1]}`);
   setText($('phaseB'), ph[2]);
-  const { births, deaths } = nodeStates();
-  const counts = new Array(FAMILIES.length).fill(0);
-  for (const n of st.nodes.values()) if (!n.dying && n.alpha > 0) counts[n.fam]++;
-  setHTML($('legend'), FAMILIES.map((f, i) => `<div><i style="background:${D.SPECIES[i].color}"></i>${f} <em>${counts[i]}</em></div>`).join(''));
+  const lg = st.shown ? st.shown.genome : (st.paper.bot ? st.paper.bot.g : null);
+  if (lg && S.n > 1) {
+    const facs = familySignals(lg, S, Math.max(1, S.n - 2));
+    setHTML($('factorList'), facs.length ? facs.map((x) => `<div class="frow"><span class="fname" style="border-left:3px solid ${D.SPECIES[x.f].color}">${x.name}</span><b class="${x.dir === 1 ? 'up' : x.dir === -1 ? 'dn' : ''}">${x.dir === 1 ? '做多 ↑' : x.dir === -1 ? '做空 ↓' : '—'}</b><span class="fw">${x.ok ? '强' : '弱'} · 权重 ${x.w.toFixed(2)}</span></div>`).join('') : '<div class="frow"><span class="fname">还没配策略</span><span class="fw">旧策略已清掉，等原创策略加进来</span></div>');
+  }
   setText($('meshCount'), `第 ${rep.gen} 代 · 出生 ${fmt(evo.born)} · 杀掉 ${fmt(evo.killed)}`);
-  st.P = D.drawMesh(cv.mesh, { nodes: st.nodes, edges: st.edges, lineage: st.lineage, ct, t, leaderId: st.shown && st.shown.id, inspectId: st.inspect, hoverId: st.hover, births, deaths });
   renderTrade();
 }
 
@@ -484,7 +484,8 @@ function renderTrade() {
   if (!bot) { setText($('chCfg'), '还没有领头'); setText($('chState'), '空仓'); }
   else {
     const topW = FAMILIES.map((f, i) => ({ f, w: g['w' + i] || 0 })).sort((a, b) => b.w - a.w).slice(0, 3).map((x) => `${x.f}${x.w.toFixed(2)}`).join(' · ');
-    setText($('chCfg'), `领头 g${st.shown ? st.shown.id : '?'} · 组合 ${topW} · 一把进 1 档 · 止盈 ${(g.tp * 100).toFixed(2)}% · ${g.lev || LEV} 倍`);
+    const combo = topW ? ` · 组合 ${topW}` : ' · 还没配策略';
+    setText($('chCfg'), `领头 g${st.shown ? st.shown.id : '?'}${combo} · 一把进 1 档 · 止盈 ${(g.tp * 100).toFixed(2)}% · ${g.lev || LEV} 倍`);
     setText($('chState'), bot.inPos ? `持仓中 · ${DIR_LABEL[bot.side]} · 已成交 ${bot.levels.filter((L) => L.filled).length}/${bot.levels.length}` : '空仓 · 等下一根 K 线');
   }
   const eq = bot ? bot.equity(price) : START_CASH;

@@ -5,16 +5,16 @@
 @font-face { font-family: "JetBrains Mono"; font-weight: 700; font-display: swap; src: url(assets/fonts/jetbrains-mono-700.woff2) format("woff2"); }
 
 :root {
-  --bg: #060a13;
-  --panel: #0d1526;
-  --ink: #e8eefb;
-  --mute: #8fa1c0;
-  --line: #1d2a44;
-  --faint: #121c30;
-  --royal: #4f8ef7;
-  --sky: #38bdf8;
-  --pale: #152238;
-  --navy: #dbe7ff;
+  --bg: #121110;
+  --panel: #1c1917;
+  --ink: #f5efe4;
+  --mute: #a39e93;
+  --line: #2e2a25;
+  --faint: #211d19;
+  --royal: #d4a94e;
+  --sky: #e8c87a;
+  --pale: #2a2419;
+  --navy: #f0dcae;
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", monospace;
   --sans: "Space Grotesk", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
   --ease-sig: cubic-bezier(0.2, 0, 0, 1);
@@ -28,7 +28,7 @@ html, body { overflow-x: hidden; overscroll-behavior-x: none; }
 body {
   min-height: 100vh;
   background: var(--bg);
-  background-image: radial-gradient(600px 220px at 50% -40px, rgba(79, 142, 247, .16), transparent), radial-gradient(circle at 1px 1px, #16223a 1px, transparent 1.2px);
+  background-image: radial-gradient(600px 220px at 50% -40px, rgba(212, 169, 78, .13), transparent), radial-gradient(circle at 1px 1px, #262019 1px, transparent 1.2px);
   background-size: 18px 18px;
   color: var(--ink);
   font: 400 11px/1.35 var(--mono);
@@ -55,7 +55,7 @@ a { color: var(--royal); }
 .tag, .badge { font: 700 9px/1 var(--mono); letter-spacing: .08em; padding: 5px 8px; border-radius: 999px; white-space: nowrap; }
 .tag { color: var(--royal); background: var(--pale); }
 .badge { color: #fff; background: var(--royal); }
-.badge.off { background: #9fb0c9; }
+.badge.off { background: #8a8378; }
 .pf { display: flex; justify-content: space-between; gap: 10px; color: var(--mute); font-size: 9.5px; letter-spacing: .05em; padding-top: 8px; margin-top: 8px; border-top: 1px solid var(--line); }
 .pf b { color: var(--royal); font-weight: 500; }
 label { display: block; color: var(--mute); font-size: 8.5px; letter-spacing: .08em; }
@@ -92,7 +92,7 @@ label { display: block; color: var(--mute); font-size: 8.5px; letter-spacing: .0
 .btn:hover { border-color: var(--royal); color: var(--royal); }
 .btn:focus-visible, .seed input:focus-visible { outline: 2px solid var(--royal); outline-offset: 2px; }
 .btn.pri { background: var(--royal); color: #fff; border-color: var(--royal); min-width: 92px; }
-.btn.pri:hover { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+.btn.pri:hover { background: #b8933f; border-color: #b8933f; color: #fff; }
 .seg { display: inline-flex; }
 .seg .btn { border-radius: 0; margin-left: -1px; }
 .seg .btn:first-child { border-radius: 999px 0 0 999px; margin-left: 0; }
@@ -148,13 +148,13 @@ label { display: block; color: var(--mute); font-size: 8.5px; letter-spacing: .0
 .grow2 { padding: 4px 8px; border-top: 1px solid var(--line); border: 1px solid transparent; border-top-color: var(--line); }
 .grow2 .l { font-weight: 700; color: var(--mute); }
 .grow2.tp .l { color: var(--royal); }
-.grow2 .s { font-weight: 700; color: #9fb0c9; letter-spacing: .04em; }
+.grow2 .s { font-weight: 700; color: #a39e93; letter-spacing: .04em; }
 .grow2.f .s { color: var(--royal); }
 .grow2.near { background: var(--pale); border-color: var(--royal); border-radius: 6px; }
 .grow2.near .s, .grow2.near .l { color: var(--navy); }
 .grow2.flash { background: var(--royal); color: #fff; border-radius: 6px; }
 .grow2.flash .s, .grow2.flash .l { color: #fff; }
-.grow2.ghost { color: #9fb0c9; }
+.grow2.ghost { color: #a39e93; }
 .sig { margin-top: 8px; font-size: 9.5px; color: var(--mute); letter-spacing: .04em; }
 .sig b { color: var(--royal); }
 .logh { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--mute); font-size: 8.5px; letter-spacing: .08em; }
@@ -162,7 +162,7 @@ label { display: block; color: var(--mute); font-size: 8.5px; letter-spacing: .0
 .log div { color: var(--ink); }
 .log b { color: var(--royal); margin-right: 5px; }
 .log b.ev { color: var(--navy); }
-.log b.bad { color: #7d8fae; }
+.log b.bad { color: #8a8378; }
 .log span { color: var(--mute); }
 .log .new { color: var(--royal); }
 #genomeFoot { white-space: nowrap; font-size: 9px; }
@@ -185,8 +185,8 @@ label { display: block; color: var(--mute); font-size: 8.5px; letter-spacing: .0
 
 /* 进化循环线稿图 */
 #loopFig { width: 100%; height: 56px; display: block; touch-action: none; }
-#loopFig .lf-base { stroke: #22304d; stroke-width: 1; }
-#loopFig .lp path, #loopFig .lp line { fill: none; stroke: #5b6b8c; stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; transition: transform var(--t-std) var(--ease-sig), stroke var(--t-std) var(--ease-sig), stroke-width var(--t-std) var(--ease-sig); transform-box: fill-box; transform-origin: center; }
+#loopFig .lf-base { stroke: #2e2a25; stroke-width: 1; }
+#loopFig .lp path, #loopFig .lp line { fill: none; stroke: #8a8378; stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; transition: transform var(--t-std) var(--ease-sig), stroke var(--t-std) var(--ease-sig), stroke-width var(--t-std) var(--ease-sig); transform-box: fill-box; transform-origin: center; }
 #loopFig .lp.near path, #loopFig .lp.near line { stroke: var(--sky); }
 #loopFig .lp.near { transform: translateY(-3px); }
 #loopFig .lp.on path, #loopFig .lp.on line { stroke: var(--royal); stroke-width: 2; }
@@ -226,3 +226,11 @@ label { display: block; color: var(--mute); font-size: 8.5px; letter-spacing: .0
 @media (prefers-reduced-motion: reduce) {
   #app > * { animation: none; }
   }
+
+.factorlist{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 12px}
+.frow{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.fname{flex:1;font-weight:600;padding-left:8px}
+.frow b{font-size:13px}
+.frow b.up{color:#e5484d}
+.frow b.dn{color:#30a46c}
+.fw{color:var(--mut);font-size:12px}

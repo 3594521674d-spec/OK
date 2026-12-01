@@ -1,23 +1,15 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261130ba';
-import { mulberry32, gauss } from './rng.js?v=20261130ba';
+import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261202a';
+import { mulberry32, gauss } from './rng.js?v=20261202a';
 
 export const GENES = [
-  // 组合预测的权重：9 个家族各一个权重（0-1），信号是 9 个家族加权投票，不是只用一个家族
-  ...FAMILIES.map((f, i) => ({ key: 'w' + i, label: f + '权重', min: 0, max: 1, fmt: (v) => v.toFixed(2) })),
-  { key: 'lookback', label: '回看周期', min: 10, max: 100, int: true, fmt: (v) => v + ' 根' },
-  { key: 'entryZ', label: '入场 Z 值', min: 0.2, max: 2.5, fmt: (v) => v.toFixed(2) + 'σ' },
-  { key: 'levels', label: '网格档位', min: 2, max: 8, int: true, fmt: (v) => String(v) },
-  { key: 'spacing', label: '档位间距', min: 0.003, max: 0.03, fmt: (v) => (v * 100).toFixed(2) + '%' },
+  // 策略已清掉（2026-12-02）：9 个家族权重基因和家族参数基因（回看、入场 Z 值、网格档位、
+  // 档位间距、扫荡、回踩、衰竭、量能）全删了。只留交易执行参数：止盈、止损、杠杆。
+  // 原创策略加进来时，基因再跟着策略加。
   { key: 'tp', label: '止盈', min: 0.001, max: 0.02, fmt: (v) => (v * 100).toFixed(2) + '%' },
   { key: 'stop', label: '止损', min: 0.01, max: 0.12, fmt: (v) => (v * 100).toFixed(1) + '%' },
-  { key: 'sweepLen', label: '扫荡回看', min: 5, max: 60, int: true, fmt: (v) => v + ' 根' },
-  { key: 'sweepPct', label: '扫荡幅度', min: 0.0005, max: 0.01, fmt: (v) => (v * 100).toFixed(2) + '%' },
-  { key: 'retestTol', label: '回踩容差', min: 0.0005, max: 0.01, fmt: (v) => (v * 100).toFixed(2) + '%' },
-  { key: 'exhaustLen', label: '衰竭回看', min: 5, max: 60, int: true, fmt: (v) => v + ' 根' },
-  { key: 'volMult', label: '量能倍数', min: 0.5, max: 2, fmt: (v) => v.toFixed(2) + 'x' },
   { key: 'lev', label: '杠杆', min: 5, max: 50, int: true, fmt: (v) => v + 'x' },
 ];
 
@@ -114,16 +106,13 @@ export class Evolution {
     // 老存档（gateV 不是 3）门槛还是旧值，重置到 0 起步爬；新存档按存的门槛接着爬
     this.gateRet = (snap.gateV === 3) ? (snap.gateRet ?? 0) : 0;
     this.pop = snap.pop.map((sv) => {
-      const genome = { ...sv.genome };
-      // 老存档是 12 基因（单家族）：把 family 转成权重，选中的家族权重 1，其他 0，信号和原来一样
-      if (genome.family !== undefined && genome.w0 === undefined) {
-        for (let i = 0; i < FAMILIES.length; i++) genome['w' + i] = i === genome.family ? 1 : 0;
-        delete genome.family;
+      // 策略清掉了：旧存档里的基因（家族权重、回看、入场 Z 值等）全作废，只留现在 GENES 里有的；
+      // 缺的基因按最小值补上。旧种群按新基因在当前数据上重测一遍。
+      const genome = {};
+      for (const G of GENES) {
+        const v = sv.genome ? sv.genome[G.key] : undefined;
+        genome[G.key] = v === undefined ? G.min : Math.min(G.max, Math.max(G.min, v));
       }
-      // 窗口缩到 7 天后回看不能超 100：老基因组 clamp 回来
-      if (genome.lookback !== undefined && genome.lookback > 100) genome.lookback = 100;
-      // 老存档没有 lev 基因：默认给 5 倍（最低倍数），进化再往上调
-      if (genome.lev === undefined) genome.lev = 5;
       const ind = this._make(genome, sv.parents || [], sv.changed || []);
       ind.id = sv.id; ind.gen = sv.gen;
       return ind;
@@ -162,9 +151,10 @@ export class Evolution {
 
   // Each family (species) gets a share of the offspring by rank, never less than ~5%,
   // so one lucky species cannot wipe out the others.
-  // 物种 = 主导家族（权重最大的那个），组合预测里每个基因组都用全部 9 个家族，物种只用来保多样性
+  // 物种 = 主导家族（权重最大的那个）。策略清掉了、没有家族时只有一个物种，全员都算它，后代名额全给它。
   _quotas(total) {
     const NF = FAMILIES.length;
+    if (NF === 0) return [total];
     const bestOf = Array.from({ length: NF }, (_, f) => { const m = this.pop.find((x) => dominantFamily(x.genome) === f); return { f, fit: m ? m.fit : -9 }; });
     bestOf.sort((a, b) => b.fit - a.fit);
     const w = [0.22, 0.16, 0.14, 0.12, 0.10, 0.09, 0.07, 0.06, 0.04], q = new Array(NF).fill(0);
@@ -183,7 +173,8 @@ export class Evolution {
     const immigrants = [], offspring = [];
     for (let k = 0; k < this.I; k++) immigrants.push(this._make(randomGenome(this.r), [], []));
     const quota = this._quotas(this.N - elites.length - immigrants.length);
-    for (let f = 0; f < FAMILIES.length; f++) {
+    // 没有家族时只有一个物种（f=0，全员都是它），后代名额全给它；有家族时按家族分
+    for (let f = 0; f < Math.max(1, FAMILIES.length); f++) {
       const own = this.pop.filter((x) => dominantFamily(x.genome) === f), pool = own.length ? own : this.pop;
       for (let k = 0; k < quota[f]; k++) {
         const a = this._tournament(pool), b = this._tournament(this.r() < 0.8 ? pool : this.pop);
