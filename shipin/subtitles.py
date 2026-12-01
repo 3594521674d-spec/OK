@@ -6,9 +6,8 @@
 不要拿“最新那个 mp4”当目标：上一条视频太大没下载下来时，
 最新 mp4 还是旧视频的，提完是旧字幕、合集一个字不涨，
 还白跑一趟（2026-12-02 教训）。
-写出 shipin/results/<编号>.srt 和 .txt，更新同名 .json，
-并把字幕直接存进面板上的合集文档 shipin/字幕合集.md。
-只认画面上的字幕，不听声音。
+写出 shipin/results/<编号>.srt 和 .txt，更新同名 .json。
+只读画面上的字，不往合集里存——合集改由 transcribe.py 从声音转写。
 """
 
 import difflib
@@ -256,7 +255,8 @@ def main():
                     x.update(item)
             with open(index_path, "w", encoding="utf-8") as f:
                 json.dump(index, f, ensure_ascii=False, indent=2)
-    append_to_doc(item, entries)
+    # 2026-12-02：画面字幕只写 .srt/.txt 备查，不再往合集里存——合集改由
+    # transcribe.py 从声音转写（他说的话），画面上的字认不全、还混图表碎字。
     print(f"字幕写好了：{len(entries)} 条", flush=True)
 
 
