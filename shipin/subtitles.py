@@ -98,18 +98,26 @@ def band_diff(prev_bin, path_bin):
 
 
 def ocr_frame(engine, path_bin):
-    """认二值化图，返回拼好的字幕（按从上到下）。"""
+    """认二值化图，返回拼好的字幕（按从上到下）。
+    只要大字幕（框高 25px 以上），小字是盘面数字之类的杂字；
+    免责声明是固定水印、不是说话的字幕，直接去掉。"""
     result, _ = engine(path_bin)
     if not result:
         return ""
     boxes = sorted(result, key=lambda r: r[0][0][1])
     parts = []
-    for _, text, conf in boxes:
+    for box, text, conf in boxes:
         if conf and conf < 0.5:
             continue
+        ys = [p[1] for p in box]
+        if max(ys) - min(ys) < 25:
+            continue
         t = clean_text(text)
-        if t:
-            parts.append(t)
+        if not t:
+            continue
+        if "本视频只是个人经验分享" in t or "不构成任何投资意见" in t:
+            continue
+        parts.append(t)
     return "".join(parts)
 
 
@@ -125,9 +133,10 @@ def main():
     with tempfile.TemporaryDirectory() as td:
         frames_dir = os.path.join(td, "frames")
         os.makedirs(frames_dir)
-        # 每秒 1 帧，只取画面下方 20%（字幕带），缩到 960 宽，转灰度
+        # 每秒 1 帧，只取画面下方 35%（字幕带：说话的字幕在 75% 高度附近，
+        # 只裁底部 20% 会漏掉它、只抓到最底下的免责声明），缩到 960 宽，转灰度
         run(["ffmpeg", "-y", "-v", "error", "-i", mp4, "-vf",
-             "fps=1,crop=iw:ih*0.20:0:ih*0.80,scale=960:-1,format=gray",
+             "fps=1,crop=iw:ih*0.35:0:ih*0.65,scale=960:-1,format=gray",
              "-q:v", "3", os.path.join(frames_dir, "f_%06d.png")])
         files = sorted(os.listdir(frames_dir))
         print(f"抽了 {len(files)} 帧", flush=True)
