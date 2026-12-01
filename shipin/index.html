@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>视频提取</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f5f5; color: #222; padding: 16px; }
+  h1 { font-size: 20px; margin: 8px 0 16px; }
+  .box { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  input[type=text] { width: 100%; font-size: 16px; padding: 12px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 12px; }
+  button { width: 100%; font-size: 17px; padding: 13px; border: none; border-radius: 8px; background: #07c160; color: #fff; }
+  button:disabled { background: #9e9e9e; }
+  button.ghost { background: #fff; color: #1677ff; border: 1px solid #1677ff; margin-top: 12px; }
+  #status { margin-top: 12px; font-size: 14px; color: #666; min-height: 20px; line-height: 1.5; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .card h2 { font-size: 16px; margin-bottom: 8px; }
+  .card .meta { font-size: 14px; color: #666; margin-bottom: 12px; }
+  .card video { width: 100%; border-radius: 8px; background: #000; }
+  .card a.dl { display: block; text-align: center; margin-top: 12px; font-size: 16px; padding: 12px; border-radius: 8px; background: #1677ff; color: #fff; text-decoration: none; }
+  .hint { font-size: 13px; color: #999; margin-top: 12px; line-height: 1.6; }
+  #empty { font-size: 14px; color: #999; text-align: center; padding: 20px 0; }
+</style>
+</head>
+<body>
+  <h1>视频提取</h1>
+  <div class="box">
+    <input id="link" type="text" placeholder="粘贴抖音视频链接" autocomplete="off">
+    <button id="go">提取视频</button>
+    <div id="status"></div>
+    <div class="hint">点提取会打开运行页，粘贴链接点运行，等一两分钟，回来这里就能看能下载。字幕后面再加。</div>
+  </div>
+  <div id="list"></div>
+  <div class="box"><button class="ghost" id="refresh" style="margin-top:0">刷新已提取的视频</button></div>
+<script>
+var RUN_URL = "https://github.com/3594521674d-spec/OK/actions/workflows/shipin-tiqu.yml";
+var linkEl = document.getElementById("link");
+var goEl = document.getElementById("go");
+var statusEl = document.getElementById("status");
+var listEl = document.getElementById("list");
+var pollTimer = null;
+var lastFirst = "";
+
+function fmtDur(ms) {
+  if (!ms) return "";
+  var s = Math.round(ms / 1000);
+  return "时长：" + Math.floor(s / 60) + "分" + (s % 60) + "秒";
+}
+
+function render(items) {
+  if (!items || !items.length) {
+    listEl.innerHTML = '<div id="empty">还没提过视频</div>';
+    return;
+  }
+  var html = "";
+  items.forEach(function (d) {
+    var play = (d.play_urls && d.play_urls[0]) || "";
+    html += '<div class="card"><h2>' + esc(d.title || "（无标题）") + '</h2>'
+      + '<div class="meta">' + (d.author ? "作者：" + esc(d.author) + "　" : "") + fmtDur(d.duration_ms) + '</div>'
+      + (play ? '<video controls playsinline preload="metadata" src="' + play + '"></video>'
+        + '<a class="dl" href="' + play + '" download>下载视频</a>' : '<div class="meta">没有播放地址</div>')
+      + '</div>';
+  });
+  listEl.innerHTML = html;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function loadList() {
+  return fetch("results/index.json?_=" + Date.now())
+    .then(function (r) { if (!r.ok) throw new Error("none"); return r.json(); })
+    .then(function (items) {
+      var first = items.length ? items[0].aweme_id : "";
+      render(items);
+      if (pollTimer && first && first !== lastFirst) {
+        clearInterval(pollTimer); pollTimer = null;
+        statusEl.textContent = "提到了，在下面。";
+      }
+      lastFirst = first;
+      return items;
+    })
+    .catch(function () { render([]); return []; });
+}
+
+goEl.addEventListener("click", function () {
+  var url = linkEl.value.trim();
+  if (!url) { statusEl.textContent = "先粘贴一条抖音链接"; return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).catch(function () {});
+  }
+  statusEl.textContent = "已打开运行页：粘贴链接，点运行，等一两分钟再回来，这里会自动出来。";
+  window.open(RUN_URL, "_blank");
+  loadList().then(function (items) {
+    lastFirst = items.length ? items[0].aweme_id : "";
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(loadList, 15000);
+  });
+});
+
+document.getElementById("refresh").addEventListener("click", function () {
+  loadList();
+  statusEl.textContent = "";
+});
+
+loadList();
+</script>
+</body>
+</html>
