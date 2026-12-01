@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202c';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261202c';
-import { pub, startPub } from './data/pub.js?v=20261202c';
-import { makeSeries, volatility } from './engine/series.js?v=20261202c';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202c';
-import { Evolution, GENES } from './engine/evolution.js?v=20261202c';
-import * as D from './ui/draw.js?v=20261202c';
+import { CANDLES, META } from './data/candles.js?v=20261202d';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261202d';
+import { pub, startPub } from './data/pub.js?v=20261202d';
+import { makeSeries, volatility } from './engine/series.js?v=20261202d';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202d';
+import { Evolution, GENES } from './engine/evolution.js?v=20261202d';
+import * as D from './ui/draw.js?v=20261202d';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);

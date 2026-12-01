@@ -234,6 +234,10 @@ label { display: block; color: var(--mute); font-size: 8.5px; letter-spacing: .0
   .kv6 { grid-template-columns: repeat(3, 1fr); }
   .legend { position: static; margin-top: 8px; grid-template-columns: 1fr 1fr; }
   .meshp { height: 480px; }
+  /* 窄屏策略卡：因子表改一列、底栏上下排，不然右边的代数会把左边的字压成一字一行，卡片又高又空（2026-12-02） */
+  .factorlist { grid-template-columns: 1fr; }
+  .frow { flex-wrap: wrap; }
+  .pf { flex-direction: column; align-items: flex-start; gap: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #app > * { animation: none; }
