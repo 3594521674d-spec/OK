@@ -37,7 +37,7 @@
     <input id="link" type="text" placeholder="粘贴抖音视频链接" autocomplete="off">
     <button id="go">提取视频</button>
     <div id="status"></div>
-    <div class="hint">点提取会打开运行页，粘贴链接点运行，等一两分钟，回来这里就能看能下载。字幕后面再加。存到相册最快是：点视频全屏播放，再点分享，选存储视频。</div>
+    <div class="hint">点提取就直接开始跑，等一两分钟，回来这里就能看能下载。字幕后面再加。存到相册最快是：点视频全屏播放，再点分享，选存储视频。</div>
   </div>
   <div id="list"></div>
   <div class="box">
@@ -48,6 +48,7 @@
   <div class="box"><button class="ghost" id="refresh" style="margin-top:0">刷新已提取的视频</button></div>
 <script>
 var RUN_URL = "https://github.com/3594521674d-spec/OK/actions/workflows/shipin-tiqu.yml";
+var DISPATCH_TOKEN = "PUT_TOKEN_HERE";
 var linkEl = document.getElementById("link");
 var goEl = document.getElementById("go");
 var statusEl = document.getElementById("status");
@@ -144,16 +145,31 @@ document.getElementById("copyDoc").addEventListener("click", function () {
 goEl.addEventListener("click", function () {
   var url = linkEl.value.trim();
   if (!url) { statusEl.textContent = "先粘贴一条抖音链接"; return; }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).catch(function () {});
-  }
-  statusEl.textContent = "已打开运行页：粘贴链接，点运行，等一两分钟再回来，这里会自动出来。";
-  window.open(RUN_URL, "_blank");
-  loadList().then(function (items) {
-    lastFirst = items.length ? items[0].aweme_id : "";
-    if (pollTimer) clearInterval(pollTimer);
-    pollTimer = setInterval(loadList, 15000);
-  });
+  goEl.disabled = true;
+  statusEl.textContent = "正在开始跑，等一两分钟，回来这里就能看能下载。";
+  fetch("https://api.github.com/repos/3594521674d-spec/OK/actions/workflows/shipin-tiqu.yml/dispatches", {
+    method: "POST",
+    headers: {
+      "Accept": "application/vnd.github+json",
+      "Authorization": "Bearer " + DISPATCH_TOKEN,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ ref: "main", inputs: { url: url } })
+  }).then(function (r) {
+    if (r.status === 204) {
+      statusEl.textContent = "已经开始跑了，等一两分钟，回来这里就能看能下载。";
+    } else {
+      throw new Error("dispatch " + r.status);
+    }
+    loadList().then(function (items) {
+      lastFirst = items.length ? items[0].aweme_id : "";
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(loadList, 15000);
+    });
+  }).catch(function () {
+    statusEl.textContent = "直接跑没成功，正在打开运行页，你在那里点一下运行就行。";
+    window.open(RUN_URL, "_blank");
+  }).finally(function () { goEl.disabled = false; });
 });
 
 document.getElementById("refresh").addEventListener("click", function () {
