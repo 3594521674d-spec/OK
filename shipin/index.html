@@ -33,6 +33,13 @@
   #view-sets #logo { width: 48px; height: 48px; }
   #view-sets #spark { width: 110px; height: 34px; }
   #view-sets #mesh { width: 100%; height: 256px; }
+  /* 窄屏（手机）策略卡：因子行和底栏不许挤成一字一列——右边那串代数太长，
+     会把左边的字压成一个字一行，卡片被撑得又高又空（2026-12-02 郝爷问那大块空白）。
+     窄屏就让它上下排：字一行，代数另起一行，卡片缩回正常高度。 */
+  @media (max-width: 560px) {
+    #view-sets .frow { flex-wrap: wrap; }
+    #view-sets .strategy-foot { flex-direction: column; align-items: flex-start; gap: 2px; }
+  }
 </style>
 </head>
 <body class="min-h-screen bg-base-100 text-base-content">
@@ -167,7 +174,7 @@
       </div>
       <div class="text-sm opacity-60 mt-1">旧的 9 个策略和因子已清掉，等原创策略加进来</div>
       <div class="factorlist mt-2" id="factorList"></div>
-      <div class="flex justify-between gap-2 text-xs opacity-60 mt-3 pt-3 border-t border-white/10">
+      <div class="strategy-foot flex justify-between gap-2 text-xs opacity-60 mt-3 pt-3 border-t border-white/10">
         <span>自动化还在跑：进化、回测、实时行情都不停；策略空着，不开单</span>
         <span id="meshCount" class="shrink-0"></span>
       </div>
@@ -226,7 +233,7 @@ function checkRun() {
 // 每次改这个页面就改 APP_VER：页面每 60 秒查一次线上的号，
 // 号变了说明推了新版，自动刷新一次，不用退出重进。
 // 正在贴链接时不刷，等输入框空了再说。
-var APP_VER = "20261202f";
+var APP_VER = "20261202g";
 function checkVer() {
   if (linkEl.value) return;
   fetch("index.html?_=" + Date.now()).then(function (r) { return r.text(); }).then(function (t) {
@@ -429,6 +436,6 @@ setInterval(refreshLoop, 30000);
 setInterval(checkVer, 60000);
 if (window.lucide) lucide.createIcons();
 </script>
-<script type="module" src="../SETS/dist/app.js?v=20261202c"></script>
+<script type="module" src="../SETS/dist/app.js?v=20261202d"></script>
 </body>
 </html>
