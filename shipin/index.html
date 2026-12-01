@@ -37,7 +37,12 @@
     <input id="link" type="text" placeholder="粘贴抖音视频链接" autocomplete="off">
     <button id="go">提取视频</button>
     <div id="status"></div>
-    <div class="hint">点提取就直接开始跑，等一两分钟，回来这里就能看能下载。字幕后面再加。存到相册最快是：点视频全屏播放，再点分享，选存储视频。</div>
+    <div id="tokenBox" style="display:none; margin-top:12px;">
+      <input id="token" type="text" placeholder="粘贴令牌，填一次就行" autocomplete="off">
+      <button id="saveToken" class="ghost" style="margin-top:0">保存令牌</button>
+    </div>
+    <div id="tokenState" style="display:none; margin-top:12px; font-size:14px; color:#666;">令牌已设置 <a href="#" id="changeToken">换令牌</a></div>
+    <div class="hint">点提取就直接开始跑，令牌只存在你手机浏览器里。等一两分钟，回来这里就能看能下载。存到相册最快是：点视频全屏播放，再点分享，选存储视频。</div>
   </div>
   <div id="list"></div>
   <div class="box">
@@ -48,7 +53,60 @@
   <div class="box"><button class="ghost" id="refresh" style="margin-top:0">刷新已提取的视频</button></div>
 <script>
 var RUN_URL = "https://github.com/3594521674d-spec/OK/actions/workflows/shipin-tiqu.yml";
-var DISPATCH_TOKEN = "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";
+var TOKEN_KEY = "shipin_token";
+var tokenBoxEl = document.getElementById("tokenBox");
+var tokenStateEl = document.getElementById("tokenState");
+var tokenEl = document.getElementById("token");
+
+function getToken() { try { return localStorage.getItem(TOKEN_KEY); } catch (e) { return null; } }
+function setToken(t) { try { localStorage.setItem(TOKEN_KEY, t); } catch (e) {} }
+function clearToken() { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+function showTokenBox() { tokenBoxEl.style.display = "block"; tokenStateEl.style.display = "none"; }
+function showTokenState() { tokenBoxEl.style.display = "none"; tokenStateEl.style.display = "block"; }
+
+function dispatch(url, token) {
+  return fetch("https://api.github.com/repos/3594521674d-spec/OK/actions/workflows/shipin-tiqu.yml/dispatches", {
+    method: "POST",
+    headers: {
+      "Accept": "application/vnd.github+json",
+      "Authorization": "Bearer " + token,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ ref: "main", inputs: { url: url } })
+  });
+}
+
+function startPolling() {
+  loadList().then(function (items) {
+    lastFirst = items.length ? items[0].aweme_id : "";
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(loadList, 15000);
+  });
+}
+
+function runDispatch(url, token) {
+  dispatch(url, token).then(function (r) {
+    if (r.status === 204) {
+      statusEl.textContent = "已经开始跑了，等一两分钟，回来这里就能看能下载。";
+      startPolling();
+      goEl.disabled = false;
+    } else if (r.status === 401 || r.status === 403) {
+      clearToken();
+      statusEl.textContent = "令牌过期了，重新填一次。";
+      showTokenBox();
+      goEl.disabled = false;
+    } else {
+      statusEl.textContent = "直接跑没成功，正在打开运行页，你在那里点一下运行就行。";
+      window.open(RUN_URL, "_blank");
+      goEl.disabled = false;
+    }
+  }).catch(function () {
+    statusEl.textContent = "直接跑没成功，正在打开运行页，你在那里点一下运行就行。";
+    window.open(RUN_URL, "_blank");
+    goEl.disabled = false;
+  });
+}
+
 var linkEl = document.getElementById("link");
 var goEl = document.getElementById("go");
 var statusEl = document.getElementById("status");
@@ -145,32 +203,31 @@ document.getElementById("copyDoc").addEventListener("click", function () {
 goEl.addEventListener("click", function () {
   var url = linkEl.value.trim();
   if (!url) { statusEl.textContent = "先粘贴一条抖音链接"; return; }
+  var token = getToken();
+  if (!token) {
+    statusEl.textContent = "先在下面填一次令牌，填完以后就不用再填了。";
+    showTokenBox();
+    return;
+  }
   goEl.disabled = true;
   statusEl.textContent = "正在开始跑，等一两分钟，回来这里就能看能下载。";
-  fetch("https://api.github.com/repos/3594521674d-spec/OK/actions/workflows/shipin-tiqu.yml/dispatches", {
-    method: "POST",
-    headers: {
-      "Accept": "application/vnd.github+json",
-      "Authorization": "Bearer " + DISPATCH_TOKEN,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ ref: "main", inputs: { url: url } })
-  }).then(function (r) {
-    if (r.status === 204) {
-      statusEl.textContent = "已经开始跑了，等一两分钟，回来这里就能看能下载。";
-    } else {
-      throw new Error("dispatch " + r.status);
-    }
-    loadList().then(function (items) {
-      lastFirst = items.length ? items[0].aweme_id : "";
-      if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(loadList, 15000);
-    });
-  }).catch(function () {
-    statusEl.textContent = "直接跑没成功，正在打开运行页，你在那里点一下运行就行。";
-    window.open(RUN_URL, "_blank");
-  }).finally(function () { goEl.disabled = false; });
+  runDispatch(url, token);
 });
+
+document.getElementById("saveToken").addEventListener("click", function () {
+  var t = tokenEl.value.trim();
+  if (!t) { statusEl.textContent = "令牌是空的，粘贴了再点保存"; return; }
+  setToken(t);
+  tokenEl.value = "";
+  showTokenState();
+  statusEl.textContent = "令牌保存好了，以后粘上点一下就跑。";
+});
+document.getElementById("changeToken").addEventListener("click", function (e) {
+  e.preventDefault();
+  clearToken();
+  showTokenBox();
+});
+if (getToken()) { showTokenState(); } else { showTokenBox(); }
 
 document.getElementById("refresh").addEventListener("click", function () {
   loadList();
