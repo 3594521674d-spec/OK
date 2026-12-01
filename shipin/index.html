@@ -6,16 +6,17 @@
 <meta name="referrer" content="no-referrer">
 <title>字幕提取</title>
 <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme/luxury.css" rel="stylesheet" type="text/css" />
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <style>
-  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #111; color: #eee; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
   .subs { font-size: 14px; line-height: 1.8; white-space: pre-wrap; max-height: 300px; overflow-y: auto; }
   #doc { font-size: 14px; line-height: 1.8; white-space: pre-wrap; max-height: 400px; overflow-y: auto; }
   #doc h3 { font-size: 16px; margin: 12px 0 4px; }
   #doc hr { border: none; border-top: 1px solid rgba(255,255,255,.15); margin: 12px 0; }
 </style>
 </head>
-<body class="min-h-screen">
+<body class="min-h-screen bg-base-100 text-base-content">
   <div class="max-w-2xl mx-auto px-4 py-6">
     <header class="mb-5">
       <h1 class="text-2xl font-bold flex items-center gap-2"><i data-lucide="captions" class="w-6 h-6 text-primary"></i>字幕提取</h1>
@@ -104,6 +105,57 @@ var listEl = document.getElementById("list");
 var pollTimer = null;
 var lastFirst = "";
 
+function entryId(d) {
+  if (d.video_file) { var m = String(d.video_file).match(/(\d+)\.mp4$/); if (m) return m[1]; }
+  return String(d.aweme_id);
+}
+
+function dispatchDelete(id) {
+  var token = getToken();
+  if (!token) {
+    statusEl.textContent = "先在下面填一次令牌，填完以后就不用再填了。";
+    showTokenBox();
+    return;
+  }
+  if (!confirm("确定要删掉这条视频和它的字幕吗？删了就找不回来了。")) return;
+  statusEl.textContent = "正在删，等一会儿…";
+  fetch("https://api.github.com/repos/3594521674d-spec/OK/actions/workflows/shipin-shanchu.yml/dispatches", {
+    method: "POST",
+    headers: {
+      "Accept": "application/vnd.github+json",
+      "Authorization": "Bearer " + token,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ ref: "main", inputs: { aweme_id: id } })
+  }).then(function (r) {
+    if (r.status === 204) {
+      var tries = 0;
+      var t = setInterval(function () {
+        tries++;
+        loadList().then(function (items) {
+          var gone = !items.some(function (d) { return entryId(d) === String(id); });
+          if (gone) {
+            clearInterval(t);
+            loadDoc();
+            statusEl.textContent = "删掉了。";
+          } else if (tries > 20) {
+            clearInterval(t);
+            statusEl.textContent = "还没删掉，等会儿刷新看看。";
+          }
+        });
+      }, 15000);
+    } else if (r.status === 401 || r.status === 403) {
+      clearToken();
+      statusEl.textContent = "令牌过期了，重新填一次。";
+      showTokenBox();
+    } else {
+      statusEl.textContent = "删没成功，等会儿再试。";
+    }
+  }).catch(function () {
+    statusEl.textContent = "删没成功，等会儿再试。";
+  });
+}
+
 function fmtDur(ms) {
   if (!ms) return "";
   var s = Math.round(ms / 1000);
@@ -130,6 +182,7 @@ function render(items) {
       + '<div class="text-sm opacity-70 mb-3">' + (d.author ? "作者：" + esc(d.author) + "　" : "") + fmtDur(d.duration_ms) + '</div>'
       + (src ? '<video class="w-full rounded-xl bg-black" controls playsinline preload="metadata" referrerpolicy="no-referrer" src="' + src + '"></video>' : '<div class="text-sm opacity-70">没有播放地址</div>')
       + subs
+      + '<button class="btn btn-error btn-outline btn-sm w-full mt-3" onclick="dispatchDelete(\'' + entryId(d) + '\')"><i data-lucide="trash-2" class="w-4 h-4"></i>删除这条</button>'
       + '</div></div>';
   });
   listEl.innerHTML = html;
