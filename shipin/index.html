@@ -43,15 +43,19 @@
       </button>
     </div>
     <div id="view-zimu" style="display:none;">
-    <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body">
-      <input id="link" type="text" placeholder="粘贴视频链接" autocomplete="off" class="input input-bordered w-full">
-      <button id="go" class="btn btn-primary w-full mt-3"><i data-lucide="wand-2" class="w-4 h-4"></i>提取字幕</button>
-      <div id="status" class="text-sm opacity-70 min-h-5 mt-3 leading-relaxed"></div>
-      <div id="tokenBox" style="display:none; margin-top:12px;">
-        <input id="token" type="text" placeholder="粘贴令牌，填一次就行" autocomplete="off" class="input input-bordered w-full">
-        <button id="saveToken" class="btn btn-outline w-full mt-2">保存令牌</button>
+    <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body p-4">
+      <div class="flex gap-2">
+        <input id="link" type="text" placeholder="粘贴视频链接" autocomplete="off" class="input input-bordered flex-1 min-w-0">
+        <button id="go" class="btn btn-primary shrink-0"><i data-lucide="wand-2" class="w-4 h-4"></i>提取字幕</button>
       </div>
-      <div id="tokenState" style="display:none; margin-top:12px;" class="text-sm opacity-70">令牌已设置 <a href="#" id="changeToken" class="link link-primary">换令牌</a></div>
+      <div id="status" class="text-sm opacity-70 min-h-5 mt-2 leading-relaxed"></div>
+      <div id="tokenBox" style="display:none; margin-top:8px;">
+        <div class="flex gap-2">
+          <input id="token" type="text" placeholder="粘贴令牌，填一次就行" autocomplete="off" class="input input-bordered flex-1 min-w-0">
+          <button id="saveToken" class="btn btn-outline shrink-0">保存令牌</button>
+        </div>
+      </div>
+      <div id="tokenState" style="display:none; margin-top:8px;" class="text-sm opacity-70">令牌已设置 <a href="#" id="changeToken" class="link link-primary">换令牌</a></div>
     </div></div>
     <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body py-4">
       <div class="flex items-center gap-2">
