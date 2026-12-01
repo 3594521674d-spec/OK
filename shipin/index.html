@@ -19,6 +19,7 @@
   #view-sets [data-coin].on { background: rgba(212, 169, 78, .15); color: #d4a94e; border-color: #d4a94e; }
   #view-sets .stat-value { transition: color .3s; }
   #view-sets .stat.tick .stat-value { color: #d4a94e; }
+  #view-sets .stat.tick > div:last-child { color: #d4a94e; }
   #view-sets .factorlist { display: grid; grid-template-columns: 1fr; gap: 8px; }
   #view-sets .frow { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .1); border-radius: 8px; padding: 8px 10px; }
   #view-sets .fname { flex: 1; font-weight: 600; padding-left: 8px; }
@@ -233,7 +234,7 @@ function checkRun() {
 // 每次改这个页面就改 APP_VER：页面每 60 秒查一次线上的号，
 // 号变了说明推了新版，自动刷新一次，不用退出重进。
 // 正在贴链接时不刷，等输入框空了再说。
-var APP_VER = "20261202g";
+var APP_VER = "20261202h";
 function checkVer() {
   if (linkEl.value) return;
   fetch("index.html?_=" + Date.now()).then(function (r) { return r.text(); }).then(function (t) {
@@ -436,6 +437,6 @@ setInterval(refreshLoop, 30000);
 setInterval(checkVer, 60000);
 if (window.lucide) lucide.createIcons();
 </script>
-<script type="module" src="../SETS/dist/app.js?v=20261202d"></script>
+<script type="module" src="../SETS/dist/app.js?v=20261202e"></script>
 </body>
 </html>
