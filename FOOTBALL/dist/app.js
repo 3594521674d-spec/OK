@@ -1,8 +1,8 @@
-import { DATA } from './data/matches.js?v=202612010748';
-import { FIXTURES } from './data/fixtures.js?v=202612010748';
-import { canon } from './data/names.js?v=202612010748';
-import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, evaluateEnsembleTop2, avgGenome, explain, buildTeamState, updateState, dominantFactor, setEmpirical, buildEmpiricalTable } from './engine/football.js?v=202612010748';
-import * as D from './ui/draw.js?v=202612010748';
+import { DATA } from './data/matches.js?v=202612010949';
+import { FIXTURES } from './data/fixtures.js?v=202612010949';
+import { canon } from './data/names.js?v=202612010949';
+import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, evaluateEnsembleTop2, avgGenome, explain, buildTeamState, updateState, dominantFactor, setEmpirical, buildEmpiricalTable } from './engine/football.js?v=202612010949';
+import * as D from './ui/draw.js?v=202612010949';
 
 // 终端自己拉数据的代理地址：FC football-fetch 函数的公开 URL，部署后填入。
 // 没填之前不走代理拉赛程，沿用打包进来的 fixtures.js（虚拟机每 2 小时还在推，当备份）。
@@ -38,7 +38,7 @@ function rebuildEmpirical() {
   } catch (e) { /* 建表失败就继续用 Poisson */ }
 }
 rebuildEmpirical();
-const cvMesh = D.sized($('mesh'));
+// 气泡图已拿掉（容易卡），基因池只留各因子个数；画布和 draw 循环都删了
 
 // 自动保存：把前 8 名的权重存下来，下次打开接着跑，不从头来；存坏了也不让页面死
 function loadEvo() {
@@ -200,12 +200,7 @@ function renderFixtures(pop) {
   $('fixtureCount').textContent = `今天加明天 ${rows.length} 场 · ${liveFixturesUpdated} 更新`;
 }
 
-// 画气泡：一直动（碰撞感来自节点来回晃 + 连线）
-function draw() {
-  t += 0.016;
-  D.drawMesh(cvMesh, { nodes, edges, lineage: [], ct: 0, t, leaderId: evo.leader ? evo.leader.id : null, inspectId: null, hoverId: null, births: [], deaths: [] });
-  requestAnimationFrame(draw);
-}
+// 气泡图已拿掉（容易卡），draw 循环删了，基因池只留各因子个数
 
 // ---------------- 终端自己拉数据：打开拉一次，之后每 30 分钟再拉一次 ----------------
 // 拉三样：懂球帝今天加明天的竞彩赛程（走 FC 代理，浏览器直连会被拦）、
@@ -486,8 +481,9 @@ setTimeout(runLiveFetch, 800);
 setInterval(runLiveFetch, 30 * 60 * 1000);
 
 render();
-draw();
 // 跑一代歇 100 毫秒再跑下一代，一直跑给他看；每代存一次前 8 名
+// 渲染是瓶颈：render() 每代要把 6269 场比赛的结合准度重算两遍、再把 7938 场的状态全重建一遍，
+// 比进化本身还费时间，所以完整渲染每 2 代一次，每代只更新代数数字
 (function loop() {
   setTimeout(() => {
     try {
@@ -495,7 +491,9 @@ draw();
       syncNodes(rep.newborn, rep.died);
       saveEvo();
       if (evo.gen % 50 === 0) rebuildEmpirical();
-      render();
+      const gEl = document.getElementById('sGen');
+      if (gEl) gEl.textContent = '#' + evo.gen;
+      if (evo.gen % 2 === 0) render();
     } catch (e) { console.error(e); }
     loop();
   }, 100);
