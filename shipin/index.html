@@ -20,6 +20,13 @@
   .card .meta { font-size: 14px; color: #666; margin-bottom: 12px; }
   .card video { width: 100%; border-radius: 8px; background: #000; }
   .card a.dl { display: block; text-align: center; margin-top: 12px; font-size: 16px; padding: 12px; border-radius: 8px; background: #1677ff; color: #fff; text-decoration: none; }
+  .card details { margin-top: 12px; }
+  .card summary { font-size: 15px; color: #1677ff; padding: 8px 0; }
+  .card .subs { font-size: 14px; line-height: 1.8; color: #333; background: #f7f7f7; border-radius: 8px; padding: 12px; white-space: pre-wrap; max-height: 300px; overflow-y: auto; }
+  .card a.srt { display: block; text-align: center; margin-top: 8px; font-size: 14px; color: #1677ff; }
+  #doc { font-size: 14px; line-height: 1.8; white-space: pre-wrap; max-height: 400px; overflow-y: auto; background: #f7f7f7; border-radius: 8px; padding: 12px; }
+  #doc h3 { font-size: 16px; margin: 12px 0 4px; }
+  #doc hr { border: none; border-top: 1px solid #ddd; margin: 12px 0; }
   .hint { font-size: 13px; color: #999; margin-top: 12px; line-height: 1.6; }
   #empty { font-size: 14px; color: #999; text-align: center; padding: 20px 0; }
 </style>
@@ -33,6 +40,11 @@
     <div class="hint">点提取会打开运行页，粘贴链接点运行，等一两分钟，回来这里就能看能下载。字幕后面再加。存到相册最快是：点视频全屏播放，再点分享，选存储视频。</div>
   </div>
   <div id="list"></div>
+  <div class="box">
+    <h2 style="font-size:16px;margin-bottom:8px">字幕合集</h2>
+    <div id="doc">还没提过字幕</div>
+    <button class="ghost" id="copyDoc">复制合集全文</button>
+  </div>
   <div class="box"><button class="ghost" id="refresh" style="margin-top:0">刷新已提取的视频</button></div>
 <script>
 var RUN_URL = "https://github.com/3594521674d-spec/OK/actions/workflows/shipin-tiqu.yml";
@@ -58,13 +70,26 @@ function render(items) {
   items.forEach(function (d) {
     var play = (d.play_urls && d.play_urls[0]) || "";
     var src = d.video_file || play;
+    var subs = "";
+    if (d.subtitles_txt) {
+      subs = '<details><summary>看字幕' + (d.subtitle_lines ? '（' + d.subtitle_lines + ' 条）' : '') + '</summary>'
+        + '<div class="subs" data-src="' + d.subtitles_txt + '">加载中…</div></details>'
+        + (d.subtitles_file ? '<a class="srt" href="' + d.subtitles_file + '" download>下载字幕文件</a>' : '');
+    }
     html += '<div class="card"><h2>' + esc(d.title || "（无标题）") + '</h2>'
       + '<div class="meta">' + (d.author ? "作者：" + esc(d.author) + "　" : "") + fmtDur(d.duration_ms) + '</div>'
       + (src ? '<video controls playsinline preload="metadata" referrerpolicy="no-referrer" src="' + src + '"></video>'
         + '<a class="dl" href="' + src + '" download referrerpolicy="no-referrer">下载视频</a>' : '<div class="meta">没有播放地址</div>')
+      + subs
       + '</div>';
   });
   listEl.innerHTML = html;
+  listEl.querySelectorAll(".subs").forEach(function (el) {
+    fetch(el.getAttribute("data-src") + "?_=" + Date.now())
+      .then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
+      .then(function (t) { el.textContent = t || "（没有字幕）"; })
+      .catch(function () { el.textContent = "字幕还没提出来"; });
+  });
 }
 
 function esc(s) {
@@ -87,6 +112,35 @@ function loadList() {
     .catch(function () { render([]); return []; });
 }
 
+var docEl = document.getElementById("doc");
+var docText = "";
+function renderDoc(md) {
+  docText = md;
+  var html = esc(md).split("\n").map(function (ln) {
+    if (ln.indexOf("## ") === 0) return "<h3>" + ln.slice(3) + "</h3>";
+    if (ln === "---") return "<hr>";
+    if (ln.indexOf("# ") === 0) return "<h3>" + ln.slice(2) + "</h3>";
+    return ln;
+  }).join("\n");
+  docEl.innerHTML = html;
+}
+function loadDoc() {
+  fetch("字幕合集.md?_=" + Date.now())
+    .then(function (r) { if (!r.ok) throw new Error("none"); return r.text(); })
+    .then(function (md) { renderDoc(md); })
+    .catch(function () { docEl.textContent = "还没提过字幕"; });
+}
+document.getElementById("copyDoc").addEventListener("click", function () {
+  if (!docText) { statusEl.textContent = "合集还是空的"; return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(docText).then(function () {
+      statusEl.textContent = "合集全文已复制";
+    }).catch(function () { statusEl.textContent = "复制失败，长按合集手动复制"; });
+  } else {
+    statusEl.textContent = "长按合集手动复制";
+  }
+});
+
 goEl.addEventListener("click", function () {
   var url = linkEl.value.trim();
   if (!url) { statusEl.textContent = "先粘贴一条抖音链接"; return; }
@@ -104,10 +158,12 @@ goEl.addEventListener("click", function () {
 
 document.getElementById("refresh").addEventListener("click", function () {
   loadList();
+  loadDoc();
   statusEl.textContent = "";
 });
 
 loadList();
+loadDoc();
 </script>
 </body>
 </html>
