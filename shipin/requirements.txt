@@ -1,1 +1,2 @@
 git+https://github.com/Johnserf-Seed/f2.git
+rapidocr-onnxruntime==1.4.4

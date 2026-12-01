@@ -1,19 +1,22 @@
-"""视频画面字幕提取：ffmpeg 抽帧 -> tesseract OCR -> 去重 -> SRT/文本。
+"""视频画面字幕提取：ffmpeg 抽帧 -> 二值化 -> RapidOCR -> 去重 -> SRT/文本。
 
 跑在 GitHub Actions 里，提完视频接着跑。
 用法：python shipin/subtitles.py [mp4路径]
 不给路径就处理 shipin/results/ 里最新那个 mp4。
-写出 shipin/results/<编号>.srt 和 .txt，并更新同名 .json（加 subtitles_file）。
+写出 shipin/results/<编号>.srt 和 .txt，更新同名 .json，
+并把字幕直接存进面板上的合集文档 shipin/字幕合集.md。
 只认画面上的字幕，不听声音。
 """
 
-import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+
+import numpy as np
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS_DIR = os.path.join(ROOT, "shipin", "results")
@@ -40,7 +43,7 @@ def append_to_doc(item, entries):
     doc += "\n---\n" + block + "\n"
     with open(DOC_PATH, "w", encoding="utf-8") as f:
         f.write(doc)
-    print(f"已存进合集文档：{DOC_PATH}")
+    print(f"已存进合集文档：{DOC_PATH}", flush=True)
 
 
 def run(cmd):
@@ -66,56 +69,85 @@ def srt_time(sec):
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
-def clean(text):
-    lines = []
-    for ln in text.splitlines():
-        ln = ln.strip().replace(" ", "")
-        ln = re.sub(r"[|｜_—\-=~·•…]+$", "", ln)
-        if len(ln) < 2:
+def clean_text(text):
+    text = text.strip().replace(" ", "").replace("　", "")
+    if len(text) < 2:
+        return ""
+    if not re.search(r"[\u4e00-\u9fa5A-Za-z]", text):
+        return ""
+    if len(set(text)) == 1:
+        return ""
+    return text
+
+
+def binarize(path):
+    """二值化：只留最亮的笔画（白字），背景和人影变黑。"""
+    im = Image.open(path).convert("L")
+    out = path.replace(".png", "_bin.png")
+    im.point(lambda p: 255 if p > 200 else 0).save(out)
+    return out
+
+
+def band_diff(prev_bin, path_bin):
+    """两帧二值化字幕带的差别（0-255 均值）。字幕没换时接近 0。"""
+    a = np.asarray(Image.open(prev_bin).convert("L").resize((96, 20)),
+                   dtype=np.float32)
+    b = np.asarray(Image.open(path_bin).convert("L").resize((96, 20)),
+                   dtype=np.float32)
+    return float(np.abs(a - b).mean())
+
+
+def ocr_frame(engine, path_bin):
+    """认二值化图，返回拼好的字幕（按从上到下）。"""
+    result, _ = engine(path_bin)
+    if not result:
+        return ""
+    boxes = sorted(result, key=lambda r: r[0][0][1])
+    parts = []
+    for _, text, conf in boxes:
+        if conf and conf < 0.5:
             continue
-        # 至少含一个中文或英文字母，太碎的不要
-        if not re.search(r"[\u4e00-\u9fa5A-Za-z]", ln):
-            continue
-        # 全是重复单字的不要（如“啊啊啊啊”）
-        if len(set(ln)) == 1:
-            continue
-        lines.append(ln)
-    return "".join(lines)
+        t = clean_text(text)
+        if t:
+            parts.append(t)
+    return "".join(parts)
 
 
 def main():
+    os.makedirs(RESULTS_DIR, exist_ok=True)
     mp4 = sys.argv[1] if len(sys.argv) > 1 else newest_mp4()
     aweme_id = os.path.splitext(os.path.basename(mp4))[0]
-    print(f"提字幕：{mp4}")
+    print(f"提字幕：{mp4}", flush=True)
+
+    from rapidocr_onnxruntime import RapidOCR
+    engine = RapidOCR()
 
     with tempfile.TemporaryDirectory() as td:
         frames_dir = os.path.join(td, "frames")
         os.makedirs(frames_dir)
-        # 每秒 1 帧，只取画面下方 30%（字幕带），转灰度
+        # 每秒 1 帧，只取画面下方 20%（字幕带），缩到 960 宽，转灰度
         run(["ffmpeg", "-y", "-v", "error", "-i", mp4, "-vf",
-             "fps=1,crop=iw:ih*0.30:0:ih*0.70,format=gray",
+             "fps=1,crop=iw:ih*0.20:0:ih*0.80,scale=960:-1,format=gray",
              "-q:v", "3", os.path.join(frames_dir, "f_%06d.png")])
         files = sorted(os.listdir(frames_dir))
-        print(f"抽了 {len(files)} 帧")
+        print(f"抽了 {len(files)} 帧", flush=True)
 
         entries = []  # (start_sec, end_sec, text)
-        prev_hash = None
-        prev_text = ""
+        prev_bin = None
         ocr_calls = 0
+        skipped = 0
         for i, fn in enumerate(files):
             path = os.path.join(frames_dir, fn)
-            with open(path, "rb") as f:
-                h = hashlib.md5(f.read()).hexdigest()
-            if h == prev_hash:
-                # 画面没变，字幕没变，把上一条的结束时间往后延
+            path_bin = binarize(path)
+            if prev_bin is not None and band_diff(prev_bin, path_bin) < 10:
+                # 字幕带几乎没变，字幕没换，把上一条往后延
+                skipped += 1
                 if entries:
                     entries[-1] = (entries[-1][0], i + 1, entries[-1][2])
                 continue
-            prev_hash = h
-            out = run(["tesseract", path, "stdout", "--psm", "6",
-                       "-l", "chi_sim+eng"])
+            prev_bin = path_bin
+            text = ocr_frame(engine, path_bin)
             ocr_calls += 1
-            text = clean(out)
             if not text:
                 continue
             if entries and entries[-1][2] == text:
@@ -127,7 +159,10 @@ def main():
                 entries[-1] = (entries[-1][0], i + 1, entries[-1][2])
             else:
                 entries.append((i, i + 1, text))
-        print(f"OCR 了 {ocr_calls} 帧，去重后 {len(entries)} 条字幕")
+        # 只出现 1 秒的字幕多半是认错的杂字，去掉
+        entries = [e for e in entries if e[1] - e[0] >= 2]
+        print(f"OCR 了 {ocr_calls} 帧，跳过 {skipped} 帧，去重后 {len(entries)} 条字幕",
+              flush=True)
 
     srt_path = os.path.join(RESULTS_DIR, f"{aweme_id}.srt")
     txt_path = os.path.join(RESULTS_DIR, f"{aweme_id}.txt")
@@ -157,7 +192,7 @@ def main():
             with open(index_path, "w", encoding="utf-8") as f:
                 json.dump(index, f, ensure_ascii=False, indent=2)
     append_to_doc(item, entries)
-    print(f"字幕写好了：{len(entries)} 条")
+    print(f"字幕写好了：{len(entries)} 条", flush=True)
 
 
 if __name__ == "__main__":
