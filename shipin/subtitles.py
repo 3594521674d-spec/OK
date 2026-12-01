@@ -17,6 +17,30 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS_DIR = os.path.join(ROOT, "shipin", "results")
+DOC_PATH = os.path.join(ROOT, "shipin", "字幕合集.md")
+
+
+def append_to_doc(item, entries):
+    """字幕直接存进面板上的合集文档（同一视频重复提会覆盖旧的那块）。"""
+    block = f"## {item.get('title') or '（无标题）'}\n"
+    block += f"- 作者：{item.get('author') or ''}\n"
+    block += f"- 链接：{item.get('url') or ''}\n"
+    block += f"- 视频编号：{item['aweme_id']}\n\n"
+    block += "\n".join(t for _, _, t in entries)
+    if os.path.exists(DOC_PATH):
+        with open(DOC_PATH, encoding="utf-8") as f:
+            doc = f.read()
+    else:
+        doc = "# 视频字幕合集\n"
+    parts = [p for p in doc.split("\n---\n")
+             if f"视频编号：{item['aweme_id']}" not in p]
+    doc = "\n---\n".join(parts)
+    if not doc.endswith("\n"):
+        doc += "\n"
+    doc += "\n---\n" + block + "\n"
+    with open(DOC_PATH, "w", encoding="utf-8") as f:
+        f.write(doc)
+    print(f"已存进合集文档：{DOC_PATH}")
 
 
 def run(cmd):
@@ -114,6 +138,7 @@ def main():
         f.write("\n".join(t for _, _, t in entries))
 
     json_path = os.path.join(RESULTS_DIR, f"{aweme_id}.json")
+    item = {"aweme_id": aweme_id}
     if os.path.exists(json_path):
         with open(json_path, encoding="utf-8") as f:
             item = json.load(f)
@@ -131,6 +156,7 @@ def main():
                     x.update(item)
             with open(index_path, "w", encoding="utf-8") as f:
                 json.dump(index, f, ensure_ascii=False, indent=2)
+    append_to_doc(item, entries)
     print(f"字幕写好了：{len(entries)} 条")
 
 
