@@ -11,6 +11,28 @@
 <style>
   body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
     background: radial-gradient(700px 320px at 50% -80px, oklch(75.687% 0.123 76.89 / 0.13), transparent 70%), var(--color-base-100, #121212); }
+  /* 进化机视图：只搭界面，不加载 SETS 的 style.css（它里面有全局选择器，会冲掉工作台的样式）。
+     app.js 画的东西（因子行、选中态、数值闪一下）要的几个类，这里按工作台风格重写一份。 */
+  #view-sets .pill { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #d4a94e; color: #d4a94e; border-radius: 999px; padding: 3px 8px; font-size: 9px; font-weight: 700; letter-spacing: .08em; }
+  #view-sets .pill i { width: 6px; height: 6px; border-radius: 50%; background: #d4a94e; }
+  #view-sets .pill em { font-style: normal; }
+  #view-sets [data-coin].on { background: rgba(212, 169, 78, .15); color: #d4a94e; border-color: #d4a94e; }
+  #view-sets .stat-value { transition: color .3s; }
+  #view-sets .stat.tick .stat-value { color: #d4a94e; }
+  #view-sets .factorlist { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  #view-sets .frow { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .1); border-radius: 8px; padding: 8px 10px; }
+  #view-sets .fname { flex: 1; font-weight: 600; padding-left: 8px; }
+  #view-sets .frow b { font-size: 13px; }
+  #view-sets .frow b.up { color: #e5484d; }
+  #view-sets .frow b.dn { color: #30a46c; }
+  #view-sets .fw { opacity: .6; font-size: 12px; }
+  #view-sets canvas { display: block; }
+  /* canvas 的尺寸不要只靠 Tailwind 的类：页面刚打开时视图是藏着的，引擎量不到尺寸
+     会先写成 1x1，之后就算显示出来也卡在 1x1（2026-12-02 无头测出来的坑）。
+     这里直接写死 CSS 尺寸，显示时 ResizeObserver 重新一量就对了，不依赖 Tailwind 什么时候编译完。 */
+  #view-sets #logo { width: 64px; height: 64px; }
+  #view-sets #spark { width: 110px; height: 34px; }
+  #view-sets #mesh { width: 100%; height: 256px; }
 </style>
 </head>
 <body class="min-h-screen bg-base-100 text-base-content">
@@ -21,7 +43,7 @@
       <div class="text-xs tracking-[0.3em] opacity-50 mt-4 mb-2">功能目录</div>
       <button class="btn btn-ghost w-full justify-start" onclick="showView('home')"><i data-lucide="home" class="w-4 h-4"></i>主页</button>
       <button class="btn btn-ghost w-full justify-start" onclick="showView('zimu')"><i data-lucide="captions" class="w-4 h-4"></i>字幕提取</button>
-      <a class="btn btn-ghost w-full justify-start" href="../SETS/dist/"><i data-lucide="bot" class="w-4 h-4"></i>进化机</a>
+      <button class="btn btn-ghost w-full justify-start" onclick="showView('sets')"><i data-lucide="bot" class="w-4 h-4"></i>进化机</button>
     </div>
   </aside>
   <div class="max-w-2xl mx-auto px-4 py-6">
@@ -42,7 +64,7 @@
           <i data-lucide="chevron-right" class="w-5 h-5 opacity-50 shrink-0"></i>
         </div>
       </button>
-      <a class="card bg-base-200 shadow-2xl border border-white/10 w-full text-left mb-4" href="../SETS/dist/">
+      <button class="card bg-base-200 shadow-2xl border border-white/10 w-full text-left mb-4" onclick="showView('sets')">
         <div class="card-body flex-row items-center gap-3 py-4">
           <i data-lucide="bot" class="w-6 h-6 shrink-0"></i>
           <span class="flex-1">
@@ -51,7 +73,7 @@
           </span>
           <i data-lucide="chevron-right" class="w-5 h-5 opacity-50 shrink-0"></i>
         </div>
-      </a>
+      </button>
     </div>
     <div id="view-zimu" style="display:none;">
     <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body p-4">
@@ -74,6 +96,71 @@
         <button class="btn btn-outline btn-sm" id="copyDoc"><i data-lucide="copy" class="w-4 h-4"></i>复制</button>
         <button class="btn btn-error btn-outline btn-sm" id="clearDoc"><i data-lucide="trash-2" class="w-4 h-4"></i>删除</button>
       </div>
+    </div></div>
+    </div>
+    <div id="view-sets" style="display:none;">
+    <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body p-4">
+      <div class="flex items-center gap-3">
+        <canvas id="logo" class="w-16 h-16 shrink-0" aria-hidden="true"></canvas>
+        <div class="flex-1 min-w-0">
+          <div class="text-2xl font-bold">进化<span class="text-amber-400">机</span></div>
+          <div class="text-xs opacity-60 mt-1">SETS MACHINE · 自我进化交易系统 · <span id="sym">BTCUSDT</span> · 非托管</div>
+        </div>
+        <div class="text-right shrink-0">
+          <b id="clock" class="block text-lg font-mono">--:--:--</b>
+          <span class="pill"><i></i><em id="lat">PAPER</em></span>
+        </div>
+      </div>
+      <div class="grid grid-cols-4 gap-2 mt-3">
+        <div class="stat p-2"><div class="stat-title text-xs">代数</div><div class="stat-value text-xl" id="sGen">#0</div></div>
+        <div class="stat p-2"><div class="stat-title text-xs">回测次数</div><div class="stat-value text-xl" id="sTested">0</div></div>
+        <div class="stat p-2"><div class="stat-title text-xs">淘汰率</div><div class="stat-value text-xl" id="sKill">0%</div></div>
+        <div class="stat p-2"><div class="stat-title text-xs">幸存者</div><div class="stat-value text-xl" id="sSurv">0</div></div>
+      </div>
+      <div class="flex items-end justify-between mt-2">
+        <span class="text-xs opacity-50">每代幸存者</span>
+        <canvas id="spark" class="w-[110px] h-[34px]" aria-hidden="true"></canvas>
+      </div>
+    </div></div>
+    <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body p-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="bPlay" class="btn btn-primary" aria-label="暂停">❚❚ 暂停</button>
+        <div class="join" role="group" aria-label="Coin">
+          <button class="btn join-item" data-coin="BTC-USDT-SWAP">BTC</button>
+          <button class="btn join-item" data-coin="SOXL-USDT-SWAP">SOXL</button>
+          <button class="btn join-item" data-coin="PIEVERSE-USDT-SWAP">PIEVERSE</button>
+        </div>
+        <input id="coinCustom" class="input input-bordered input-sm w-40" type="text" placeholder="如 ETH-USDT-SWAP" autocapitalize="characters" autocomplete="off">
+        <button id="bCoinGo" class="btn btn-sm" title="切换到自定义币种">切换</button>
+      </div>
+      <div id="meta" class="text-xs opacity-60 mt-2 leading-relaxed"></div>
+      <details class="mt-2">
+        <summary class="text-xs opacity-60 cursor-pointer">更多</summary>
+        <div class="flex flex-wrap items-center gap-2 mt-2">
+          <label class="text-xs opacity-60">种子 <input id="seed" type="number" min="1" max="999999" inputmode="numeric" class="input input-bordered input-sm w-24"></label>
+          <button id="bSeed" class="btn btn-sm" title="用这个种子重开">重开</button>
+          <button id="bRand" class="btn btn-sm" title="随机种子">换种子</button>
+        </div>
+      </details>
+    </div></div>
+    <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body p-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-bold">策略 · 还没配</h2>
+        <div class="text-right border border-amber-400/60 rounded-lg px-2 py-1 bg-amber-400/5">
+          <b id="phaseA" class="block text-xs text-amber-400"></b>
+          <span id="phaseB" class="block text-xs opacity-60"></span>
+        </div>
+      </div>
+      <div class="text-sm opacity-60 mt-1">旧的 9 个策略和因子已清掉，等原创策略加进来</div>
+      <div class="factorlist mt-2" id="factorList"></div>
+      <div class="flex justify-between gap-2 text-xs opacity-60 mt-3 pt-3 border-t border-white/10">
+        <span>自动化还在跑：进化、回测、实时行情都不停；策略空着，不开单</span>
+        <span id="meshCount" class="shrink-0"></span>
+      </div>
+    </div></div>
+    <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body p-4">
+      <div class="text-sm opacity-60 mb-2">基因池</div>
+      <canvas id="mesh" class="w-full h-64"></canvas>
     </div></div>
     </div>
   </div>
@@ -175,9 +262,10 @@ function runDispatch(url, token) {
 function showView(name) {
   document.getElementById("view-home").style.display = name === "home" ? "block" : "none";
   document.getElementById("view-zimu").style.display = name === "zimu" ? "block" : "none";
+  document.getElementById("view-sets").style.display = name === "sets" ? "block" : "none";
   closeSidebar();
   window.scrollTo(0, 0);
-  if (history.replaceState) history.replaceState(null, "", name === "zimu" ? "#zimu" : location.pathname + location.search);
+  if (history.replaceState) history.replaceState(null, "", name === "zimu" ? "#zimu" : name === "sets" ? "#sets" : location.pathname + location.search);
 }
 function openSidebar() {
   document.getElementById("sidebar").classList.remove("-translate-x-full");
@@ -304,8 +392,10 @@ if (getToken()) { showTokenState(); } else { showTokenBox(); }
 loadDoc();
 refreshLoop();
 if (location.hash === "#zimu") showView("zimu");
+else if (location.hash === "#sets") showView("sets");
 setInterval(refreshLoop, 30000);
 if (window.lucide) lucide.createIcons();
 </script>
+<script type="module" src="../SETS/dist/app.js?v=20261202a"></script>
 </body>
 </html>
