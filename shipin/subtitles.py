@@ -136,8 +136,11 @@ def ocr_frame(engine, path_bin):
             continue
         if "本视频只是个人经验分享" in t or "不构成任何投资意见" in t:
             continue
-        # 2026-12-02：ShortSqueeze 这家的水印/免责/幻灯片字会粘进字幕区，整行都是屏上字、不是人说话，丢掉
-        if "ShortSqueeze" in t or "FlowLogic" in t or "只作行业动态分享" in t or "不作为任何投资意见" in t:
+        # 2026-12-02：ShortSqueeze 这家的水印/免责会粘在说话的框里，只把水印那段抠掉、说话的部分留着；
+        # 整行丢掉会把说话内容也丢了（合集从 930 字掉回 329 字就是这么来的）
+        for bad in ("ShortSqueeze", "FlowLogic", "本内容只作行业动态分享", "不作为任何投资意见", "Mmw"):
+            t = t.replace(bad, "")
+        if not t:
             continue
         parts.append(t)
     return "".join(parts)
