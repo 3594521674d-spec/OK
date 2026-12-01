@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202d';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261202d';
-import { pub, startPub } from './data/pub.js?v=20261202d';
-import { makeSeries, volatility } from './engine/series.js?v=20261202d';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202d';
-import { Evolution, GENES } from './engine/evolution.js?v=20261202d';
-import * as D from './ui/draw.js?v=20261202d';
+import { CANDLES, META } from './data/candles.js?v=20261202e';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261202e';
+import { pub, startPub } from './data/pub.js?v=20261202e';
+import { makeSeries, volatility } from './engine/series.js?v=20261202e';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202e';
+import { Evolution, GENES } from './engine/evolution.js?v=20261202e';
+import * as D from './ui/draw.js?v=20261202e';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -472,18 +472,28 @@ function render() {
 
 
 // 公开数据（OKX 公开接口，不用 Key）：只在有这块显示的页面上写，独立 SETS 页没有这些元素，setText 会跳过，不报错
+// 2026-12-02 郝爷说面板很卡、不实时跳：数字一变就闪一下金色，右上角带上次更新时间，一眼能看出来它在动。
+function setPub(id, text) {
+  const el = $(id); if (!el) return;
+  if (el.textContent !== text) {
+    el.textContent = text;
+    const cell = el.parentElement;
+    if (cell) { cell.classList.add('tick'); setTimeout(() => cell.classList.remove('tick'), 800); }
+  }
+}
 function renderPub() {
   const now = Date.now();
   const online = pub.updatedAt > 0 && now - pub.updatedAt < 120000;
   const usd = (v) => v == null ? '—' : v >= 1e8 ? '$' + (v / 1e8).toFixed(2) + '亿' : v >= 1e4 ? '$' + (v / 1e4).toFixed(1) + '万' : '$' + fmt(Math.round(v));
   const vol = (v) => v == null ? '—' : v >= 1e4 ? (v / 1e4).toFixed(1) + '万' : fmt(Math.round(v));
-  setText($('pPubState'), pub.updatedAt === 0 ? (pub.startedAt > 0 && now - pub.startedAt > 30000 ? '公开数据 · 离线' : '公开数据 · 拉取中') : online ? '公开数据 · 在线' : '公开数据 · 离线');
-  setText($('pOi'), usd(pub.oiUsd));
-  setText($('pLs'), pub.lsRatio == null ? '—' : pub.lsRatio.toFixed(2));
-  setText($('pFund'), pub.funding == null ? '—' : (pub.funding >= 0 ? '+' : '−') + Math.abs(pub.funding * 100).toFixed(3) + '%');
-  setText($('pTaker'), pub.takerBuy == null ? '—' : `买 ${vol(pub.takerBuy)} · 卖 ${vol(pub.takerSell)}`);
-  setText($('pLiq'), pub.liqLong == null ? '—' : `多 ${vol(pub.liqLong)} · 空 ${vol(pub.liqShort)}`);
-  setText($('pBook'), pub.bid == null || pub.ask == null ? '—' : `买一 ${money(pub.bid)} · 卖一 ${money(pub.ask)}`);
+  const tm = pub.updatedAt > 0 ? ' · ' + new Date(pub.updatedAt).toTimeString().slice(0, 8) : '';
+  setText($('pPubState'), pub.updatedAt === 0 ? (pub.startedAt > 0 && now - pub.startedAt > 30000 ? '公开数据 · 离线' : '公开数据 · 拉取中') : online ? '公开数据 · 在线' + tm : '公开数据 · 离线');
+  setPub('pOi', usd(pub.oiUsd));
+  setPub('pLs', pub.lsRatio == null ? '—' : pub.lsRatio.toFixed(2));
+  setPub('pFund', pub.funding == null ? '—' : (pub.funding >= 0 ? '+' : '−') + Math.abs(pub.funding * 100).toFixed(3) + '%');
+  setPub('pTaker', pub.takerBuy == null ? '—' : `买 ${vol(pub.takerBuy)} · 卖 ${vol(pub.takerSell)}`);
+  setPub('pLiq', pub.liqLong == null ? '—' : `多 ${vol(pub.liqLong)} · 空 ${vol(pub.liqShort)}`);
+  setPub('pBook', pub.bid == null || pub.ask == null ? '—' : `买一 ${money(pub.bid)} · 卖一 ${money(pub.ask)}`);
 }
 
 

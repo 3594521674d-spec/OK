@@ -1,8 +1,12 @@
 // OKX 公开数据：持仓量 / 多空比 / 资金费率 / 主动买卖量 / 爆仓单 / 盘口深度。
 // 全是公开接口，不用签名、不用 Key。拉失败就保留上一次的值、页面显示离线，
-// 绝不抛错、绝不打断进化循环。轮询：60 秒组（持仓量/多空比/资金费率/主动买卖量）、
-// 30 秒（爆仓单）、10 秒（盘口）。
-const OKX_REST = 'https://www.okx.com/api/v5';
+// 绝不抛错、绝不打断进化循环。轮询：60 秒组（持仓量/多空比/资金费率）、
+// 30 秒组（爆仓单/主动买卖量）、5 秒（盘口）。
+// 2026-12-02 郝爷说面板很卡、不实时跳：原因一是 10 秒一拉还拿浏览器缓存，
+// 原因二是资金费率 8 小时才变一次、多空比 5 分钟才变一次——那几个数本身就慢。
+// 改法：接口换 api.okx.com（跨域稳）、fetch 禁缓存、盘口 5 秒一拉、
+// 数字一变就闪一下、右上角显示上次更新的时间。
+const OKX_REST = 'https://api.okx.com/api/v5';
 
 const baseOf = (inst) => (inst || '').split('-')[0];
 const ulyOf = (inst) => baseOf(inst) + '-USDT';
@@ -20,7 +24,7 @@ export const pub = {
 };
 
 async function okxPublic(path) {
-  const r = await fetch(OKX_REST + path);
+  const r = await fetch(OKX_REST + path, { cache: 'no-store' });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json();
   if (!j || j.code !== '0' || !Array.isArray(j.data)) throw new Error('OKX ' + (j && j.code));
@@ -86,8 +90,8 @@ async function fetchBooks(inst) {
 async function safe(fn, inst) { try { await fn(inst); } catch (e) { /* 保留旧值 */ } }
 
 let timers = [];
-function fetchSlow(inst) { safe(fetchOi, inst); safe(fetchLs, inst); safe(fetchFunding, inst); safe(fetchTaker, inst); }
-function fetchMid(inst) { safe(fetchLiq, inst); }
+function fetchSlow(inst) { safe(fetchOi, inst); safe(fetchLs, inst); safe(fetchFunding, inst); }
+function fetchMid(inst) { safe(fetchLiq, inst); safe(fetchTaker, inst); }
 function fetchFast(inst) { safe(fetchBooks, inst); }
 
 export function startPub(inst) {
@@ -97,7 +101,7 @@ export function startPub(inst) {
   fetchSlow(inst); fetchMid(inst); fetchFast(inst);
   timers.push(setInterval(() => fetchSlow(pub.inst), 60000));
   timers.push(setInterval(() => fetchMid(pub.inst), 30000));
-  timers.push(setInterval(() => fetchFast(pub.inst), 10000));
+  timers.push(setInterval(() => fetchFast(pub.inst), 5000));
 }
 
 export function stopPub() {
