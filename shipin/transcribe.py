@@ -17,7 +17,7 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from subtitles import RESULTS_DIR, DOC_PATH, append_to_doc, srt_time, target_mp4
 
-MODEL = "base"
+MODEL = "small"
 
 
 def clean_seg(text):
