@@ -8,6 +8,7 @@
 只认画面上的字幕，不听声音。
 """
 
+import difflib
 import json
 import os
 import re
@@ -80,6 +81,16 @@ def clean_text(text):
     return text
 
 
+def similar(a, b):
+    """两句是不是同一句字幕的不同读法（逐字出现、个别字认错）。
+    同一句前后帧读出来可能差一两个字，不能当成两句。"""
+    if a == b:
+        return True
+    if a.startswith(b) or b.startswith(a):
+        return True
+    return difflib.SequenceMatcher(None, a, b).ratio() > 0.6
+
+
 def binarize(path):
     """二值化：只留最亮的笔画（白字），背景和人影变黑。"""
     im = Image.open(path).convert("L")
@@ -133,43 +144,45 @@ def main():
     with tempfile.TemporaryDirectory() as td:
         frames_dir = os.path.join(td, "frames")
         os.makedirs(frames_dir)
-        # 每秒 1 帧，只取画面下方 35%（字幕带：说话的字幕在 75% 高度附近，
+        # 每秒 2 帧，只取画面下方 35%（字幕带：说话的字幕在 75% 高度附近，
         # 只裁底部 20% 会漏掉它、只抓到最底下的免责声明），缩到 960 宽，转灰度
+        FPS = 2
         run(["ffmpeg", "-y", "-v", "error", "-i", mp4, "-vf",
-             "fps=1,crop=iw:ih*0.35:0:ih*0.65,scale=960:-1,format=gray",
+             f"fps={FPS},crop=iw:ih*0.35:0:ih*0.65,scale=960:-1,format=gray",
              "-q:v", "3", os.path.join(frames_dir, "f_%06d.png")])
         files = sorted(os.listdir(frames_dir))
         print(f"抽了 {len(files)} 帧", flush=True)
 
-        entries = []  # (start_sec, end_sec, text)
+        entries = []  # (start_sec, end_sec, text)，时间为秒
         prev_bin = None
         ocr_calls = 0
         skipped = 0
         for i, fn in enumerate(files):
+            t = i / FPS
             path = os.path.join(frames_dir, fn)
             path_bin = binarize(path)
-            if prev_bin is not None and band_diff(prev_bin, path_bin) < 10:
+            # 字幕带差别：换一句字幕只动 4% 左右的像素，均值差只有 1-4，
+            # 阈值 10 会把换字幕也当成没换、把旧句子一路往后延（漏整段话）。
+            # 同一句不动时差在 0.7 以下，所以阈值定 1.0。
+            if prev_bin is not None and band_diff(prev_bin, path_bin) < 1.0:
                 # 字幕带几乎没变，字幕没换，把上一条往后延
                 skipped += 1
                 if entries:
-                    entries[-1] = (entries[-1][0], i + 1, entries[-1][2])
+                    entries[-1] = (entries[-1][0], t + 1 / FPS, entries[-1][2])
                 continue
             prev_bin = path_bin
             text = ocr_frame(engine, path_bin)
             ocr_calls += 1
             if not text:
                 continue
-            if entries and entries[-1][2] == text:
-                entries[-1] = (entries[-1][0], i + 1, text)
-            elif entries and text.startswith(entries[-1][2]):
-                # 字幕逐字出现：用更长的那句，结束时间往后延
-                entries[-1] = (entries[-1][0], i + 1, text)
-            elif entries and entries[-1][2].startswith(text) and len(text) >= 4:
-                entries[-1] = (entries[-1][0], i + 1, entries[-1][2])
+            if entries and similar(entries[-1][2], text):
+                # 同一句的不同读法或逐字出现：留更长的那句，时间往后延
+                best = entries[-1][2] if len(entries[-1][2]) >= len(text) else text
+                entries[-1] = (entries[-1][0], t + 1 / FPS, best)
             else:
-                entries.append((i, i + 1, text))
-        # 只出现 1 秒的字幕多半是认错的杂字，去掉
-        entries = [e for e in entries if e[1] - e[0] >= 2]
+                entries.append((t, t + 1 / FPS, text))
+        # 只出现半秒的字幕多半是认错的杂字，去掉（2fps 下一帧就是半秒）
+        entries = [e for e in entries if e[1] - e[0] >= 1.0]
         print(f"OCR 了 {ocr_calls} 帧，跳过 {skipped} 帧，去重后 {len(entries)} 条字幕",
               flush=True)
 
