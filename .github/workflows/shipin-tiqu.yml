@@ -39,6 +39,8 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: 提字幕
         run: python shipin/subtitles.py
+          - name: 听声音转文字
+              run: python shipin/transcribe.py
       - name: 写回结果
         run: |
           git config user.name "shipin-bot"
