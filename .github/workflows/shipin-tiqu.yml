@@ -29,10 +29,12 @@ jobs:
         run: pip install -q -r shipin/requirements.txt
       - name: 提视频
         run: python shipin/extract.py "${{ inputs.url }}"
+      - name: 提字幕
+        run: python shipin/subtitles.py
       - name: 写回结果
         run: |
           git config user.name "shipin-bot"
           git config user.email "shipin-bot@users.noreply.github.com"
-          git add shipin/results/
-          git diff --cached --quiet || git commit -m "提视频"
+          git add shipin/results/ shipin/字幕合集.md
+          git diff --cached --quiet || git commit -m "提视频和字幕"
           git push
