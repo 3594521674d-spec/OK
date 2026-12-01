@@ -103,24 +103,50 @@ function dispatch(url, token) {
   });
 }
 
-function startPolling() {
+var runTimer = null;
+var lastRunId = null;
+var lastRunStatus = null;
+var beforeRun = 0;
+
+function checkRun() {
+  var token = getToken();
+  if (!token) return Promise.resolve(null);
+  return fetch("https://api.github.com/repos/3594521674d-spec/OK/actions/workflows/shipin-tiqu.yml/runs?per_page=1", {
+    headers: { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + token }
+  }).then(function (r) { if (!r.ok) throw new Error("run"); return r.json(); })
+    .then(function (j) {
+      var run = (j.workflow_runs && j.workflow_runs[0]) || null;
+      if (!run) return null;
+      return { id: run.id, status: run.status, conclusion: run.conclusion };
+    })
+    .catch(function () { return null; });
+}
+
+// 一直刷：打开面板就知道在不在跑，跑完了字数自己涨上来，
+// 不用手动刷新，也不用只盯提完那 5 分钟（2026-12-02 教训：
+// 刷掉后台再回来，页面不知道还在跑，也不显示正在提取）。
+function refreshLoop() {
   loadDoc().then(function () {
-    var before = docCount;
-    if (pollTimer) clearInterval(pollTimer);
-    var tries = 0;
-    pollTimer = setInterval(function () {
-      tries++;
-      loadDoc().then(function () {
-        if (docCount > before) {
-          clearInterval(pollTimer); pollTimer = null;
-          statusEl.textContent = "提到了，合集多了 " + (docCount - before) + " 字，点复制就能拿走。";
-        } else if (tries > 20) {
-          clearInterval(pollTimer); pollTimer = null;
-          statusEl.textContent = "还没提出来，等会儿刷新看看。";
+    checkRun().then(function (run) {
+      if (!run) return;
+      if (run.status === "in_progress" || run.status === "queued" || run.status === "waiting") {
+        if (lastRunId !== run.id) { lastRunId = run.id; beforeRun = docCount; }
+        lastRunStatus = run.status;
+        statusEl.textContent = "正在提取…";
+      } else if (run.status === "completed" && lastRunId === run.id && lastRunStatus !== "completed") {
+        lastRunStatus = "completed";
+        if (docCount > beforeRun) {
+          statusEl.textContent = "提到了，合集多了 " + (docCount - beforeRun) + " 字，点复制就能拿走。";
+        } else {
+          statusEl.textContent = "跑完了，但合集没多字，这条可能没提到字幕。";
         }
-      });
-    }, 15000);
+      }
+    });
   });
+}
+
+function startPolling() {
+  refreshLoop();
 }
 
 function runDispatch(url, token) {
@@ -151,6 +177,7 @@ function showView(name) {
   document.getElementById("view-zimu").style.display = name === "zimu" ? "block" : "none";
   closeSidebar();
   window.scrollTo(0, 0);
+  if (history.replaceState) history.replaceState(null, "", name === "zimu" ? "#zimu" : location.pathname + location.search);
 }
 function openSidebar() {
   document.getElementById("sidebar").classList.remove("-translate-x-full");
@@ -275,6 +302,9 @@ document.getElementById("changeToken").addEventListener("click", function (e) {
 if (getToken()) { showTokenState(); } else { showTokenBox(); }
 
 loadDoc();
+refreshLoop();
+if (location.hash === "#zimu") showView("zimu");
+setInterval(refreshLoop, 30000);
 if (window.lucide) lucide.createIcons();
 </script>
 </body>

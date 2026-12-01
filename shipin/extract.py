@@ -75,19 +75,19 @@ async def extract(url):
     }
     # 把视频文件本身也存下来：面板直接播库里的文件，不再走抖音直链。
     # 直链带来源会被抖音拦（403），而且过一阵就过期；本地文件没这个问题。
+    # 不设大小上限：20 分钟的长视频也有几百 MB，超过 90MB 就不存的话，
+    # 字幕那步会拿旧视频重提一遍、合集一个字不涨（2026-12-02 教训）。
+    # mp4 不进仓库（.gitignore 里排除了），只在跑的那台机器上用，跑完就扔，
+    # 所以多大都能下；真正花时间的是 OCR，长视频跑得久一点。
     try:
         os.makedirs(RESULTS_DIR, exist_ok=True)
         mp4_path = os.path.join(RESULTS_DIR, f"{aweme_id}.mp4")
         req = urllib.request.Request(urls[0], headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=180) as r:
-            size = int(r.headers.get("Content-Length") or 0)
-            if 0 < size <= 90 * 1024 * 1024:
-                with open(mp4_path, "wb") as f:
-                    shutil.copyfileobj(r, f)
-                item["video_file"] = f"results/{aweme_id}.mp4"
-                print(f"视频文件已存：{item['video_file']}（{size} 字节）")
-            else:
-                print(f"视频太大（{size} 字节），不存文件，只留播放地址")
+        with urllib.request.urlopen(req, timeout=600) as r:
+            with open(mp4_path, "wb") as f:
+                shutil.copyfileobj(r, f)
+            item["video_file"] = f"results/{aweme_id}.mp4"
+            print(f"视频文件已存：{item['video_file']}（{os.path.getsize(mp4_path)} 字节）")
     except Exception as e:  # noqa: BLE001 - 存文件失败不影响提信息
         print(f"存视频文件失败（只留播放地址）：{e}")
     return item

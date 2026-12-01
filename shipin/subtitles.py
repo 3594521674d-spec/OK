@@ -2,7 +2,10 @@
 
 跑在 GitHub Actions 里，提完视频接着跑。
 用法：python shipin/subtitles.py [mp4路径]
-不给路径就处理 shipin/results/ 里最新那个 mp4。
+不给路径就处理最新那个 .json 对应的 mp4（刚提完那条视频）。
+不要拿“最新那个 mp4”当目标：上一条视频太大没下载下来时，
+最新 mp4 还是旧视频的，提完是旧字幕、合集一个字不涨，
+还白跑一趟（2026-12-02 教训）。
 写出 shipin/results/<编号>.srt 和 .txt，更新同名 .json，
 并把字幕直接存进面板上的合集文档 shipin/字幕合集.md。
 只认画面上的字幕，不听声音。
@@ -54,12 +57,17 @@ def run(cmd):
     return r.stdout
 
 
-def newest_mp4():
-    cands = [os.path.join(RESULTS_DIR, f) for f in os.listdir(RESULTS_DIR)
-             if f.endswith(".mp4")]
-    if not cands:
-        raise FileNotFoundError("results/ 里没有 mp4")
-    return max(cands, key=os.path.getmtime)
+def target_mp4():
+    """刚提完那条视频的 mp4：最新那个 .json 的编号对应的文件。
+    对不上（视频没下载下来）就返回 None，别拿旧视频的 mp4 顶上。"""
+    jsons = [os.path.join(RESULTS_DIR, f) for f in os.listdir(RESULTS_DIR)
+             if f.endswith(".json") and f != "index.json"]
+    if not jsons:
+        return None, None
+    newest = max(jsons, key=os.path.getmtime)
+    aweme_id = os.path.splitext(os.path.basename(newest))[0]
+    mp4 = os.path.join(RESULTS_DIR, f"{aweme_id}.mp4")
+    return (mp4, aweme_id) if os.path.exists(mp4) else (None, aweme_id)
 
 
 def srt_time(sec):
@@ -134,8 +142,34 @@ def ocr_frame(engine, path_bin):
 
 def main():
     os.makedirs(RESULTS_DIR, exist_ok=True)
-    mp4 = sys.argv[1] if len(sys.argv) > 1 else newest_mp4()
-    aweme_id = os.path.splitext(os.path.basename(mp4))[0]
+    if len(sys.argv) > 1:
+        mp4 = sys.argv[1]
+        aweme_id = os.path.splitext(os.path.basename(mp4))[0]
+        if not os.path.exists(mp4):
+            mp4 = None
+    else:
+        mp4, aweme_id = target_mp4()
+    if not mp4:
+        # 这条视频没下载下来：不提旧视频的字幕，直接记 0 条，
+        # 跑完面板上能看到这条是 0 条，不会假装成功。
+        print(f"这条视频没下载下来，没提到字幕：{aweme_id}", flush=True)
+        json_path = os.path.join(RESULTS_DIR, f"{aweme_id}.json")
+        if os.path.exists(json_path):
+            with open(json_path, encoding="utf-8") as f:
+                item = json.load(f)
+            item["subtitle_lines"] = 0
+            with open(json_path, "w", encoding="utf-8") as f:
+                json.dump(item, f, ensure_ascii=False, indent=2)
+            index_path = os.path.join(RESULTS_DIR, "index.json")
+            if os.path.exists(index_path):
+                with open(index_path, encoding="utf-8") as f:
+                    index = json.load(f)
+                for x in index:
+                    if x.get("aweme_id") == aweme_id:
+                        x["subtitle_lines"] = 0
+                with open(index_path, "w", encoding="utf-8") as f:
+                    json.dump(index, f, ensure_ascii=False, indent=2)
+        return
     print(f"提字幕：{mp4}", flush=True)
 
     from rapidocr_onnxruntime import RapidOCR
