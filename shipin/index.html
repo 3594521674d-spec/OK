@@ -57,10 +57,11 @@ function render(items) {
   var html = "";
   items.forEach(function (d) {
     var play = (d.play_urls && d.play_urls[0]) || "";
+    var src = d.video_file || play;
     html += '<div class="card"><h2>' + esc(d.title || "（无标题）") + '</h2>'
       + '<div class="meta">' + (d.author ? "作者：" + esc(d.author) + "　" : "") + fmtDur(d.duration_ms) + '</div>'
-      + (play ? '<video controls playsinline preload="metadata" referrerpolicy="no-referrer" src="' + play + '"></video>'
-        + '<a class="dl" href="' + play + '" download referrerpolicy="no-referrer">下载视频</a>' : '<div class="meta">没有播放地址</div>')
+      + (src ? '<video controls playsinline preload="metadata" referrerpolicy="no-referrer" src="' + src + '"></video>'
+        + '<a class="dl" href="' + src + '" download referrerpolicy="no-referrer">下载视频</a>' : '<div class="meta">没有播放地址</div>')
       + '</div>';
   });
   listEl.innerHTML = html;
