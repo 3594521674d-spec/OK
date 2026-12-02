@@ -26,7 +26,7 @@ export const ORDER_USD = 1.5; // 每档保证金 1.5u，名义仓位 = 1.5 × 35
 export const STRATEGY_NAME = '机构日内短线 v1'; // 郝爷 2026-12-02 定的原创策略（按 PYTA 合集 7 条视频翻的）
 // 领头就是他设的策略（郝爷 2026-12-02 定：不是进化选出来的最强者）。模拟盘 1 号槽位从这套基因起跑，
 // 进化在后台找更好的，找到就换上去（换仓门槛 0，好一点就换）。v1 是起点，不是钉死的。
-export const DESIGNATED_GENOME = { tp: 0.0068, stop: 0.038, nDrop: 6, dropPct: 0.0086, volRatio: 2.5, piercePct: 0.005, be: 0.01, momBars: 5, rev: 0, lev: 50, ord: 1, takerRev: 1, fundThr: 0.00053, lsThr: 1.99 };
+export const DESIGNATED_GENOME = { tp: 0.002, stop: 0.038, nDrop: 6, dropPct: 0.0086, volRatio: 2.5, piercePct: 0.005, be: 0.01, momBars: 5, rev: 0, lev: 50, ord: 1, takerRev: 1, fundThr: 0.00053, lsThr: 1.99 };
 export const DIR_LABEL = { 1: '做多', '-1': '做空' };
 
 // 主导家族：现在只有一个物种（策略空着），全员都是 0 号，物种分组只用来保多样性
