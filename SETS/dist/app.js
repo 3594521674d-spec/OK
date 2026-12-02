@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202ab';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202ab';
-import { pub, startPub } from './data/pub.js?v=20261202ab';
-import { makeSeries, volatility } from './engine/series.js?v=20261202ab';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202ab';
-import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202ab';
-import * as D from './ui/draw.js?v=20261202ab';
+import { CANDLES, META } from './data/candles.js?v=20261202ac';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202ac';
+import { pub, startPub } from './data/pub.js?v=20261202ac';
+import { makeSeries, volatility } from './engine/series.js?v=20261202ac';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202ac';
+import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202ac';
+import * as D from './ui/draw.js?v=20261202ac';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -369,7 +369,7 @@ function restart(seed, warm = 0) {
     for (let k = 0; k < PAPER_SLOTS; k++) {
       const bot = st.paper.bots[k];
       if (!bot) continue;
-      if (st.paper.slotFit[k] === undefined) st.paper.slotFit[k] = genomeFit(bot.g);
+      if (st.paper.slotFit[k] === undefined) st.paper.slotFit[k] = genomeFit(bot.g, k);
       if (!st.paper.slotStartEq[k]) st.paper.slotStartEq[k] = slotEquity(k);
     }
     const b0 = st.paper.bots[0];
@@ -468,9 +468,14 @@ function slotLiveRet(k) {
   return slotEquity(k) / start - 1;
 }
 
-// 某个槽位的适应度：拿基因在当前数据训练窗上回测一遍，跟进化领头的适应度一个口径
-function genomeFit(genome) {
-  return fitness(backtest(genome, S, st.evo.trainFrom, st.evo.split));
+// 某个槽位的适应度：拿基因在当前数据训练窗上回测一遍，跟进化领头的适应度一个口径。
+// 每个槽位测不同的时间段（郝爷 2026-12-02：时间在变，数据那么多，用同一根线测没用）。
+// 窗口长度一样（适应度可比），起点按槽位错开 15 根：1 号 0-140，2 号 15-155，3 号 30-170，4 号 45-185，5 号 60-200。
+function genomeFit(genome, slotIdx) {
+  const off = (slotIdx || 0) * 15;
+  const from = Math.min(st.evo.trainFrom + off, Math.max(0, S.n - 140));
+  const to = Math.min(st.evo.split + off, S.n);
+  return fitness(backtest(genome, S, from, to));
 }
 
 // 前 5 名基因（按适应度排），但必须彼此不一样（郝爷 2026-12-02：进化出来的策略肯定都像一个，
@@ -501,7 +506,7 @@ function topGenomes() {
 function seedSlots(silent) {
   const p = st.paper;
   const tops = topGenomes();
-  const v1 = { id: 'v1', name: STRATEGY_NAME, genome: DESIGNATED_GENOME, fit: genomeFit(DESIGNATED_GENOME) };
+  const v1 = { id: 'v1', name: STRATEGY_NAME, genome: DESIGNATED_GENOME, fit: genomeFit(DESIGNATED_GENOME, 0) };
   const list = [v1];
   for (const t of tops) {
     if (list.length >= PAPER_SLOTS) break;
@@ -512,7 +517,7 @@ function seedSlots(silent) {
     const g = list[k];
     if (!g) break;
     p.bots[k] = new GridBot(g.genome, SLOT_CASH);
-    p.slotFit[k] = g.fit !== undefined ? g.fit : genomeFit(g.genome);
+    p.slotFit[k] = g.fit !== undefined ? g.fit : genomeFit(g.genome, k);
     p.slotStartEq[k] = SLOT_CASH;
   }
   st.shown = { id: 'v1', name: STRATEGY_NAME, genome: DESIGNATED_GENOME, val: { ret: 0, maxDD: 0, trades: 0 } };
@@ -528,11 +533,11 @@ function refreshSlots() {
     const bot = p.bots[k];
     if (!bot) continue;
     const effFit = (p.slotFit[k] ?? -Infinity) + slotLiveRet(k);
-    // 找一个不在槽位里、比这个槽位好出 0.2% 以上的基因
-    const better = tops.find((t) => !inSlots.has(JSON.stringify(t.genome)) && t.fit > effFit + CHAMP_MARGIN);
+    // 找一个不在槽位里、比这个槽位好出 0.2% 以上的基因；候选基因的适应度按这个槽位自己的时间段算（不同槽位测不同时间段）
+    const better = tops.find((t) => !inSlots.has(JSON.stringify(t.genome)) && genomeFit(t.genome, k) > effFit + CHAMP_MARGIN);
     if (!better) continue;
     const label = better.name || ('g' + better.id);
-    p.slotFit[k] = better.fit;
+    p.slotFit[k] = genomeFit(better.genome, k);
     if (!bot.inPos) {
       p.bots[k] = swapBot(better.genome, k);
       p.slotStartEq[k] = slotEquity(k);
