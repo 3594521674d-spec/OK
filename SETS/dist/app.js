@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202u';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202u';
-import { pub, startPub } from './data/pub.js?v=20261202u';
-import { makeSeries, volatility } from './engine/series.js?v=20261202u';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202u';
-import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202u';
-import * as D from './ui/draw.js?v=20261202u';
+import { CANDLES, META } from './data/candles.js?v=20261202v';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202v';
+import { pub, startPub } from './data/pub.js?v=20261202v';
+import { makeSeries, volatility } from './engine/series.js?v=20261202v';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202v';
+import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202v';
+import * as D from './ui/draw.js?v=20261202v';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -109,7 +109,7 @@ function onBarClose() {
   if (bot.inPos && bot.openedAt < ni) {
     const ev = bot.closeLive(S.open[ni], ni, []);
     logCloseEvents(p, ev, ni);
-    if (p.queued) { p.bot = swapBot(p.queued); p.queued = null; pushLog('换帅', 'ev', '排队的领头接手', ni); }
+    if (p.queued) { p.bot = swapBot(p.queued); p.queued = null; p.champStartEquity = paperEquity(); pushLog('换帅', 'ev', '排队的领头接手', ni); }
   }
   const b2 = st.paper.bot;
   if (!b2 || b2.inPos) { savePaper(); return; }
@@ -231,7 +231,7 @@ function onTick(px) {
   }
   logCloseEvents(p, ev.filter((e) => e.type !== 'BUY'), i);
   if (st.marks.length > 60) st.marks = st.marks.slice(-60);
-  if (!bot.inPos && p.queued) { p.bot = swapBot(p.queued); p.queued = null; pushLog('换帅', 'ev', '排队的领头接手', i); }
+  if (!bot.inPos && p.queued) { p.bot = swapBot(p.queued); p.queued = null; p.champStartEquity = paperEquity(); pushLog('换帅', 'ev', '排队的领头接手', i); }
   // 平仓后不再马上挂新单：等下一个 5 分钟窗口边界再预测（上面那段会处理）。持仓最长 5 分钟。
   savePaper();
 }
@@ -251,6 +251,7 @@ function savePaper() {
     levels: bot.levels.map((L) => ({ name: L.name, price: L.price, usd: L.usd, filled: L.filled, t: L.t, fillPrice: L.fillPrice || 0 })),
     tp: bot.tp, stop: bot.stop, openedAt: bot.openedAt, openedTs: bot.openedTs || 0,
     realized: p.realized || 0, trades: (bot.trades || []).slice(-50),
+    champFit: p.champFit, champStartEquity: p.champStartEquity,
     updatedAt: Date.now(),
   };
   try { localStorage.setItem(PAPER_STORE, JSON.stringify(m)); } catch (e) {}
@@ -284,6 +285,8 @@ function restorePaper() {
   bot.peak = Math.max(bot.cash + bot.qty * ref, s.cash);
   st.paper.bot = bot;
   st.paper.realized = s.realized || 0;
+  if (s.champFit !== undefined) st.paper.champFit = s.champFit;
+  if (s.champStartEquity) st.paper.champStartEquity = s.champStartEquity;
   return true;
 }
 
@@ -345,8 +348,9 @@ function restart(seed, warm = 0) {
   const hadBot = restorePaper(); // 本机有模拟盘状态就接着跑（持仓、盈亏都在）
   saveEvo(); // 进化状态也存本机，切后台回来接着跑
   if (hadBot) {
-    // 接着跑：冠军就是存的那套基因，不重置回 v1；适应度拿它在当前数据上回测一遍
-    st.paper.champFit = genomeFit(st.paper.bot.g);
+    // 接着跑：冠军就是存的那套基因，不重置回 v1；适应度和实盘起点用存的，没有就现算
+    if (st.paper.champFit === undefined) st.paper.champFit = genomeFit(st.paper.bot.g);
+    if (!st.paper.champStartEquity) st.paper.champStartEquity = paperEquity();
     st.shown = { id: 'saved', name: null, genome: st.paper.bot.g, val: { ret: 0, maxDD: 0, trades: 0 } };
   } else {
     promoteDesignated(true); // 新开：领头就是他设的策略 v1
@@ -404,10 +408,11 @@ function startGeneration() {
   if (st.inspect && rep.died.includes(st.inspect)) st.inspect = null;
   rankNodes(); buildEdges();
   // 进化出更好的就换：领头适应度超过冠军 0.2% 以上，模拟盘就跟新的领头走
-  // （好一点点不算好，那是噪音；要好出 0.2% 才换，不然换来换去没意义）
-  // 郝爷 2026-12-02 定：根据我的策略更新，比我的好就用它
+  // 实盘盈亏也参与（郝爷 2026-12-02 定）：冠军的适应度 = 回测适应度 + 上位以来的实盘盈亏；
+  // 亏了适应度就变小，更容易被更好的换掉；赚了就变大，更难被换掉
   const leader = st.evo.leader;
-  if (leader && leader.fit > (st.paper.champFit ?? -Infinity) + CHAMP_MARGIN) promote(leader, false);
+  const effChampFit = (st.paper.champFit ?? -Infinity) + champLiveRet();
+  if (leader && leader.fit > effChampFit + CHAMP_MARGIN) promote(leader, false);
   st.pending = null; // 新一代开始，旧的挂单作废（领头可能换了）
   st.deployed = false;
   const vol = volatility(S, S.n - 1) * 100;
@@ -421,6 +426,20 @@ function deploy() {
   const sh = st.shown;
   const label = sh ? (sh.name || ('g' + sh.id)) : STRATEGY_NAME;
   pushLog('持有', 'ev', `第 ${rep.gen} 代 · ${label} 守住领头`);
+}
+
+// 模拟盘当前净值（保证金 + 未实现盈亏），跟面板上显示的净值同一个数
+function paperEquity() {
+  const bot = st.paper.bot;
+  if (!bot) return START_CASH;
+  const price = livePrice || S.close[S.n - 1];
+  return bot.equity(price);
+}
+// 冠军上位以来的实盘盈亏（相对它上位时的净值）：正数是赚、负数是亏
+function champLiveRet() {
+  const start = st.paper.champStartEquity;
+  if (!start) return 0;
+  return paperEquity() / start - 1;
 }
 
 // 冠军的适应度：拿基因在当前数据训练窗上回测一遍，跟进化领头的适应度一个口径
@@ -443,8 +462,8 @@ function promote(leader, silent) {
   const label = leader.name || ('g' + leader.id);
   if (prev) st.geneFlash = { keys: GENES.filter((G) => G.int ? prev.genome[G.key] !== leader.genome[G.key] : Math.abs(prev.genome[G.key] - leader.genome[G.key]) > 1e-9).map((G) => G.key), t: st.t };
   const p = st.paper;
-  if (!p.bot) p.bot = new GridBot(leader.genome, START_CASH);
-  else if (!p.bot.inPos) p.bot = swapBot(leader.genome);
+  if (!p.bot) { p.bot = new GridBot(leader.genome, START_CASH); p.champStartEquity = paperEquity(); }
+  else if (!p.bot.inPos) { p.bot = swapBot(leader.genome); p.champStartEquity = paperEquity(); }
   else { p.queued = leader.genome; if (!silent) pushLog('排队', 'ev', `${label} 等持仓平掉再接手`); }
   if (!silent) {
     if (leader.name) pushLog('进化', 'ev', `指定策略 ${leader.name} 上位 · 模拟盘按指定策略跑`);
