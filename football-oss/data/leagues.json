@@ -4,8 +4,8 @@
  "description": "Single source of truth for per-league model parameters. Read by both Python backend and TypeScript frontend.",
  "leagues": {
   "eng.1": {
-   "display_name": "Premier League",
-   "country": "England",
+   "display_name": "英超",
+   "country": "英格兰",
    "avg_goals": 1.4711,
    "home_adv": 0.2876,
    "rho": -0.13,
@@ -16,8 +16,8 @@
    "season_type": "european"
   },
   "esp.1": {
-   "display_name": "La Liga",
-   "country": "Spain",
+   "display_name": "西甲",
+   "country": "西班牙",
    "avg_goals": 1.3222,
    "home_adv": 0.3514,
    "rho": -0.12,
@@ -28,8 +28,8 @@
    "season_type": "european"
   },
   "ger.1": {
-   "display_name": "Bundesliga",
-   "country": "Germany",
+   "display_name": "德甲",
+   "country": "德国",
    "avg_goals": 1.6054,
    "home_adv": 0.3764,
    "rho": -0.11,
@@ -40,8 +40,8 @@
    "season_type": "european"
   },
   "ita.1": {
-   "display_name": "Serie A",
-   "country": "Italy",
+   "display_name": "意甲",
+   "country": "意大利",
    "avg_goals": 1.2915,
    "home_adv": 0.1964,
    "rho": -0.14,
@@ -52,8 +52,8 @@
    "season_type": "european"
   },
   "fra.1": {
-   "display_name": "Ligue 1",
-   "country": "France",
+   "display_name": "法甲",
+   "country": "法国",
    "avg_goals": 1.4196,
    "home_adv": 0.2361,
    "rho": -0.12,
@@ -64,8 +64,8 @@
    "season_type": "european"
   },
   "ned.1": {
-   "display_name": "Eredivisie",
-   "country": "Netherlands",
+   "display_name": "荷甲",
+   "country": "荷兰",
    "avg_goals": 1.5744,
    "home_adv": 0.3457,
    "rho": -0.11,
@@ -76,8 +76,8 @@
    "season_type": "european"
   },
   "por.1": {
-   "display_name": "Primeira Liga",
-   "country": "Portugal",
+   "display_name": "葡超",
+   "country": "葡萄牙",
    "avg_goals": 1.3285,
    "home_adv": 0.2776,
    "rho": -0.13,
@@ -88,7 +88,7 @@
    "season_type": "european"
   },
   "usa.1": {
-   "display_name": "MLS",
+   "display_name": "美职联",
    "country": "USA",
    "avg_goals": 1.5538,
    "home_adv": 0.4008,
@@ -100,7 +100,7 @@
    "season_type": "calendar"
   },
   "uefa.champions": {
-   "display_name": "Champions League",
+   "display_name": "欧冠",
    "country": "Europe",
    "avg_goals": 1.6136,
    "home_adv": 0.4561,
@@ -112,7 +112,7 @@
    "season_type": "european"
   },
   "uefa.europa": {
-   "display_name": "Europa League",
+   "display_name": "欧联",
    "country": "Europe",
    "avg_goals": 1.4375,
    "home_adv": 0.4861,
@@ -124,7 +124,7 @@
    "season_type": "european"
   },
   "uefa.europa.conf": {
-   "display_name": "Conference League",
+   "display_name": "欧协联",
    "country": "Europe",
    "avg_goals": 1.38,
    "home_adv": 0.05,
@@ -136,7 +136,7 @@
    "season_type": "european"
   },
   "fifa.world": {
-   "display_name": "FIFA World Cup",
+   "display_name": "世界杯",
    "country": "International",
    "avg_goals": 1.3068,
    "home_adv": 0.45,
@@ -148,7 +148,7 @@
    "season_type": "tournament"
   },
   "uefa.euro": {
-   "display_name": "UEFA European Championship",
+   "display_name": "欧洲杯",
    "country": "Europe",
    "avg_goals": 1.28,
    "home_adv": 0.12,
@@ -160,7 +160,7 @@
    "season_type": "tournament"
   },
   "conmebol.america": {
-   "display_name": "Copa America",
+   "display_name": "美洲杯",
    "country": "South America",
    "avg_goals": 1.26,
    "home_adv": 0.12,

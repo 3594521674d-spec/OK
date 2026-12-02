@@ -2,9 +2,9 @@
  "count": 30,
  "predictions": [
   {
-   "home": "Vietnam",
-   "away": "Kyrgyzstan",
-   "tournament": "VFF Cup",
+   "home": "越南",
+   "away": "吉尔吉斯斯坦",
+   "tournament": "越南足协杯",
    "p_home": 0.614,
    "p_draw": 0.235,
    "p_away": 0.151,
@@ -41,9 +41,9 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Libya",
-   "away": "Tunisia",
-   "tournament": "African Cup of Nations qualification",
+   "home": "利比亚",
+   "away": "突尼斯",
+   "tournament": "非洲杯预选赛",
    "p_home": 0.116,
    "p_draw": 0.281,
    "p_away": 0.603,
@@ -80,9 +80,9 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Republic of Ireland",
-   "away": "Kosovo",
-   "tournament": "UEFA Nations League",
+   "home": "爱尔兰",
+   "away": "科索沃",
+   "tournament": "欧国联",
    "p_home": 0.501,
    "p_draw": 0.32,
    "p_away": 0.179,
@@ -119,8 +119,8 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Lebanon",
-   "away": "Palestine",
+   "home": "黎巴嫩",
+   "away": "巴勒斯坦",
    "tournament": "Basra International Tournament",
    "p_home": 0.207,
    "p_draw": 0.407,
@@ -158,9 +158,9 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Hungary",
-   "away": "Northern Ireland",
-   "tournament": "UEFA Nations League",
+   "home": "匈牙利",
+   "away": "北爱尔兰",
+   "tournament": "欧国联",
    "p_home": 0.786,
    "p_draw": 0.148,
    "p_away": 0.066,
@@ -197,9 +197,9 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Russia",
-   "away": "Venezuela",
-   "tournament": "Friendly",
+   "home": "俄罗斯",
+   "away": "委内瑞拉",
+   "tournament": "友谊赛",
    "p_home": 0.439,
    "p_draw": 0.33,
    "p_away": 0.231,
@@ -236,8 +236,8 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Singapore",
-   "away": "Brazil",
+   "home": "新加坡",
+   "away": "巴西",
    "tournament": "The Kallang Football Series",
    "p_home": 0.017,
    "p_draw": 0.026,
@@ -275,8 +275,8 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Japan",
-   "away": "Paraguay",
+   "home": "日本",
+   "away": "巴拉圭",
    "tournament": "The Kallang Football Series",
    "p_home": 0.536,
    "p_draw": 0.384,
@@ -314,9 +314,9 @@
    "date": "2026-11-17"
   },
   {
-   "home": "United Arab Emirates",
-   "away": "Syria",
-   "tournament": "Friendly",
+   "home": "阿联酋",
+   "away": "叙利亚",
+   "tournament": "友谊赛",
    "p_home": 0.617,
    "p_draw": 0.252,
    "p_away": 0.131,
@@ -353,8 +353,8 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Dominica",
-   "away": "Cayman Islands",
+   "home": "多米尼克",
+   "away": "开曼群岛",
    "tournament": "CONCACAF Nations League",
    "p_home": 0.543,
    "p_draw": 0.306,
@@ -392,8 +392,8 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Saint Lucia",
-   "away": "Barbados",
+   "home": "圣卢西亚",
+   "away": "巴巴多斯",
    "tournament": "CONCACAF Nations League",
    "p_home": 0.667,
    "p_draw": 0.224,
@@ -431,8 +431,8 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Saint Kitts and Nevis",
-   "away": "Bonaire",
+   "home": "圣基茨和尼维斯",
+   "away": "博内尔",
    "tournament": "CONCACAF Nations League",
    "p_home": 0.61,
    "p_draw": 0.226,
@@ -470,8 +470,8 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Belize",
-   "away": "Sint Maarten",
+   "home": "伯利兹",
+   "away": "圣马丁",
    "tournament": "CONCACAF Nations League",
    "p_home": 0.395,
    "p_draw": 0.328,
@@ -509,8 +509,8 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Saint Vincent and the Grenadines",
-   "away": "French Guiana",
+   "home": "圣文森特和格林纳丁斯",
+   "away": "法属圭亚那",
    "tournament": "CONCACAF Nations League",
    "p_home": 0.206,
    "p_draw": 0.234,
@@ -548,8 +548,8 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Mexico",
-   "away": "Jamaica",
+   "home": "墨西哥",
+   "away": "牙买加",
    "tournament": "CONCACAF Nations League",
    "p_home": 0.726,
    "p_draw": 0.171,
@@ -587,8 +587,8 @@
    "date": "2026-11-17"
   },
   {
-   "home": "United States",
-   "away": "Haiti",
+   "home": "美国",
+   "away": "海地",
    "tournament": "CONCACAF Nations League",
    "p_home": 0.846,
    "p_draw": 0.111,
@@ -626,9 +626,9 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Argentina",
-   "away": "Costa Rica",
-   "tournament": "Friendly",
+   "home": "阿根廷",
+   "away": "哥斯达黎加",
+   "tournament": "友谊赛",
    "p_home": 0.936,
    "p_draw": 0.044,
    "p_away": 0.02,
@@ -665,9 +665,9 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Chile",
-   "away": "Colombia",
-   "tournament": "Friendly",
+   "home": "智利",
+   "away": "哥伦比亚",
+   "tournament": "友谊赛",
    "p_home": 0.131,
    "p_draw": 0.455,
    "p_away": 0.414,
@@ -704,9 +704,9 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Uruguay",
-   "away": "Dominican Republic",
-   "tournament": "Friendly",
+   "home": "乌拉圭",
+   "away": "多米尼加",
+   "tournament": "友谊赛",
    "p_home": 0.947,
    "p_draw": 0.03,
    "p_away": 0.023,
@@ -743,9 +743,9 @@
    "date": "2026-11-17"
   },
   {
-   "home": "China",
-   "away": "Bahrain",
-   "tournament": "Friendly",
+   "home": "中国",
+   "away": "巴林",
+   "tournament": "友谊赛",
    "p_home": 0.382,
    "p_draw": 0.395,
    "p_away": 0.224,
@@ -782,9 +782,9 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Ecuador",
-   "away": "Bolivia",
-   "tournament": "Friendly",
+   "home": "厄瓜多尔",
+   "away": "玻利维亚",
+   "tournament": "友谊赛",
    "p_home": 0.797,
    "p_draw": 0.152,
    "p_away": 0.051,
@@ -821,9 +821,9 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Jordan",
-   "away": "Australia",
-   "tournament": "Friendly",
+   "home": "约旦",
+   "away": "澳大利亚",
+   "tournament": "友谊赛",
    "p_home": 0.129,
    "p_draw": 0.193,
    "p_away": 0.678,
@@ -860,9 +860,9 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Kuwait",
-   "away": "Honduras",
-   "tournament": "Friendly",
+   "home": "科威特",
+   "away": "洪都拉斯",
+   "tournament": "友谊赛",
    "p_home": 0.322,
    "p_draw": 0.352,
    "p_away": 0.325,
@@ -899,9 +899,9 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Malaysia",
-   "away": "Yemen",
-   "tournament": "Friendly",
+   "home": "马来西亚",
+   "away": "也门",
+   "tournament": "友谊赛",
    "p_home": 0.678,
    "p_draw": 0.207,
    "p_away": 0.114,
@@ -938,9 +938,9 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Qatar",
-   "away": "South Korea",
-   "tournament": "Friendly",
+   "home": "卡塔尔",
+   "away": "韩国",
+   "tournament": "友谊赛",
    "p_home": 0.171,
    "p_draw": 0.248,
    "p_away": 0.581,
@@ -977,9 +977,9 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Saudi Arabia",
-   "away": "Uzbekistan",
-   "tournament": "Friendly",
+   "home": "沙特阿拉伯",
+   "away": "乌兹别克斯坦",
+   "tournament": "友谊赛",
    "p_home": 0.275,
    "p_draw": 0.344,
    "p_away": 0.381,
@@ -1016,9 +1016,9 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Wales",
-   "away": "Portugal",
-   "tournament": "UEFA Nations League",
+   "home": "威尔士",
+   "away": "葡萄牙",
+   "tournament": "欧国联",
    "p_home": 0.142,
    "p_draw": 0.347,
    "p_away": 0.511,
@@ -1055,9 +1055,9 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Denmark",
-   "away": "Norway",
-   "tournament": "UEFA Nations League",
+   "home": "丹麦",
+   "away": "挪威",
+   "tournament": "欧国联",
    "p_home": 0.502,
    "p_draw": 0.221,
    "p_away": 0.277,
@@ -1094,9 +1094,9 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Ukraine",
-   "away": "Georgia",
-   "tournament": "UEFA Nations League",
+   "home": "乌克兰",
+   "away": "格鲁吉亚",
+   "tournament": "欧国联",
    "p_home": 0.576,
    "p_draw": 0.219,
    "p_away": 0.205,
@@ -1133,8 +1133,8 @@
    "date": "2026-11-17"
   },
   {
-   "home": "Iraq",
-   "away": "Iran",
+   "home": "伊拉克",
+   "away": "伊朗",
    "tournament": "Basra International Tournament",
    "p_home": 0.242,
    "p_draw": 0.252,
