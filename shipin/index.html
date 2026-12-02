@@ -234,7 +234,7 @@ function checkRun() {
 // 每次改这个页面就改 APP_VER：页面每 60 秒查一次线上的号，
 // 号变了说明推了新版，自动刷新一次，不用退出重进。
 // 正在贴链接时不刷，等输入框空了再说。
-var APP_VER = "20261202i";
+var APP_VER = "20261202j";
 function checkVer() {
   if (linkEl.value) return;
   fetch("index.html?_=" + Date.now()).then(function (r) { return r.text(); }).then(function (t) {
@@ -258,15 +258,21 @@ function refreshLoop() {
         lastRunStatus = run.status;
         statusEl.textContent = "正在提取…";
         goEl.disabled = true;
-      } else if (run.status === "completed" && lastRunId === run.id && lastRunStatus !== "completed") {
-        lastRunStatus = "completed";
+      } else if (run.status === "completed") {
+        // 按钮只要没在跑就得能点：之前只在“亲眼看到跑完那一刻”才解锁，
+        // 面板晚打开、跑完才看，第一眼就是 completed，lastRunId 对不上号，
+        // 按钮就一直锁死点不了（2026-12-02 08:52 教训）。解锁和报数分开：
+        // 解锁每次都做，报“多了几字”只在亲眼看到跑完那一次做。
         goEl.disabled = false;
-        if (run.conclusion === "failure") {
-          statusEl.textContent = "这次没跑成，再点一次提取字幕就行。";
-        } else if (docCount > beforeRun) {
-          statusEl.textContent = "提到了，合集多了 " + (docCount - beforeRun) + " 字，点复制就能拿走。";
-        } else {
-          statusEl.textContent = "跑完了，但合集没多字，这条可能没提到字幕。";
+        if (lastRunId === run.id && lastRunStatus !== "completed") {
+          lastRunStatus = "completed";
+          if (run.conclusion === "failure") {
+            statusEl.textContent = "这次没跑成，再点一次提取字幕就行。";
+          } else if (docCount > beforeRun) {
+            statusEl.textContent = "提到了，合集多了 " + (docCount - beforeRun) + " 字，点复制就能拿走。";
+          } else {
+            statusEl.textContent = "跑完了，但合集没多字，这条可能没提到字幕。";
+          }
         }
       }
     });
