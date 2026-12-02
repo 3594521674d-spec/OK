@@ -161,18 +161,22 @@
     </div></div>
     <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body p-4">
       <div class="flex items-center justify-between gap-2">
-        <h2 class="font-bold">策略 · 机构日内短线 v1</h2>
-        <div class="text-right border border-amber-400/60 rounded-lg px-2 py-1 bg-amber-400/5">
-          <b id="phaseA" class="block text-xs text-amber-400"></b>
-          <span id="phaseB" class="block text-xs opacity-60"></span>
-        </div>
+        <span class="text-sm font-bold">模拟盘 · 自动下单</span>
+        <span id="chState" class="text-xs opacity-60">空仓</span>
       </div>
-      <div class="text-sm opacity-60 mt-1">机构日内短线 · 郝爷 2026-12-02 定的原创策略</div>
-      <div class="factorlist mt-2" id="factorList"></div>
-      <div class="strategy-foot flex justify-between gap-2 text-xs opacity-60 mt-3 pt-3 border-t border-white/10">
-        <span>模拟盘按指定策略跑 · 进化在后台调基因</span>
-        <span id="meshCount" class="shrink-0"></span>
+      <div class="grid grid-cols-3 gap-2 mt-3">
+        <div class="stat p-2"><div class="stat-title text-xs">净值</div><div class="stat-value text-xl" id="cEq">$10,000</div></div>
+        <div class="stat p-2"><div class="stat-title text-xs">已实现</div><div class="stat-value text-xl" id="cReal">+$0.00</div></div>
+        <div class="stat p-2"><div class="stat-title text-xs">未实现</div><div class="stat-value text-xl" id="cUnr">+$0.00</div></div>
       </div>
+      <div class="grid grid-cols-3 gap-2 mt-2">
+        <div class="stat p-2"><div class="stat-title text-xs">持仓成本</div><div class="stat-value text-xl" id="cPos">$0</div></div>
+        <div class="stat p-2"><div class="stat-title text-xs">均价</div><div class="stat-value text-xl" id="cAvg">—</div></div>
+        <div class="stat p-2"><div class="stat-title text-xs">止盈</div><div class="stat-value text-xl" id="cTp">—</div></div>
+      </div>
+      <div id="sig" class="text-xs opacity-60 mt-2"></div>
+      <div class="text-xs opacity-50 mt-3 mb-1">成交日志</div>
+      <div id="log" class="text-xs space-y-1"></div>
     </div></div>
     </div>
   </div>
@@ -224,7 +228,7 @@ function checkRun() {
 // 每次改这个页面就改 APP_VER：页面每 60 秒查一次线上的号，
 // 号变了说明推了新版，自动刷新一次，不用退出重进。
 // 正在贴链接时不刷，等输入框空了再说。
-var APP_VER = "20261202o";
+var APP_VER = "20261202p";
 function checkVer() {
   if (linkEl.value) return;
   fetch("index.html?_=" + Date.now()).then(function (r) { return r.text(); }).then(function (t) {
@@ -433,6 +437,6 @@ setInterval(refreshLoop, 30000);
 setInterval(checkVer, 60000);
 if (window.lucide) lucide.createIcons();
 </script>
-<script type="module" src="../SETS/dist/app.js?v=20261202s"></script>
+<script type="module" src="../SETS/dist/app.js?v=20261202t"></script>
 </body>
 </html>
