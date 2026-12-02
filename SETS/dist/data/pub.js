@@ -7,8 +7,8 @@
 // 2026-12-02 郝爷说面板很卡、不实时跳：原因一是 10 秒一拉还拿浏览器缓存，
 // 原因二是资金费率 8 小时才变一次、多空比 5 分钟才变一次——那几个数本身就慢。
 // 改法：fetch 禁缓存、盘口 5 秒一拉、数字一变就闪一下、右上角显示上次更新的时间。
-// 注意：接口 host 必须是 www.okx.com；20261202az 换成 api.okx.com 后他手机上全离线了，
-// api.okx.com 在他那边连不上，20261202az 换回 www.okx.com（原来就是这个，能显示）。
+// 注意：接口 host 必须是 www.okx.com；20261202ba 换成 api.okx.com 后他手机上全离线了，
+// api.okx.com 在他那边连不上，20261202ba 换回 www.okx.com（原来就是这个，能显示）。
 const OKX_REST = 'https://www.okx.com/api/v5';
 
 const baseOf = (inst) => (inst || '').split('-')[0];
@@ -49,10 +49,9 @@ async function fetchOi(inst) {
 
 // rubik 数据（多空比/主动买卖/大户）不走浏览器直接拉 OKX：
 // OKX 的 rubik 接口不回 CORS 头，浏览器里直接拉被拦住，页面上那两项一直是横线。
-// 改成服务器端每 5 分钟拉一次写进 pub-rubik.json（okx-rubik-fetch.py），
-// 页面直接读同站 JSON 文件（同源，不存在 CORS 问题）。数据本身是公开的，
-// 服务器端不用 Key 也能拉到（2026-12-02 已验过）；郝爷说的接自己 API 也一样，
-// 都是服务器端拉、页面读文件，浏览器不再直接碰 rubik 接口。
+// 改成服务器端每 5 分钟拉一次写进 pub-rubik.json（okx-rubik-fetch.py，
+// 用郝爷自己的 OKX API Key 拉，key 只在服务器这边、不进公开代码），
+// 页面直接读同站 JSON 文件（同源，不存在 CORS 问题）。
 let rubikCache = null, rubikAt = 0;
 async function fetchRubikJson(inst) {
   const now = Date.now();
