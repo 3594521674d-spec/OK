@@ -9,7 +9,7 @@
 <title>进化机 · SETS MACHINE · 自我进化交易系统</title>
 <meta name="description" content="遗传算法在真实 BTC K 线上养网格策略，通不过样本外那关的杀掉，活下来的模拟跑。直接在浏览器里跑。">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="style.css?v=20261202s">
+<link rel="stylesheet" href="style.css?v=20261202t">
 </head>
 <body>
 <div id="overlay" class="overlay" hidden></div>
@@ -55,11 +55,21 @@
     </details>
   </nav>
 
-  <section class="panel meshp">
-    <div class="ph"><h2>策略 · 机构日内短线 v1</h2><div class="phase"><b id="phaseA"></b><span id="phaseB"></span></div></div>
-    <div class="phs">机构日内短线 · 郝爷 2026-12-02 定的原创策略</div>
-    <div class="factorlist" id="factorList"></div>
-    <div class="pf"><span>模拟盘按指定策略跑 · 进化在后台调基因</span><span id="meshCount"></span></div>
+  <section class="panel">
+    <div class="ph"><h2>模拟盘 · 自动下单</h2><span id="chState" class="r">空仓</span></div>
+    <div class="stats" style="margin-top:10px">
+      <div class="stat"><label>净值</label><b id="cEq">$10,000</b></div>
+      <div class="stat"><label>已实现</label><b id="cReal">+$0.00</b></div>
+      <div class="stat"><label>未实现</label><b id="cUnr">+$0.00</b></div>
+    </div>
+    <div class="stats" style="margin-top:10px">
+      <div class="stat"><label>持仓成本</label><b id="cPos">$0</b></div>
+      <div class="stat"><label>均价</label><b id="cAvg">—</b></div>
+      <div class="stat"><label>止盈</label><b id="cTp">—</b></div>
+    </div>
+    <div class="sig" id="sig"></div>
+    <div class="logh">成交日志</div>
+    <div class="log" id="log"></div>
   </section>
 
 
@@ -68,7 +78,7 @@
     基因进化 · 不是真实下单。· <a href="../shipin/">← 回工作台</a>
   </footer>
 </main>
-<script type="module" src="app.js?v=20261202s"></script>
+<script type="module" src="app.js?v=20261202t"></script>
 <script>
 (function () {
   var d = document.getElementById("drawer"), o = document.getElementById("overlay");
