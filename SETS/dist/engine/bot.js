@@ -26,7 +26,7 @@ export const ORDER_USD = 1.5; // 每档保证金 1.5u，名义仓位 = 1.5 × 35
 export const STRATEGY_NAME = '机构日内短线 v1'; // 郝爷 2026-12-02 定的原创策略（按 PYTA 合集 7 条视频翻的）
 // 领头就是他设的策略（郝爷 2026-12-02 定：不是进化选出来的最强者）。模拟盘只跑这套基因：
 // 中档值，本地实测真 BTC 5 分钟线 200 根能开 1-3 笔。进化在后台调基因，不换模拟盘的领头。
-export const DESIGNATED_GENOME = { tp: 0.004, stop: 0.01, nDrop: 3, dropPct: 0.002, volRatio: 1.2, piercePct: 0.002, be: 0.003, momBars: 1, rev: 0, lev: 35 };
+export const DESIGNATED_GENOME = { tp: 0.004, stop: 0.01, nDrop: 3, dropPct: 0.002, volRatio: 1.2, piercePct: 0.002, be: 0.003, momBars: 1, rev: 0, lev: 35, ord: 0.75 };
 export const DIR_LABEL = { 1: '做多', '-1': '做空' };
 
 // 主导家族：现在只有一个物种（策略空着），全员都是 0 号，物种分组只用来保多样性
@@ -236,7 +236,7 @@ export class GridBot {
     this.levels = [];
     for (let k = 0; k < 1; k++) {
       const p = price;
-      this.levels.push({ name: 'L' + (k + 1), price: p, usd: ORDER_USD, filled: false, t: -1 });
+      this.levels.push({ name: 'L' + (k + 1), price: p, usd: (this.start || ORDER_USD / 0.75) * (this.g.ord ?? 0.75), filled: false, t: -1 });
     }
     const last = this.levels[this.levels.length - 1].price;
     // 止损只用百分比基因（3%）：结构止损点经常离入场价太近（0.5%），一碰就止损，38 笔里 37 笔都死在止损上，止盈一次都到不了。

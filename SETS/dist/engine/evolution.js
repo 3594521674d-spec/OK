@@ -1,8 +1,8 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES, dominantFamily, DESIGNATED_GENOME } from './bot.js?v=20261202ai';
-import { mulberry32, gauss } from './rng.js?v=20261202ai';
+import { backtest, FAMILIES, dominantFamily, DESIGNATED_GENOME } from './bot.js?v=20261202aj';
+import { mulberry32, gauss } from './rng.js?v=20261202aj';
 
 export const GENES = [
   // 策略已清掉（2026-12-02）：9 个家族权重基因和家族参数基因（回看、入场 Z 值、网格档位、
@@ -21,6 +21,7 @@ export const GENES = [
   { key: 'momBars', label: '动量看几根', min: 1, max: 5, int: true, fmt: (v) => v + '根' }, // 动量兜底看几根：每个策略周期不一样，进场时间就错开了（郝爷 2026-12-02：5 个仓时间必须错开）
   { key: 'rev', label: '反向', min: 0, max: 1, int: true, fmt: (v) => v ? '反着做' : '顺着做' }, // 信号逻辑基因（郝爷 2026-12-02：信号逻辑也要能进化，不能只调参数）：0 顺着做（跌了做空）、1 反着做（跌了做多，等反弹）
   { key: 'lev', label: '杠杆', min: 5, max: 50, int: true, fmt: (v) => v + '倍' }, // 杠杆也进基因（郝爷 2026-12-02：所有影响都改成自动更新、自动升级）：进化自己选杠杆，不再写死 35 倍
+  { key: 'ord', label: '每单占仓位', min: 0.25, max: 1, fmt: (v) => (v * 100).toFixed(0) + '%' }, // 每单下多少也进基因（郝爷 2026-12-02：他没定每单下多少，是助手写的 1.5 美金，现在改成基因、按仓位比例算，不再写死美金数）
 ];
 
 const fix = (G, v) => { v = Math.min(G.max, Math.max(G.min, v)); return G.int ? Math.round(v) : v; };
