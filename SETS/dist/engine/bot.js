@@ -24,8 +24,8 @@ export const BAR_SEC = 300; // 一根 K 线 5 分钟
 export const HOLD_SEC = 300; // 持仓 5 分钟：方向只管后边五分钟，单子也只拿五分钟
 export const ORDER_USD = 1.5; // 每档保证金 1.5u，名义仓位 = 1.5 × 35 = 52.5u；1% 止盈 = 0.53 美金，够五毛起步；3% 止损亏 1.58，2 美金槽位扛得住（强平在 3.8%，止损先到）
 export const STRATEGY_NAME = '机构日内短线 v1'; // 郝爷 2026-12-02 定的原创策略（按 PYTA 合集 7 条视频翻的）
-// 领头就是他设的策略（郝爷 2026-12-02 定：不是进化选出来的最强者）。模拟盘只跑这套基因：
-// 中档值，本地实测真 BTC 5 分钟线 200 根能开 1-3 笔。进化在后台调基因，不换模拟盘的领头。
+// 领头就是他设的策略（郝爷 2026-12-02 定：不是进化选出来的最强者）。模拟盘 1 号槽位从这套基因起跑，
+// 进化在后台找更好的，找到就换上去（换仓门槛 0，好一点就换）。v1 是起点，不是钉死的。
 export const DESIGNATED_GENOME = { tp: 0.004, stop: 0.01, nDrop: 3, dropPct: 0.002, volRatio: 1.2, piercePct: 0.002, be: 0.003, momBars: 1, rev: 0, lev: 35, ord: 0.75, takerRev: 1, fundThr: 0.0003, lsThr: 1.5 };
 export const DIR_LABEL = { 1: '做多', '-1': '做空' };
 
@@ -71,6 +71,27 @@ export function signal(g, s, j, live) {
   if (typeof ls === 'number') {
     if (ls > lsThr && momDir === 1) momDir = -1;
     else if (ls < 1 / lsThr && momDir === -1) momDir = 1;
+  }
+  // 大户持仓多空比：和多空比一样，反着用（大户多头挤了就做空，大户空头挤了就做多）
+  const top = live ? live.topLsPos : (s.topLsPos ? s.topLsPos[j] : null);
+  if (typeof top === 'number') {
+    if (top > lsThr && momDir === 1) momDir = -1;
+    else if (top < 1 / lsThr && momDir === -1) momDir = 1;
+  }
+  // 爆仓单（实时才有）：多单爆仓多 = 多头被洗，反着做多；空单爆仓多 = 空头被洗，反着做空
+  if (live && live.liqLong != null && live.liqShort != null) {
+    if (live.liqLong > live.liqShort * 2 && momDir === -1) momDir = 1;
+    else if (live.liqShort > live.liqLong * 2 && momDir === 1) momDir = -1;
+  }
+  // 盘口深度（实时才有）：买盘远大于卖盘就做多，卖盘远大于买盘就做空
+  if (live && live.depth && live.depth.bids && live.depth.asks) {
+    let bidQ = 0, askQ = 0;
+    for (const b of live.depth.bids) bidQ += +b[1] || 0;
+    for (const a of live.depth.asks) askQ += +a[1] || 0;
+    if (bidQ > 0 && askQ > 0) {
+      if (bidQ > askQ * 1.5 && momDir === -1) momDir = 1;
+      else if (askQ > bidQ * 1.5 && momDir === 1) momDir = -1;
+    }
   }
   const mom = () => ({ dir: momDir, ok: false, z: 0, mom: true });
   const N = Math.max(2, Math.round(g.nDrop || 3));

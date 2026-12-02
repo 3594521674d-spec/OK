@@ -4,7 +4,7 @@
 // 和策略终端同一条路：https://www.okx.com/api/v5 + wss://ws.okx.com:443/ws/v5/public。
 // 注意：OKX 的 after 是往旧翻页（before 是往新翻），实测确认过。
 // 5 分钟 K 线是 OKX 原生的档位（bar=5m），直接拉，不用合成。
-// 20261202ap 起还拉 1 分钟 / 5 分钟 K 线和逐笔成交：系统要看的（拆开 K 线看
+// 20261202aq 起还拉 1 分钟 / 5 分钟 K 线和逐笔成交：系统要看的（拆开 K 线看
 // 里面的成交量、空头被套后止损变市价买单），不上显示，等策略设进来再用。
 const OKX_REST = 'https://www.okx.com/api/v5';
 const OKX_WS = 'wss://ws.okx.com:443/ws/v5/public';
@@ -99,16 +99,18 @@ export async function fetchHistory(instId, target = 168, bar = '5m') {
 // 资金费率 8 小时才变一次，取该时间点前最近的一条；多空比和主动买卖是 5 分钟一档，直接对齐。
 export async function fetchPubHistory(instId, target = 200) {
   const base = (instId || '').split('-')[0];
-  const out = { funding: [], lsRatio: [], takerBuy: [], takerSell: [] };
+  const out = { funding: [], lsRatio: [], takerBuy: [], takerSell: [], topLsPos: [] };
   try {
-    const [fund, ls, tk] = await Promise.all([
+    const [fund, ls, tk, top] = await Promise.all([
       okxGet(`/public/funding-rate-history?instId=${instId}&limit=100`),
       okxGet(`/rubik/stat/contracts/long-short-account-ratio?instId=${instId}&period=5m&ccy=${base}&limit=${target}`),
       okxGet(`/rubik/stat/taker-volume?instId=${instId}&period=5m&instType=CONTRACTS&ccy=${base}&limit=${target}`),
+      okxGet(`/rubik/stat/contracts/long-short-position-ratio-contract-top-trader?instId=${instId}&period=5m&limit=${target}`),
     ]);
     if (Array.isArray(fund)) out.funding = fund.map(d => ({ ts: +d.fundingTime, v: parseFloat(d.fundingRate) })).filter(x => Number.isFinite(x.v));
     if (Array.isArray(ls)) out.lsRatio = ls.map(d => ({ ts: +d[0], v: parseFloat(d[1]) })).filter(x => Number.isFinite(x.v));
     if (Array.isArray(tk)) out.takerBuy = tk.map(d => ({ ts: +d[0], sell: parseFloat(d[1]), buy: parseFloat(d[2]) })).filter(x => Number.isFinite(x.buy));
+    if (Array.isArray(top)) out.topLsPos = top.map(d => ({ ts: +d[0], v: parseFloat(d[1]) })).filter(x => Number.isFinite(x.v));
   } catch (e) { /* 拉失败就空着，信号里按没有处理 */ }
   return out;
 }
@@ -118,6 +120,7 @@ export function alignPubHistory(candles, pubHist) {
   const n = candles.length;
   const funding = new Array(n).fill(null), lsRatio = new Array(n).fill(null);
   const takerBuy = new Array(n).fill(null), takerSell = new Array(n).fill(null);
+  const topLsPos = new Array(n).fill(null);
   // 资金费率：取该 K 线时间点前最近的一条
   let fi = 0;
   const f = (pubHist.funding || []).slice().sort((a, b) => a.ts - b.ts);
@@ -126,18 +129,21 @@ export function alignPubHistory(candles, pubHist) {
     while (fi < f.length && f[fi].ts <= ts) fi++;
     if (fi > 0) funding[i] = f[fi - 1].v;
   }
-  // 多空比 / 主动买卖：5 分钟一档，按时间戳精确对齐（允许 1 分钟误差）
+  // 多空比 / 主动买卖 / 大户：5 分钟一档，按时间戳精确对齐（允许 1 分钟误差）
   const byTs = (arr) => { const m = new Map(); for (const x of arr || []) m.set(Math.round(x.ts / 60000), x); return m; };
   const lsMap = byTs(pubHist.lsRatio);
   const tkMap = byTs(pubHist.takerBuy);
+  const topMap = byTs(pubHist.topLsPos);
   for (let i = 0; i < n; i++) {
     const k = Math.round(candles[i][0] / 60);
     const l = lsMap.get(k);
     if (l) lsRatio[i] = l.v;
     const t = tkMap.get(k);
     if (t) { takerBuy[i] = t.buy; takerSell[i] = t.sell; }
+    const tp = topMap.get(k);
+    if (tp) topLsPos[i] = tp.v;
   }
-  return { funding, lsRatio, takerBuy, takerSell };
+  return { funding, lsRatio, takerBuy, takerSell, topLsPos };
 }
 
 // 最新 2 根 K 线（兜底轮询用）；bar 默认 5 分钟。
@@ -227,7 +233,7 @@ export async function fetchTicker(instId) {
 }
 
 // WS 实时推：5 分钟 K 线 + 最新价，直接交出去，不用合成。连不上会自动重连 10 次。公共频道不用认证。
-// 20261202ap 起还推 1 分钟 / 5 分钟 K 线和逐笔成交，进 liveData 供系统读，不上显示。
+// 20261202aq 起还推 1 分钟 / 5 分钟 K 线和逐笔成交，进 liveData 供系统读，不上显示。
 export function connectLive({ instId, onCandle, onTicker, onState, onCandle1m, onTrade }) {
   let ws = null, tries = 0, closed = false, pruneTimer = null;
   function schedule() {
