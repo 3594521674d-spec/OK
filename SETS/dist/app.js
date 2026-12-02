@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202g';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles } from './data/live.js?v=20261202g';
-import { pub, startPub } from './data/pub.js?v=20261202g';
-import { makeSeries, volatility } from './engine/series.js?v=20261202g';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202g';
-import { Evolution, GENES } from './engine/evolution.js?v=20261202g';
-import * as D from './ui/draw.js?v=20261202g';
+import { CANDLES, META } from './data/candles.js?v=20261202h';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202h';
+import { pub, startPub } from './data/pub.js?v=20261202h';
+import { makeSeries, volatility } from './engine/series.js?v=20261202h';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202h';
+import { Evolution, GENES } from './engine/evolution.js?v=20261202h';
+import * as D from './ui/draw.js?v=20261202h';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -68,6 +68,8 @@ function bootLive() {
     candles = rows.slice(-WINDOW);
     historyLive = true;
     seriesDirty = true;
+    // 1 分钟 / 5 分钟线和逐笔成交也拉进 liveData 供系统用：不挡 15 分钟这条路，拉不到就等 WS 推
+    loadSmallHistory(bootInst, () => bootInst === instId).catch(() => {});
     liveState = 'connecting';
     updateMeta();
     if (liveConn) liveConn.close();
@@ -623,11 +625,12 @@ requestAnimationFrame(frame);
 bootLive().catch(() => { liveState = 'failed'; updateMeta(); });
 // 公开数据：持仓量/多空比/资金费率/主动买卖量/爆仓单/盘口，不用 Key
 startPub(instId);
-// WS 不通时（比如有的网络拦 WS），用 REST 轮询兜底：5 秒拉一次价，60 秒拉一次最新 K 线
+// WS 不通时（比如有的网络拦 WS），用 REST 轮询兜底：5 秒拉一次价和最新逐笔成交，60 秒拉一次最新 K 线
 setInterval(() => {
   if (liveState === 'live' || document.hidden) return;
   const pollInst = instId;
   fetchTicker(instId).then((px) => { if (px && pollInst === instId) { livePrice = px; lastTickTs = Date.now(); onTick(px); updateMeta(); } }).catch(() => {});
+  fetchLatestTrades(instId).then((list) => { if (pollInst === instId) for (const t of list) ingestTrade(t); }).catch(() => {});
 }, 5000);
 setInterval(() => {
   if (liveState === 'live' || document.hidden) return;
@@ -636,6 +639,8 @@ setInterval(() => {
     if (!rows || !rows.length || pollInst !== instId) return;
     for (const c of rows) ingestCandle(c);
   }).catch(() => {});
+  fetchLatestCandles(instId, '1m').then((rows) => { if (pollInst === instId) for (const c of rows) ingestSmall('1m', c); }).catch(() => {});
+  fetchLatestCandles(instId, '5m').then((rows) => { if (pollInst === instId) for (const c of rows) ingestSmall('5m', c); }).catch(() => {});
 }, 60000);
 // 兜底：WS 活着但 K 线不来（或 WS 刚断）也不让开仓停摆。墙上时钟每 30 秒看一次：当前 15 分钟窗口已经超过最后一根 K 线，说明上一根收完了，拉最新 K 线来收线开仓。WS 正常时这段基本不触发（WS 会先推过来）。
 setInterval(() => {
@@ -659,7 +664,7 @@ window.SETS = {
   get state() { return st; }, step, setSpeed, setRunning, restart,
   advance(dt) { update(dt); render(); },
   paper: () => st.paper, live: () => ({ price: livePrice, state: liveState, inst: instId, lastTick: lastTickTs }),
-  ingestCandle, pub, // pub：公开数据最新值（只读调试用，测试时可直接写值验显示）
+  ingestCandle, pub, liveData, // pub：公开数据最新值（只读调试用，测试时可直接写值验显示）；liveData：1 分钟 / 5 分钟线 + 逐笔成交，供系统读
   // 测试用：在当前实时价按领头配置开一单（tp/stop 可收紧，side 可指定方向，方便验证实时平仓）；不是真实下单
   forceOpen(tp, stop, side) {
     const p = st.paper, bot = p.bot;

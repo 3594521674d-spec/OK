@@ -4,6 +4,8 @@
 // 和策略终端同一条路：https://www.okx.com/api/v5 + wss://ws.okx.com:443/ws/v5/public。
 // 注意：OKX 的 after 是往旧翻页（before 是往新翻），实测确认过。
 // 1 小时 K 线是 OKX 原生的档位（bar=15m），直接拉，不用合成。
+// 20261202h 起还拉 1 分钟 / 5 分钟 K 线和逐笔成交：系统要看的（拆开 K 线看
+// 里面的成交量、空头被套后止损变市价买单），不上显示，等策略设进来再用。
 const OKX_REST = 'https://www.okx.com/api/v5';
 const OKX_WS = 'wss://ws.okx.com:443/ws/v5/public';
 
@@ -76,12 +78,13 @@ async function okxGet(path) {
 // 上一次带签名的请求成功的时间（0 = 还没有）。给面板显示“Key 已接几点”用。
 export function lastSignedAt() { return lastSigned; }
 
-// 拉最近 target 根 15 分钟 K 线（最新在前翻页，回来倒成最旧在前）
-export async function fetchHistory(instId, target = 168) {
+// 拉最近 target 根 K 线（最新在前翻页，回来倒成最旧在前）；bar 默认 15 分钟，
+// 1 分钟 / 5 分钟也走同一个口，只换 bar 参数。
+export async function fetchHistory(instId, target = 168, bar = '15m') {
   let rows = [];
   let after = null;
   while (rows.length < target) {
-    const path = `/market/candles?instId=${instId}&bar=15m&limit=300${after ? '&after=' + after : ''}`;
+    const path = `/market/candles?instId=${instId}&bar=${bar}&limit=300${after ? '&after=' + after : ''}`;
     const data = await okxGet(path);
     if (!Array.isArray(data) || !data.length) break;
     rows = rows.concat(data);
@@ -91,10 +94,84 @@ export async function fetchHistory(instId, target = 168) {
   return rows.slice(0, target).reverse().map(toRow);
 }
 
-// 最新 2 根 15 分钟 K 线（兜底轮询用）
-export async function fetchLatestCandles(instId) {
-  const data = await okxGet(`/market/candles?instId=${instId}&bar=15m&limit=2`);
+// 最新 2 根 K 线（兜底轮询用）；bar 默认 15 分钟。
+export async function fetchLatestCandles(instId, bar = '15m') {
+  const data = await okxGet(`/market/candles?instId=${instId}&bar=${bar}&limit=2`);
   return (Array.isArray(data) ? data : []).reverse().map(toRow);
+}
+
+// 最新逐笔成交（兜底轮询用）：最新在前，每条 {px, sz, side, ts, id}。
+export async function fetchLatestTrades(instId) {
+  const data = await okxGet(`/market/trades?instId=${instId}&limit=100`);
+  if (!Array.isArray(data)) return [];
+  return data.map((t) => ({ px: +t.px, sz: +t.sz, side: t.side, ts: +t.ts, id: String(t.tradeId ?? '') })).reverse();
+}
+
+// 拆开 K 线要用的细数据，全存在这里供系统读，不上显示。
+export const liveData = {
+  candles1m: [], // 1 分钟 K 线，最旧在前，只留最近 200 根
+  candles5m: [], // 5 分钟 K 线，最旧在前，只留最近 200 根
+  trades: [], // 最近 15 分钟内的逐笔成交，{px, sz, side, ts, id}
+};
+const SMALL_WINDOW = 200;
+const TRADE_WINDOW_MS = 15 * 60 * 1000;
+const TRADE_MAX = 20000;
+const seenTradeIds = new Set();
+
+function ingestSmallInto(arr, c) {
+  const last = arr[arr.length - 1];
+  if (last && last[0] === c[0]) { arr[arr.length - 1] = c; return; }
+  if (last && c[0] < last[0]) return; // 旧数据，忽略
+  arr.push(c);
+  if (arr.length > SMALL_WINDOW) arr.splice(0, arr.length - SMALL_WINDOW);
+}
+
+// 一根 1 分钟 / 5 分钟 K 线进来（WS 推或轮询拉）：同一根就更新，新一根就追加。
+export function ingestSmall(bar, c) {
+  if (bar === '1m') ingestSmallInto(liveData.candles1m, c);
+  else if (bar === '5m') ingestSmallInto(liveData.candles5m, c);
+}
+
+// 一笔成交进来：按 tradeId 去重（WS 和轮询会重复拉到同一笔），只留最近 15 分钟。
+export function ingestTrade(t) {
+  if (!t || !Number.isFinite(t.px) || !Number.isFinite(t.sz)) return;
+  if (t.id && seenTradeIds.has(t.id)) return;
+  if (t.id) {
+    seenTradeIds.add(t.id);
+    if (seenTradeIds.size > TRADE_MAX) seenTradeIds.clear(); // 清掉重记，最多进几笔重复，无害
+  }
+  liveData.trades.push(t);
+  if (liveData.trades.length > TRADE_MAX) liveData.trades.splice(0, liveData.trades.length - TRADE_MAX);
+}
+
+function pruneTrades() {
+  const cutoff = Date.now() - TRADE_WINDOW_MS;
+  let i = 0;
+  while (i < liveData.trades.length && liveData.trades[i].ts < cutoff) i++;
+  if (i) liveData.trades.splice(0, i);
+}
+
+// 拉 1 分钟 / 5 分钟历史各 200 根进 liveData；失败就空着，不抛错、不挡 15 分钟那条路。
+// isCurrent 是切币种的守卫：拉回来时币种已经切了就不写，防止旧币的数据盖住新币的。
+export async function loadSmallHistory(instId, isCurrent) {
+  try {
+    const [r1, r5] = await Promise.all([fetchHistory(instId, SMALL_WINDOW, '1m'), fetchHistory(instId, SMALL_WINDOW, '5m')]);
+    if (isCurrent && !isCurrent()) return;
+    liveData.candles1m = r1;
+    liveData.candles5m = r5;
+  } catch (e) { /* 留空，等 WS 推过来 */ }
+}
+
+// 最近 1 分钟主动买 / 卖总量（张）：从逐笔成交里现算，系统要用时再调。
+export function takerVol1m() {
+  const cutoff = Date.now() - 60000;
+  let buy = 0, sell = 0;
+  for (const t of liveData.trades) {
+    if (t.ts < cutoff) continue;
+    if (t.side === 'buy') buy += t.sz;
+    else if (t.side === 'sell') sell += t.sz;
+  }
+  return { buy, sell };
 }
 
 // 最新价（兜底轮询用）
@@ -105,8 +182,9 @@ export async function fetchTicker(instId) {
 }
 
 // WS 实时推：15 分钟 K 线 + 最新价，直接交出去，不用合成。连不上会自动重连 10 次。公共频道不用认证。
-export function connectLive({ instId, onCandle, onTicker, onState }) {
-  let ws = null, tries = 0, closed = false;
+// 20261202h 起还推 1 分钟 / 5 分钟 K 线和逐笔成交，进 liveData 供系统读，不上显示。
+export function connectLive({ instId, onCandle, onTicker, onState, onCandle1m, onCandle5m, onTrade }) {
+  let ws = null, tries = 0, closed = false, pruneTimer = null;
   function schedule() {
     tries++;
     if (tries > 10) { onState('failed'); return; }
@@ -121,8 +199,12 @@ export function connectLive({ instId, onCandle, onTicker, onState }) {
       onState('connected');
       ws.send(JSON.stringify({ op: 'subscribe', args: [
         { channel: 'candle15m', instId },
+        { channel: 'candle1m', instId },
+        { channel: 'candle5m', instId },
         { channel: 'tickers', instId },
+        { channel: 'trades', instId },
       ] }));
+      if (!pruneTimer) pruneTimer = setInterval(pruneTrades, 10000);
     };
     ws.onmessage = (ev) => {
       let j;
@@ -130,11 +212,20 @@ export function connectLive({ instId, onCandle, onTicker, onState }) {
       if (!j || !j.data || !j.data.length || !j.arg) return;
       if (j.arg.instId && j.arg.instId !== instId) return; // 切币种后旧连接的迟到消息
       if (j.arg.channel === 'candle15m') onCandle(toRow(j.data[0]));
+      else if (j.arg.channel === 'candle1m') { const c = toRow(j.data[0]); ingestSmall('1m', c); if (onCandle1m) onCandle1m(c); }
+      else if (j.arg.channel === 'candle5m') { const c = toRow(j.data[0]); ingestSmall('5m', c); if (onCandle5m) onCandle5m(c); }
       else if (j.arg.channel === 'tickers') onTicker(+j.data[0].last);
+      else if (j.arg.channel === 'trades') {
+        for (const t of j.data) {
+          const tr = { px: +t.px, sz: +t.sz, side: t.side, ts: +t.ts, id: String(t.tradeId ?? '') };
+          ingestTrade(tr);
+          if (onTrade) onTrade(tr);
+        }
+      }
     };
     ws.onclose = () => { if (!closed) schedule(); };
     ws.onerror = () => { try { ws.close(); } catch (e) {} };
   }
   connect();
-  return { close() { closed = true; try { ws && ws.close(); } catch (e) {} } };
+  return { close() { closed = true; if (pruneTimer) { clearInterval(pruneTimer); pruneTimer = null; } try { ws && ws.close(); } catch (e) {} } };
 }
