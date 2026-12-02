@@ -1,16 +1,16 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261202h';
-import { mulberry32, gauss } from './rng.js?v=20261202h';
+import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261202i';
+import { mulberry32, gauss } from './rng.js?v=20261202i';
 
 export const GENES = [
   // 策略已清掉（2026-12-02）：9 个家族权重基因和家族参数基因（回看、入场 Z 值、网格档位、
-  // 档位间距、扫荡、回踩、衰竭、量能）全删了。只留交易执行参数：止盈、止损、杠杆。
+  // 档位间距、扫荡、回踩、衰竭、量能）全删了。只留交易执行参数：止盈、止损。
+  // 杠杆不在基因里：郝爷 2026-12-02 定死 35 倍，写在 bot.js 的 LEV 里，不跟进化走。
   // 原创策略加进来时，基因再跟着策略加。
   { key: 'tp', label: '止盈', min: 0.001, max: 0.02, fmt: (v) => (v * 100).toFixed(2) + '%' },
   { key: 'stop', label: '止损', min: 0.01, max: 0.12, fmt: (v) => (v * 100).toFixed(1) + '%' },
-  { key: 'lev', label: '杠杆', min: 5, max: 50, int: true, fmt: (v) => v + 'x' },
 ];
 
 const fix = (G, v) => { v = Math.min(G.max, Math.max(G.min, v)); return G.int ? Math.round(v) : v; };

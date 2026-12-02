@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202h';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202h';
-import { pub, startPub } from './data/pub.js?v=20261202h';
-import { makeSeries, volatility } from './engine/series.js?v=20261202h';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202h';
-import { Evolution, GENES } from './engine/evolution.js?v=20261202h';
-import * as D from './ui/draw.js?v=20261202h';
+import { CANDLES, META } from './data/candles.js?v=20261202i';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202i';
+import { pub, startPub } from './data/pub.js?v=20261202i';
+import { makeSeries, volatility } from './engine/series.js?v=20261202i';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202i';
+import { Evolution, GENES } from './engine/evolution.js?v=20261202i';
+import * as D from './ui/draw.js?v=20261202i';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -321,7 +321,7 @@ function restart(seed, warm = 0) {
 function addNode(ind, born) {
   const g = ind.genome, sp = D.SPECIES[dominantFamily(g)];
   const nx = norm('tp', g.tp) * 0.6 + norm('stop', g.stop) * 0.4 - 0.5;
-  const ny = norm('lev', g.lev) * 0.5 + norm('tp', g.tp) * 0.5 - 0.5;
+  const ny = norm('stop', g.stop) * 0.5 + norm('tp', g.tp) * 0.5 - 0.5;
   st.nodes.set(ind.id, {
     id: ind.id, ind, fam: dominantFamily(g), born, dies: null, ph: hash(ind.id) * 6.28,
     // genes set the neighbourhood, a stable per-id scatter keeps near-clones readable
@@ -521,7 +521,7 @@ function renderTrade() {
   else {
     const topW = FAMILIES.map((f, i) => ({ f, w: g['w' + i] || 0 })).sort((a, b) => b.w - a.w).slice(0, 3).map((x) => `${x.f}${x.w.toFixed(2)}`).join(' · ');
     const combo = topW ? ` · 组合 ${topW}` : ' · 还没配策略';
-    setText($('chCfg'), `领头 g${st.shown ? st.shown.id : '?'}${combo} · 一把进 1 档 · 止盈 ${(g.tp * 100).toFixed(2)}% · ${g.lev || LEV} 倍`);
+    setText($('chCfg'), `领头 g${st.shown ? st.shown.id : '?'}${combo} · 一把进 1 档 · 止盈 ${(g.tp * 100).toFixed(2)}% · ${LEV} 倍`);
     setText($('chState'), bot.inPos ? `持仓中 · ${DIR_LABEL[bot.side]} · 已成交 ${bot.levels.filter((L) => L.filled).length}/${bot.levels.length}` : '空仓 · 等下一根 K 线');
   }
   const eq = bot ? bot.equity(price) : START_CASH;

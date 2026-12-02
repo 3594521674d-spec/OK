@@ -9,7 +9,7 @@
 
 export const FAMILIES = [];
 export const FEE = 0.0004; // per fill, taker-like
-export const LEV = 5;      // 默认杠杆 5 倍（最低倍数，老基因组没 lev 基因时用这个）；新基因组用 g.lev，进化自动调
+export const LEV = 35;     // 郝爷 2026-12-02 定死的固定杠杆 35 倍，不跟基因走，不跟领头变
 export const BAR_SEC = 900; // 一根 K 线 15 分钟
 export const HOLD_SEC = 900; // 持仓 15 分钟：方向只管后边十五分钟，单子也只拿十五分钟
 export const ORDER_USD = 10; // 每档保证金固定 10u，名义仓位 = 10 × 杠杆
@@ -184,9 +184,9 @@ export class GridBot {
   }
 
   _fill(L, price, i, ev) {
-    const usd = L.usd; // 保证金（不动），名义仓位 = 保证金 × 杠杆（固定 30 倍）
+    const usd = L.usd; // 保证金（不动），名义仓位 = 保证金 × 杠杆（固定 35 倍，郝爷定的）
     if (usd <= 0) return;
-    const notional = usd * (this.g.lev || LEV);
+    const notional = usd * LEV;
     this.qty += notional / price;
     this.cost += notional;
     this.openNotional += notional;
@@ -199,7 +199,7 @@ export class GridBot {
     const fee = FEE * (this.openNotional + this.qty * price);
     const pnl = gross - fee;
     this.trades.push({
-      pnl, ret: this.cost > 0 ? pnl / (this.cost / (this.g.lev || LEV)) : 0,
+      pnl, ret: this.cost > 0 ? pnl / (this.cost / LEV) : 0,
       bars: bars !== undefined ? bars : i - this.openedAt, exit: why, i,
       side: this.side, entry: this.avg, tp: this.tp, stop: this.stop, t: this.openedTs,
     });
