@@ -5,9 +5,9 @@
    "home": "Vietnam",
    "away": "Kyrgyzstan",
    "tournament": "VFF Cup",
-   "p_home": 0.61,
-   "p_draw": 0.228,
-   "p_away": 0.162,
+   "p_home": 0.614,
+   "p_draw": 0.235,
+   "p_away": 0.151,
    "pick": 0,
    "pick_label": "home_win",
    "score": [
@@ -18,9 +18,9 @@
    "lambda_away": 0.72,
    "confidence": "medium",
    "elo_p": [
-    0.517,
-    0.223,
-    0.26
+    0.501,
+    0.229,
+    0.271
    ],
    "dc_p": [
     0.55,
@@ -28,9 +28,9 @@
     0.16
    ],
    "ml_p": [
-    0.696,
-    0.174,
-    0.131
+    0.71,
+    0.188,
+    0.103
    ],
    "actual_score": [
     1,
@@ -44,9 +44,9 @@
    "home": "Libya",
    "away": "Tunisia",
    "tournament": "African Cup of Nations qualification",
-   "p_home": 0.111,
-   "p_draw": 0.344,
-   "p_away": 0.545,
+   "p_home": 0.116,
+   "p_draw": 0.281,
+   "p_away": 0.603,
    "pick": 2,
    "pick_label": "away_win",
    "score": [
@@ -57,9 +57,9 @@
    "lambda_away": 1.8,
    "confidence": "medium",
    "elo_p": [
-    0.167,
-    0.176,
-    0.657
+    0.188,
+    0.186,
+    0.626
    ],
    "dc_p": [
     0.107,
@@ -67,9 +67,9 @@
     0.647
    ],
    "ml_p": [
-    0.096,
-    0.486,
-    0.418
+    0.1,
+    0.343,
+    0.557
    ],
    "actual_score": [
     1,
@@ -83,9 +83,9 @@
    "home": "Republic of Ireland",
    "away": "Kosovo",
    "tournament": "UEFA Nations League",
-   "p_home": 0.517,
-   "p_draw": 0.314,
-   "p_away": 0.169,
+   "p_home": 0.501,
+   "p_draw": 0.32,
+   "p_away": 0.179,
    "pick": 0,
    "pick_label": "home_win",
    "score": [
@@ -96,9 +96,9 @@
    "lambda_away": 0.75,
    "confidence": "medium",
    "elo_p": [
-    0.556,
-    0.209,
-    0.234
+    0.542,
+    0.214,
+    0.244
    ],
    "dc_p": [
     0.474,
@@ -106,9 +106,9 @@
     0.2
    ],
    "ml_p": [
-    0.542,
-    0.338,
-    0.119
+    0.511,
+    0.351,
+    0.138
    ],
    "actual_score": [
     3,
@@ -122,11 +122,11 @@
    "home": "Lebanon",
    "away": "Palestine",
    "tournament": "Basra International Tournament",
-   "p_home": 0.215,
-   "p_draw": 0.386,
-   "p_away": 0.399,
-   "pick": 2,
-   "pick_label": "away_win",
+   "p_home": 0.207,
+   "p_draw": 0.407,
+   "p_away": 0.385,
+   "pick": 1,
+   "pick_label": "draw",
    "score": [
     0,
     0
@@ -135,9 +135,9 @@
    "lambda_away": 0.7,
    "confidence": "low",
    "elo_p": [
-    0.261,
-    0.223,
-    0.516
+    0.273,
+    0.23,
+    0.498
    ],
    "dc_p": [
     0.23,
@@ -145,25 +145,25 @@
     0.33
    ],
    "ml_p": [
-    0.318,
-    0.445,
-    0.237
+    0.297,
+    0.481,
+    0.222
    ],
    "actual_score": [
     0,
     0
    ],
    "actual": "draw",
-   "correct": false,
+   "correct": true,
    "date": "2026-11-17"
   },
   {
    "home": "Hungary",
    "away": "Northern Ireland",
    "tournament": "UEFA Nations League",
-   "p_home": 0.796,
-   "p_draw": 0.139,
-   "p_away": 0.064,
+   "p_home": 0.786,
+   "p_draw": 0.148,
+   "p_away": 0.066,
    "pick": 0,
    "pick_label": "home_win",
    "score": [
@@ -174,9 +174,9 @@
    "lambda_away": 0.51,
    "confidence": "high",
    "elo_p": [
-    0.708,
-    0.158,
-    0.133
+    0.698,
+    0.162,
+    0.14
    ],
    "dc_p": [
     0.709,
@@ -184,9 +184,9 @@
     0.075
    ],
    "ml_p": [
-    0.903,
-    0.066,
-    0.031
+    0.884,
+    0.083,
+    0.033
    ],
    "actual_score": [
     1,
@@ -200,9 +200,9 @@
    "home": "Russia",
    "away": "Venezuela",
    "tournament": "Friendly",
-   "p_home": 0.436,
-   "p_draw": 0.322,
-   "p_away": 0.241,
+   "p_home": 0.439,
+   "p_draw": 0.33,
+   "p_away": 0.231,
    "pick": 0,
    "pick_label": "home_win",
    "score": [
@@ -213,9 +213,9 @@
    "lambda_away": 0.94,
    "confidence": "low",
    "elo_p": [
-    0.628,
-    0.186,
-    0.187
+    0.622,
+    0.188,
+    0.191
    ],
    "dc_p": [
     0.462,
@@ -223,9 +223,9 @@
     0.233
    ],
    "ml_p": [
-    0.349,
-    0.384,
-    0.267
+    0.358,
+    0.399,
+    0.243
    ],
    "actual_score": [
     2,
@@ -239,9 +239,9 @@
    "home": "Singapore",
    "away": "Brazil",
    "tournament": "The Kallang Football Series",
-   "p_home": 0.013,
-   "p_draw": 0.023,
-   "p_away": 0.964,
+   "p_home": 0.017,
+   "p_draw": 0.026,
+   "p_away": 0.957,
    "pick": 2,
    "pick_label": "away_win",
    "score": [
@@ -252,9 +252,9 @@
    "lambda_away": 7.61,
    "confidence": "high",
    "elo_p": [
-    0.081,
-    0.13,
-    0.789
+    0.109,
+    0.146,
+    0.746
    ],
    "dc_p": [
     0.001,
@@ -264,7 +264,7 @@
    "ml_p": [
     0.001,
     0.002,
-    0.997
+    0.996
    ],
    "actual_score": [
     0,
@@ -278,9 +278,9 @@
    "home": "Japan",
    "away": "Paraguay",
    "tournament": "The Kallang Football Series",
-   "p_home": 0.556,
-   "p_draw": 0.371,
-   "p_away": 0.073,
+   "p_home": 0.536,
+   "p_draw": 0.384,
+   "p_away": 0.08,
    "pick": 0,
    "pick_label": "home_win",
    "score": [
@@ -291,9 +291,9 @@
    "lambda_away": 0.43,
    "confidence": "medium",
    "elo_p": [
-    0.791,
-    0.129,
-    0.08
+    0.761,
+    0.14,
+    0.099
    ],
    "dc_p": [
     0.623,
@@ -301,9 +301,9 @@
     0.092
    ],
    "ml_p": [
-    0.559,
-    0.423,
-    0.018
+    0.518,
+    0.457,
+    0.025
    ],
    "actual_score": [
     1,
@@ -318,8 +318,8 @@
    "away": "Syria",
    "tournament": "Friendly",
    "p_home": 0.617,
-   "p_draw": 0.253,
-   "p_away": 0.13,
+   "p_draw": 0.252,
+   "p_away": 0.131,
    "pick": 0,
    "pick_label": "home_win",
    "score": [
@@ -330,9 +330,9 @@
    "lambda_away": 0.66,
    "confidence": "medium",
    "elo_p": [
-    0.578,
-    0.202,
-    0.22
+    0.564,
+    0.207,
+    0.229
    ],
    "dc_p": [
     0.648,
@@ -340,8 +340,8 @@
     0.111
    ],
    "ml_p": [
-    0.603,
-    0.282,
+    0.606,
+    0.278,
     0.116
    ],
    "actual_score": [
@@ -356,8 +356,8 @@
    "home": "Dominica",
    "away": "Cayman Islands",
    "tournament": "CONCACAF Nations League",
-   "p_home": 0.556,
-   "p_draw": 0.291,
+   "p_home": 0.543,
+   "p_draw": 0.306,
    "p_away": 0.152,
    "pick": 0,
    "pick_label": "home_win",
@@ -369,9 +369,9 @@
    "lambda_away": 0.51,
    "confidence": "medium",
    "elo_p": [
-    0.515,
-    0.224,
-    0.262
+    0.481,
+    0.236,
+    0.284
    ],
    "dc_p": [
     0.589,
@@ -379,9 +379,9 @@
     0.115
    ],
    "ml_p": [
-    0.583,
-    0.319,
-    0.098
+    0.592,
+    0.307,
+    0.101
    ],
    "actual_score": [
     5,
@@ -395,9 +395,9 @@
    "home": "Saint Lucia",
    "away": "Barbados",
    "tournament": "CONCACAF Nations League",
-   "p_home": 0.663,
+   "p_home": 0.667,
    "p_draw": 0.224,
-   "p_away": 0.113,
+   "p_away": 0.109,
    "pick": 0,
    "pick_label": "home_win",
    "score": [
@@ -408,9 +408,9 @@
    "lambda_away": 0.6,
    "confidence": "high",
    "elo_p": [
-    0.584,
-    0.2,
-    0.216
+    0.559,
+    0.209,
+    0.232
    ],
    "dc_p": [
     0.663,
@@ -418,9 +418,9 @@
     0.1
    ],
    "ml_p": [
-    0.677,
-    0.255,
-    0.069
+    0.657,
+    0.267,
+    0.077
    ],
    "actual_score": [
     2,
@@ -434,9 +434,9 @@
    "home": "Saint Kitts and Nevis",
    "away": "Bonaire",
    "tournament": "CONCACAF Nations League",
-   "p_home": 0.647,
-   "p_draw": 0.215,
-   "p_away": 0.138,
+   "p_home": 0.61,
+   "p_draw": 0.226,
+   "p_away": 0.164,
    "pick": 0,
    "pick_label": "home_win",
    "score": [
@@ -447,9 +447,9 @@
    "lambda_away": 0.58,
    "confidence": "medium",
    "elo_p": [
-    0.37,
-    0.276,
-    0.354
+    0.357,
+    0.278,
+    0.365
    ],
    "dc_p": [
     0.671,
@@ -457,9 +457,9 @@
     0.095
    ],
    "ml_p": [
-    0.766,
-    0.163,
-    0.071
+    0.771,
+    0.16,
+    0.069
    ],
    "actual_score": [
     3,
@@ -473,9 +473,9 @@
    "home": "Belize",
    "away": "Sint Maarten",
    "tournament": "CONCACAF Nations League",
-   "p_home": 0.436,
-   "p_draw": 0.31,
-   "p_away": 0.254,
+   "p_home": 0.395,
+   "p_draw": 0.328,
+   "p_away": 0.277,
    "pick": 0,
    "pick_label": "home_win",
    "score": [
@@ -486,9 +486,9 @@
    "lambda_away": 0.9,
    "confidence": "low",
    "elo_p": [
-    0.366,
-    0.278,
-    0.356
+    0.351,
+    0.275,
+    0.374
    ],
    "dc_p": [
     0.452,
@@ -496,9 +496,9 @@
     0.235
    ],
    "ml_p": [
-    0.38,
-    0.35,
-    0.27
+    0.269,
+    0.409,
+    0.322
    ],
    "actual_score": [
     1,
@@ -512,9 +512,9 @@
    "home": "Saint Vincent and the Grenadines",
    "away": "French Guiana",
    "tournament": "CONCACAF Nations League",
-   "p_home": 0.216,
-   "p_draw": 0.253,
-   "p_away": 0.531,
+   "p_home": 0.206,
+   "p_draw": 0.234,
+   "p_away": 0.56,
    "pick": 2,
    "pick_label": "away_win",
    "score": [
@@ -525,9 +525,9 @@
    "lambda_away": 2.43,
    "confidence": "medium",
    "elo_p": [
-    0.228,
-    0.206,
-    0.566
+    0.256,
+    0.22,
+    0.524
    ],
    "dc_p": [
     0.226,
@@ -535,9 +535,9 @@
     0.561
    ],
    "ml_p": [
-    0.203,
-    0.303,
-    0.494
+    0.172,
+    0.256,
+    0.572
    ],
    "actual_score": [
     0,
@@ -551,9 +551,9 @@
    "home": "Mexico",
    "away": "Jamaica",
    "tournament": "CONCACAF Nations League",
-   "p_home": 0.696,
-   "p_draw": 0.202,
-   "p_away": 0.102,
+   "p_home": 0.726,
+   "p_draw": 0.171,
+   "p_away": 0.103,
    "pick": 0,
    "pick_label": "home_win",
    "score": [
@@ -564,9 +564,9 @@
    "lambda_away": 0.81,
    "confidence": "high",
    "elo_p": [
-    0.643,
-    0.18,
-    0.176
+    0.64,
+    0.181,
+    0.178
    ],
    "dc_p": [
     0.687,
@@ -574,9 +574,9 @@
     0.109
    ],
    "ml_p": [
-    0.722,
-    0.207,
-    0.071
+    0.79,
+    0.137,
+    0.073
    ],
    "actual_score": [
     1,
@@ -590,9 +590,9 @@
    "home": "United States",
    "away": "Haiti",
    "tournament": "CONCACAF Nations League",
-   "p_home": 0.862,
-   "p_draw": 0.098,
-   "p_away": 0.04,
+   "p_home": 0.846,
+   "p_draw": 0.111,
+   "p_away": 0.042,
    "pick": 0,
    "pick_label": "home_win",
    "score": [
@@ -603,9 +603,9 @@
    "lambda_away": 0.38,
    "confidence": "high",
    "elo_p": [
-    0.638,
-    0.182,
-    0.18
+    0.622,
+    0.188,
+    0.191
    ],
    "dc_p": [
     0.899,
@@ -613,9 +613,9 @@
     0.017
    ],
    "ml_p": [
-    0.905,
-    0.083,
-    0.013
+    0.874,
+    0.111,
+    0.015
    ],
    "actual_score": [
     2,
@@ -629,9 +629,9 @@
    "home": "Argentina",
    "away": "Costa Rica",
    "tournament": "Friendly",
-   "p_home": 0.94,
-   "p_draw": 0.043,
-   "p_away": 0.017,
+   "p_home": 0.936,
+   "p_draw": 0.044,
+   "p_away": 0.02,
    "pick": 0,
    "pick_label": "home_win",
    "score": [
@@ -642,9 +642,9 @@
    "lambda_away": 0.17,
    "confidence": "high",
    "elo_p": [
-    0.765,
-    0.139,
-    0.096
+    0.74,
+    0.148,
+    0.113
    ],
    "dc_p": [
     0.955,
@@ -653,8 +653,8 @@
    ],
    "ml_p": [
     0.984,
-    0.013,
-    0.003
+    0.012,
+    0.004
    ],
    "actual_score": [
     7,
@@ -668,11 +668,11 @@
    "home": "Chile",
    "away": "Colombia",
    "tournament": "Friendly",
-   "p_home": 0.144,
-   "p_draw": 0.39,
-   "p_away": 0.466,
-   "pick": 2,
-   "pick_label": "away_win",
+   "p_home": 0.131,
+   "p_draw": 0.455,
+   "p_away": 0.414,
+   "pick": 1,
+   "pick_label": "draw",
    "score": [
     0,
     1
@@ -681,9 +681,9 @@
    "lambda_away": 1.45,
    "confidence": "low",
    "elo_p": [
-    0.231,
-    0.208,
-    0.56
+    0.244,
+    0.215,
+    0.541
    ],
    "dc_p": [
     0.144,
@@ -691,25 +691,25 @@
     0.556
    ],
    "ml_p": [
-    0.114,
-    0.531,
-    0.355
+    0.083,
+    0.672,
+    0.245
    ],
    "actual_score": [
     0,
     0
    ],
    "actual": "draw",
-   "correct": false,
+   "correct": true,
    "date": "2026-11-17"
   },
   {
    "home": "Uruguay",
    "away": "Dominican Republic",
    "tournament": "Friendly",
-   "p_home": 0.951,
-   "p_draw": 0.028,
-   "p_away": 0.021,
+   "p_home": 0.947,
+   "p_draw": 0.03,
+   "p_away": 0.023,
    "pick": 0,
    "pick_label": "home_win",
    "score": [
@@ -720,9 +720,9 @@
    "lambda_away": 0.28,
    "confidence": "high",
    "elo_p": [
-    0.719,
-    0.155,
-    0.126
+    0.692,
+    0.164,
+    0.144
    ],
    "dc_p": [
     0.99,
@@ -732,7 +732,7 @@
    "ml_p": [
     0.993,
     0.004,
-    0.004
+    0.003
    ],
    "actual_score": [
     5,
@@ -746,9 +746,9 @@
    "home": "China",
    "away": "Bahrain",
    "tournament": "Friendly",
-   "p_home": 0.389,
-   "p_draw": 0.39,
-   "p_away": 0.221,
+   "p_home": 0.382,
+   "p_draw": 0.395,
+   "p_away": 0.224,
    "pick": 1,
    "pick_label": "draw",
    "score": [
@@ -759,9 +759,9 @@
    "lambda_away": 0.91,
    "confidence": "low",
    "elo_p": [
-    0.373,
-    0.275,
-    0.352
+    0.37,
+    0.276,
+    0.354
    ],
    "dc_p": [
     0.442,
@@ -769,9 +769,9 @@
     0.241
    ],
    "ml_p": [
-    0.346,
-    0.493,
-    0.16
+    0.332,
+    0.504,
+    0.165
    ],
    "actual_score": [
     2,
@@ -785,9 +785,9 @@
    "home": "Ecuador",
    "away": "Bolivia",
    "tournament": "Friendly",
-   "p_home": 0.81,
-   "p_draw": 0.138,
-   "p_away": 0.052,
+   "p_home": 0.797,
+   "p_draw": 0.152,
+   "p_away": 0.051,
    "pick": 0,
    "pick_label": "home_win",
    "score": [
@@ -798,9 +798,9 @@
    "lambda_away": 0.47,
    "confidence": "high",
    "elo_p": [
-    0.745,
-    0.146,
-    0.109
+    0.73,
+    0.151,
+    0.119
    ],
    "dc_p": [
     0.743,
@@ -808,9 +808,9 @@
     0.061
    ],
    "ml_p": [
-    0.891,
-    0.085,
-    0.024
+    0.867,
+    0.113,
+    0.02
    ],
    "actual_score": [
     2,
@@ -824,9 +824,9 @@
    "home": "Jordan",
    "away": "Australia",
    "tournament": "Friendly",
-   "p_home": 0.12,
-   "p_draw": 0.191,
-   "p_away": 0.689,
+   "p_home": 0.129,
+   "p_draw": 0.193,
+   "p_away": 0.678,
    "pick": 2,
    "pick_label": "away_win",
    "score": [
@@ -837,9 +837,9 @@
    "lambda_away": 2.07,
    "confidence": "high",
    "elo_p": [
-    0.232,
-    0.209,
-    0.559
+    0.246,
+    0.215,
+    0.539
    ],
    "dc_p": [
     0.075,
@@ -847,9 +847,9 @@
     0.719
    ],
    "ml_p": [
-    0.131,
-    0.214,
-    0.655
+    0.132,
+    0.189,
+    0.678
    ],
    "actual_score": [
     2,
@@ -863,9 +863,9 @@
    "home": "Kuwait",
    "away": "Honduras",
    "tournament": "Friendly",
-   "p_home": 0.323,
-   "p_draw": 0.346,
-   "p_away": 0.331,
+   "p_home": 0.322,
+   "p_draw": 0.352,
+   "p_away": 0.325,
    "pick": 1,
    "pick_label": "draw",
    "score": [
@@ -876,9 +876,9 @@
    "lambda_away": 1.13,
    "confidence": "low",
    "elo_p": [
-    0.478,
-    0.236,
-    0.286
+    0.475,
+    0.237,
+    0.288
    ],
    "dc_p": [
     0.279,
@@ -887,8 +887,8 @@
    ],
    "ml_p": [
     0.31,
-    0.389,
-    0.301
+    0.403,
+    0.287
    ],
    "actual_score": [
     0,
@@ -902,9 +902,9 @@
    "home": "Malaysia",
    "away": "Yemen",
    "tournament": "Friendly",
-   "p_home": 0.687,
-   "p_draw": 0.2,
-   "p_away": 0.113,
+   "p_home": 0.678,
+   "p_draw": 0.207,
+   "p_away": 0.114,
    "pick": 0,
    "pick_label": "home_win",
    "score": [
@@ -915,9 +915,9 @@
    "lambda_away": 0.73,
    "confidence": "high",
    "elo_p": [
-    0.605,
-    0.193,
-    0.202
+    0.575,
+    0.203,
+    0.222
    ],
    "dc_p": [
     0.676,
@@ -925,9 +925,9 @@
     0.107
    ],
    "ml_p": [
-    0.747,
-    0.188,
-    0.065
+    0.754,
+    0.186,
+    0.06
    ],
    "actual_score": [
     2,
@@ -941,9 +941,9 @@
    "home": "Qatar",
    "away": "South Korea",
    "tournament": "Friendly",
-   "p_home": 0.155,
-   "p_draw": 0.268,
-   "p_away": 0.578,
+   "p_home": 0.171,
+   "p_draw": 0.248,
+   "p_away": 0.581,
    "pick": 2,
    "pick_label": "away_win",
    "score": [
@@ -954,9 +954,9 @@
    "lambda_away": 2.0,
    "confidence": "medium",
    "elo_p": [
-    0.291,
-    0.239,
-    0.47
+    0.304,
+    0.247,
+    0.449
    ],
    "dc_p": [
     0.176,
@@ -964,9 +964,9 @@
     0.584
    ],
    "ml_p": [
-    0.09,
-    0.302,
-    0.608
+    0.123,
+    0.254,
+    0.623
    ],
    "actual_score": [
     0,
@@ -980,9 +980,9 @@
    "home": "Saudi Arabia",
    "away": "Uzbekistan",
    "tournament": "Friendly",
-   "p_home": 0.271,
-   "p_draw": 0.357,
-   "p_away": 0.372,
+   "p_home": 0.275,
+   "p_draw": 0.344,
+   "p_away": 0.381,
    "pick": 2,
    "pick_label": "away_win",
    "score": [
@@ -993,9 +993,9 @@
    "lambda_away": 1.17,
    "confidence": "low",
    "elo_p": [
-    0.368,
-    0.277,
-    0.355
+    0.374,
+    0.274,
+    0.351
    ],
    "dc_p": [
     0.248,
@@ -1003,9 +1003,9 @@
     0.414
    ],
    "ml_p": [
-    0.233,
-    0.434,
-    0.333
+    0.301,
+    0.389,
+    0.31
    ],
    "actual_score": [
     1,
@@ -1020,8 +1020,8 @@
    "away": "Portugal",
    "tournament": "UEFA Nations League",
    "p_home": 0.142,
-   "p_draw": 0.354,
-   "p_away": 0.504,
+   "p_draw": 0.347,
+   "p_away": 0.511,
    "pick": 2,
    "pick_label": "away_win",
    "score": [
@@ -1032,9 +1032,9 @@
    "lambda_away": 1.88,
    "confidence": "medium",
    "elo_p": [
-    0.174,
-    0.179,
-    0.646
+    0.205,
+    0.195,
+    0.6
    ],
    "dc_p": [
     0.114,
@@ -1042,9 +1042,9 @@
     0.646
    ],
    "ml_p": [
-    0.156,
-    0.514,
-    0.33
+    0.146,
+    0.492,
+    0.362
    ],
    "actual_score": [
     2,
@@ -1058,9 +1058,9 @@
    "home": "Denmark",
    "away": "Norway",
    "tournament": "UEFA Nations League",
-   "p_home": 0.499,
-   "p_draw": 0.226,
-   "p_away": 0.275,
+   "p_home": 0.502,
+   "p_draw": 0.221,
+   "p_away": 0.277,
    "pick": 0,
    "pick_label": "home_win",
    "score": [
@@ -1069,11 +1069,11 @@
    ],
    "lambda_home": 1.61,
    "lambda_away": 1.09,
-   "confidence": "low",
+   "confidence": "medium",
    "elo_p": [
-    0.593,
-    0.197,
-    0.21
+    0.58,
+    0.201,
+    0.218
    ],
    "dc_p": [
     0.478,
@@ -1081,9 +1081,9 @@
     0.241
    ],
    "ml_p": [
-    0.486,
-    0.187,
-    0.327
+    0.498,
+    0.174,
+    0.328
    ],
    "actual_score": [
     2,
@@ -1097,9 +1097,9 @@
    "home": "Ukraine",
    "away": "Georgia",
    "tournament": "UEFA Nations League",
-   "p_home": 0.588,
-   "p_draw": 0.211,
-   "p_away": 0.201,
+   "p_home": 0.576,
+   "p_draw": 0.219,
+   "p_away": 0.205,
    "pick": 0,
    "pick_label": "home_win",
    "score": [
@@ -1110,9 +1110,9 @@
    "lambda_away": 1.01,
    "confidence": "medium",
    "elo_p": [
-    0.558,
-    0.209,
-    0.233
+    0.556,
+    0.21,
+    0.235
    ],
    "dc_p": [
     0.504,
@@ -1120,9 +1120,9 @@
     0.217
    ],
    "ml_p": [
-    0.61,
-    0.133,
-    0.257
+    0.571,
+    0.164,
+    0.265
    ],
    "actual_score": [
     1,
@@ -1136,9 +1136,9 @@
    "home": "Iraq",
    "away": "Iran",
    "tournament": "Basra International Tournament",
-   "p_home": 0.243,
-   "p_draw": 0.247,
-   "p_away": 0.51,
+   "p_home": 0.242,
+   "p_draw": 0.252,
+   "p_away": 0.505,
    "pick": 2,
    "pick_label": "away_win",
    "score": [
@@ -1149,9 +1149,9 @@
    "lambda_away": 1.66,
    "confidence": "medium",
    "elo_p": [
-    0.287,
-    0.237,
-    0.476
+    0.299,
+    0.244,
+    0.457
    ],
    "dc_p": [
     0.18,
@@ -1159,9 +1159,9 @@
     0.545
    ],
    "ml_p": [
-    0.285,
-    0.225,
-    0.489
+    0.278,
+    0.235,
+    0.487
    ],
    "actual_score": [
     1,
