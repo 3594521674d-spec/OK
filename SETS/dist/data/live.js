@@ -4,7 +4,7 @@
 // 和策略终端同一条路：https://www.okx.com/api/v5 + wss://ws.okx.com:443/ws/v5/public。
 // 注意：OKX 的 after 是往旧翻页（before 是往新翻），实测确认过。
 // 5 分钟 K 线是 OKX 原生的档位（bar=5m），直接拉，不用合成。
-// 20261202aq 起还拉 1 分钟 / 5 分钟 K 线和逐笔成交：系统要看的（拆开 K 线看
+// 20261202ar 起还拉 1 分钟 / 5 分钟 K 线和逐笔成交：系统要看的（拆开 K 线看
 // 里面的成交量、空头被套后止损变市价买单），不上显示，等策略设进来再用。
 const OKX_REST = 'https://www.okx.com/api/v5';
 const OKX_WS = 'wss://ws.okx.com:443/ws/v5/public';
@@ -233,7 +233,7 @@ export async function fetchTicker(instId) {
 }
 
 // WS 实时推：5 分钟 K 线 + 最新价，直接交出去，不用合成。连不上会自动重连 10 次。公共频道不用认证。
-// 20261202aq 起还推 1 分钟 / 5 分钟 K 线和逐笔成交，进 liveData 供系统读，不上显示。
+// 20261202ar 起还推 1 分钟 / 5 分钟 K 线和逐笔成交，进 liveData 供系统读，不上显示。
 export function connectLive({ instId, onCandle, onTicker, onState, onCandle1m, onTrade }) {
   let ws = null, tries = 0, closed = false, pruneTimer = null;
   function schedule() {

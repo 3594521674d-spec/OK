@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202aq';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202aq';
-import { pub, startPub } from './data/pub.js?v=20261202aq';
-import { makeSeries, volatility } from './engine/series.js?v=20261202aq';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202aq';
-import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202aq';
-import * as D from './ui/draw.js?v=20261202aq';
+import { CANDLES, META } from './data/candles.js?v=20261202ar';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202ar';
+import { pub, startPub } from './data/pub.js?v=20261202ar';
+import { makeSeries, volatility } from './engine/series.js?v=20261202ar';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202ar';
+import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202ar';
+import * as D from './ui/draw.js?v=20261202ar';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
