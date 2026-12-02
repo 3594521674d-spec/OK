@@ -1,8 +1,8 @@
-import { DATA } from './data/matches.js?v=202612020948';
-import { FIXTURES } from './data/fixtures.js?v=202612020948';
-import { canon } from './data/names.js?v=202612020948';
-import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, evaluateEnsembleTop2, avgGenome, explain, buildTeamState, updateState, dominantFactor, setEmpirical, buildEmpiricalTable } from './engine/football.js?v=202612020948';
-import * as D from './ui/draw.js?v=202612020948';
+import { DATA } from './data/matches.js?v=202612021149';
+import { FIXTURES } from './data/fixtures.js?v=202612021149';
+import { canon } from './data/names.js?v=202612021149';
+import { Evolution, FACTORS, predict, predictEnsemble, evaluateEnsemble, evaluateEnsembleTop2, avgGenome, explain, buildTeamState, updateState, dominantFactor, setEmpirical, buildEmpiricalTable } from './engine/football.js?v=202612021149';
+import * as D from './ui/draw.js?v=202612021149';
 
 // 终端自己拉数据的代理地址：FC football-fetch 函数的公开 URL，部署后填入。
 // 没填之前不走代理拉赛程，沿用打包进来的 fixtures.js（虚拟机每 2 小时还在推，当备份）。
