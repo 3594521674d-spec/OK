@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202y';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202y';
-import { pub, startPub } from './data/pub.js?v=20261202y';
-import { makeSeries, volatility } from './engine/series.js?v=20261202y';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202y';
-import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202y';
-import * as D from './ui/draw.js?v=20261202y';
+import { CANDLES, META } from './data/candles.js?v=20261202z';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202z';
+import { pub, startPub } from './data/pub.js?v=20261202z';
+import { makeSeries, volatility } from './engine/series.js?v=20261202z';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202z';
+import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202z';
+import * as D from './ui/draw.js?v=20261202z';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -473,10 +473,29 @@ function genomeFit(genome) {
   return fitness(backtest(genome, S, st.evo.trainFrom, st.evo.split));
 }
 
-// 前 5 名基因（按适应度排），1 号槽位固定是他设的策略 v1
+// 前 5 名基因（按适应度排），但必须彼此不一样（郝爷 2026-12-02：进化出来的策略肯定都像一个，
+// 只按适应度取前 5 名，5 个全是克隆）。所以选的时候强制多样性：跟已选的差得够大才要，差得不够就跳过，
+// 实在选不满 5 个再按适应度补齐。1 号槽位固定是他设的策略 v1。
+function genomeDiff(a, b) {
+  let sum = 0;
+  for (const G of GENES) {
+    const range = G.max - G.min;
+    sum += Math.abs((a[G.key] ?? 0) - (b[G.key] ?? 0)) / range;
+  }
+  return sum / GENES.length;
+}
 function topGenomes() {
   const pop = [...st.evo.pop].sort((a, b) => b.fit - a.fit);
-  return pop.slice(0, PAPER_SLOTS);
+  const selected = [];
+  for (const ind of pop) {
+    if (selected.length >= PAPER_SLOTS) break;
+    if (selected.every((s) => genomeDiff(ind.genome, s.genome) > 0.02)) selected.push(ind);
+  }
+  for (const ind of pop) {
+    if (selected.length >= PAPER_SLOTS) break;
+    if (!selected.includes(ind)) selected.push(ind);
+  }
+  return selected.slice(0, PAPER_SLOTS);
 }
 // 新开 5 个槽位：1 号是 v1，其余 4 个是进化前 4 名（v1 除外）
 function seedSlots(silent) {
