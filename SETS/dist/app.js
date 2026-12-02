@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202v';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202v';
-import { pub, startPub } from './data/pub.js?v=20261202v';
-import { makeSeries, volatility } from './engine/series.js?v=20261202v';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202v';
-import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202v';
-import * as D from './ui/draw.js?v=20261202v';
+import { CANDLES, META } from './data/candles.js?v=20261202w';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202w';
+import { pub, startPub } from './data/pub.js?v=20261202w';
+import { makeSeries, volatility } from './engine/series.js?v=20261202w';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202w';
+import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202w';
+import * as D from './ui/draw.js?v=20261202w';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -22,7 +22,7 @@ const pct = (x, d = 1) => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(d) 
 const tapeTime = (sec) => { const d = new Date(sec * 1000); return `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
 const BAR_LABEL = '5 分钟'; // 一根 K 线 5 分钟
 
-const STAGE = 0.8, CYCLE = STAGE * 6, START_CASH = 10000;
+const STAGE = 0.8, CYCLE = STAGE * 6, START_CASH = 10; // 模拟盘总共就 10 美金（郝爷 2026-12-02 定：启动资金），5 个槽位每人 2 美金
 const CHAMP_MARGIN = 0.002; // 冠军换人的门槛：领头要比冠军好出 0.2% 才换，好一点点是噪音不换
 const WINDOW = 200; // 实时窗口：最近 200 根 5 分钟 K 线（约 17 小时），新 K 线来了就丢最老的那根
 const PAPER_STORE = 'sets:paper-live-v7'; // 模拟盘状态（按币种存本机）；v7：改成 5 分钟，旧的模拟盘状态作废，从 $10,000 重开
@@ -274,6 +274,7 @@ function saveEvo() {
 function restorePaper() {
   const m = loadPaperMap(), s = m[instId];
   if (!s || !s.genome) return false;
+  if ((s.cash || 0) > 100) return false; // 旧版 1 万美金账户的存档不要了，10 美金新账户重新开始
   const bot = new GridBot(s.genome, s.cash);
   bot.start = START_CASH;
   bot.cash = s.cash; bot.qty = s.qty; bot.side = s.side || 0; bot.cost = s.cost;
