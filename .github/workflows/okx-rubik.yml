@@ -2,7 +2,7 @@ name: OKX rubik 数据实时拉取
 
 on:
   schedule:
-    - cron: '* * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 permissions:
