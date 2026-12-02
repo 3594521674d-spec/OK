@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202ac';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202ac';
-import { pub, startPub } from './data/pub.js?v=20261202ac';
-import { makeSeries, volatility } from './engine/series.js?v=20261202ac';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202ac';
-import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202ac';
-import * as D from './ui/draw.js?v=20261202ac';
+import { CANDLES, META } from './data/candles.js?v=20261202ad';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202ad';
+import { pub, startPub } from './data/pub.js?v=20261202ad';
+import { makeSeries, volatility } from './engine/series.js?v=20261202ad';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202ad';
+import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202ad';
+import * as D from './ui/draw.js?v=20261202ad';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -100,22 +100,13 @@ function ingestCandle(c) {
   onBarClose();
 }
 
-// 上一根 K 线刚收完：每个槽位把上一根开的仓按新 K 线开盘价平掉（兜底），再按各自策略的信号挂新单。
+// 上一根 K 线刚收完：仓位不按时间平，只等止盈止损自然触发（郝爷 2026-12-02）；每个槽位按各自策略的信号挂新单。
 // 5 个槽位 5 个不同策略，各跑各的仓。
 function onBarClose() {
   const p = st.paper;
   const ni = S.n - 1; // 新 K 线（正在走）
   const j = S.n - 2;  // 刚收完那根
   if (j < 1) return;
-  for (let k = 0; k < PAPER_SLOTS; k++) {
-    const bot = p.bots[k];
-    if (!bot) continue;
-    if (bot.inPos && bot.openedAt < ni) {
-      const ev = bot.closeLive(S.open[ni], ni, []);
-      logCloseEvents(p, ev, ni);
-      if (p.queued[k]) { p.bots[k] = swapBot(p.queued[k], k); p.queued[k] = null; p.slotStartEq[k] = slotEquity(k); pushLog('换帅', 'ev', `槽位 ${k + 1} · 排队的领头接手`, ni); }
-    }
-  }
   for (let k = 0; k < PAPER_SLOTS; k++) {
     const bot = p.bots[k];
     if (!bot || bot.inPos) continue;

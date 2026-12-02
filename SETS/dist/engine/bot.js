@@ -26,7 +26,7 @@ export const ORDER_USD = 1.5; // 每档保证金 1.5u，名义仓位 = 1.5 × 35
 export const STRATEGY_NAME = '机构日内短线 v1'; // 郝爷 2026-12-02 定的原创策略（按 PYTA 合集 7 条视频翻的）
 // 领头就是他设的策略（郝爷 2026-12-02 定：不是进化选出来的最强者）。模拟盘只跑这套基因：
 // 中档值，本地实测真 BTC 5 分钟线 200 根能开 1-3 笔。进化在后台调基因，不换模拟盘的领头。
-export const DESIGNATED_GENOME = { tp: 0.01, stop: 0.03, nDrop: 3, dropPct: 0.005, volRatio: 1.5, piercePct: 0.002, be: 0.003, momBars: 1 };
+export const DESIGNATED_GENOME = { tp: 0.004, stop: 0.03, nDrop: 3, dropPct: 0.005, volRatio: 1.5, piercePct: 0.002, be: 0.003, momBars: 1 };
 export const DIR_LABEL = { 1: '做多', '-1': '做空' };
 
 // 主导家族：现在只有一个物种（策略空着），全员都是 0 号，物种分组只用来保多样性
@@ -135,10 +135,7 @@ export class GridBot {
   step(s, i) {
     const ev = [];
     const g = this.g;
-    // 兜底：上一根没平掉的仓（正常不会发生），这根开盘就平
-    if (this.inPos && this.openedAt < i) {
-      this._close(s.open[i], i, 'TIME', ev, i - this.openedAt);
-    }
+    // 仓位不按时间平：只等止盈止损自然触发（郝爷 2026-12-02：要自然触发止盈止损才能看到策略对不对、才能进化）。
     // 空仓就开新仓：方向看领头，预测的是后边五分钟的方向，入场价就是实时价（这根开盘价），直接进，不算预测价，跟实盘一个逻辑
     if (!this.inPos && i > 0 && this.cash > 0) {
       const sig = signal(g, s, i - 1);
@@ -147,10 +144,6 @@ export class GridBot {
     if (this.inPos) {
       // adverse-first ordering inside a bar: grid fills, then liquidation, then stop, then take-profit
       this._barMoves(s, i, ev);
-    }
-    // 到时平仓：持仓 5 分钟。K 线是 5 分钟，根内没有更细的价，所以止盈止损没打到就按收盘价平
-    if (this.inPos && this.openedAt === i) {
-      this._close(s.close[i], i, 'TIME', ev, 0);
     }
     const eq = this.equity(s.close[i]);
     this.peak = Math.max(this.peak, eq);
@@ -169,10 +162,6 @@ export class GridBot {
       else if (this.side === -1 && hi >= L.price) this._fill(L, L.price, i, ev);
     }
     if (!this.inPos) return;
-    // 强平（净值归零，先于止损）
-    const liq = this.liqPrice();
-    if (this.side === 1 && lo <= liq) { this._close(liq, i, 'LIQ', ev); return; }
-    if (this.side === -1 && hi >= liq) { this._close(liq, i, 'LIQ', ev); return; }
     // 推保护：这根里浮盈到 g.be 就把止损推到保本价（大不了保本），只推一次
     if (!this.protected) {
       const retNow = this.side === 1 ? (hi - this.avg) / this.avg : (this.avg - lo) / this.avg;
@@ -207,27 +196,18 @@ export class GridBot {
     return ev;
   }
 
-  // 实时价跳动：网格档位碰到就成交（按档位价），再先强平、止损、后止盈；到时（墙上时钟满 5 分钟）按市价平。
+  // 实时价跳动：网格档位碰到就成交（按档位价），再先强平、止损、后止盈；不按时间平，只等止盈止损自然触发。
   // 空仓时不处理，入场只在 K 线收完时看信号，不在这里开。
   tickLive(price, ts, i, ev) {
     ev = ev || [];
     const g = this.g;
     if (!this.inPos) return ev;
-    // 到时平仓（墙上时钟）：开仓满 5 分钟就按市价平
-    if (this.openedTs && Date.now() / 1000 - this.openedTs >= HOLD_SEC) {
-      const bars = Math.max(1, Math.round((Date.now() / 1000 - this.openedTs) / HOLD_SEC));
-      this._close(price, i, 'TIME', ev, bars);
-      return ev;
-    }
     for (const L of this.levels) {
       if (L.filled) continue;
       if (this.side === 1 && price <= L.price) this._fill(L, L.price, i, ev);
       else if (this.side === -1 && price >= L.price) this._fill(L, L.price, i, ev);
     }
     if (!this.inPos) return ev;
-    const liq = this.liqPrice();
-    if (this.side === 1 && price <= liq) { this._close(liq, i, 'LIQ', ev); return ev; }
-    if (this.side === -1 && price >= liq) { this._close(liq, i, 'LIQ', ev); return ev; }
     // 推保护：浮盈到 g.be 就把止损推到保本价（大不了保本），只推一次
     if (!this.protected) {
       const retNow = this.side === 1 ? (price - this.avg) / this.avg : (this.avg - price) / this.avg;
@@ -258,14 +238,8 @@ export class GridBot {
       this.levels.push({ name: 'L' + (k + 1), price: p, usd: ORDER_USD, filled: false, t: -1 });
     }
     const last = this.levels[this.levels.length - 1].price;
-    // 结构止损：信号给的点位优先，距离超过百分比基因就封顶；没有点位就用百分比基因。
-    if (levels && levels.stopPx > 0) {
-      this.stop = side === 1
-        ? Math.max(levels.stopPx, last * (1 - g.stop))
-        : Math.min(levels.stopPx, last * (1 + g.stop));
-    } else {
-      this.stop = side === 1 ? last * (1 - g.stop) : last * (1 + g.stop);
-    }
+    // 止损只用百分比基因（3%）：结构止损点经常离入场价太近（0.5%），一碰就止损，38 笔里 37 笔都死在止损上，止盈一次都到不了。
+    this.stop = side === 1 ? last * (1 - g.stop) : last * (1 + g.stop);
     this.openedAt = i;
     this.protected = false; // 推保护还没推
     this.tpStructural = false;
