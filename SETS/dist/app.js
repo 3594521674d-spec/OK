@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202ar';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202ar';
-import { pub, startPub } from './data/pub.js?v=20261202ar';
-import { makeSeries, volatility } from './engine/series.js?v=20261202ar';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202ar';
-import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202ar';
-import * as D from './ui/draw.js?v=20261202ar';
+import { CANDLES, META } from './data/candles.js?v=20261202as';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202as';
+import { pub, startPub } from './data/pub.js?v=20261202as';
+import { makeSeries, volatility } from './engine/series.js?v=20261202as';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202as';
+import { Evolution, GENES, fitness, mutate } from './engine/evolution.js?v=20261202as';
+import * as D from './ui/draw.js?v=20261202as';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -367,7 +367,7 @@ function restart(seed, warm = 0) {
     for (let k = 0; k < PAPER_SLOTS; k++) {
       const bot = st.paper.bots[k];
       if (!bot) continue;
-      if (st.paper.slotFit[k] === undefined) st.paper.slotFit[k] = genomeFit(bot.g, k);
+      if (st.paper.slotFit[k] === undefined) st.paper.slotFit[k] = 0;
       if (!st.paper.slotStartEq[k]) st.paper.slotStartEq[k] = slotEquity(k);
     }
     const b0 = st.paper.bots[0];
@@ -500,51 +500,51 @@ function topGenomes() {
   }
   return selected.slice(0, PAPER_SLOTS);
 }
-// 新开 5 个槽位：1 号是 v1，其余 4 个是进化前 4 名（v1 除外）
+// 新开 5 个槽位：1 号是指定策略，其余 4 个是它的变异版（各不相同，进场时间错开）
+// 不再从回测前 5 名里取（郝爷 2026-12-02：不要回测，直接实时模拟盘升级）。
 function seedSlots(silent) {
   const p = st.paper;
-  const tops = topGenomes();
-  const v1 = { id: 'v1', name: STRATEGY_NAME, genome: DESIGNATED_GENOME, fit: genomeFit(DESIGNATED_GENOME, 0) };
+  const v1 = { id: 'v1', name: STRATEGY_NAME, genome: DESIGNATED_GENOME, fit: 0 };
   const list = [v1];
-  for (const t of tops) {
-    if (list.length >= PAPER_SLOTS) break;
-    if (sameGenome(t.genome, DESIGNATED_GENOME)) continue;
-    list.push(t);
+  for (let k = 1; k < PAPER_SLOTS; k++) {
+    list.push({ id: 'v1m' + k, name: STRATEGY_NAME + '变异' + k, genome: mutate(DESIGNATED_GENOME, Math.random).genome, fit: 0 });
   }
   for (let k = 0; k < PAPER_SLOTS; k++) {
     const g = list[k];
     if (!g) break;
     p.bots[k] = new GridBot(g.genome, SLOT_CASH);
-    p.slotFit[k] = g.fit !== undefined ? g.fit : genomeFit(g.genome, k);
+    p.slotFit[k] = 0;
     p.slotStartEq[k] = SLOT_CASH;
   }
   st.shown = { id: 'v1', name: STRATEGY_NAME, genome: DESIGNATED_GENOME, val: { ret: 0, maxDD: 0, trades: 0 } };
-  if (!silent) pushLog('进化', 'ev', '5 个槽位开跑：1 号指定策略，其余 4 个进化前 4 名');
+  if (!silent) pushLog('进化', 'ev', '5 个槽位开跑：1 号指定策略，其余 4 个是它的变异版');
   savePaper();
 }
-// 每代完了刷新 5 个槽位：前 5 名里有更好的超过某个槽位 0.2% 以上，那个槽位就换人
+// 每代完了刷新 5 个槽位：只看实时模拟盘的盈亏（郝爷 2026-12-02：不要回测，直接实时模拟盘升级）。
+// 找到实时最赚钱的槽位，把最亏的槽位换成它的变异版；亏的才换，赚的不动。
 function refreshSlots() {
   const p = st.paper;
-  const tops = topGenomes();
-  const inSlots = new Set(p.bots.map((b) => b ? JSON.stringify(b.g) : ''));
+  // 各槽位实时盈亏
+  const rets = [];
   for (let k = 0; k < PAPER_SLOTS; k++) {
-    const bot = p.bots[k];
-    if (!bot) continue;
-    const effFit = (p.slotFit[k] ?? -Infinity) + slotLiveRet(k);
-    // 找一个不在槽位里、比这个槽位好出 0.2% 以上的基因；候选基因的适应度按这个槽位自己的时间段算（不同槽位测不同时间段）
-    const better = tops.find((t) => !inSlots.has(JSON.stringify(t.genome)) && genomeFit(t.genome, k) > effFit + CHAMP_MARGIN);
-    if (!better) continue;
-    const label = better.name || ('g' + better.id);
-    p.slotFit[k] = genomeFit(better.genome, k);
-    if (!bot.inPos) {
-      p.bots[k] = swapBot(better.genome, k);
-      p.slotStartEq[k] = slotEquity(k);
-      inSlots.delete(JSON.stringify(bot.g)); inSlots.add(JSON.stringify(better.genome));
-      pushLog('进化', 'ev', `槽位 ${k + 1} · ${label} 上位`);
-    } else {
-      p.queued[k] = better.genome;
-      pushLog('排队', 'ev', `槽位 ${k + 1} · ${label} 等持仓平掉再接手`);
-    }
+    if (!p.bots[k]) continue;
+    rets.push({ k, ret: slotLiveRet(k) });
+  }
+  if (rets.length < 2) return;
+  rets.sort((a, b) => b.ret - a.ret);
+  const best = rets[0], worst = rets[rets.length - 1];
+  // 最差的亏钱、最好的赚钱，才换；都赚钱或都亏钱就不换
+  if (!(worst.ret < 0 && best.ret > worst.ret + CHAMP_MARGIN)) return;
+  const bot = p.bots[worst.k];
+  if (!bot) return;
+  const child = mutate(st.paper.bots[best.k].g, Math.random).genome;
+  if (!bot.inPos) {
+    p.bots[worst.k] = swapBot(child, worst.k);
+    p.slotStartEq[worst.k] = slotEquity(worst.k);
+    pushLog('进化', 'ev', `槽位 ${worst.k + 1} · 亏 ${(worst.ret * 100).toFixed(1)}% 换成 ${best.k + 1} 号变异版`);
+  } else {
+    p.queued[worst.k] = child;
+    pushLog('排队', 'ev', `槽位 ${worst.k + 1} · 等持仓平掉再换成 ${best.k + 1} 号变异版`);
   }
   savePaper();
 }
