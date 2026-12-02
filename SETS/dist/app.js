@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202z';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202z';
-import { pub, startPub } from './data/pub.js?v=20261202z';
-import { makeSeries, volatility } from './engine/series.js?v=20261202z';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202z';
-import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202z';
-import * as D from './ui/draw.js?v=20261202z';
+import { CANDLES, META } from './data/candles.js?v=20261202aa';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202aa';
+import { pub, startPub } from './data/pub.js?v=20261202aa';
+import { makeSeries, volatility } from './engine/series.js?v=20261202aa';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202aa';
+import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202aa';
+import * as D from './ui/draw.js?v=20261202aa';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -100,6 +100,12 @@ function ingestCandle(c) {
   onBarClose();
 }
 
+// 5 个槽位轮流开仓：每个 5 分钟窗口只允许一个槽位开（窗口号 % 5 == 槽位号），
+// 5 个永远不在同一个 5 分钟里开（郝爷 2026-12-02：刚开同一个时间就没区别）。
+function slotCanOpen(k) {
+  return Math.floor(Date.now() / 300000) % PAPER_SLOTS === k;
+}
+
 // 上一根 K 线刚收完：每个槽位把上一根开的仓按新 K 线开盘价平掉（兜底），再按各自策略的信号挂新单。
 // 5 个槽位 5 个不同策略，各跑各的仓。
 function onBarClose() {
@@ -119,6 +125,7 @@ function onBarClose() {
   for (let k = 0; k < PAPER_SLOTS; k++) {
     const bot = p.bots[k];
     if (!bot || bot.inPos) continue;
+    if (!slotCanOpen(k)) continue; // 不是这个槽位的开仓窗口，等它自己的 5 分钟
     const sig = signal(bot.g, S, j, liveArg(S.open[ni]));
     if (sig.dir === 0) continue;
     const g = bot.g;
@@ -170,6 +177,8 @@ function tickSlot(k, px) {
     const msToNext = nextWinKey * winLen - nowMs; // 离下一个窗口边界还剩多少毫秒
     if (msToNext <= 1000 && p._lastPredWin[k] !== nextWinKey) {
       p._lastPredWin[k] = nextWinKey;
+      if (!slotCanOpen(k)) { p.pendings[k] = null; }
+      else {
       const sigLive = signal(bot.g, S, Math.max(1, S.n - 1), liveArg(px));
       if (sigLive.dir === 0) { p.pendings[k] = null; }
       else {
@@ -192,10 +201,11 @@ function tickSlot(k, px) {
         };
         pushLog('预测', '', `槽位 ${k + 1} · ${DIR_LABEL[sigLive.dir]} 挂单 @ ${money(entryLive)} · 止盈 ${money(p.pendings[k].tpPx)} · 止损 ${money(p.pendings[k].slPx)}`, jLive);
       }
+      } // slotCanOpen 的 else
     }
   }
   // 不等收线：每跳价都看一次信号，条件一到就挂单，下一跳就进场。
-  if (!bot.inPos && !p.pendings[k]) {
+  if (!bot.inPos && !p.pendings[k] && slotCanOpen(k)) {
     const sigTick = signal(bot.g, S, Math.max(1, S.n - 1), liveArg(px));
     if (sigTick.dir !== 0) {
       const gTick = bot.g;
