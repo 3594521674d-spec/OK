@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202bh';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202bh';
-import { pub, startPub } from './data/pub.js?v=20261202bh';
-import { makeSeries, volatility } from './engine/series.js?v=20261202bh';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, backtest } from './engine/bot.js?v=20261202bh';
-import { Evolution, GENES, fitness, mutate, randomGenome } from './engine/evolution.js?v=20261202bh';
-import * as D from './ui/draw.js?v=20261202bh';
+import { CANDLES, META } from './data/candles.js?v=20261202bi';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202bi';
+import { pub, startPub } from './data/pub.js?v=20261202bi';
+import { makeSeries, volatility } from './engine/series.js?v=20261202bi';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, backtest } from './engine/bot.js?v=20261202bi';
+import { Evolution, GENES, fitness, mutate, randomGenome } from './engine/evolution.js?v=20261202bi';
+import * as D from './ui/draw.js?v=20261202bi';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -522,14 +522,15 @@ function topGenomes() {
   }
   return selected.slice(0, PAPER_SLOTS);
 }
-// 新开 5 个槽位：5 个全是随机基因（各不相同，进场时间错开），不写死任何起步数，
-// 进化自己从随机里选（郝爷 2026-12-02：别给人家东西写死，只定本金和 5 个仓）。
+// 新开 5 个槽位：全部基因都拉到最低（郝爷 2026-12-02：全调到最低，让他们自己进化）。
 // 不再从回测前 5 名里取（郝爷 2026-12-02：不要回测，直接实时模拟盘升级）。
 function seedSlots(silent) {
   const p = st.paper;
+  const minG = {};
+  for (const G of GENES) minG[G.key] = G.min;
   const list = [];
   for (let k = 0; k < PAPER_SLOTS; k++) {
-    list.push({ id: 'rnd' + k, name: STRATEGY_NAME + '随机' + (k + 1), genome: randomGenome(Math.random), fit: 0 });
+    list.push({ id: 'min' + k, name: STRATEGY_NAME + '最低' + (k + 1), genome: { ...minG }, fit: 0 });
   }
   for (let k = 0; k < PAPER_SLOTS; k++) {
     const g = list[k];
@@ -538,8 +539,8 @@ function seedSlots(silent) {
     p.slotFit[k] = 0;
     p.slotStartEq[k] = SLOT_CASH;
   }
-  st.shown = { id: 'rnd0', name: STRATEGY_NAME + '随机1', genome: list[0].genome, val: { ret: 0, maxDD: 0, trades: 0 } };
-  if (!silent) pushLog('进化', 'ev', '5 个槽位开跑：全随机基因，进化自己选');
+  st.shown = { id: 'min0', name: STRATEGY_NAME + '最低1', genome: { ...minG }, val: { ret: 0, maxDD: 0, trades: 0 } };
+  if (!silent) pushLog('进化', 'ev', '5 个槽位开跑：全部基因最低，自己往上进化');
   savePaper();
 }
 // 每代完了刷新 5 个槽位：只看实时模拟盘的盈亏（郝爷 2026-12-02：不要回测，直接实时模拟盘升级）。
