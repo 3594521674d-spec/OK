@@ -112,9 +112,10 @@ export function signal(g, s, j, live) {
   const start = s.close[j - N], end = s.close[j - 1];
   // 空头在里面：下跌那几根放量（放量下跌 = 空头在进场）
   if (dropVol < g.volRatio * baseVol) return mom();
-  // 做多：跌了一段 + 往上穿 + 资金确认
+  // 做多：跌了一段 + 往上穿 + 资金确认；再加趋势保护：2N 根前到现在要是还在跌，就不接飞刀（SOXL 跌到 41 还做多就是这么亏的）
   if (end < start && (start - end) / start >= g.dropPct) {
-    if (px > dropLow * (1 + g.piercePct) && capitalOk(g, s, j, baseVol, live, 1)) {
+    const trendDown = s.close[j] < s.open[Math.max(0, j - 2 * N)];
+    if (!trendDown && px > dropLow * (1 + g.piercePct) && capitalOk(g, s, j, baseVol, live, 1)) {
       return { dir: 1, ok: true, z: (px - dropLow) / dropLow, stopPx: dropLow, tpPx: dropHigh };
     }
     return mom();
