@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202ah';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202ah';
-import { pub, startPub } from './data/pub.js?v=20261202ah';
-import { makeSeries, volatility } from './engine/series.js?v=20261202ah';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202ah';
-import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202ah';
-import * as D from './ui/draw.js?v=20261202ah';
+import { CANDLES, META } from './data/candles.js?v=20261202ai';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202ai';
+import { pub, startPub } from './data/pub.js?v=20261202ai';
+import { makeSeries, volatility } from './engine/series.js?v=20261202ai';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202ai';
+import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202ai';
+import * as D from './ui/draw.js?v=20261202ai';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -22,9 +22,9 @@ const pct = (x, d = 1) => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(d) 
 const tapeTime = (sec) => { const d = new Date(sec * 1000); return `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
 const BAR_LABEL = '5 分钟'; // 一根 K 线 5 分钟
 
-const STAGE = 0.8, CYCLE = STAGE * 6, START_CASH = 10; // 模拟盘总共就 10 美金（郝爷 2026-12-02 定：启动资金），系统自己分、不是每仓固定 2 美金
+const STAGE = 0.8, CYCLE = STAGE * 6, START_CASH = 10; // 模拟盘总共就 10 美金（郝爷 2026-12-02 定：启动资金），只用来测策略、按比例算盈亏；实盘他自己定用多少，策略不跟着钱数变
 const PAPER_SLOTS = 5; // 5 个仓，5 个不同的策略（前 5 名），不是同一个策略
-const SLOT_CASH = START_CASH / PAPER_SLOTS; // 初始每槽 2 美金，只是起步；系统每代按表现重新分钱（赢的仓多拿、输的仓少拿），不是写死
+const SLOT_CASH = START_CASH / PAPER_SLOTS; // 每个槽位 2 美金，只是测试起步；盈亏按比例算，实盘他自己定金额
 const CHAMP_MARGIN = 0.002; // 冠军换人的门槛：领头要比冠军好出 0.2% 才换，好一点点是噪音不换
 const WINDOW = 200; // 实时窗口：最近 200 根 5 分钟 K 线（约 17 小时），新 K 线来了就丢最老的那根
 const PAPER_STORE = 'sets:paper-live-v7'; // 模拟盘状态（按币种存本机）；v7：改成 5 分钟，旧的模拟盘状态作废，从 $10,000 重开
@@ -539,33 +539,9 @@ function refreshSlots() {
       pushLog('排队', 'ev', `槽位 ${k + 1} · ${label} 等持仓平掉再接手`);
     }
   }
-  rebalanceSlots(); // 系统自己分钱：赢的仓多拿、输的仓少拿（郝爷 2026-12-02：每个仓分多少他没定，系统自己分）
   savePaper();
 }
 
-// 系统自己分钱：每代把最差槽位 20% 的钱挪给最好槽位（最差槽位钱少于 0.5 美金就不挪了，留着翻身）
-function rebalanceSlots() {
-  const p = st.paper;
-  const eq = [];
-  for (let k = 0; k < PAPER_SLOTS; k++) {
-    const b = p.bots[k];
-    if (!b || b.inPos) { eq[k] = -Infinity; continue; } // 持仓中的槽位不动钱
-    eq[k] = b.cash;
-  }
-  let best = -1, worst = -1;
-  for (let k = 0; k < PAPER_SLOTS; k++) {
-    if (eq[k] === -Infinity) continue;
-    if (best < 0 || eq[k] > eq[best]) best = k;
-    if (worst < 0 || eq[k] < eq[worst]) worst = k;
-  }
-  if (best < 0 || worst < 0 || best === worst) return;
-  if (eq[worst] < 0.5) return; // 最差的钱太少了，不挪了
-  const move = eq[worst] * 0.2;
-  p.bots[worst].cash -= move;
-  p.bots[best].cash += move;
-  p.slotStartEq[worst] = p.bots[worst].cash;
-  p.slotStartEq[best] = p.bots[best].cash;
-}
 
 function swapBot(genome, k) {
   const old = st.paper.bots[k];
