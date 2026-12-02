@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202n';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202n';
-import { pub, startPub } from './data/pub.js?v=20261202n';
-import { makeSeries, volatility } from './engine/series.js?v=20261202n';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202n';
-import { Evolution, GENES } from './engine/evolution.js?v=20261202n';
-import * as D from './ui/draw.js?v=20261202n';
+import { CANDLES, META } from './data/candles.js?v=20261202o';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202o';
+import { pub, startPub } from './data/pub.js?v=20261202o';
+import { makeSeries, volatility } from './engine/series.js?v=20261202o';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME } from './engine/bot.js?v=20261202o';
+import { Evolution, GENES } from './engine/evolution.js?v=20261202o';
+import * as D from './ui/draw.js?v=20261202o';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -344,7 +344,7 @@ function restart(seed, warm = 0) {
   rankNodes(); buildEdges();
   restorePaper(); // 本机有模拟盘状态就接着跑（持仓、盈亏都在）
   saveEvo(); // 进化状态也存本机，切后台回来接着跑
-  if (evo.leader) promote(evo.leader, true);
+  promoteDesignated(true); // 领头就是他设的策略（郝爷 2026-12-02 定），不是进化选出来的最强者
   $('seed').value = seed;
   syncUrl();
 }
@@ -396,7 +396,7 @@ function startGeneration() {
   rep.died.forEach((id) => { const n = st.nodes.get(id); if (n) n.dies = STAGE * (4 + hash(id * 5) * 0.85); });
   if (st.inspect && rep.died.includes(st.inspect)) st.inspect = null;
   rankNodes(); buildEdges();
-  st.pending = rep.promoted ? rep.leader : null;
+  st.pending = null; // 模拟盘只跑指定策略，进化选出的领头不接手（郝爷 2026-12-02 定）
   st.deployed = false;
   const vol = volatility(S, S.n - 1) * 100;
   pushLog('扫描', 'ev', `第 ${rep.gen} 代 · ${rep.immigrants.length + rep.offspring.length} 个新配置`);
@@ -406,20 +406,30 @@ function startGeneration() {
 function deploy() {
   st.deployed = true;
   const rep = st.rep;
-  if (st.pending) { promote(st.pending, false); st.pending = null; }
-  else if (rep.leader) pushLog('持有', 'ev', `第 ${rep.gen} 代 · g${rep.leader.id} 守住领头 · ${rep.survivors}/${st.evo.N} 过关`);
-  else pushLog('持有', 'bad', `第 ${rep.gen} 代 · 没人过关 · 继续空仓`);
+  // 模拟盘只跑指定策略（郝爷 2026-12-02 定），进化选出的领头不接手；这里只记一笔持有。
+  pushLog('持有', 'ev', `第 ${rep.gen} 代 · ${STRATEGY_NAME} 守住领头 · ${rep.survivors}/${st.evo.N} 幸存`);
 }
+
+// 领头就是他设的策略（郝爷 2026-12-02 定：不是进化选出来的最强者）。
+// 模拟盘只跑这套指定基因；进化在后台调基因、不换模拟盘的领头。
+function designatedLeader() {
+  return { id: 'v1', name: STRATEGY_NAME, genome: DESIGNATED_GENOME, val: { ret: 0, maxDD: 0, trades: 0 } };
+}
+function promoteDesignated(silent) { promote(designatedLeader(), silent); }
 
 function promote(leader, silent) {
   const prev = st.shown;
   st.shown = leader;
+  const label = leader.name || ('g' + leader.id);
   if (prev) st.geneFlash = { keys: GENES.filter((G) => G.int ? prev.genome[G.key] !== leader.genome[G.key] : Math.abs(prev.genome[G.key] - leader.genome[G.key]) > 1e-9).map((G) => G.key), t: st.t };
   const p = st.paper;
   if (!p.bot) p.bot = new GridBot(leader.genome, START_CASH);
   else if (!p.bot.inPos) p.bot = swapBot(leader.genome);
-  else { p.queued = leader.genome; if (!silent) pushLog('排队', 'ev', `g${leader.id} 等持仓平掉再接手`); }
-  if (!silent) pushLog('进化', 'ev', `第 ${st.rep.gen} 代 · g${leader.id} 上位 · 样本外 ${pct(leader.val.ret)} · 回撤 ${(leader.val.maxDD * 100).toFixed(1)}%`);
+  else { p.queued = leader.genome; if (!silent) pushLog('排队', 'ev', `${label} 等持仓平掉再接手`); }
+  if (!silent) {
+    if (leader.name) pushLog('进化', 'ev', `指定策略 ${leader.name} 上位 · 模拟盘按指定策略跑`);
+    else pushLog('进化', 'ev', `第 ${st.rep.gen} 代 · g${leader.id} 上位 · 样本外 ${pct(leader.val.ret)} · 回撤 ${(leader.val.maxDD * 100).toFixed(1)}%`);
+  }
   savePaper();
 }
 
@@ -489,14 +499,22 @@ function render() {
   // 基因池气泡：节点数据一直在维护，只是画的那句没人调，气泡一直空白（2026-12-02 补回）
   const ns = nodeStates();
   D.drawMesh(cv.mesh, { nodes: st.nodes, edges: st.edges, lineage: st.lineage, ct, t, leaderId: rep.leader ? rep.leader.id : null, inspectId: st.inspect, hoverId: st.hover, births: ns.births, deaths: ns.deaths });
-  // 策略面板：策略清掉了，显示“还没配策略”
+  // 策略面板：策略 v1（机构日内短线，郝爷 2026-12-02 定）已配，显示它的进场条件和出场线；数字是基因，进化在后台调。
   const ph = PHASES[stage];
   setText($('phaseA'), `第 ${ph[0]} / 4 阶段 · ${ph[1]}`);
   setText($('phaseB'), ph[2]);
   const lg = st.shown ? st.shown.genome : (st.paper.bot ? st.paper.bot.g : null);
   if (lg && S.n > 1) {
-    const facs = familySignals(lg, S, Math.max(1, S.n - 2));
-    setHTML($('factorList'), facs.length ? facs.map((x) => `<div class="frow"><span class="fname" style="border-left:3px solid ${D.SPECIES[x.f].color}">${x.name}</span><b class="${x.dir === 1 ? 'up' : x.dir === -1 ? 'dn' : ''}">${x.dir === 1 ? '做多 ↑' : x.dir === -1 ? '做空 ↓' : '—'}</b><span class="fw">${x.ok ? '强' : '弱'} · 权重 ${x.w.toFixed(2)}</span></div>`).join('') : '<div class="frow"><span class="fname">还没配策略</span><span class="fw">旧策略已清掉，等原创策略加进来</span></div>');
+    const rows = [
+      ['进场 · 连跌', `连跌 ${lg.nDrop} 根`],
+      ['进场 · 跌幅', `跌够 ${(lg.dropPct * 100).toFixed(2)}%`],
+      ['进场 · 放量', `跌那几根的量 ≥ ${lg.volRatio.toFixed(1)} 倍均量`],
+      ['进场 · 刺破', `现价穿回跌幅低点 × ${(1 + lg.piercePct).toFixed(4)}`],
+      ['出场 · 止盈', `取近的那个（结构目标位 / ${(lg.tp * 100).toFixed(2)}%）`],
+      ['出场 · 止损', `结构低点（最多 ${(lg.stop * 100).toFixed(1)}%）`],
+      ['出场 · 保本', `浮盈 ≥ ${(lg.be * 100).toFixed(2)}% 推保护`],
+    ];
+    setHTML($('factorList'), rows.map(([n, v]) => `<div class="frow"><span class="fname">${n}</span><span class="fw">${v}</span></div>`).join(''));
   }
   setText($('meshCount'), `第 ${rep.gen} 代 · 出生 ${fmt(evo.born)} · 杀掉 ${fmt(evo.killed)}`);
   renderPub();
@@ -551,9 +569,8 @@ function renderTrade() {
   setText($('chSym'), instId);
   if (!bot) { setText($('chCfg'), '还没有领头'); setText($('chState'), '空仓'); }
   else {
-    const topW = FAMILIES.map((f, i) => ({ f, w: g['w' + i] || 0 })).sort((a, b) => b.w - a.w).slice(0, 3).map((x) => `${x.f}${x.w.toFixed(2)}`).join(' · ');
-    const combo = topW ? ` · 组合 ${topW}` : ' · 还没配策略';
-    setText($('chCfg'), `领头 g${st.shown ? st.shown.id : '?'}${combo} · 一把进 1 档 · 止盈 ${(g.tp * 100).toFixed(2)}% · ${LEV} 倍`);
+    const leaderLabel = st.shown && st.shown.name ? st.shown.name : ('领头 g' + (st.shown ? st.shown.id : '?'));
+    setText($('chCfg'), `${leaderLabel} · 一把进 1 档 · 止盈 ${(g.tp * 100).toFixed(2)}% · ${LEV} 倍`);
     setText($('chState'), bot.inPos ? `持仓中 · ${DIR_LABEL[bot.side]} · 已成交 ${bot.levels.filter((L) => L.filled).length}/${bot.levels.length}` : '空仓 · 等下一根 K 线');
   }
   const eq = bot ? bot.equity(price) : START_CASH;

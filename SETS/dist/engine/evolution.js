@@ -1,8 +1,8 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261202l';
-import { mulberry32, gauss } from './rng.js?v=20261202l';
+import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261202o';
+import { mulberry32, gauss } from './rng.js?v=20261202o';
 
 export const GENES = [
   // 策略已清掉（2026-12-02）：9 个家族权重基因和家族参数基因（回看、入场 Z 值、网格档位、
@@ -50,8 +50,10 @@ export function fitness(m) {
 }
 
 export function passesGate(m, gateRet = 0) {
-  // 郝爷定的标准（2026-11-30）：样本外收益至少 gateRet，不要求胜率；没门槛筛不出好策略，全是低能儿
-  return m.ret >= gateRet && m.maxDD < 0.5 && m.trades >= 3;
+  // 郝爷 2026-12-02 定：不要硬门槛（到某个点就怎么怎么样、过关要百分之几之类的全部剔除）。
+  // 以前是 ret >= gateRet 且回撤 < 50% 且交易 >= 3 笔：5 分钟策略回测全亏一点、多数基因只开 1-3 笔，
+  // 结果幸存者 0/96、淘汰率 100%，模拟盘的领头只能 fallback 到几乎不开单的基因。门槛撤了，不再淘汰。
+  return true;
 }
 
 const genomeKey = (g) => GENES.map((G) => (G.int ? g[G.key] : g[G.key].toFixed(5))).join('|');
@@ -68,7 +70,7 @@ export class Evolution {
     this.valFrom = this.split; this.valTo = series.n;
     this.gen = 0; this.nextId = 1;
     this.tested = 0; this.born = 0; this.killed = 0;
-    this.gateRet = 0; // 过关门槛（样本外收益），从 0 起步，自己往上爬：有人做到就 +0.05%
+    this.gateRet = 0; // 门槛撤了（郝爷 2026-12-02 定：不要硬门槛），这字段只留着兼容旧存档，不再起作用
     this.history = [];
     this.leader = null;
     this.pop = [];
@@ -127,7 +129,7 @@ export class Evolution {
     this.tested = snap.tested; this.born = snap.born; this.killed = snap.killed;
     this.nextId = snap.nextId;
     this._rank();
-    // 重开后门槛可能太高没人过关：门槛往下降，直到有人过关，显示不归零
+    // 门槛撤了（郝爷 2026-12-02 定）：不再淘汰，全员都是幸存者
     let survivors = this.pop.filter((x) => x.pass);
     while (survivors.length === 0 && this.gateRet > 0) {
       this.gateRet = Math.max(0, this.gateRet - 0.0005);
@@ -204,19 +206,10 @@ export class Evolution {
 
   _record(immigrants, offspring, died) {
     const prev = this.leader;
-    // 门槛自己往上爬：有人达到更高一级就 +0.05%
-    const bestRet = this.pop.reduce((m, x) => Math.max(m, x.val ? x.val.ret : -9), -9);
-    if (bestRet >= this.gateRet + 0.0005) this.gateRet = Math.round((this.gateRet + 0.0005) * 10000) / 10000;
-    // 按当前门槛重算过关（门槛爬升后旧的 pass 标记就过期了），没人过关就把门槛降回来一格，保证总有幸存者
-    const calcSurvivors = () => {
-      for (const x of this.pop) x.pass = passesGate(x.val, this.gateRet);
-      return this.pop.filter((x) => x.pass);
-    };
-    let survivors = calcSurvivors();
-    if (survivors.length === 0 && this.gateRet > 0) {
-      this.gateRet = Math.round((this.gateRet - 0.0005) * 10000) / 10000;
-      survivors = calcSurvivors();
-    }
+    // 门槛撤了（郝爷 2026-12-02 定：不要硬门槛）：不再按收益/回撤/笔数淘汰，全员都是幸存者。
+    // 领头还是适应度最高的（只供基因池看）；模拟盘的领头是他设的指定策略（见 app.js designatedLeader）。
+    for (const x of this.pop) x.pass = true;
+    const survivors = this.pop;
     // 过关的最强优先；没人过关就用适应度最高的——纸上也得有领头带队交易，不能空着
     let leader = survivors[0] || this.pop[0] || null;
     if (leader && prev && genomeKey(leader.genome) === genomeKey(prev.genome)) leader = prev; // a clone is not a promotion
