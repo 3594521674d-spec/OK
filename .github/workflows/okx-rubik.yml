@@ -1,0 +1,78 @@
+name: OKX rubik 数据实时拉取
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 拉取多空比/主动买卖
+        run: |
+          python3 - << 'PYEOF'
+          import json, time, urllib.request
+          BASE = "https://www.okx.com/api/v5"
+          COINS = ["BTC", "ETH", "SOL", "PIEVERSE", "SOXL"]
+          def get(path):
+              req = urllib.request.Request(BASE + path, headers={"User-Agent": "Muse/1.0"})
+              with urllib.request.urlopen(req, timeout=20) as r:
+                  j = json.loads(r.read().decode())
+              if j.get("code") != "0" or not isinstance(j.get("data"), list):
+                  raise ValueError("OKX code=%s" % j.get("code"))
+              return j["data"]
+          def num(v):
+              try:
+                  n = float(v)
+              except (TypeError, ValueError):
+                  return None
+              return n if n == n and abs(n) != float("inf") else None
+          data = {"updatedAt": int(time.time() * 1000), "coins": {}}
+          for base in COINS:
+              inst = "%s-USDT-SWAP" % base
+              out = {"inst": inst, "ts": int(time.time() * 1000)}
+              try:
+                  d = get("/rubik/stat/contracts/long-short-account-ratio?instId=%s&period=5m&ccy=%s" % (inst, base))
+                  if d and isinstance(d[0], list):
+                      out["lsRatio"] = num(d[0][1])
+              except Exception as e:
+                  print("ls %s fail: %s" % (base, e))
+              try:
+                  d = get("/rubik/stat/taker-volume?instId=%s&period=5m&instType=CONTRACTS&ccy=%s" % (inst, base))
+                  if d and isinstance(d[0], list):
+                      out["takerSell"] = num(d[0][1])
+                      out["takerBuy"] = num(d[0][2])
+              except Exception as e:
+                  print("taker %s fail: %s" % (base, e))
+              try:
+                  a = get("/rubik/stat/contracts/long-short-account-ratio-contract-top-trader?instId=%s&period=5m" % inst)
+                  if a and isinstance(a[0], list):
+                      out["topLsAcc"] = num(a[0][1])
+              except Exception as e:
+                  print("topLsAcc %s fail: %s" % (base, e))
+              try:
+                  p = get("/rubik/stat/contracts/long-short-position-ratio-contract-top-trader?instId=%s&period=5m" % inst)
+                  if p and isinstance(p[0], list):
+                      out["topLsPos"] = num(p[0][1])
+              except Exception as e:
+                  print("topLsPos %s fail: %s" % (base, e))
+              data["coins"][base] = out
+          with open("SETS/dist/data/pub-rubik.json", "w") as f:
+              json.dump(data, f, ensure_ascii=False)
+          print("wrote pub-rubik.json")
+          PYEOF
+      - name: 提交更新
+        run: |
+          git config user.name "muse-bot"
+          git config user.email "muse-bot@users.noreply.github.com"
+          git add SETS/dist/data/pub-rubik.json
+          git diff --cached --quiet || git commit -m "OKX rubik 数据更新（多空比/主动买卖）"
+          git push
