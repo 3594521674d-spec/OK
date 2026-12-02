@@ -7,8 +7,8 @@
 // 2026-12-02 郝爷说面板很卡、不实时跳：原因一是 10 秒一拉还拿浏览器缓存，
 // 原因二是资金费率 8 小时才变一次、多空比 5 分钟才变一次——那几个数本身就慢。
 // 改法：fetch 禁缓存、盘口 5 秒一拉、数字一变就闪一下、右上角显示上次更新的时间。
-// 注意：接口 host 必须是 www.okx.com；20261202i 换成 api.okx.com 后他手机上全离线了，
-// api.okx.com 在他那边连不上，20261202i 换回 www.okx.com（原来就是这个，能显示）。
+// 注意：接口 host 必须是 www.okx.com；20261202k 换成 api.okx.com 后他手机上全离线了，
+// api.okx.com 在他那边连不上，20261202k 换回 www.okx.com（原来就是这个，能显示）。
 const OKX_REST = 'https://www.okx.com/api/v5';
 
 const baseOf = (inst) => (inst || '').split('-')[0];
@@ -26,6 +26,7 @@ export const pub = {
   takerBuy: null, takerSell: null, // 最近 5 分钟主动买 / 主动卖（张）
   liqLong: null, liqShort: null, // 最近爆仓：多单 / 空单（张）
   bid: null, ask: null, // 盘口买一 / 卖一
+  depth: null, // 超深度盘口：400 档买卖盘，{bids: [[价, 量], ...], asks: [[价, 量], ...], ts}，供系统看资金在哪注入，不上显示
 };
 
 async function okxPublic(path) {
@@ -91,11 +92,19 @@ async function fetchLiq(inst) {
 }
 
 async function fetchBooks(inst) {
-  const d = await okxPublic(`/market/books?instId=${inst}&sz=5`);
+  // 超深度：400 档（OKX 上限），买一卖一照常取第 1 档，全深度进 pub.depth 供系统用
+  const d = await okxPublic(`/market/books?instId=${inst}&sz=400`);
   if (!d.length) return;
   const b = d[0];
   if (Array.isArray(b.bids) && b.bids.length) pub.bid = num(b.bids[0][0]);
   if (Array.isArray(b.asks) && b.asks.length) pub.ask = num(b.asks[0][0]);
+  if (Array.isArray(b.bids) && Array.isArray(b.asks)) {
+    pub.depth = {
+      bids: b.bids.map((x) => [num(x[0]), num(x[1])]),
+      asks: b.asks.map((x) => [num(x[0]), num(x[1])]),
+      ts: num(b.ts) || Date.now(),
+    };
+  }
   ok();
 }
 
