@@ -56,6 +56,20 @@ export function signal(g, s, j, live) {
   const refIdx = Math.max(0, j - momBars + 1);
   let momDir = px >= s.open[refIdx] ? 1 : -1;
   if (g.rev) momDir = -momDir; // 反着做：跌了做多、涨了做空（郝爷 2026-12-02：信号逻辑也要能进化，不能只调参数）
+  // 公开数据过滤（实时才有，郝爷 2026-12-02：所有公开数据都要用来做信号，不能只显示不用）：
+  // 资金费率极高 = 多头挤、要反着做；多空比极高 = 多头挤、要反着做；反过来也一样。
+  if (live) {
+    const fund = live.funding;
+    if (typeof fund === 'number') {
+      if (fund > 0.0003 && momDir === 1) momDir = -1;
+      else if (fund < -0.0003 && momDir === -1) momDir = 1;
+    }
+    const ls = live.lsRatio;
+    if (typeof ls === 'number') {
+      if (ls > 1.5 && momDir === 1) momDir = -1;
+      else if (ls < 0.67 && momDir === -1) momDir = 1;
+    }
+  }
   const mom = () => ({ dir: momDir, ok: false, z: 0, mom: true });
   const N = Math.max(2, Math.round(g.nDrop || 3));
   if (j < 2 * N) return mom();

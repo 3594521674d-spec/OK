@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202am';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202am';
-import { pub, startPub } from './data/pub.js?v=20261202am';
-import { makeSeries, volatility } from './engine/series.js?v=20261202am';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202am';
-import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202am';
-import * as D from './ui/draw.js?v=20261202am';
+import { CANDLES, META } from './data/candles.js?v=20261202an';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202an';
+import { pub, startPub } from './data/pub.js?v=20261202an';
+import { makeSeries, volatility } from './engine/series.js?v=20261202an';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202an';
+import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202an';
+import * as D from './ui/draw.js?v=20261202an';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -128,7 +128,7 @@ function onBarClose() {
 
 // 实时数据给信号用：现价 + 主动买卖量；没拉到就只给现价，信号里用成交量顶。
 function liveArg(px) {
-  return { px, takerBuy: pub.takerBuy, takerSell: pub.takerSell };
+  return { px, takerBuy: pub.takerBuy, takerSell: pub.takerSell, funding: pub.funding, lsRatio: pub.lsRatio, topLsPos: pub.topLsPos, oi: pub.oi };
 }
 
 // 平仓事件记日志 + 累计已实现盈亏（到时 / 止盈 / 止损 / 强平都走这里）
