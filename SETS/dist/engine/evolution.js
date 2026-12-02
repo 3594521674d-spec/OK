@@ -1,8 +1,8 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES, dominantFamily, DESIGNATED_GENOME } from './bot.js?v=20261202ak';
-import { mulberry32, gauss } from './rng.js?v=20261202ak';
+import { backtest, FAMILIES, dominantFamily, DESIGNATED_GENOME } from './bot.js?v=20261202al';
+import { mulberry32, gauss } from './rng.js?v=20261202al';
 
 export const GENES = [
   // 策略已清掉（2026-12-02）：9 个家族权重基因和家族参数基因（回看、入场 Z 值、网格档位、
@@ -195,6 +195,13 @@ export class Evolution {
   // One generation. Returns a report the UI animates stage by stage.
   step() {
     this.gen++;
+    // 新移民数量自动调（郝爷 2026-12-02：系统设置也要自动更新，不能写死）：前 8 名越像克隆（多样性越低），新移民越多、注新鲜血液；多样性高了就少注
+    const top8 = this.pop.slice(0, 8);
+    let div = 0, pairs = 0;
+    const gdiff = (a, b) => { let d = 0; for (const g of GENES) { const range = (g.max - g.min) || 1; d += Math.abs((a[g.key] ?? 0) - (b[g.key] ?? 0)) / range; } return d / GENES.length; };
+    for (let a = 0; a < top8.length; a++) for (let b = a + 1; b < top8.length; b++) { div += gdiff(top8[a].genome, top8[b].genome); pairs++; }
+    div = pairs ? div / pairs : 1;
+    this.I = div < 0.05 ? 16 : div < 0.1 ? 12 : div > 0.3 ? 4 : 8;
     // elites: the overall top plus the best of every species
     const keep = new Set(this.pop.slice(0, Math.max(0, this.E - FAMILIES.length)).map((x) => x.id));
     for (let f = 0; f < FAMILIES.length; f++) { const m = this.pop.find((x) => dominantFamily(x.genome) === f && !keep.has(x.id)); if (m) keep.add(m.id); }
