@@ -1,8 +1,8 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES, dominantFamily, DESIGNATED_GENOME } from './bot.js?v=20261202au';
-import { mulberry32, gauss } from './rng.js?v=20261202au';
+import { backtest, FAMILIES, dominantFamily, DESIGNATED_GENOME } from './bot.js?v=20261202av';
+import { mulberry32, gauss } from './rng.js?v=20261202av';
 
 export const GENES = [
   // 策略已清掉（2026-12-02）：9 个家族权重基因和家族参数基因（回看、入场 Z 值、网格档位、
@@ -157,10 +157,9 @@ export class Evolution {
   }
 
   _make(genome, parents, changed) {
-    const train = backtest(genome, this.s, this.trainFrom, this.split);
-    const val = backtest(genome, this.s, this.valFrom, this.valTo);
+    // 不跑回测（郝爷 2026-12-02：不要回测，直接实时模拟盘升级）。适应度 0，气泡不显示。
     this.tested++; this.born++;
-    return { id: this.nextId++, genome, parents, changed, gen: this.gen, train, val, fit: fitness(train), pass: passesGate(val, this.gateRet) };
+    return { id: this.nextId++, genome, parents, changed, gen: this.gen, train: { ret: 0, maxDD: 0, trades: 0 }, val: { ret: 0, maxDD: 0, trades: 0 }, fit: 0, pass: false };
   }
 
   _rank() { this.pop.sort((a, b) => b.fit - a.fit); }
