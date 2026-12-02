@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202bj';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202bj';
-import { pub, startPub } from './data/pub.js?v=20261202bj';
-import { makeSeries, volatility } from './engine/series.js?v=20261202bj';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, backtest } from './engine/bot.js?v=20261202bj';
-import { Evolution, GENES, fitness, mutate, randomGenome } from './engine/evolution.js?v=20261202bj';
-import * as D from './ui/draw.js?v=20261202bj';
+import { CANDLES, META } from './data/candles.js?v=20261202bk';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202bk';
+import { pub, startPub } from './data/pub.js?v=20261202bk';
+import { makeSeries, volatility } from './engine/series.js?v=20261202bk';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, backtest } from './engine/bot.js?v=20261202bk';
+import { Evolution, GENES, fitness, mutate, randomGenome } from './engine/evolution.js?v=20261202bk';
+import * as D from './ui/draw.js?v=20261202bk';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -59,8 +59,9 @@ let liveState = 'history'; // history | connecting | live | reconnecting | faile
 let historyLive = false; // 历史是不是刚从 OKX 拉的
 let livePrice = null;
 let lastTickTs = 0; // 最近一次实时价的时间（毫秒），面板上显示“实时模拟盘 几点”
-const COINS = ['BTC-USDT-SWAP', 'SOXL-USDT-SWAP', 'PIEVERSE-USDT-SWAP'];
-let instId = localStorage.getItem('sets:instId') || 'BTC-USDT-SWAP';
+const COINS = ['SOXL-USDT-SWAP']; // 只做半导体 SOXL（郝爷 2026-12-02：其他两个币删了，只做半导体）
+let instId = localStorage.getItem('sets:instId') || 'SOXL-USDT-SWAP';
+if (!COINS.includes(instId)) { instId = 'SOXL-USDT-SWAP'; localStorage.setItem('sets:instId', instId); }
 let liveConn = null;
 const q = new URLSearchParams(location.search);
 

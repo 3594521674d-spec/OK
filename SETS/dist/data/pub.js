@@ -7,8 +7,8 @@
 // 2026-12-02 郝爷说面板很卡、不实时跳：原因一是 10 秒一拉还拿浏览器缓存，
 // 原因二是资金费率 8 小时才变一次、多空比 5 分钟才变一次——那几个数本身就慢。
 // 改法：fetch 禁缓存、盘口 5 秒一拉、数字一变就闪一下、右上角显示上次更新的时间。
-// 注意：接口 host 必须是 www.okx.com；20261202bj 换成 api.okx.com 后他手机上全离线了，
-// api.okx.com 在他那边连不上，20261202bj 换回 www.okx.com（原来就是这个，能显示）。
+// 注意：接口 host 必须是 www.okx.com；20261202bk 换成 api.okx.com 后他手机上全离线了，
+// api.okx.com 在他那边连不上，20261202bk 换回 www.okx.com（原来就是这个，能显示）。
 const OKX_REST = 'https://www.okx.com/api/v5';
 
 const baseOf = (inst) => (inst || '').split('-')[0];
