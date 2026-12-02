@@ -259,10 +259,14 @@ export class GridBot {
     this.tpStructural = false;
     this._fill(this.levels[0], price, i, ev);
     // 结构止盈：信号给的对手盘位置优先（必须在盈利那一边），没有就用百分比基因。
+    // 舔一下就走（郝爷 2026-12-02 定：5 分钟只是上限，不到 5 分钟走了也行）：止盈取近的那个
+    // （结构目标位和百分比目标，哪个近取哪个），这样止盈到了就走，不用等满 5 分钟。
+    const pctTp = side === 1 ? this.avg * (1 + g.tp) : this.avg * (1 - g.tp);
     if (levels && levels.tpPx > 0 && ((side === 1 && levels.tpPx > this.avg) || (side === -1 && levels.tpPx < this.avg))) {
-      this.tp = levels.tpPx; this.tpStructural = true;
+      this.tp = side === 1 ? Math.min(levels.tpPx, pctTp) : Math.max(levels.tpPx, pctTp);
+      this.tpStructural = true;
     } else {
-      this.tp = side === 1 ? this.avg * (1 + g.tp) : this.avg * (1 - g.tp); // 开完第一档止盈就定好（实时模式第一根 tick 之前显示也要对）
+      this.tp = pctTp; // 开完第一档止盈就定好（实时模式第一根 tick 之前显示也要对）
     }
   }
 

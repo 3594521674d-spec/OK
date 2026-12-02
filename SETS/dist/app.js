@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202m';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202m';
-import { pub, startPub } from './data/pub.js?v=20261202m';
-import { makeSeries, volatility } from './engine/series.js?v=20261202m';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202m';
-import { Evolution, GENES } from './engine/evolution.js?v=20261202m';
-import * as D from './ui/draw.js?v=20261202m';
+import { CANDLES, META } from './data/candles.js?v=20261202n';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202n';
+import { pub, startPub } from './data/pub.js?v=20261202n';
+import { makeSeries, volatility } from './engine/series.js?v=20261202n';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202n';
+import { Evolution, GENES } from './engine/evolution.js?v=20261202n';
+import * as D from './ui/draw.js?v=20261202n';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -117,8 +117,9 @@ function onBarClose() {
   // 五分钟预测：只挂单，不立即成交；预测的是后边五分钟的方向，入场价就是实时价（新根开盘价），不算预测价
   const g = b2.g;
   const entryPx = S.open[ni];
+  const pctTp = sig.dir === 1 ? entryPx * (1 + g.tp) : entryPx * (1 - g.tp);
   const tpPx = sig.tpPx > 0 && ((sig.dir === 1 && sig.tpPx > entryPx) || (sig.dir === -1 && sig.tpPx < entryPx))
-    ? sig.tpPx : (sig.dir === 1 ? entryPx * (1 + g.tp) : entryPx * (1 - g.tp));
+    ? (sig.dir === 1 ? Math.min(sig.tpPx, pctTp) : Math.max(sig.tpPx, pctTp)) : pctTp;
   const slPx = sig.stopPx > 0
     ? (sig.dir === 1 ? Math.max(sig.stopPx, entryPx * (1 - g.stop)) : Math.min(sig.stopPx, entryPx * (1 + g.stop)))
     : (sig.dir === 1 ? entryPx * (1 - g.stop) : entryPx * (1 + g.stop));
@@ -163,8 +164,9 @@ function onTick(px) {
         const gLive = bot.g;
         const jLive = S.n - 1;
         const entryLive = px; // 最后一秒的实时价，直接入场
+        const pctTpLive = sigLive.dir === 1 ? entryLive * (1 + gLive.tp) : entryLive * (1 - gLive.tp);
         const tpLive = sigLive.tpPx > 0 && ((sigLive.dir === 1 && sigLive.tpPx > entryLive) || (sigLive.dir === -1 && sigLive.tpPx < entryLive))
-          ? sigLive.tpPx : (sigLive.dir === 1 ? entryLive * (1 + gLive.tp) : entryLive * (1 - gLive.tp));
+          ? (sigLive.dir === 1 ? Math.min(sigLive.tpPx, pctTpLive) : Math.max(sigLive.tpPx, pctTpLive)) : pctTpLive;
         const slLive = sigLive.stopPx > 0
           ? (sigLive.dir === 1 ? Math.max(sigLive.stopPx, entryLive * (1 - gLive.stop)) : Math.min(sigLive.stopPx, entryLive * (1 + gLive.stop)))
           : (sigLive.dir === 1 ? entryLive * (1 - gLive.stop) : entryLive * (1 + gLive.stop));
@@ -187,8 +189,9 @@ function onTick(px) {
     if (sigTick.dir !== 0) {
       const gTick = bot.g;
       const entryTick = px;
+      const pctTpTick = sigTick.dir === 1 ? entryTick * (1 + gTick.tp) : entryTick * (1 - gTick.tp);
       const tpTick = sigTick.tpPx > 0 && ((sigTick.dir === 1 && sigTick.tpPx > entryTick) || (sigTick.dir === -1 && sigTick.tpPx < entryTick))
-        ? sigTick.tpPx : (sigTick.dir === 1 ? entryTick * (1 + gTick.tp) : entryTick * (1 - gTick.tp));
+        ? (sigTick.dir === 1 ? Math.min(sigTick.tpPx, pctTpTick) : Math.max(sigTick.tpPx, pctTpTick)) : pctTpTick;
       const slTick = sigTick.stopPx > 0
         ? (sigTick.dir === 1 ? Math.max(sigTick.stopPx, entryTick * (1 - gTick.stop)) : Math.min(sigTick.stopPx, entryTick * (1 + gTick.stop)))
         : (sigTick.dir === 1 ? entryTick * (1 - gTick.stop) : entryTick * (1 + gTick.stop));
