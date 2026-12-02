@@ -48,15 +48,20 @@ export function signal(g, s, j, live) {
   // 时间过滤：北京时间 0 点到 6 点不用（晚上不用价格行为），其余时间都用。
   const bjHour = (Math.floor(s.time[j] / 3600) + 8) % 24;
   if (bjHour >= 0 && bjHour < 6) return { dir: 0, ok: false, z: 0, need: '晚上不用' };
-  const N = Math.max(2, Math.round(g.nDrop || 3));
-  if (j < 2 * N) return { dir: 0, ok: false, z: 0 };
   const px = live && live.px > 0 ? live.px : s.close[j];
   if (!(px > 0)) return { dir: 0, ok: false, z: 0 };
+  // 动量方向（兜底）：最近这根的方向，涨就做多、跌就做空。5 分钟开单频率（郝爷 2026-12-02 定：
+  // 每 5 分钟开一单，测准确度）：没有 v1 形态时也开单，方向看动量；有 v1 形态时优先用形态（带结构止盈止损）。
+  // 动量单没有结构点位，止盈止损走百分比基因。晚上不用，连动量也不开。
+  const momDir = px >= s.open[j] ? 1 : -1;
+  const mom = () => ({ dir: momDir, ok: false, z: 0, mom: true });
+  const N = Math.max(2, Math.round(g.nDrop || 3));
+  if (j < 2 * N) return mom();
   // 基准量：下跌前 N 根的平均成交量
   let baseVol = 0;
   for (let i = j - 2 * N; i < j - N; i++) baseVol += s.volume[i];
   baseVol /= N;
-  if (!(baseVol > 0)) return { dir: 0, ok: false, z: 0 };
+  if (!(baseVol > 0)) return mom();
   // 下跌那几根的低点、高点、平均成交量
   let dropLow = Infinity, dropHigh = -Infinity, dropVol = 0;
   for (let i = j - N; i < j; i++) {
@@ -67,22 +72,22 @@ export function signal(g, s, j, live) {
   dropVol /= N;
   const start = s.close[j - N], end = s.close[j - 1];
   // 空头在里面：下跌那几根放量（放量下跌 = 空头在进场）
-  if (dropVol < g.volRatio * baseVol) return { dir: 0, ok: false, z: 0 };
+  if (dropVol < g.volRatio * baseVol) return mom();
   // 做多：跌了一段 + 往上穿 + 资金确认
   if (end < start && (start - end) / start >= g.dropPct) {
     if (px > dropLow * (1 + g.piercePct) && capitalOk(g, s, j, baseVol, live, 1)) {
       return { dir: 1, ok: true, z: (px - dropLow) / dropLow, stopPx: dropLow, tpPx: dropHigh };
     }
-    return { dir: 0, ok: false, z: 0 };
+    return mom();
   }
   // 做空：涨了一段 + 往下穿 + 资金确认
   if (end > start && (end - start) / start >= g.dropPct) {
     if (px < dropHigh * (1 - g.piercePct) && capitalOk(g, s, j, baseVol, live, -1)) {
       return { dir: -1, ok: true, z: (dropHigh - px) / dropHigh, stopPx: dropHigh, tpPx: dropLow };
     }
-    return { dir: 0, ok: false, z: 0 };
+    return mom();
   }
-  return { dir: 0, ok: false, z: 0 };
+  return mom();
 }
 
 // 资金确认：实时用主动买卖量说了算（买盘大于卖盘做多，反过来做空）；

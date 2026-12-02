@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202p';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202p';
-import { pub, startPub } from './data/pub.js?v=20261202p';
-import { makeSeries, volatility } from './engine/series.js?v=20261202p';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME } from './engine/bot.js?v=20261202p';
-import { Evolution, GENES } from './engine/evolution.js?v=20261202p';
-import * as D from './ui/draw.js?v=20261202p';
+import { CANDLES, META } from './data/candles.js?v=20261202q';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202q';
+import { pub, startPub } from './data/pub.js?v=20261202q';
+import { makeSeries, volatility } from './engine/series.js?v=20261202q';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME } from './engine/bot.js?v=20261202q';
+import { Evolution, GENES } from './engine/evolution.js?v=20261202q';
+import * as D from './ui/draw.js?v=20261202q';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -506,6 +506,7 @@ function render() {
   const lg = st.shown ? st.shown.genome : (st.paper.bot ? st.paper.bot.g : null);
   if (lg && S.n > 1) {
     const rows = [
+      ['开单频率', '每 5 分钟一单 · 有形态用形态，没形态看最近一根的方向'],
       ['进场 · 连跌', `连跌 ${lg.nDrop} 根`],
       ['进场 · 跌幅', `跌够 ${(lg.dropPct * 100).toFixed(2)}%`],
       ['进场 · 放量', `跌那几根的量 ≥ ${lg.volRatio.toFixed(1)} 倍均量`],
