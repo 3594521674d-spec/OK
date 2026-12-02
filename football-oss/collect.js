@@ -12,7 +12,9 @@
  *  s2 football-data.co.uk：302 且没 CORS 头，浏览器读不到，要服务器端拉。
  *  s4 FotMob：实测 404，接口不可用。
  *  s3 ClubElo：http 链接，https 页面会被浏览器拦（混合内容），拉不到。
- *  s3 football-data.org：已接（密钥已填进程序，2026-12-02 郝爷给的）。
+ *  s3 football-data.org：走服务器端拉的数据文件 data/fd-org-matches.json（GitHub Action
+ *    定时拉，密钥放仓库秘密里，不进页面）。浏览器直接调 API 会被拦：这个网站
+ *    只让 localhost 跨域调，页面调不通（2026-12-02 实测）。
  *  s3 API-Football：要密钥，没接。
  */
 (function () {
@@ -25,10 +27,6 @@
   var FOTMOB_URL = 'https://www.fotmob.com/api/matches?date=';
   var FOOTBALL_DATA_URL = 'https://www.football-data.co.uk/mmz4281/2526/E0.csv';
   var CLUB_ELO_URL = 'http://api.clubelo.com/';
-  var FOOTBALL_DATA_ORG_URL = 'https://api.football-data.org/v4';
-  var FOOTBALL_DATA_ORG_KEY = '8982a16340ac4855b04f60fe013f6ec4';
-  // 五大联赛代码（football-data.org）：PL 英超，PD 西甲，BL1 德甲，SA 意甲，FL1 法甲。
-  var FOOTBALL_DATA_ORG_LEAGUES = ['PL', 'PD', 'BL1', 'SA', 'FL1'];
 
   // ESPN 联赛代码：key 是 ESPN 的联赛 id，value 是页面上显示的中文/英文名。
   var ESPN_LEAGUES = {
@@ -281,54 +279,37 @@
     }
 
     function footballDataOrg() {
-      // 最近 14 天已完赛的五大联赛比赛；免费档每分钟 10 次，5 个联赛 5 次请求。
+      // 服务器端拉好的数据文件（GitHub Action 定时拉，密钥放仓库秘密里，不进页面）。
+      // 浏览器直接调 API 会被拦：这个网站只让 localhost 跨域调，页面调不通。
       // 俱乐部数据，不混进国家队模型，只单独存着。
-      function fmt(d) {
-        var m = '' + (d.getMonth() + 1), day = '' + d.getDate();
-        return d.getFullYear() + '-' + (m.length < 2 ? '0' + m : m) + '-' + (day.length < 2 ? '0' + day : day);
-      }
-      var qs = '?status=FINISHED&dateFrom=' + fmt(dateNDaysAgo(14)) + '&dateTo=' + fmt(new Date());
-      var added = [];
-      var jobs = FOOTBALL_DATA_ORG_LEAGUES.map(function (code) {
-        return fetchWithTimeout(FOOTBALL_DATA_ORG_URL + '/competitions/' + code + '/matches' + qs, {
-          headers: { 'X-Auth-Token': FOOTBALL_DATA_ORG_KEY }
-        }).then(function (r) {
-          if (!r.ok) throw new Error('HTTP ' + r.status);
-          return r.json();
-        }).then(function (data) {
-          (data.matches || []).forEach(function (m) {
-            var ft = (m.score || {}).fullTime || {};
-            var hs = parseInt(ft.home, 10), as = parseInt(ft.away, 10);
-            if (isNaN(hs) || isNaN(as)) return;
-            var row = {
-              date: (m.utcDate || '').slice(0, 10),
-              home: (m.homeTeam || {}).name || '', away: (m.awayTeam || {}).name || '',
-              home_goals: hs, away_goals: as,
-              tournament: (m.competition || {}).name || code,
-              league: code, source: 'football-data.org', neutral: false
-            };
-            if (!row.date || !row.home || !row.away) return;
-            var k = row.date + '|' + row.home + '|' + row.away + '|' + code;
-            if (seenClub[k]) return;
-            seenClub[k] = true;
-            added.push(row);
-          });
+      return fetchWithTimeout('data/fd-org-matches.json').then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (data) {
+        var rows = data.matches || [];
+        var added = 0;
+        var latest = '';
+        rows.forEach(function (row) {
+          if (!row.date || !row.home || !row.away) return;
+          var k = row.date + '|' + row.home + '|' + row.away + '|' + (row.league || '');
+          if (seenClub[k]) return;
+          seenClub[k] = true;
+          clubMatches.push(row);
+          added++;
+          if (!latest || row.date > latest) latest = row.date;
         });
-      });
-      return Promise.allSettled(jobs).then(function (results) {
-        var okN = results.filter(function (r) { return r.status === 'fulfilled'; }).length;
-        if (okN > 0 && added.length) {
-          added.forEach(function (r) { clubMatches.push(r); });
-          var latest = added.map(function (m) { return m.date; }).sort().pop();
+        if (added) {
           report(ch('s3_football_data_org', 'football-data.org', true,
-            '拉到 ' + added.length + ' 场已完赛俱乐部比赛（最近 14 天，5 大联赛，' +
-            okN + '/' + jobs.length + ' 次请求成功）；俱乐部数据不混进国家队模型，只单独存着',
-            { count: added.length, latest: latest }));
+            '拉到 ' + added + ' 场已完赛俱乐部比赛（最近 14 天，5 大联赛；数据文件更新于 ' +
+            ((data.updated_at || '').slice(0, 10) || '未知') + '）；俱乐部数据不混进国家队模型，只单独存着',
+            { count: added, latest: latest }));
         } else {
-          var fail = results.filter(function (r) { return r.status === 'rejected'; });
           report(ch('s3_football_data_org', 'football-data.org', false,
-            '拉不到：' + (fail[0] && fail[0].reason ? fail[0].reason.message : '无已完赛场次')));
+            '数据文件里没有新场次'));
         }
+      }).catch(function (e) {
+        report(ch('s3_football_data_org', 'football-data.org', false,
+          '拉不到：' + ((e && e.message) || '数据文件读不到')));
       });
     }
 
