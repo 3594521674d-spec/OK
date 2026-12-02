@@ -1,8 +1,8 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES, dominantFamily, DESIGNATED_GENOME } from './bot.js?v=20261202bi';
-import { mulberry32, gauss } from './rng.js?v=20261202bi';
+import { backtest, FAMILIES, dominantFamily, DESIGNATED_GENOME } from './bot.js?v=20261202bj';
+import { mulberry32, gauss } from './rng.js?v=20261202bj';
 
 export const GENES = [
   // 策略已清掉（2026-12-02）：9 个家族权重基因和家族参数基因（回看、入场 Z 值、网格档位、
@@ -11,8 +11,8 @@ export const GENES = [
   // 原创策略加进来时，基因再跟着策略加。
   // 2026-12-02 策略 v1（机构日内短线，按 PYTA 合集 7 条视频）：进场四条件的阈值进基因，
   // 止盈止损仍是百分比基因（结构点位算出来后用它俩封顶、兜底）；推保护触发也是基因。
-  { key: 'tp', label: '止盈', min: 0.001, max: 0.02, fmt: (v) => (v * 100).toFixed(2) + '%' },
-  { key: 'stop', label: '止损', min: 0.01, max: 0.12, fmt: (v) => (v * 100).toFixed(1) + '%' },
+  { key: 'tp', label: '止盈', min: 0.003, max: 0.02, fmt: (v) => (v * 100).toFixed(2) + '%' },
+  { key: 'stop', label: '止损', min: 0.005, max: 0.12, fmt: (v) => (v * 100).toFixed(1) + '%' },
   { key: 'nDrop', label: '回看根数', min: 2, max: 6, int: true, fmt: (v) => v + '根' },
   { key: 'dropPct', label: '跌幅阈值', min: 0.002, max: 0.02, fmt: (v) => (v * 100).toFixed(2) + '%' },
   { key: 'volRatio', label: '放量倍数', min: 1.2, max: 3, fmt: (v) => v.toFixed(2) + '倍' },
@@ -20,7 +20,7 @@ export const GENES = [
   { key: 'be', label: '推保护触发', min: 0.0005, max: 0.01, fmt: (v) => (v * 100).toFixed(2) + '%' },
   { key: 'momBars', label: '动量看几根', min: 1, max: 5, int: true, fmt: (v) => v + '根' }, // 动量兜底看几根：每个策略周期不一样，进场时间就错开了（郝爷 2026-12-02：5 个仓时间必须错开）
   { key: 'rev', label: '反向', min: 0, max: 1, int: true, fmt: (v) => v ? '反着做' : '顺着做' }, // 信号逻辑基因（郝爷 2026-12-02：信号逻辑也要能进化，不能只调参数）：0 顺着做（跌了做空）、1 反着做（跌了做多，等反弹）
-  { key: 'lev', label: '杠杆', min: 5, max: 50, int: true, fmt: (v) => v + '倍' }, // 杠杆也进基因（郝爷 2026-12-02：所有影响都改成自动更新、自动升级）：进化自己选杠杆，不再写死 35 倍
+  { key: 'lev', label: '杠杆', min: 20, max: 50, int: true, fmt: (v) => v + '倍' }, // 杠杆也进基因（郝爷 2026-12-02：所有影响都改成自动更新、自动升级）：进化自己选杠杆，不再写死 35 倍
   { key: 'ord', label: '每单占仓位', min: 0.25, max: 1, fmt: (v) => (v * 100).toFixed(0) + '%' }, // 每单下多少也进基因（郝爷 2026-12-02：他没定每单下多少，是助手写的 1.5 美金，现在改成基因、按仓位比例算，不再写死美金数）
   { key: 'takerRev', label: '主动买卖反着用', min: 0, max: 1, int: true, fmt: (v) => v ? '反着用' : '顺着用' }, // 主动买卖方向基因（2026-12-02 实测：买多下一根跌 59%，是反的，默认反着用）
   { key: 'fundThr', label: '资金费率阈值', min: 0.0001, max: 0.001, fmt: (v) => (v * 100).toFixed(3) + '%' }, // 资金费率过滤阈值基因（2026-12-02：公开数据进信号，阈值不再写死）
