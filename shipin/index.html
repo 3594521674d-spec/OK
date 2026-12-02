@@ -167,16 +167,16 @@
     </div></div>
     <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body p-4">
       <div class="flex items-center justify-between gap-2">
-        <h2 class="font-bold">策略 · 还没配</h2>
+        <h2 class="font-bold">策略 · 机构日内短线 v1</h2>
         <div class="text-right border border-amber-400/60 rounded-lg px-2 py-1 bg-amber-400/5">
           <b id="phaseA" class="block text-xs text-amber-400"></b>
           <span id="phaseB" class="block text-xs opacity-60"></span>
         </div>
       </div>
-      <div class="text-sm opacity-60 mt-1">旧的 9 个策略和因子已清掉，等原创策略加进来</div>
+      <div class="text-sm opacity-60 mt-1">机构日内短线 · 郝爷 2026-12-02 定的原创策略</div>
       <div class="factorlist mt-2" id="factorList"></div>
       <div class="strategy-foot flex justify-between gap-2 text-xs opacity-60 mt-3 pt-3 border-t border-white/10">
-        <span>自动化还在跑：进化、回测、实时行情都不停；策略空着，不开单</span>
+        <span>模拟盘按指定策略跑 · 进化在后台调基因</span>
         <span id="meshCount" class="shrink-0"></span>
       </div>
     </div></div>
@@ -234,7 +234,7 @@ function checkRun() {
 // 每次改这个页面就改 APP_VER：页面每 60 秒查一次线上的号，
 // 号变了说明推了新版，自动刷新一次，不用退出重进。
 // 正在贴链接时不刷，等输入框空了再说。
-var APP_VER = "20261202j";
+var APP_VER = "20261202k";
 function checkVer() {
   if (linkEl.value) return;
   fetch("index.html?_=" + Date.now()).then(function (r) { return r.text(); }).then(function (t) {
@@ -443,6 +443,6 @@ setInterval(refreshLoop, 30000);
 setInterval(checkVer, 60000);
 if (window.lucide) lucide.createIcons();
 </script>
-<script type="module" src="../SETS/dist/app.js?v=20261202g"></script>
+<script type="module" src="../SETS/dist/app.js?v=20261202o"></script>
 </body>
 </html>
