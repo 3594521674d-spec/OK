@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202al';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202al';
-import { pub, startPub } from './data/pub.js?v=20261202al';
-import { makeSeries, volatility } from './engine/series.js?v=20261202al';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202al';
-import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202al';
-import * as D from './ui/draw.js?v=20261202al';
+import { CANDLES, META } from './data/candles.js?v=20261202am';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202am';
+import { pub, startPub } from './data/pub.js?v=20261202am';
+import { makeSeries, volatility } from './engine/series.js?v=20261202am';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202am';
+import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202am';
+import * as D from './ui/draw.js?v=20261202am';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -27,7 +27,7 @@ const PAPER_SLOTS = 5; // 5 个仓，5 个不同的策略（前 5 名），不�
 const SLOT_CASH = START_CASH / PAPER_SLOTS; // 每个槽位 2 美金，只是测试起步；盈亏按比例算，实盘他自己定金额
 const CHAMP_MARGIN = 0; // 冠军换人的门槛：0，好一点就换，一直往上提（郝爷 2026-12-02：新策略比旧的好就该换，才 0.2% 是什么门槛）
 const WINDOW = 200; // 实时窗口：最近 200 根 5 分钟 K 线（约 17 小时），新 K 线来了就丢最老的那根
-const PAPER_STORE = 'sets:paper-live-v7'; // 模拟盘状态（按币种存本机）；v7：改成 5 分钟，旧的模拟盘状态作废，从 $10,000 重开
+const PAPER_STORE = 'sets:paper-live-v8'; // 模拟盘状态（按币种存本机）；v8：旧账户已亏完（净值 $0、已实现 -$21.86），旧状态作废，从 $10 重开、全自动版
 const EVO_STORE = 'sets:evo-v2'; // 进化状态（按币种+种子存本机），切后台/重载后接着跑，不从头来；v2：策略清掉了，旧基因组作废
 const GI = Object.fromEntries(GENES.map((G) => [G.key, G]));
 const norm = (key, v) => (v - GI[key].min) / (GI[key].max - GI[key].min);
