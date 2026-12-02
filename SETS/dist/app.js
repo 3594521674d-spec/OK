@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202q';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202q';
-import { pub, startPub } from './data/pub.js?v=20261202q';
-import { makeSeries, volatility } from './engine/series.js?v=20261202q';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME } from './engine/bot.js?v=20261202q';
-import { Evolution, GENES } from './engine/evolution.js?v=20261202q';
-import * as D from './ui/draw.js?v=20261202q';
+import { CANDLES, META } from './data/candles.js?v=20261202r';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202r';
+import { pub, startPub } from './data/pub.js?v=20261202r';
+import { makeSeries, volatility } from './engine/series.js?v=20261202r';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME } from './engine/bot.js?v=20261202r';
+import { Evolution, GENES } from './engine/evolution.js?v=20261202r';
+import * as D from './ui/draw.js?v=20261202r';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -150,8 +150,8 @@ function logCloseEvents(p, ev, i) {
 function onTick(px) {
   const p = st.paper, bot = p.bot;
   // 信号不实时跳：每 5 分钟一个窗口，在窗口快走完前 1 秒预测后边五分钟的方向。1 秒贴不贴边界跟预测没关系，预测算的是后边五分钟的数据；入场价就是最后一秒的实时价，直接挂入场单，不算预测价。
-  // 一个 5 分钟窗口只开一场：这个窗口已经开过仓的，不再预测挂单。持仓 5 分钟，同一根 K 线里可以开多场。
-  if (bot && !bot.inPos && p.lastTradeWin !== Math.floor(Date.now() / 300000)) {
+  // 5 分钟之内开几单都行，不限一场（郝爷 2026-12-02 定：不是每 5 分钟一单，这个不固定，开多少单不管）。
+  if (bot && !bot.inPos) {
     const nowMs = Date.now();
     const winLen = 300000; // 5 分钟
     const nextWinKey = Math.floor(nowMs / winLen) + 1; // 下一个窗口
@@ -183,8 +183,8 @@ function onTick(px) {
     }
   }
   // 不等收线：每跳价都看一次信号（正在走的这根 + 实时价），条件一到就挂单，下一跳就进场。
-  // 一个 5 分钟窗口只开一场，挂过单的窗口不再看。
-  if (bot && !bot.inPos && !p.pending && p.lastTradeWin !== Math.floor(Date.now() / 300000)) {
+  // 5 分钟之内开几单都行，不限一场；一单平了，信号还在就接着开。
+  if (bot && !bot.inPos && !p.pending) {
     const sigTick = signal(bot.g, S, Math.max(1, S.n - 1), liveArg(px));
     if (sigTick.dir !== 0) {
       const gTick = bot.g;
@@ -207,7 +207,6 @@ function onTick(px) {
       const i = S.n - 1, ts = candles[candles.length - 1][0];
       const ev = bot.openLive(pd.entryPx, Math.floor(Date.now() / 1000), i, [], pd.dir, { stopPx: pd.slPx, tpPx: pd.tpPx });
       p.pending = null;
-      p.lastTradeWin = Math.floor(Date.now() / 300000); // 这个 5 分钟窗口开过仓了，不再开第二场
       for (const e of ev) {
         e.t = ts;
         st.marks.push(e);
@@ -506,7 +505,7 @@ function render() {
   const lg = st.shown ? st.shown.genome : (st.paper.bot ? st.paper.bot.g : null);
   if (lg && S.n > 1) {
     const rows = [
-      ['开单频率', '每 5 分钟一单 · 有形态用形态，没形态看最近一根的方向'],
+      ['开单频率', '5 分钟之内开几单都行 · 有形态用形态，没形态看最近一根的方向'],
       ['进场 · 连跌', `连跌 ${lg.nDrop} 根`],
       ['进场 · 跌幅', `跌够 ${(lg.dropPct * 100).toFixed(2)}%`],
       ['进场 · 放量', `跌那几根的量 ≥ ${lg.volRatio.toFixed(1)} 倍均量`],
