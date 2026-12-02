@@ -1,20 +1,36 @@
-/* app.js — 足球 JS 版页面主逻辑（C 组），普通 <script>，不要 ES module。
+/* app.js — 足球 JS 版页面主逻辑（最终形态）。
  *
- * 打开页面：先读 localStorage（football-oss-js-v1），再读内置 data/results.json，
- * 再跑 FB.collectFreshData() 拉最新 Kaggle 数据合并（新场次追加，存 localStorage，
- * 下次打开直接用合并后的）。关页面暂停，再打开从快照续跑。
+ * 页面只显示一件事：今天 + 明天凌晨的竞彩比赛预测（概率图，中文队名），
+ * 加上预测区底部的大模型分析。其他板块（数据收集、准度曲线、基因变化、
+ * 策略实验室、联赛参数）不在页面上显示，但后台逻辑照常跑，一个不少：
+ * 数据收集、国家队进化、实验室、默认预测、槽位，全在 Worker 里或后台跑。
  *
- * 训练/测试切分跟 Python 一致：train 是 2024-01-01 之前，test 是 2024-01-01 起；
- * test 里的最新 30 场做预测展示，带实际比分和对/错。
- * 引擎接口约定见 README；js/ 引擎模块还没生成时，页面只显示数据收集和
- * 内置数据状态，进化/实验室/预测等引擎部分显示“引擎模块还没生成”，不崩。
+ * 卡顿根因（2026-12-02 实测）：进化每代在主线程占 9-16 秒（iPhone 20-60 秒），
+ * 间隔只有 50ms，主线程被占 99% 以上。所以进化 / 实验室 / 默认预测
+ * 全部放进 js/evo-worker.js（Web Worker），主线程只做数据、俱乐部模型、
+ * 赛程渲染和大模型调用。Worker 挂了（30 秒没回代）自动退回主线程节流跑。
+ *
+ * 俱乐部模型：单独的 FootballModel 实例，只拿俱乐部比赛训练，
+ * 绝不混国家队比赛。基因用国家队进化的领头基因组（变了就节流重拟合）。
+ * 赛程：旧系统每天刷新的 fixtures.js（懂球帝竞彩，今天+明天）。
+ *
+ * 普通 <script>，不要 ES module。版本戳 V：每次部署改一次，防缓存。
  */
 (function () {
   'use strict';
   var FB = (window.FB = window.FB || {});
-  var LS_KEY = 'football-oss-js-v1';
+  var V = '202612021800';
+  var LS_MATCHES = 'football-oss-js-matches-v1';
+  var LS_EVO = 'football-oss-js-evo-v1';
+  var LS_LLM = 'football-oss-js-llm-v1';
   var TEST_FROM = '2024-01-01';
   var POP = 16, ELITE = 8, SEED = 2026;
+  var FIXTURES_URL = 'https://3594521674d-spec.github.io/OK/FOOTBALL/dist/data/fixtures.js';
+  var EVO_GAP_MS = 3000;          // 主线程退路：每代之间隔 3 秒
+  var SAVE_EVERY_GENS = 5;        // 每 5 代存一次快照（不每代重写 1.5MB）
+  var CLUB_REFIT_MIN_MS = 20000;  // 俱乐部模型重拟合最短间隔
+  var LAB_START_DELAY_MS = 30000; // 主线程退路：实验室 30 秒后再跑
+  var LAB_GAP_MS = 1000;          // 主线程退路：实验室策略之间隔 1 秒
 
   function el(id) { return document.getElementById(id); }
   function esc(s) {
@@ -23,9 +39,12 @@
     });
   }
   function matchKey(m) { return m.date + '|' + m.home + '|' + m.away; }
-  // 内置数据归一化：data/results.json 现在是 A/B 组写的紧凑数组格式
-  // [date, home, away, home_goals, away_goals, tournament, neutral]；
-  // 同时兼容对象行数组和 {matches:[...]} 包装，不改别人的文件。
+  function genomeKey(g) {
+    try {
+      if (typeof FB._genomeKey === 'function') return FB._genomeKey(g);
+    } catch (e) { /* 掉到 JSON */ }
+    return JSON.stringify(g);
+  }
   function normalizeMatches(data) {
     var rows = Array.isArray(data) ? data : (data && data.matches) || [];
     var out = [];
@@ -50,203 +69,356 @@
     for (var i = 0; i < matches.length; i++) if (matches[i].date > mx) mx = matches[i].date;
     return mx;
   }
+  function todayStr() {
+    var d = new Date();
+    var m = '' + (d.getMonth() + 1), day = '' + d.getDate();
+    return d.getFullYear() + '-' + (m.length < 2 ? '0' + m : m) + '-' + (day.length < 2 ? '0' + day : day);
+  }
+  function fetchTimeout(url, opts, ms) {
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, ms || 20000);
+    var o = Object.assign({}, opts || {}, { signal: ctrl.signal });
+    return fetch(url, o).then(function (r) { clearTimeout(timer); return r; },
+      function (e) { clearTimeout(timer); throw e; });
+  }
 
-  // ---------- localStorage ----------
+  // ---------- localStorage：比赛和进化分开存，快照每 5 代才写一次 ----------
   function loadSaved() {
+    var out = { matches: null, evoSnapshot: null, slotGenomes: null };
     try {
-      var raw = localStorage.getItem(LS_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch (e) { return null; }
+      var m = localStorage.getItem(LS_MATCHES);
+      if (m) { var dm = JSON.parse(m); out.matches = dm.matches || null; }
+      var e = localStorage.getItem(LS_EVO);
+      if (e) { var de = JSON.parse(e); out.evoSnapshot = de.evoSnapshot || null; out.slotGenomes = de.slotGenomes || null; }
+      if (!out.matches && !out.evoSnapshot) {
+        var old = localStorage.getItem('football-oss-js-v1');
+        if (old) {
+          var od = JSON.parse(old);
+          out.matches = od.matches || null;
+          out.evoSnapshot = od.evoSnapshot || null;
+          out.slotGenomes = od.slotGenomes || null;
+        }
+      }
+    } catch (err) { /* 存档坏了就从头跑 */ }
+    return out;
   }
-  function saveState(patch) {
+  function saveMatches() {
     try {
-      var cur = loadSaved() || {};
-      for (var k in patch) cur[k] = patch[k];
-      cur.savedAt = new Date().toISOString();
-      localStorage.setItem(LS_KEY, JSON.stringify(cur));
-    } catch (e) { /* localStorage 满了/不可用也不影响页面跑 */ }
+      localStorage.setItem(LS_MATCHES, JSON.stringify({
+        matches: S.matches, latest: S.mergedLatest, savedAt: new Date().toISOString()
+      }));
+    } catch (e) { /* 写不进也不影响跑 */ }
+  }
+  function saveEvo(snapshot, slotGenomes) {
+    try {
+      localStorage.setItem(LS_EVO, JSON.stringify({
+        evoSnapshot: snapshot || null, slotGenomes: slotGenomes || null,
+        savedAt: new Date().toISOString()
+      }));
+    } catch (e) { /* 写不进也不影响跑 */ }
   }
 
-  // ---------- 小工具：barRow / drawLines（抄现页面逻辑） ----------
+  // ---------- 小工具 ----------
   function barRow(label, val, color) {
     var pct = Math.round(val * 1000) / 10;
     return '<div class="bar-row"><div class="bar-label">' + esc(label) + '</div>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + color + '"></div></div>' +
       '<div class="bar-val">' + pct + '%</div></div>';
   }
-  function drawLines(canvas, series) {
-    if (!canvas || !canvas.getContext) return;
-    var ctx = canvas.getContext('2d');
-    var W = canvas.width, H = canvas.height, pad = 36;
-    ctx.clearRect(0, 0, W, H);
-    ctx.strokeStyle = '#262c33'; ctx.fillStyle = '#9aa4ad'; ctx.font = '20px sans-serif';
-    var all = [];
-    series.forEach(function (s) { all = all.concat(s.data); });
-    if (!all.length) return;
-    var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all);
-    if (mx - mn < 1e-9) mx = mn + 1;
-    mn -= (mx - mn) * 0.1; mx += (mx - mn) * 0.1;
-    var i, y;
-    for (i = 0; i <= 4; i++) {
-      y = pad + (H - 2 * pad) * i / 4;
-      ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
-      ctx.fillText(String(Math.round(mx - (mx - mn) * i / 4)), 4, y + 7);
-    }
-    series.forEach(function (s) {
-      ctx.strokeStyle = s.color; ctx.lineWidth = 3; ctx.beginPath();
-      s.data.forEach(function (v, j) {
-        var x = pad + (W - 2 * pad) * (s.data.length === 1 ? 0.5 : j / (s.data.length - 1));
-        var yy = pad + (H - 2 * pad) * (1 - (v - mn) / (mx - mn));
-        if (j === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
-      });
-      ctx.stroke();
-      ctx.fillStyle = s.color;
-      s.data.forEach(function (v, j) {
-        var x = pad + (W - 2 * pad) * (s.data.length === 1 ? 0.5 : j / (s.data.length - 1));
-        var yy = pad + (H - 2 * pad) * (1 - (v - mn) / (mx - mn));
-        ctx.beginPath(); ctx.arc(x, yy, 5, 0, 7); ctx.fill();
-      });
-    });
-    ctx.fillStyle = '#9aa4ad';
-    var n = series[0] ? series[0].data.length : 0;
-    for (i = 0; i < n; i++) {
-      var x = pad + (W - 2 * pad) * (n === 1 ? 0.5 : i / (n - 1));
-      ctx.fillText('第' + (i + 1) + '代', x - 18, H - 8);
-    }
-  }
-
-  // ---------- 基因范围（基因变化图用；FB.GENES 有就用它的，没就用 Python 同款默认值） ----------
-  var GENE_RANGES = {
-    elo_k: [10, 25, '#d4a94e'], dc_rho: [-0.18, 0, '#5b8dd9'],
-    w_elo: [0.05, 0.4, '#7ddba0'], w_dc: [0.2, 0.6, '#e88'],
-    w_ml: [0.05, 0.5, '#c678dd'], draw_infl_cap: [1, 1.5, '#e8a33d']
-  };
-  function geneRanges() {
-    if (FB.GENES && FB.GENES.length) {
-      var out = {};
-      FB.GENES.forEach(function (g) {
-        if (GENE_RANGES[g.key]) out[g.key] = [g.min, g.max, GENE_RANGES[g.key][2]];
-      });
-      if (Object.keys(out).length) return out;
-    }
-    return GENE_RANGES;
-  }
 
   // ---------- 状态 ----------
   var S = {
     matches: [], builtInLatest: '', mergedLatest: '',
-    train: [], test: [], channels: [], clubMatches: [],
-    evo: null, slots: null, evoRunning: false, evoDone: false,
-    labRunning: false, backtest: null, displayPreds: []
+    train: [], test: [], clubMatches: [],
+    evoGen: 0, evoBest: 0, leaderGenome: null,
+    backtest: null, labRows: null,
+    club: { matches: [], counts: {}, model: null, fittedGenKey: null, fittedAt: 0 },
+    fixtures: [], fixtureUpdated: '', fixturePreds: [],
+    llmDone: false, workerOk: false, workerFailed: false, fallbackOn: false
   };
 
   function engineReady() {
     return typeof FB.FootballModel === 'function' &&
       typeof FB.defaultGenome === 'function';
   }
-  function teamCN(name) { return (typeof FB.teamCN === 'function') ? FB.teamCN(name) : name; }
-  function tournCN(name) { return (typeof FB.tournamentCN === 'function') ? FB.tournamentCN(name) : name; }
-
-  // ---------- 数据收集板块 ----------
-  function renderCollect() {
-    var okN = S.channels.filter(function (c) { return c.ok; }).length;
-    el('collect-stats').innerHTML =
-      '<div class="stat"><div class="num">' + esc(S.builtInLatest || '—') + '</div><div class="num-label">内置数据最新日期</div></div>' +
-      '<div class="stat"><div class="num">' + esc(S.mergedLatest || '—') + '</div><div class="num-label">合并后最新日期</div></div>' +
-      '<div class="stat"><div class="num">' + okN + '/' + S.channels.length + '</div><div class="num-label">渠道通了几条</div></div>';
-    if (!S.channels.length) {
-      el('collect-table').innerHTML = '<p class="muted">正在拉最新数据…</p>';
-      return;
-    }
-    el('collect-table').innerHTML = '<table><tr><th>渠道</th><th>状态</th><th>拉到</th><th>最新日期</th><th>说明</th></tr>' +
-      S.channels.map(function (c) {
-        var count = (c.count != null) ? c.count + ' 场' : '—';
-        return '<tr><td>' + esc(c.name) + '</td><td>' +
-          (c.ok ? '<span class="badge ok">通</span>' : '<span class="badge no">不通</span>') +
-          '</td><td>' + esc(count) + '</td><td>' + esc(c.latest || '—') + '</td><td>' +
-          esc(c.detail || '') + '</td></tr>';
-      }).join('') + '</table>';
-    var clubN = S.clubMatches.length;
-    el('collect-note').textContent =
-      'Kaggle 上游最新也是 2026-11-17（上游本身没更新，不是我们没拉到）；' +
-      (clubN ? 'ESPN 另外拉到 ' + clubN + ' 场已完赛俱乐部比赛，只单独存着、不混进国家队模型，留给以后接五大联赛。' : '') +
-      '失败的渠道都如实列在上面，不静默吞掉。';
+  function clubCanonical(name) {
+    try {
+      if (typeof FB.clubCanonical === 'function') return FB.clubCanonical(name) || name;
+    } catch (e) { /* 回退到原名 */ }
+    return name;
   }
-
-  // ---------- 预测展示：默认基因，test 全程走一遍 predict+observe，留最新 30 场 ----------
-  function runDefaultPredictions(done) {
-    if (!engineReady()) {
-      el('pred-list').innerHTML = '<p class="muted">引擎模块还没生成（js/ 下 A、B 组在写），预测等引擎就绪后显示。</p>';
-      el('acc-note').textContent = '引擎模块还没生成，进化还没跑。';
-      if (done) done();
-      return;
-    }
-    var model = new FB.FootballModel(FB.defaultGenome());
-    model.fit(S.train);
-    var i = 0, correct = 0, picked = [0, 0, 0], correctBy = [0, 0, 0], rpsSum = 0;
-    var kept = [];
-    el('pred-list').innerHTML = '<p class="muted">默认基因正在走测试集… 0 / ' + S.test.length + ' 场</p>';
-    function slice() {
-      var end = Math.min(S.test.length, i + 400);
-      for (; i < end; i++) {
-        var m = S.test[i];
-        var p = model.predict(m.home, m.away, m.tournament, m.neutral, m.date);
-        var actual = outcome(m.home_goals, m.away_goals);
-        var ok = p.pick === actual;
-        if (ok) { correct++; correctBy[actual]++; }
-        picked[p.pick]++;
-        // RPS：跟 Python evaluate 一致的公式，逐场累加
-        var cp0 = p.p_home, cp1 = p.p_home + p.p_draw;
-        var ca0 = actual <= 0 ? 1 : 0, ca1 = actual <= 1 ? 1 : 0;
-        rpsSum += ((cp0 - ca0) * (cp0 - ca0) + (cp1 - ca1) * (cp1 - ca1)) / 2;
-        if (typeof model.observe === 'function') {
-          model.observe(m.home, m.away, m.home_goals, m.away_goals, m.tournament, m.neutral, m.date);
-        }
-        kept.push({ m: m, p: p, actual: actual, ok: ok });
-        if (kept.length > 30) kept.shift();
+  function fixtureTeam(chineseName) {
+    try {
+      if (typeof FB.fixtureTeam === 'function') {
+        var c = FB.fixtureTeam(chineseName);
+        if (c) return c;
       }
-      el('pred-list').innerHTML = '<p class="muted">默认基因正在走测试集… ' + i + ' / ' + S.test.length + ' 场</p>';
-      if (i < S.test.length) { setTimeout(slice, 0); return; }
-      S.backtest = { tested: S.test.length, correct: correct,
-        picked_home: picked[0], picked_draw: picked[1], picked_away: picked[2],
-        correct_home: correctBy[0], correct_draw: correctBy[1], correct_away: correctBy[2],
-        rps_mean: Math.round(rpsSum / S.test.length * 10000) / 10000 };
-      S.displayPreds = kept;
-      renderPredictions();
-      renderBacktest();
-      if (done) done();
+    } catch (e) { /* 回退 */ }
+    return null;
+  }
+
+  function updateHeaderStatus() {
+    var parts = [];
+    if (S.fixtures.length) parts.push('今日竞彩 ' + S.fixtures.length + ' 场');
+    if (S.fixtureUpdated) parts.push(S.fixtureUpdated + ' 更新');
+    if (S.evoGen) parts.push('第 ' + S.evoGen + ' 代');
+    el('data-status').textContent = parts.length ? parts.join(' · ') : '数据加载中…';
+  }
+
+  // ---------- 俱乐部模型（单独实例，只拿俱乐部比赛训练） ----------
+  function rebuildClubCounts() {
+    var counts = {};
+    S.club.matches.forEach(function (m) {
+      counts[m.home] = (counts[m.home] || 0) + 1;
+      counts[m.away] = (counts[m.away] || 0) + 1;
+    });
+    S.club.counts = counts;
+  }
+  function clubPlayed(team) { return S.club.counts[team] || 0; }
+
+  function loadClubData() {
+    return fetchTimeout('data/club-results.json?v=' + V, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      S.club.matches = normalizeMatches(data);
+      rebuildClubCounts();
+      return S.club.matches.length;
+    });
+  }
+
+  function mergeClubMatches(extra) {
+    // 运行时新到的俱乐部比赛（ESPN / football-data.org 数据文件）：归一队名再去重。
+    var seen = {};
+    S.club.matches.forEach(function (m) { seen[matchKey(m)] = true; });
+    var added = 0;
+    (extra || []).forEach(function (m) {
+      if (!m || !m.date || !m.home || !m.away) return;
+      var row = {
+        date: m.date, home: clubCanonical(m.home), away: clubCanonical(m.away),
+        home_goals: m.home_goals, away_goals: m.away_goals,
+        tournament: m.tournament || 'Friendly', neutral: !!m.neutral
+      };
+      if (row.home_goals == null || row.away_goals == null) return;
+      var k = matchKey(row);
+      if (seen[k]) return;
+      seen[k] = true;
+      S.club.matches.push(row);
+      added++;
+    });
+    if (added) {
+      S.club.matches.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+      rebuildClubCounts();
+      scheduleClubRefit();
     }
-    slice();
+    return added;
   }
 
-  function renderPredictions() {
-    if (!S.displayPreds.length) return;
-    el('pred-list').innerHTML = S.displayPreds.slice().reverse().map(function (r) {
-      var p = r.p, m = r.m;
+  var clubRefitTimer = null;
+  function scheduleClubRefit() {
+    if (clubRefitTimer) return;
+    clubRefitTimer = setTimeout(function () {
+      clubRefitTimer = null;
+      fitClubModel(currentBestGenome());
+    }, 2000);
+  }
+  function currentBestGenome() {
+    return S.leaderGenome || FB.defaultGenome();
+  }
+  function fitClubModel(genome) {
+    if (!engineReady() || !S.club.matches.length) return false;
+    try {
+      var model = new FB.FootballModel(genome);
+      model.fit(S.club.matches);
+      S.club.model = model;
+      S.club.fittedGenKey = genomeKey(genome);
+      S.club.fittedAt = Date.now();
+      renderFixtures();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function maybeRefitClub(leaderGenome) {
+    if (!leaderGenome || !S.club.matches.length) return;
+    var k = genomeKey(leaderGenome);
+    if (k === S.club.fittedGenKey) return;
+    if (Date.now() - S.club.fittedAt < CLUB_REFIT_MIN_MS) {
+      scheduleClubRefit();
+      return;
+    }
+    fitClubModel(leaderGenome);
+  }
+
+  // ---------- 今日竞彩赛程 ----------
+  function fetchFixtures() {
+    return fetchTimeout(FIXTURES_URL, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then(function (text) {
+      var json = text.replace(/^\s*export\s+const\s+FIXTURES\s*=\s*/, '').replace(/;\s*$/, '');
+      var data = JSON.parse(json);
+      S.fixtureUpdated = data.updated || '';
+      S.fixtures = (data.fixtures || []).slice();
+      S.fixtures.sort(function (a, b) {
+        if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+        return (a.time || '') < (b.time || '') ? -1 : 1;
+      });
+      return S.fixtures.length;
+    });
+  }
+
+  // 样本太少的队（少于 10 场）：DC/ML 都是拿两三场拟出来的，会虚高
+  //（赫尔城只有 2 场，全赢，混算出主胜 75%）。这种队只用 Elo 那一档算
+  //（Elo 带 1500 起步、移动慢，最稳），比分也用 Elo 的 xG 推。
+  //用的是模型自己的组件，没发明新数。
+  function predictFixture(model, ch, ca, f) {
+    var p = model.predict(ch, ca, f.league || '', false, f.date);
+    if (clubPlayed(ch) >= 10 && clubPlayed(ca) >= 10) return p;
+    var eloP = model.elo.probs(ch, ca, false);
+    var xg = model._eloXg(ch, ca, false);
+    var mat = FB.scoreMatrixFromLambda(xg[0], xg[1], model.g.dc_rho);
+    var best = -1, bestV = -Infinity;
+    for (var i = 0; i < mat.length; i++) {
+      for (var j = 0; j < mat.length; j++) {
+        if (mat[i][j] > bestV) { bestV = mat[i][j]; best = i * mat.length + j; }
+      }
+    }
+    var sh = Math.floor(best / mat.length), sa = best % mat.length;
+    var pick = 0, k;
+    for (k = 1; k < 3; k++) if (eloP[k] > eloP[pick]) pick = k;
+    return { p_home: eloP[0], p_draw: eloP[1], p_away: eloP[2],
+      pick: pick, score: [sh, sa] };
+  }
+
+  function renderFixtures() {
+    if (!S.fixtures.length) return;
+    var model = S.club.model;
+    S.fixturePreds = [];
+    el('fixture-list').innerHTML = S.fixtures.map(function (f) {
+      var homeCN = f.home || '', awayCN = f.away || '';
+      var ch = fixtureTeam(homeCN) || homeCN;
+      var ca = fixtureTeam(awayCN) || awayCN;
+      var meta = (f.num ? esc(f.num) + ' · ' : '') + esc(f.league || '') +
+        ' · ' + esc((f.date || '').slice(5)) + ' ' + esc(f.time || '');
+      var body = '';
+      if (model) {
+        var p;
+        try {
+          p = predictFixture(model, ch, ca, f);
+        } catch (e) { p = null; }
+        if (p) {
+          S.fixturePreds.push({ f: f, p: p });
+          body = barRow('主胜', p.p_home, '#d4a94e') + barRow('平局', p.p_draw, '#5b8dd9') +
+            barRow('客胜', p.p_away, '#7ddba0') +
+            '<div class="score">最可能比分 <b>' + p.score[0] + '-' + p.score[1] + '</b></div>';
+          if (clubPlayed(ch) < 10 || clubPlayed(ca) < 10) {
+            body += '<div class="thin">数据不够，仅供参考</div>';
+          }
+        } else {
+          body = '<p class="muted">这场暂时算不出来，稍后再打开看看。</p>';
+        }
+      } else {
+        body = '<p class="muted">俱乐部模型加载中…</p>';
+      }
       return '<div class="card">' +
-        '<div class="match-top"><span>' + esc(m.date) + ' · ' + esc(tournCN(m.tournament)) + '</span>' +
-        '<span class="badge ' + (r.ok ? 'ok' : 'no') + '">' + (r.ok ? '猜对' : '猜错') + '</span></div>' +
-        '<div class="teams">' + esc(teamCN(m.home)) + ' vs ' + esc(teamCN(m.away)) + '</div>' +
-        barRow('主胜', p.p_home, '#d4a94e') + barRow('平局', p.p_draw, '#5b8dd9') + barRow('客胜', p.p_away, '#7ddba0') +
-        '<div class="score">最可能比分 <b>' + p.score[0] + '-' + p.score[1] + '</b> · 实际比分 <b>' +
-        m.home_goals + '-' + m.away_goals + '</b> · 置信度 ' + esc(p.confidence) + '</div>' +
-        '</div>';
+        '<div class="match-top"><span>' + meta + '</span></div>' +
+        '<div class="teams">' + esc(homeCN) + ' vs ' + esc(awayCN) + '</div>' +
+        body + '</div>';
     }).join('');
+    updateHeaderStatus();
   }
 
-  function renderBacktest() {
-    var b = S.backtest;
-    if (!b) return;
-    el('acc-stats').innerHTML =
-      '<div class="stat"><div class="num">' + b.tested + '</div><div class="num-label">测试场数</div></div>' +
-      '<div class="stat"><div class="num">' + b.correct + '</div><div class="num-label">猜对场数</div></div>' +
-      '<div class="stat"><div class="num">' + (b.rps_mean == null ? '—' : b.rps_mean) + '</div><div class="num-label">RPS 均值（越低越好）</div></div>';
-    el('acc-note').textContent =
-      '默认基因：主胜猜对 ' + b.correct_home + ' 场，平局 ' + b.correct_draw + ' 场，客胜 ' + b.correct_away + ' 场。' +
-      '预测分布：主胜 ' + b.picked_home + ' 场，平局 ' + b.picked_draw + ' 场，客胜 ' + b.picked_away + ' 场。平局最难猜，模型很少敢猜平局。';
+  // ---------- 大模型分析（只做解释，不参与概率计算；一天缓存一次） ----------
+  function analyzeFixtures() {
+    if (S.llmDone || !S.fixturePreds.length) return;
+    if (typeof FB.llmAnalyze !== 'function') return;
+    S.llmDone = true;
+    var today = todayStr();
+    var key = (S.fixtureUpdated || today) + '|' + S.fixturePreds.length + '|' +
+      S.fixturePreds.map(function (r) { return r.f.num; }).join(',');
+    try {
+      var cached = JSON.parse(localStorage.getItem(LS_LLM) || 'null');
+      if (cached && cached.date === today && cached.key === key && cached.text) {
+        showLlm(cached.text);
+        return;
+      }
+    } catch (e) { /* 缓存坏了就重调 */ }
+    var lines = S.fixturePreds.map(function (r) {
+      var p = r.p, f = r.f;
+      return (f.num || '') + ' ' + (f.league || '') + ' ' + f.home + ' vs ' + f.away +
+        '：主胜 ' + Math.round(p.p_home * 100) + '%，平局 ' + Math.round(p.p_draw * 100) +
+        '%，客胜 ' + Math.round(p.p_away * 100) + '%，最可能比分 ' +
+        p.score[0] + '-' + p.score[1];
+    }).join('\n');
+    var prompt = '你是足球赛前分析师。下面是今天和明天凌晨的竞彩比赛和模型给出的胜平负概率。' +
+      '请用中文给每场比赛写一两句话赛前分析：说两队强弱对比、关键点。只写分析，不给投注建议，' +
+      '不编造比分和伤病信息，不知道的就说不知道。每场一行，格式：主队 vs 客队：分析。\n' + lines;
+    FB.llmAnalyze(prompt, { maxTokens: 900 }).then(function (text) {
+      try {
+        localStorage.setItem(LS_LLM, JSON.stringify({ date: today, key: key, text: text }));
+      } catch (e) { /* 缓存写不进就算了 */ }
+      showLlm(text);
+    }).catch(function () {
+      // 这次没拿到分析就不显示，不重试，不挡页面。
+    });
+  }
+  function showLlm(text) {
+    var block = el('llm-block');
+    if (!block) return;
+    el('llm-text').textContent = text;
+    block.style.display = '';
   }
 
-  // ---------- 自动进化循环：每代一个 setTimeout 分片，不卡页面 ----------
+  // ---------- Worker：进化 / 实验室 / 默认预测（主线程不卡） ----------
+  var worker = null, heartbeatTimer = null, workerSawGen = false;
+  function startWorker(saved) {
+    if (typeof Worker !== 'function') { startFallback(saved); return; }
+    try {
+      worker = new Worker('js/evo-worker.js?v=' + V);
+    } catch (e) {
+      startFallback(saved);
+      return;
+    }
+    worker.onmessage = function (e) {
+      var d = e.data || {};
+      if (d.type === 'gen') {
+        workerSawGen = true;
+        S.workerOk = true;
+        S.evoGen = d.gen;
+        S.evoBest = d.best;
+        if (d.leader_genome) {
+          S.leaderGenome = d.leader_genome;
+          if (d.leader_changed) maybeRefitClub(d.leader_genome);
+        }
+        if (d.snapshot) saveEvo(d.snapshot, d.slotGenomes);
+        updateHeaderStatus();
+      } else if (d.type === 'lab') {
+        S.labRows = d.rows;
+      } else if (d.type === 'backtest') {
+        S.backtest = d.backtest;
+      } else if (d.type === 'error') {
+        if (!workerSawGen) startFallback(saved);
+      }
+    };
+    worker.onerror = function () {
+      if (!workerSawGen) startFallback(saved);
+    };
+    worker.postMessage({ type: 'init', train: S.train, test: S.test,
+      seed: SEED, snapshot: saved.evoSnapshot || null,
+      slotGenomes: saved.slotGenomes || null });
+    worker.postMessage({ type: 'defaultPreds' });
+    worker.postMessage({ type: 'lab' });
+    heartbeatTimer = setTimeout(function () {
+      if (!workerSawGen && !S.fallbackOn) {
+        try { worker.terminate(); } catch (e) { /* 已挂就不用停 */ }
+        worker = null;
+        startFallback(saved);
+      }
+    }, 30000);
+  }
+
+  // ---------- 主线程退路（Worker 挂了才用：节流跑，一样不少） ----------
   function makeEvaluator() {
     var cache = {};
     return function (genome) {
@@ -259,108 +431,6 @@
       return cache[key];
     };
   }
-
-  function startEvolution() {
-    if (!engineReady() || typeof FB.Evolution !== 'function' || S.evoRunning) return;
-    S.evoRunning = true;
-    var evaluator = makeEvaluator();
-    var evo = new FB.Evolution(evaluator, POP, ELITE, SEED);
-    var saved = loadSaved();
-    if (saved && saved.evoSnapshot) {
-      try {
-        evo.restore(saved.evoSnapshot);
-        S.resumedFrom = evo.gen;
-        el('acc-note').textContent = '从 localStorage 续跑，第 ' + evo.gen + ' 代起。';
-      } catch (e) { /* 快照坏了就从头跑 */ }
-    }
-    S.evo = evo;
-    // 槽位：默认基因 + 4 个随机（Python runner 同款）；有存的槽位基因就用存的。
-    var slotGenomes = null;
-    if (saved && saved.slotGenomes && saved.slotGenomes.length) slotGenomes = saved.slotGenomes;    if (typeof FB.LiveSlots === 'function') {
-      try {
-        // 没存过槽位基因时只给 1 个默认基因，剩 4 个由 LiveSlots 自己补随机
-        //（Python slots.py 同款：传少了自动补满 5 个）。
-        S.slots = new FB.LiveSlots(slotGenomes || [FB.defaultGenome()]);
-      } catch (e) { S.slots = null; }
-    }
-    drawEvoCharts();
-    function oneGen() {
-      var rep;
-      try {
-        rep = evo.step();
-      } catch (e) {
-        el('acc-note').textContent = '进化这代跑失败了：' + (e && e.message ? e.message : '未知错误') + '，已停住，下次打开页面再试。';
-        S.evoRunning = false;
-        return;
-      }
-      // 槽位打分：种群里有的直接取 fit，没有的单独评一次（Python runner 同款规则）。
-      if (S.slots && S.slots.slots) {
-        try {
-          var fitByKey = {};
-          (evo.pop || []).forEach(function (x) { fitByKey[JSON.stringify(x.genome)] = x.fit; });
-          S.slots.slots.forEach(function (s) {
-            var k = JSON.stringify(s.genome);
-            s.recent = (fitByKey[k] != null) ? fitByKey[k] : evaluator(s.genome);
-            s.total = S.test.length;
-          });
-          var line = S.slots.refresh();
-          if (line) S.slotLine = line;
-        } catch (e) { /* 槽位失败不挡进化 */ }
-      }
-      drawEvoCharts();
-      saveState({
-        evoSnapshot: (typeof evo.snapshot === 'function') ? evo.snapshot() : null,
-        slotGenomes: slotGenomesOf(S.slots)
-      });
-      setTimeout(oneGen, 50);
-    }
-    setTimeout(oneGen, 50);
-  }
-
-  // 取槽位基因组：优先 genomes()，没有就读 .slots（A/B 按 Python slots.py 镜像时有 .slots）。
-  function slotGenomesOf(slots) {
-    if (!slots) return null;
-    try {
-      if (typeof slots.genomes === 'function') return slots.genomes();
-      if (slots.slots) return slots.slots.map(function (s) { return s.genome; });
-    } catch (e) { /* 取不到就不存 */ }
-    return null;
-  }
-
-  function drawEvoCharts() {
-    var evo = S.evo;
-    if (!evo || !evo.history || !evo.history.length) return;
-    var hist = evo.history;
-    drawLines(el('acc-chart'), [
-      { color: '#d4a94e', data: hist.map(function (g) { return g.best; }) },
-      { color: '#5b8dd9', data: hist.map(function (g) { return Math.round(g.mean); }) }
-    ]);
-    var ranges = geneRanges();
-    var keys = Object.keys(ranges);
-    // history 里没有每代领头基因组时（只有 A/B 的 Evolution 写了 leader_genome），
-    // 基因图用当前领头画一条平线占位，不画假曲线。
-    var series = keys.map(function (k) {
-      var data = hist.map(function (g) {
-        var genome = (g.leader_genome || (evo.leader && evo.leader.genome) || {})[k];
-        if (genome == null) return 0;
-        return (genome - ranges[k][0]) / (ranges[k][1] - ranges[k][0]);
-      });
-      return { color: ranges[k][2], data: data };
-    });
-    drawLines(el('gene-chart'), series);
-    el('gene-legend').innerHTML = keys.map(function (k) {
-      return '<span><i class="dot" style="background:' + ranges[k][2] + '"></i>' + esc(k) + '</span>';
-    }).join('');
-    if (S.backtest) {
-      el('acc-note').textContent = '第 ' + evo.gen + ' 代：最强猜对 ' +
-        hist[hist.length - 1].best + ' 场，平均 ' +
-        Math.round(hist[hist.length - 1].mean) + ' 场。' +
-        (S.resumedFrom != null ? '（从第 ' + S.resumedFrom + ' 代续跑）' : '') +
-        (S.slotLine ? S.slotLine : '');
-    }
-  }
-
-  // ---------- 策略实验室：6 个策略，照抄 engine/lab.py，后台一个一个跑 ----------
   function labStrategies() {
     var g0 = FB.defaultGenome();
     function v(name, patch) {
@@ -378,73 +448,119 @@
       v('draw_aware', { draw_aware: 1 })
     ];
   }
-
-  function runLab() {
-    if (!engineReady() || S.labRunning) return;
-    S.labRunning = true;
+  function runLabMain() {
     var list = labStrategies();
     var rows = [];
     var i = 0;
-    el('lab-table').innerHTML = '<p class="muted">策略实验室后台跑着，跑完一个显示一个… 0 / 6</p>';
     function one() {
       if (i >= list.length) {
         rows.sort(function (a, b) { return b.correct - a.correct; });
-        renderLab(rows);
-        S.labRunning = false;
+        S.labRows = rows;
         return;
       }
       var s = list[i];
-      var model, res;
       try {
-        model = new FB.FootballModel(s.genome);
+        var model = new FB.FootballModel(s.genome);
         model.fit(S.train);
-        res = model.evaluate(S.test);
+        var res = model.evaluate(S.test);
+        rows.push({ strategy: s.name, tested: res.tested, correct: res.correct,
+          rps_mean: (res.rps_mean == null ? '—' : res.rps_mean) });
       } catch (e) {
-        rows.push({ strategy: s.name, tested: S.test.length, correct: 0, rps_mean: '—', error: String(e && e.message || e) });
-        i++;
-        renderLab(rows, true);
-        setTimeout(one, 0);
-        return;
+        rows.push({ strategy: s.name, tested: S.test.length, correct: 0, rps_mean: '—' });
       }
-      rows.push({ strategy: s.name, tested: res.tested, correct: res.correct, rps_mean: (res.rps_mean == null ? '—' : res.rps_mean) });
       i++;
-      renderLab(rows, true);
-      setTimeout(one, 0);
+      setTimeout(one, LAB_GAP_MS);
     }
     setTimeout(one, 0);
   }
-
-  function renderLab(rows, partial) {
-    el('lab-table').innerHTML = '<table><tr><th>策略</th><th>测试场数</th><th>猜对场数</th><th>RPS</th></tr>' +
-      rows.map(function (s, idx) {
-        return '<tr class="' + (idx === 0 && !partial ? 'best' : '') + '"><td>' + esc(s.strategy) +
-          (idx === 0 && !partial ? ' ★' : '') + '</td><td>' + s.tested + '</td><td>' + s.correct +
-          '</td><td>' + esc(String(s.rps_mean)) + '</td></tr>';
-      }).join('') + '</table>' +
-      (partial ? '<p class="muted">跑完 ' + rows.length + ' / 6 个策略…</p>' : '');
-  }
-
-  // ---------- 联赛参数表 ----------
-  function renderLeagues() {
-    var lp = FB.LEAGUE_PARAMS;
-    if (!lp || !lp.leagues) {
-      el('league-table').innerHTML = '<p class="muted">联赛参数模块还没生成（js/ 下 A、B 组在写），就绪后这里显示。</p>';
-      return;
+  function runDefaultPredictionsMain() {
+    var model = new FB.FootballModel(FB.defaultGenome());
+    model.fit(S.train);
+    var i = 0, correct = 0, picked = [0, 0, 0], correctBy = [0, 0, 0], rpsSum = 0;
+    function slice() {
+      var end = Math.min(S.test.length, i + 200);
+      for (; i < end; i++) {
+        var m = S.test[i];
+        var p = model.predict(m.home, m.away, m.tournament, m.neutral, m.date);
+        var actual = outcome(m.home_goals, m.away_goals);
+        if (p.pick === actual) { correct++; correctBy[actual]++; }
+        picked[p.pick]++;
+        var cp0 = p.p_home, cp1 = p.p_home + p.p_draw;
+        var ca0 = actual <= 0 ? 1 : 0, ca1 = actual <= 1 ? 1 : 0;
+        rpsSum += ((cp0 - ca0) * (cp0 - ca0) + (cp1 - ca1) * (cp1 - ca1)) / 2;
+        if (typeof model.observe === 'function') {
+          model.observe(m.home, m.away, m.home_goals, m.away_goals, m.tournament, m.neutral, m.date);
+        }
+      }
+      if (i < S.test.length) { setTimeout(slice, 30); return; }
+      S.backtest = { tested: S.test.length, correct: correct,
+        picked_home: picked[0], picked_draw: picked[1], picked_away: picked[2],
+        correct_home: correctBy[0], correct_draw: correctBy[1], correct_away: correctBy[2],
+        rps_mean: Math.round(rpsSum / S.test.length * 10000) / 10000 };
     }
-    var rows = Object.keys(lp.leagues).map(function (k) {
-      var v = lp.leagues[k];
-      // leagues.js 里的 display_name 已经是中文，直接用。
-      var name = v.display_name || k;
-      return '<tr><td>' + esc(name) + '</td><td>' + v.avg_goals + '</td><td>' + v.home_adv +
-        '</td><td>' + v.rho + '</td><td>' + v.draw_rate + '</td></tr>';
-    }).join('');
-    el('league-table').innerHTML = '<table><tr><th>联赛</th><th>场均进球</th><th>主场加成</th><th>rho</th><th>平局率</th></tr>' +
-      rows + '</table>' +
-      (lp.default ? '<p class="muted">默认联赛：场均进球 ' + lp.default.avg_goals + '，主场加成 ' +
-        lp.default.home_adv + '，rho ' + lp.default.rho + '，平局率 ' + lp.default.draw_rate + '。</p>' : '');
+    setTimeout(slice, 0);
+  }
+  function slotGenomesOf(slots) {
+    if (!slots) return null;
+    try {
+      if (typeof slots.genomes === 'function') return slots.genomes();
+      if (slots.slots) return slots.slots.map(function (s) { return s.genome; });
+    } catch (e) { /* 取不到就不存 */ }
+    return null;
+  }
+  function startFallback(saved) {
+    if (S.fallbackOn) return;
+    S.fallbackOn = true;
+    S.workerFailed = true;
+    if (!engineReady() || typeof FB.Evolution !== 'function') return;
+    var evaluator = makeEvaluator();
+    var evo = new FB.Evolution(evaluator, POP, ELITE, SEED);
+    if (saved && saved.evoSnapshot) {
+      try { evo.restore(saved.evoSnapshot); } catch (e) { /* 快照坏了就从头跑 */ }
+    }
+    var slots = null;
+    if (typeof FB.LiveSlots === 'function') {
+      try {
+        slots = new FB.LiveSlots((saved && saved.slotGenomes) || [FB.defaultGenome()]);
+      } catch (e) { slots = null; }
+    }
+    function oneGen() {
+      var rep;
+      try {
+        rep = evo.step();
+      } catch (e) {
+        return; // 这代失败就停住，下次打开页面再试。
+      }
+      S.evoGen = rep.gen;
+      S.evoBest = rep.best;
+      if (rep.leader_genome) {
+        S.leaderGenome = rep.leader_genome;
+        if (rep.leader_changed) maybeRefitClub(rep.leader_genome);
+      }
+      if (slots && slots.slots && rep.gen % 5 === 0) {
+        try {
+          var fitByKey = {};
+          (evo.pop || []).forEach(function (x) { fitByKey[JSON.stringify(x.genome)] = x.fit; });
+          slots.slots.forEach(function (s) {
+            var k = JSON.stringify(s.genome);
+            s.recent = (fitByKey[k] != null) ? fitByKey[k] : evaluator(s.genome);
+            s.total = S.test.length;
+          });
+          slots.refresh();
+        } catch (e) { /* 槽位失败不挡进化 */ }
+      }
+      if (rep.gen % SAVE_EVERY_GENS === 0) {
+        saveEvo((typeof evo.snapshot === 'function') ? evo.snapshot() : null, slotGenomesOf(slots));
+      }
+      updateHeaderStatus();
+      setTimeout(oneGen, EVO_GAP_MS);
+    }
+    runDefaultPredictionsMain();
+    setTimeout(runLabMain, LAB_START_DELAY_MS);
+    setTimeout(oneGen, 100);
   }
 
-  // ---------- 启动 ----------
+  // ---------- 数据：国家队（后台） ----------
   function mergeMatches(base, extra) {
     var seen = {}, out = base.slice();
     base.forEach(function (m) { seen[matchKey(m)] = true; });
@@ -462,86 +578,73 @@
     out.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
     return out;
   }
-
   function splitMatches() {
     S.train = S.matches.filter(function (m) { return m.date < TEST_FROM; });
     S.test = S.matches.filter(function (m) { return m.date >= TEST_FROM; });
   }
 
-  function updateDataStatus() {
-    el('data-status').textContent =
-      '历史 ' + S.matches.length + ' 场（' + (S.matches[0] ? S.matches[0].date : '—') + ' 至 ' + S.mergedLatest +
-      '）· 样本外测试只看 2024 年以后（训练 ' + S.train.length + ' 场，测试 ' + S.test.length + ' 场）';
-  }
-
-  function startEngineWork() {
-    splitMatches();
-    updateDataStatus();
-    renderLeagues();
-    runDefaultPredictions(function () {
-      startEvolution();
-      runLab();
-    });
-  }
-
+  // ---------- 启动：两条线并行 ----------
   (function boot() {
     var saved = loadSaved();
-    var savedMatches = (saved && saved.matches && saved.matches.length) ? saved.matches : null;
-    if (saved && saved.channels) { S.channels = saved.channels; renderCollect(); }
-    if (saved && saved.clubMatches) S.clubMatches = saved.clubMatches;
 
-    // 内置数据：data/results.json（file:// 打开会被浏览器拦 fetch，见 README）。
-    fetch('data/results.json').then(function (r) {
+    // 线路一（先显示）：俱乐部数据 + 赛程 + 预测，不等国家队那条线。
+    loadClubData().then(function () {
+      fitClubModel(FB.defaultGenome());
+      return fetchFixtures();
+    }).then(function () {
+      renderFixtures();
+      updateHeaderStatus();
+      setTimeout(analyzeFixtures, 1000);
+    }).catch(function (e) {
+      // 俱乐部数据文件还没好（或赛程没拉到）：先显示赛程，模型用运行时数据补。
+      fetchFixtures().then(function () {
+        renderFixtures();
+        updateHeaderStatus();
+        setTimeout(analyzeFixtures, 1000);
+      }).catch(function (e2) {
+        el('fixture-list').innerHTML = '<p class="muted">今天的赛程没拉到：' +
+          esc((e2 && e2.message) || '网络错误') + '。稍后再打开看看。</p>';
+      });
+    });
+
+    // 线路二（后台）：国家队数据 + 收集 + Worker 进化。
+    fetchTimeout('data/results.json?v=' + V, { cache: 'no-cache' }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (data) {
       var builtin = normalizeMatches(data);
       S.builtInLatest = latestDate(builtin);
-      S.matches = savedMatches ? mergeMatches(builtin, normalizeMatches(savedMatches)) : builtin.slice();
+      S.matches = saved.matches ? mergeMatches(builtin, normalizeMatches(saved.matches)) : builtin.slice();
       S.mergedLatest = latestDate(S.matches);
-      renderCollect();
-      // 拉最新：FB.collectFreshData（collect.js）；失败也不挡页面。
       if (typeof FB.collectFreshData === 'function') {
-        return FB.collectFreshData(function (c) {
-          var idx = -1;
-          S.channels.forEach(function (x, i) { if (x.key === c.key) idx = i; });
-          if (idx >= 0) S.channels[idx] = c; else S.channels.push(c);
-          renderCollect();
-        }, S.builtInLatest).then(function (res) {
-          S.channels = res.channels;
+        return FB.collectFreshData(function () { /* 渠道状态后台跑，不显示 */ },
+          S.builtInLatest).then(function (res) {
           S.clubMatches = res.clubMatches || [];
           if (res.newMatches && res.newMatches.length) {
             S.matches = mergeMatches(S.matches, res.newMatches);
             S.mergedLatest = latestDate(S.matches);
+            saveMatches();
           }
-          saveState({ matches: S.matches, latest: S.mergedLatest, channels: S.channels, clubMatches: S.clubMatches });
-          renderCollect();
-          startEngineWork();
-        }).catch(function (e) {
-          el('collect-note').textContent = '收集过程出错了：' + (e && e.message ? e.message : '未知错误') + '。上面是已拿到的渠道状态，页面先用内置数据跑。';
-          saveState({ matches: S.matches, latest: S.mergedLatest, channels: S.channels, clubMatches: S.clubMatches });
-          startEngineWork();
+          if (S.clubMatches.length) mergeClubMatches(S.clubMatches);
+          splitMatches();
+          startWorker(saved);
+        }).catch(function () {
+          splitMatches();
+          startWorker(saved);
         });
       }
-      el('collect-note').textContent = 'collect.js 没加载，收集器不可用，页面先用内置数据跑。';
-      startEngineWork();
+      splitMatches();
+      startWorker(saved);
       return null;
-    }).catch(function (e) {
-      // 内置数据都读不到（常见原因是 file:// 直接打开）：先用 localStorage 里的合并数据顶着。
-      el('data-status').textContent = '内置数据读不到：' + (e && e.message ? e.message : '未知错误') +
-        '。file:// 直接打开会被浏览器拦，请用 python3 -m http.server 起服务再打开（见 README）。';
-      if (savedMatches) {
-        S.matches = savedMatches;
-        S.builtInLatest = (saved && saved.latest) || latestDate(savedMatches);
-        S.mergedLatest = latestDate(S.matches);
-        renderCollect();
-        startEngineWork();
-      } else {
-        el('pred-list').innerHTML = '<p class="muted">没有可用的比赛数据。请用 python3 -m http.server 起服务再打开页面。</p>';
+    }).catch(function () {
+      // 内置数据读不到：用 localStorage 里的合并数据顶着跑后台。
+      if (saved.matches) {
+        S.matches = saved.matches;
+        S.builtInLatest = latestDate(saved.matches);
+        S.mergedLatest = S.builtInLatest;
+        splitMatches();
+        startWorker(saved);
       }
     });
-
-    // 关页面即暂停：进化循环是 setTimeout 驱动的，页面关了自然停；
-    // 每代跑完都已存 localStorage，再打开从快照续跑。
   })();
 })();

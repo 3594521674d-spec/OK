@@ -282,7 +282,7 @@
       // 服务器端拉好的数据文件（GitHub Action 定时拉，密钥放仓库秘密里，不进页面）。
       // 浏览器直接调 API 会被拦：这个网站只让 localhost 跨域调，页面调不通。
       // 俱乐部数据，不混进国家队模型，只单独存着。
-      return fetchWithTimeout('data/fd-org-matches.json').then(function (r) {
+      return fetchWithTimeout('data/fd-org-matches.json', { cache: 'no-cache' }).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       }).then(function (data) {

@@ -6,55 +6,43 @@
 <title>足球自动预测 · JS 版</title>
 <style>
   * { box-sizing: border-box; }
+  html, body { overflow-x: hidden; }
   body { margin: 0; background: #101418; color: #e8e8e8;
     font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
     font-size: 15px; line-height: 1.5; }
-  header { padding: 16px 16px 8px; border-bottom: 1px solid #262c33; }
+  header { padding: 16px 16px 10px; border-bottom: 1px solid #262c33; }
   h1 { font-size: 20px; margin: 0 0 4px; }
   .sub { color: #9aa4ad; font-size: 13px; }
-  nav { display: flex; gap: 8px; padding: 10px 16px; overflow-x: auto;
-    border-bottom: 1px solid #262c33; position: sticky; top: 0;
-    background: #101418; z-index: 10; }
-  nav a { color: #d4a94e; text-decoration: none; font-size: 14px;
-    white-space: nowrap; padding: 4px 8px; border: 1px solid #3a3f45;
-    border-radius: 16px; }
-  section { padding: 16px; border-bottom: 1px solid #262c33; }
+  section { padding: 16px; }
   h2 { font-size: 17px; margin: 0 0 10px; color: #d4a94e; }
   .card { background: #181d22; border: 1px solid #262c33; border-radius: 10px;
     padding: 12px; margin-bottom: 10px; }
-  .match-top { display: flex; justify-content: space-between; font-size: 13px;
-    color: #9aa4ad; margin-bottom: 6px; }
+  .match-top { display: flex; justify-content: space-between; gap: 8px;
+    font-size: 13px; color: #9aa4ad; margin-bottom: 6px; }
+  .match-top span { overflow-wrap: anywhere; }
   .teams { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
-  .badge { font-size: 12px; padding: 2px 8px; border-radius: 10px; }
+  .badge { font-size: 12px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
   .badge.ok { background: #1d4d2b; color: #7ddba0; }
   .badge.no { background: #4d1d1d; color: #e88; }
   .badge.wait { background: #3a3f45; color: #c8cdd2; }
   .bar-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
-  .bar-label { width: 52px; font-size: 13px; color: #c8cdd2; }
+  .bar-label { width: 48px; flex: none; font-size: 13px; color: #c8cdd2; }
   .bar-track { flex: 1; height: 12px; background: #262c33; border-radius: 6px;
-    overflow: hidden; }
+    overflow: hidden; min-width: 0; }
   .bar-fill { height: 100%; border-radius: 6px; }
-  .bar-val { width: 44px; text-align: right; font-size: 13px; }
+  .bar-val { width: 44px; flex: none; text-align: right; font-size: 13px; }
   .score { font-size: 13px; color: #9aa4ad; margin-top: 6px; }
   .score b { color: #e8e8e8; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { padding: 7px 6px; border-bottom: 1px solid #262c33; text-align: left; }
-  th { color: #9aa4ad; font-weight: 600; }
-  tr.best td { color: #7ddba0; font-weight: 600; }
-  canvas { width: 100%; height: 180px; display: block; background: #181d22;
-    border: 1px solid #262c33; border-radius: 10px; }
-  .legend { font-size: 12px; color: #9aa4ad; margin-top: 6px; }
-  .legend span { margin-right: 12px; }
-  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%;
-    margin-right: 4px; vertical-align: -1px; }
-  .num { font-size: 26px; font-weight: 700; }
-  .num-label { font-size: 13px; color: #9aa4ad; }
-  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-  .stat { background: #181d22; border: 1px solid #262c33; border-radius: 10px;
-    padding: 10px; text-align: center; }
+  .thin { font-size: 12px; color: #9aa4ad; margin-top: 6px; }
   .analysis { white-space: pre-wrap; font-size: 14px; }
   .muted { color: #9aa4ad; font-size: 13px; }
-  footer { padding: 16px; color: #666; font-size: 12px; }
+  @media (max-width: 480px) {
+    body { font-size: 14px; }
+    header { padding: 12px 12px 8px; }
+    section { padding: 12px; }
+    h1 { font-size: 18px; }
+    .teams { font-size: 15px; }
+  }
 </style>
 </head>
 <body>
@@ -62,73 +50,31 @@
   <h1>足球自动预测 · JS 版</h1>
   <div class="sub" id="data-status">数据加载中…</div>
 </header>
-<nav>
-  <a href="#collect">数据收集</a><a href="#pred">预测</a><a href="#acc">准度曲线</a><a href="#genes">基因变化</a>
-  <a href="#lab">策略实验室</a><a href="#leagues">联赛参数</a><a href="#llm">大模型分析</a>
-</nav>
 
-<section id="collect">
-  <h2>数据收集 · 自动拉最新</h2>
-  <div class="grid3" id="collect-stats"></div>
-  <p></p>
-  <div id="collect-table"><p class="muted">正在拉最新数据…</p></div>
-  <p class="muted" id="collect-note"></p>
+<section id="fixtures">
+  <h2>今日竞彩 · 预测</h2>
+  <div id="fixture-list"><p class="muted">正在拉今天和明天凌晨的比赛…</p></div>
+  <div class="card" id="llm-block" style="display:none">
+    <div class="match-top"><span>大模型分析</span><span class="badge wait">只做解释，不参与概率计算</span></div>
+    <div class="analysis" id="llm-text"></div>
+  </div>
 </section>
 
-<section id="pred">
-  <h2>最近预测 · 概率图</h2>
-  <div id="pred-list"><p class="muted">加载中…</p></div>
-</section>
-
-<section id="acc">
-  <h2>准度曲线 · 样本外测试</h2>
-  <div class="grid3" id="acc-stats"></div>
-  <p></p>
-  <canvas id="acc-chart" width="700" height="360"></canvas>
-  <div class="legend"><span><i class="dot" style="background:#d4a94e"></i>每代最强（猜对场数）</span><span><i class="dot" style="background:#5b8dd9"></i>每代平均</span></div>
-  <p class="muted" id="acc-note"></p>
-</section>
-
-<section id="genes">
-  <h2>基因变化 · 每代最强基因组</h2>
-  <canvas id="gene-chart" width="700" height="360"></canvas>
-  <div class="legend" id="gene-legend"></div>
-  <p class="muted">每条线是一个基因在它取值范围里的相对位置（0=最小，1=最大），看进化往哪边推参数。</p>
-</section>
-
-<section id="lab">
-  <h2>策略实验室 · 同一测试集比准度</h2>
-  <div id="lab-table"><p class="muted">等待引擎就绪…</p></div>
-  <p class="muted">每个策略都在同一批测试场次上跑，猜对场数多的留下。数字是场数，不是百分比。</p>
-</section>
-
-<section id="leagues">
-  <h2>联赛参数 · 分联赛校准</h2>
-  <div id="league-table"><p class="muted">加载中…</p></div>
-</section>
-
-<section id="llm">
-  <h2>大模型分析</h2>
-  <div class="card analysis" id="llm-text">JS 版暂无大模型分析。</div>
-</section>
-
-<footer id="page-footer">引擎：Elo → Dixon-Coles 泊松 → JS 原生 ML 模型 → 分联赛校准 → SETS 式自动进化。ML 部分是 JS 原生模型，不是原来的 XGBoost / LightGBM。数据：Kaggle 国际比赛（内置最新 2026-11-17）+ ESPN 记分板 + OpenFootball。只报场数，不报百分比（概率条上的百分比是单场胜平负概率，不是准度）。</footer>
-
-<!-- 引擎模块（js/ 下，A、B 组提供；按 FB 接口约定挂全局 FB；普通 <script>，不要 ES module）
-     已有：genome / elo / features / dixon_coles / names / leagues
-     待 B 组补：model / evolution / slots（文件还没生成时浏览器 404 一下不影响，app.js 会降级显示） -->
-<script src="js/genome.js"></script>
-<script src="js/elo.js"></script>
-<script src="js/features.js"></script>
-<script src="js/dixon_coles.js"></script>
-<script src="js/names.js"></script>
-<script src="js/leagues.js"></script>
-<script src="js/ml.js"></script>
-<script src="js/model.js"></script>
-<script src="js/evolution.js"></script>
-<script src="js/slots.js"></script>
-<!-- 数据收集器（C 组）与页面主逻辑（C 组） -->
-<script src="collect.js"></script>
-<script src="app.js"></script>
+<!-- 引擎模块（js/ 下；按 FB 接口约定挂全局 FB；普通 <script>，不要 ES module） -->
+<script src="js/genome.js?v=202612021800"></script>
+<script src="js/elo.js?v=202612021800"></script>
+<script src="js/features.js?v=202612021800"></script>
+<script src="js/dixon_coles.js?v=202612021800"></script>
+<script src="js/names.js?v=202612021800"></script>
+<script src="js/leagues.js?v=202612021800"></script>
+<script src="js/ml.js?v=202612021800"></script>
+<script src="js/model.js?v=202612021800"></script>
+<script src="js/evolution.js?v=202612021800"></script>
+<script src="js/slots.js?v=202612021800"></script>
+<script src="js/clubnames.js?v=202612021800"></script>
+<script src="js/llm.js?v=202612021800"></script>
+<!-- 数据收集器（C 组）与页面主逻辑 -->
+<script src="collect.js?v=202612021800"></script>
+<script src="app.js?v=202612021800"></script>
 </body>
 </html>
