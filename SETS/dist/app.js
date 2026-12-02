@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202t';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202t';
-import { pub, startPub } from './data/pub.js?v=20261202t';
-import { makeSeries, volatility } from './engine/series.js?v=20261202t';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME } from './engine/bot.js?v=20261202t';
-import { Evolution, GENES } from './engine/evolution.js?v=20261202t';
-import * as D from './ui/draw.js?v=20261202t';
+import { CANDLES, META } from './data/candles.js?v=20261202u';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202u';
+import { pub, startPub } from './data/pub.js?v=20261202u';
+import { makeSeries, volatility } from './engine/series.js?v=20261202u';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202u';
+import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202u';
+import * as D from './ui/draw.js?v=20261202u';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -23,6 +23,7 @@ const tapeTime = (sec) => { const d = new Date(sec * 1000); return `${String(d.g
 const BAR_LABEL = '5 分钟'; // 一根 K 线 5 分钟
 
 const STAGE = 0.8, CYCLE = STAGE * 6, START_CASH = 10000;
+const CHAMP_MARGIN = 0.002; // 冠军换人的门槛：领头要比冠军好出 0.2% 才换，好一点点是噪音不换
 const WINDOW = 200; // 实时窗口：最近 200 根 5 分钟 K 线（约 17 小时），新 K 线来了就丢最老的那根
 const PAPER_STORE = 'sets:paper-live-v7'; // 模拟盘状态（按币种存本机）；v7：改成 5 分钟，旧的模拟盘状态作废，从 $10,000 重开
 const EVO_STORE = 'sets:evo-v2'; // 进化状态（按币种+种子存本机），切后台/重载后接着跑，不从头来；v2：策略清掉了，旧基因组作废
@@ -341,9 +342,16 @@ function restart(seed, warm = 0) {
   };
   evo.pop.forEach((ind) => addNode(ind, -1));
   rankNodes(); buildEdges();
-  restorePaper(); // 本机有模拟盘状态就接着跑（持仓、盈亏都在）
+  const hadBot = restorePaper(); // 本机有模拟盘状态就接着跑（持仓、盈亏都在）
   saveEvo(); // 进化状态也存本机，切后台回来接着跑
-  promoteDesignated(true); // 领头就是他设的策略（郝爷 2026-12-02 定），不是进化选出来的最强者
+  if (hadBot) {
+    // 接着跑：冠军就是存的那套基因，不重置回 v1；适应度拿它在当前数据上回测一遍
+    st.paper.champFit = genomeFit(st.paper.bot.g);
+    st.shown = { id: 'saved', name: null, genome: st.paper.bot.g, val: { ret: 0, maxDD: 0, trades: 0 } };
+  } else {
+    promoteDesignated(true); // 新开：领头就是他设的策略 v1
+    st.paper.champFit = genomeFit(DESIGNATED_GENOME);
+  }
   $('seed').value = seed;
   syncUrl();
 }
@@ -395,7 +403,12 @@ function startGeneration() {
   rep.died.forEach((id) => { const n = st.nodes.get(id); if (n) n.dies = STAGE * (4 + hash(id * 5) * 0.85); });
   if (st.inspect && rep.died.includes(st.inspect)) st.inspect = null;
   rankNodes(); buildEdges();
-  st.pending = null; // 模拟盘只跑指定策略，进化选出的领头不接手（郝爷 2026-12-02 定）
+  // 进化出更好的就换：领头适应度超过冠军 0.2% 以上，模拟盘就跟新的领头走
+  // （好一点点不算好，那是噪音；要好出 0.2% 才换，不然换来换去没意义）
+  // 郝爷 2026-12-02 定：根据我的策略更新，比我的好就用它
+  const leader = st.evo.leader;
+  if (leader && leader.fit > (st.paper.champFit ?? -Infinity) + CHAMP_MARGIN) promote(leader, false);
+  st.pending = null; // 新一代开始，旧的挂单作废（领头可能换了）
   st.deployed = false;
   const vol = volatility(S, S.n - 1) * 100;
   pushLog('扫描', 'ev', `第 ${rep.gen} 代 · ${rep.immigrants.length + rep.offspring.length} 个新配置`);
@@ -405,12 +418,18 @@ function startGeneration() {
 function deploy() {
   st.deployed = true;
   const rep = st.rep;
-  // 模拟盘只跑指定策略（郝爷 2026-12-02 定），进化选出的领头不接手；这里只记一笔持有。
-  pushLog('持有', 'ev', `第 ${rep.gen} 代 · ${STRATEGY_NAME} 守住领头 · ${rep.survivors}/${st.evo.N} 幸存`);
+  const sh = st.shown;
+  const label = sh ? (sh.name || ('g' + sh.id)) : STRATEGY_NAME;
+  pushLog('持有', 'ev', `第 ${rep.gen} 代 · ${label} 守住领头`);
 }
 
-// 领头就是他设的策略（郝爷 2026-12-02 定：不是进化选出来的最强者）。
-// 模拟盘只跑这套指定基因；进化在后台调基因、不换模拟盘的领头。
+// 冠军的适应度：拿基因在当前数据训练窗上回测一遍，跟进化领头的适应度一个口径
+function genomeFit(genome) {
+  return fitness(backtest(genome, S, st.evo.trainFrom, st.evo.split));
+}
+
+// 领头就是他设的策略（郝爷 2026-12-02 定：新开时领头是 v1；进化出更好的，模拟盘就跟更好的走）。
+// 模拟盘跑的冠军基因；进化在后台从 v1 出发找更好的，找到就换。
 function designatedLeader() {
   return { id: 'v1', name: STRATEGY_NAME, genome: DESIGNATED_GENOME, val: { ret: 0, maxDD: 0, trades: 0 } };
 }
@@ -419,6 +438,8 @@ function promoteDesignated(silent) { promote(designatedLeader(), silent); }
 function promote(leader, silent) {
   const prev = st.shown;
   st.shown = leader;
+  // 冠军适应度跟上新领头：进化领头自带 fit，指定策略现算一遍
+  st.paper.champFit = leader.fit !== undefined ? leader.fit : genomeFit(leader.genome);
   const label = leader.name || ('g' + leader.id);
   if (prev) st.geneFlash = { keys: GENES.filter((G) => G.int ? prev.genome[G.key] !== leader.genome[G.key] : Math.abs(prev.genome[G.key] - leader.genome[G.key]) > 1e-9).map((G) => G.key), t: st.t };
   const p = st.paper;

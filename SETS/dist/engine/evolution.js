@@ -1,8 +1,8 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261202p';
-import { mulberry32, gauss } from './rng.js?v=20261202p';
+import { backtest, FAMILIES, dominantFamily, DESIGNATED_GENOME } from './bot.js?v=20261202u';
+import { mulberry32, gauss } from './rng.js?v=20261202u';
 
 export const GENES = [
   // 策略已清掉（2026-12-02）：9 个家族权重基因和家族参数基因（回看、入场 Z 值、网格档位、
@@ -58,6 +58,13 @@ export function passesGate(m, gateRet = 0) {
 
 const genomeKey = (g) => GENES.map((G) => (G.int ? g[G.key] : g[G.key].toFixed(5))).join('|');
 
+// 他设的策略 v1（钉死的值，夹到基因范围里）：进化从这套出发，不是凭空随机（郝爷 2026-12-02 定：根据我的策略去更新）
+export function seedGenome() {
+  const g = {};
+  for (const G of GENES) g[G.key] = fix(G, DESIGNATED_GENOME[G.key]);
+  return g;
+}
+
 export class Evolution {
   constructor(series, { seed = 2026, pop = 96, elite = 8, immigrants = 8, split = 0.7, warmup = 50, skipInit = false } = {}) {
     this.s = series;
@@ -75,7 +82,9 @@ export class Evolution {
     this.leader = null;
     this.pop = [];
     if (!skipInit) {
-      for (let k = 0; k < this.N; k++) this.pop.push(this._make(randomGenome(this.r), [], []));
+      // 第一个就是他设的策略 v1：进化从他的策略出发，不是凭空随机；其余 95 个随机探索
+      this.pop.push(this._make(seedGenome(), [], []));
+      for (let k = 1; k < this.N; k++) this.pop.push(this._make(randomGenome(this.r), [], []));
       this._rank();
       this._record([], [], []); // 第 0 代：刚出生，谁也没被换掉，幸存者就是全员 96 个
     }
@@ -129,6 +138,12 @@ export class Evolution {
     this.tested = snap.tested; this.born = snap.born; this.killed = snap.killed;
     this.nextId = snap.nextId;
     this._rank();
+    // 老存档可能没 v1：进化要从他的策略出发，没有就把最差那个换成 v1
+    const v1Key = genomeKey(seedGenome());
+    if (!this.pop.some((x) => genomeKey(x.genome) === v1Key)) {
+      this.pop[this.pop.length - 1] = this._make(seedGenome(), [], []);
+      this._rank();
+    }
     // 门槛撤了（郝爷 2026-12-02 定）：不再淘汰，全员都过门槛；幸存者是真正留下来的精英（前 8 名）
     let survivors = this.pop.filter((x) => x.pass);
     const survCount = Math.min(this.E, this.pop.length);
@@ -209,13 +224,14 @@ export class Evolution {
     const prev = this.leader;
     // 幸存者 = 这一代真正留下来的（精英，进下一代），不是门槛过的。
     // 门槛撤了（郝爷 2026-12-02 定：不要硬门槛），不再按收益/回撤/笔数淘汰；
-    // 每代最强的 8 个留下来，其余 88 个被新后代换掉。领头还是适应度最高的（只供基因池看）；
-    // 模拟盘的领头是他设的指定策略（见 app.js designatedLeader）。
+    // 每代最强的 8 个留下来，其余 88 个被新后代换掉。领头还是适应度最高的；
+    // 模拟盘的冠军从 v1 出发，领头比冠军好就换过去（见 app.js startGeneration）。
     for (const x of this.pop) x.pass = true;
     // 新种群 = 留下的精英 + 新后代 + 新移民；幸存者就是留下的精英（不在新生名单里的那几个）
     const newborn = new Set([...immigrants, ...offspring]);
     const survivors = this.pop.filter((x) => !newborn.has(x.id));
     // 领头是最强的幸存者；没人幸存就用适应度最高的——纸上也得有领头带队交易，不能空着
+    // 模拟盘的冠军从 v1 出发，领头比冠军好就换过去（见 app.js startGeneration）
     let leader = survivors[0] || this.pop[0] || null;
     if (leader && prev && genomeKey(leader.genome) === genomeKey(prev.genome)) leader = prev; // a clone is not a promotion
     if (leader) this.leader = leader;
