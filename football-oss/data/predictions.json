@@ -1,0 +1,1175 @@
+{
+ "count": 30,
+ "predictions": [
+  {
+   "home": "Vietnam",
+   "away": "Kyrgyzstan",
+   "tournament": "VFF Cup",
+   "p_home": 0.61,
+   "p_draw": 0.228,
+   "p_away": 0.162,
+   "pick": 0,
+   "pick_label": "home_win",
+   "score": [
+    2,
+    0
+   ],
+   "lambda_home": 1.53,
+   "lambda_away": 0.72,
+   "confidence": "medium",
+   "elo_p": [
+    0.517,
+    0.223,
+    0.26
+   ],
+   "dc_p": [
+    0.55,
+    0.29,
+    0.16
+   ],
+   "ml_p": [
+    0.696,
+    0.174,
+    0.131
+   ],
+   "actual_score": [
+    1,
+    2
+   ],
+   "actual": "away_win",
+   "correct": false,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Libya",
+   "away": "Tunisia",
+   "tournament": "African Cup of Nations qualification",
+   "p_home": 0.111,
+   "p_draw": 0.344,
+   "p_away": 0.545,
+   "pick": 2,
+   "pick_label": "away_win",
+   "score": [
+    0,
+    2
+   ],
+   "lambda_home": 0.61,
+   "lambda_away": 1.8,
+   "confidence": "medium",
+   "elo_p": [
+    0.167,
+    0.176,
+    0.657
+   ],
+   "dc_p": [
+    0.107,
+    0.247,
+    0.647
+   ],
+   "ml_p": [
+    0.096,
+    0.486,
+    0.418
+   ],
+   "actual_score": [
+    1,
+    1
+   ],
+   "actual": "draw",
+   "correct": false,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Republic of Ireland",
+   "away": "Kosovo",
+   "tournament": "UEFA Nations League",
+   "p_home": 0.517,
+   "p_draw": 0.314,
+   "p_away": 0.169,
+   "pick": 0,
+   "pick_label": "home_win",
+   "score": [
+    1,
+    0
+   ],
+   "lambda_home": 1.28,
+   "lambda_away": 0.75,
+   "confidence": "medium",
+   "elo_p": [
+    0.556,
+    0.209,
+    0.234
+   ],
+   "dc_p": [
+    0.474,
+    0.325,
+    0.2
+   ],
+   "ml_p": [
+    0.542,
+    0.338,
+    0.119
+   ],
+   "actual_score": [
+    3,
+    0
+   ],
+   "actual": "home_win",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Lebanon",
+   "away": "Palestine",
+   "tournament": "Basra International Tournament",
+   "p_home": 0.215,
+   "p_draw": 0.386,
+   "p_away": 0.399,
+   "pick": 2,
+   "pick_label": "away_win",
+   "score": [
+    0,
+    0
+   ],
+   "lambda_home": 0.54,
+   "lambda_away": 0.7,
+   "confidence": "low",
+   "elo_p": [
+    0.261,
+    0.223,
+    0.516
+   ],
+   "dc_p": [
+    0.23,
+    0.44,
+    0.33
+   ],
+   "ml_p": [
+    0.318,
+    0.445,
+    0.237
+   ],
+   "actual_score": [
+    0,
+    0
+   ],
+   "actual": "draw",
+   "correct": false,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Hungary",
+   "away": "Northern Ireland",
+   "tournament": "UEFA Nations League",
+   "p_home": 0.796,
+   "p_draw": 0.139,
+   "p_away": 0.064,
+   "pick": 0,
+   "pick_label": "home_win",
+   "score": [
+    2,
+    0
+   ],
+   "lambda_home": 1.98,
+   "lambda_away": 0.51,
+   "confidence": "high",
+   "elo_p": [
+    0.708,
+    0.158,
+    0.133
+   ],
+   "dc_p": [
+    0.709,
+    0.215,
+    0.075
+   ],
+   "ml_p": [
+    0.903,
+    0.066,
+    0.031
+   ],
+   "actual_score": [
+    1,
+    1
+   ],
+   "actual": "draw",
+   "correct": false,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Russia",
+   "away": "Venezuela",
+   "tournament": "Friendly",
+   "p_home": 0.436,
+   "p_draw": 0.322,
+   "p_away": 0.241,
+   "pick": 0,
+   "pick_label": "home_win",
+   "score": [
+    1,
+    1
+   ],
+   "lambda_home": 1.42,
+   "lambda_away": 0.94,
+   "confidence": "low",
+   "elo_p": [
+    0.628,
+    0.186,
+    0.187
+   ],
+   "dc_p": [
+    0.462,
+    0.305,
+    0.233
+   ],
+   "ml_p": [
+    0.349,
+    0.384,
+    0.267
+   ],
+   "actual_score": [
+    2,
+    0
+   ],
+   "actual": "home_win",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Singapore",
+   "away": "Brazil",
+   "tournament": "The Kallang Football Series",
+   "p_home": 0.013,
+   "p_draw": 0.023,
+   "p_away": 0.964,
+   "pick": 2,
+   "pick_label": "away_win",
+   "score": [
+    0,
+    8
+   ],
+   "lambda_home": 0.35,
+   "lambda_away": 7.61,
+   "confidence": "high",
+   "elo_p": [
+    0.081,
+    0.13,
+    0.789
+   ],
+   "dc_p": [
+    0.001,
+    0.007,
+    0.993
+   ],
+   "ml_p": [
+    0.001,
+    0.002,
+    0.997
+   ],
+   "actual_score": [
+    0,
+    7
+   ],
+   "actual": "away_win",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Japan",
+   "away": "Paraguay",
+   "tournament": "The Kallang Football Series",
+   "p_home": 0.556,
+   "p_draw": 0.371,
+   "p_away": 0.073,
+   "pick": 0,
+   "pick_label": "home_win",
+   "score": [
+    1,
+    0
+   ],
+   "lambda_home": 1.48,
+   "lambda_away": 0.43,
+   "confidence": "medium",
+   "elo_p": [
+    0.791,
+    0.129,
+    0.08
+   ],
+   "dc_p": [
+    0.623,
+    0.285,
+    0.092
+   ],
+   "ml_p": [
+    0.559,
+    0.423,
+    0.018
+   ],
+   "actual_score": [
+    1,
+    2
+   ],
+   "actual": "away_win",
+   "correct": false,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "United Arab Emirates",
+   "away": "Syria",
+   "tournament": "Friendly",
+   "p_home": 0.617,
+   "p_draw": 0.253,
+   "p_away": 0.13,
+   "pick": 0,
+   "pick_label": "home_win",
+   "score": [
+    2,
+    0
+   ],
+   "lambda_home": 1.87,
+   "lambda_away": 0.66,
+   "confidence": "medium",
+   "elo_p": [
+    0.578,
+    0.202,
+    0.22
+   ],
+   "dc_p": [
+    0.648,
+    0.24,
+    0.111
+   ],
+   "ml_p": [
+    0.603,
+    0.282,
+    0.116
+   ],
+   "actual_score": [
+    4,
+    2
+   ],
+   "actual": "home_win",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Dominica",
+   "away": "Cayman Islands",
+   "tournament": "CONCACAF Nations League",
+   "p_home": 0.556,
+   "p_draw": 0.291,
+   "p_away": 0.152,
+   "pick": 0,
+   "pick_label": "home_win",
+   "score": [
+    1,
+    0
+   ],
+   "lambda_home": 1.44,
+   "lambda_away": 0.51,
+   "confidence": "medium",
+   "elo_p": [
+    0.515,
+    0.224,
+    0.262
+   ],
+   "dc_p": [
+    0.589,
+    0.296,
+    0.115
+   ],
+   "ml_p": [
+    0.583,
+    0.319,
+    0.098
+   ],
+   "actual_score": [
+    5,
+    0
+   ],
+   "actual": "home_win",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Saint Lucia",
+   "away": "Barbados",
+   "tournament": "CONCACAF Nations League",
+   "p_home": 0.663,
+   "p_draw": 0.224,
+   "p_away": 0.113,
+   "pick": 0,
+   "pick_label": "home_win",
+   "score": [
+    2,
+    0
+   ],
+   "lambda_home": 1.87,
+   "lambda_away": 0.6,
+   "confidence": "high",
+   "elo_p": [
+    0.584,
+    0.2,
+    0.216
+   ],
+   "dc_p": [
+    0.663,
+    0.237,
+    0.1
+   ],
+   "ml_p": [
+    0.677,
+    0.255,
+    0.069
+   ],
+   "actual_score": [
+    2,
+    0
+   ],
+   "actual": "home_win",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Saint Kitts and Nevis",
+   "away": "Bonaire",
+   "tournament": "CONCACAF Nations League",
+   "p_home": 0.647,
+   "p_draw": 0.215,
+   "p_away": 0.138,
+   "pick": 0,
+   "pick_label": "home_win",
+   "score": [
+    2,
+    0
+   ],
+   "lambda_home": 1.87,
+   "lambda_away": 0.58,
+   "confidence": "medium",
+   "elo_p": [
+    0.37,
+    0.276,
+    0.354
+   ],
+   "dc_p": [
+    0.671,
+    0.235,
+    0.095
+   ],
+   "ml_p": [
+    0.766,
+    0.163,
+    0.071
+   ],
+   "actual_score": [
+    3,
+    2
+   ],
+   "actual": "home_win",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Belize",
+   "away": "Sint Maarten",
+   "tournament": "CONCACAF Nations League",
+   "p_home": 0.436,
+   "p_draw": 0.31,
+   "p_away": 0.254,
+   "pick": 0,
+   "pick_label": "home_win",
+   "score": [
+    1,
+    1
+   ],
+   "lambda_home": 1.35,
+   "lambda_away": 0.9,
+   "confidence": "low",
+   "elo_p": [
+    0.366,
+    0.278,
+    0.356
+   ],
+   "dc_p": [
+    0.452,
+    0.314,
+    0.235
+   ],
+   "ml_p": [
+    0.38,
+    0.35,
+    0.27
+   ],
+   "actual_score": [
+    1,
+    2
+   ],
+   "actual": "away_win",
+   "correct": false,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Saint Vincent and the Grenadines",
+   "away": "French Guiana",
+   "tournament": "CONCACAF Nations League",
+   "p_home": 0.216,
+   "p_draw": 0.253,
+   "p_away": 0.531,
+   "pick": 2,
+   "pick_label": "away_win",
+   "score": [
+    2,
+    2
+   ],
+   "lambda_home": 1.53,
+   "lambda_away": 2.43,
+   "confidence": "medium",
+   "elo_p": [
+    0.228,
+    0.206,
+    0.566
+   ],
+   "dc_p": [
+    0.226,
+    0.213,
+    0.561
+   ],
+   "ml_p": [
+    0.203,
+    0.303,
+    0.494
+   ],
+   "actual_score": [
+    0,
+    1
+   ],
+   "actual": "away_win",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Mexico",
+   "away": "Jamaica",
+   "tournament": "CONCACAF Nations League",
+   "p_home": 0.696,
+   "p_draw": 0.202,
+   "p_away": 0.102,
+   "pick": 0,
+   "pick_label": "home_win",
+   "score": [
+    2,
+    0
+   ],
+   "lambda_home": 2.26,
+   "lambda_away": 0.81,
+   "confidence": "high",
+   "elo_p": [
+    0.643,
+    0.18,
+    0.176
+   ],
+   "dc_p": [
+    0.687,
+    0.205,
+    0.109
+   ],
+   "ml_p": [
+    0.722,
+    0.207,
+    0.071
+   ],
+   "actual_score": [
+    1,
+    0
+   ],
+   "actual": "home_win",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "United States",
+   "away": "Haiti",
+   "tournament": "CONCACAF Nations League",
+   "p_home": 0.862,
+   "p_draw": 0.098,
+   "p_away": 0.04,
+   "pick": 0,
+   "pick_label": "home_win",
+   "score": [
+    3,
+    0
+   ],
+   "lambda_home": 3.27,
+   "lambda_away": 0.38,
+   "confidence": "high",
+   "elo_p": [
+    0.638,
+    0.182,
+    0.18
+   ],
+   "dc_p": [
+    0.899,
+    0.083,
+    0.017
+   ],
+   "ml_p": [
+    0.905,
+    0.083,
+    0.013
+   ],
+   "actual_score": [
+    2,
+    0
+   ],
+   "actual": "home_win",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Argentina",
+   "away": "Costa Rica",
+   "tournament": "Friendly",
+   "p_home": 0.94,
+   "p_draw": 0.043,
+   "p_away": 0.017,
+   "pick": 0,
+   "pick_label": "home_win",
+   "score": [
+    4,
+    0
+   ],
+   "lambda_home": 3.78,
+   "lambda_away": 0.17,
+   "confidence": "high",
+   "elo_p": [
+    0.765,
+    0.139,
+    0.096
+   ],
+   "dc_p": [
+    0.955,
+    0.041,
+    0.004
+   ],
+   "ml_p": [
+    0.984,
+    0.013,
+    0.003
+   ],
+   "actual_score": [
+    7,
+    0
+   ],
+   "actual": "home_win",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Chile",
+   "away": "Colombia",
+   "tournament": "Friendly",
+   "p_home": 0.144,
+   "p_draw": 0.39,
+   "p_away": 0.466,
+   "pick": 2,
+   "pick_label": "away_win",
+   "score": [
+    0,
+    1
+   ],
+   "lambda_home": 0.62,
+   "lambda_away": 1.45,
+   "confidence": "low",
+   "elo_p": [
+    0.231,
+    0.208,
+    0.56
+   ],
+   "dc_p": [
+    0.144,
+    0.3,
+    0.556
+   ],
+   "ml_p": [
+    0.114,
+    0.531,
+    0.355
+   ],
+   "actual_score": [
+    0,
+    0
+   ],
+   "actual": "draw",
+   "correct": false,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Uruguay",
+   "away": "Dominican Republic",
+   "tournament": "Friendly",
+   "p_home": 0.951,
+   "p_draw": 0.028,
+   "p_away": 0.021,
+   "pick": 0,
+   "pick_label": "home_win",
+   "score": [
+    7,
+    0
+   ],
+   "lambda_home": 6.58,
+   "lambda_away": 0.28,
+   "confidence": "high",
+   "elo_p": [
+    0.719,
+    0.155,
+    0.126
+   ],
+   "dc_p": [
+    0.99,
+    0.009,
+    0.001
+   ],
+   "ml_p": [
+    0.993,
+    0.004,
+    0.004
+   ],
+   "actual_score": [
+    5,
+    0
+   ],
+   "actual": "home_win",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "China",
+   "away": "Bahrain",
+   "tournament": "Friendly",
+   "p_home": 0.389,
+   "p_draw": 0.39,
+   "p_away": 0.221,
+   "pick": 1,
+   "pick_label": "draw",
+   "score": [
+    1,
+    1
+   ],
+   "lambda_home": 1.32,
+   "lambda_away": 0.91,
+   "confidence": "low",
+   "elo_p": [
+    0.373,
+    0.275,
+    0.352
+   ],
+   "dc_p": [
+    0.442,
+    0.317,
+    0.241
+   ],
+   "ml_p": [
+    0.346,
+    0.493,
+    0.16
+   ],
+   "actual_score": [
+    2,
+    2
+   ],
+   "actual": "draw",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Ecuador",
+   "away": "Bolivia",
+   "tournament": "Friendly",
+   "p_home": 0.81,
+   "p_draw": 0.138,
+   "p_away": 0.052,
+   "pick": 0,
+   "pick_label": "home_win",
+   "score": [
+    2,
+    0
+   ],
+   "lambda_home": 2.09,
+   "lambda_away": 0.47,
+   "confidence": "high",
+   "elo_p": [
+    0.745,
+    0.146,
+    0.109
+   ],
+   "dc_p": [
+    0.743,
+    0.196,
+    0.061
+   ],
+   "ml_p": [
+    0.891,
+    0.085,
+    0.024
+   ],
+   "actual_score": [
+    2,
+    0
+   ],
+   "actual": "home_win",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Jordan",
+   "away": "Australia",
+   "tournament": "Friendly",
+   "p_home": 0.12,
+   "p_draw": 0.191,
+   "p_away": 0.689,
+   "pick": 2,
+   "pick_label": "away_win",
+   "score": [
+    0,
+    2
+   ],
+   "lambda_home": 0.55,
+   "lambda_away": 2.07,
+   "confidence": "high",
+   "elo_p": [
+    0.232,
+    0.209,
+    0.559
+   ],
+   "dc_p": [
+    0.075,
+    0.206,
+    0.719
+   ],
+   "ml_p": [
+    0.131,
+    0.214,
+    0.655
+   ],
+   "actual_score": [
+    2,
+    0
+   ],
+   "actual": "home_win",
+   "correct": false,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Kuwait",
+   "away": "Honduras",
+   "tournament": "Friendly",
+   "p_home": 0.323,
+   "p_draw": 0.346,
+   "p_away": 0.331,
+   "pick": 1,
+   "pick_label": "draw",
+   "score": [
+    1,
+    1
+   ],
+   "lambda_home": 0.93,
+   "lambda_away": 1.13,
+   "confidence": "low",
+   "elo_p": [
+    0.478,
+    0.236,
+    0.286
+   ],
+   "dc_p": [
+    0.279,
+    0.339,
+    0.383
+   ],
+   "ml_p": [
+    0.31,
+    0.389,
+    0.301
+   ],
+   "actual_score": [
+    0,
+    2
+   ],
+   "actual": "away_win",
+   "correct": false,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Malaysia",
+   "away": "Yemen",
+   "tournament": "Friendly",
+   "p_home": 0.687,
+   "p_draw": 0.2,
+   "p_away": 0.113,
+   "pick": 0,
+   "pick_label": "home_win",
+   "score": [
+    2,
+    0
+   ],
+   "lambda_home": 2.1,
+   "lambda_away": 0.73,
+   "confidence": "high",
+   "elo_p": [
+    0.605,
+    0.193,
+    0.202
+   ],
+   "dc_p": [
+    0.676,
+    0.217,
+    0.107
+   ],
+   "ml_p": [
+    0.747,
+    0.188,
+    0.065
+   ],
+   "actual_score": [
+    2,
+    1
+   ],
+   "actual": "home_win",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Qatar",
+   "away": "South Korea",
+   "tournament": "Friendly",
+   "p_home": 0.155,
+   "p_draw": 0.268,
+   "p_away": 0.578,
+   "pick": 2,
+   "pick_label": "away_win",
+   "score": [
+    1,
+    2
+   ],
+   "lambda_home": 1.03,
+   "lambda_away": 2.0,
+   "confidence": "medium",
+   "elo_p": [
+    0.291,
+    0.239,
+    0.47
+   ],
+   "dc_p": [
+    0.176,
+    0.241,
+    0.584
+   ],
+   "ml_p": [
+    0.09,
+    0.302,
+    0.608
+   ],
+   "actual_score": [
+    0,
+    1
+   ],
+   "actual": "away_win",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Saudi Arabia",
+   "away": "Uzbekistan",
+   "tournament": "Friendly",
+   "p_home": 0.271,
+   "p_draw": 0.357,
+   "p_away": 0.372,
+   "pick": 2,
+   "pick_label": "away_win",
+   "score": [
+    0,
+    0
+   ],
+   "lambda_home": 0.85,
+   "lambda_away": 1.17,
+   "confidence": "low",
+   "elo_p": [
+    0.368,
+    0.277,
+    0.355
+   ],
+   "dc_p": [
+    0.248,
+    0.338,
+    0.414
+   ],
+   "ml_p": [
+    0.233,
+    0.434,
+    0.333
+   ],
+   "actual_score": [
+    1,
+    2
+   ],
+   "actual": "away_win",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Wales",
+   "away": "Portugal",
+   "tournament": "UEFA Nations League",
+   "p_home": 0.142,
+   "p_draw": 0.354,
+   "p_away": 0.504,
+   "pick": 2,
+   "pick_label": "away_win",
+   "score": [
+    0,
+    2
+   ],
+   "lambda_home": 0.68,
+   "lambda_away": 1.88,
+   "confidence": "medium",
+   "elo_p": [
+    0.174,
+    0.179,
+    0.646
+   ],
+   "dc_p": [
+    0.114,
+    0.24,
+    0.646
+   ],
+   "ml_p": [
+    0.156,
+    0.514,
+    0.33
+   ],
+   "actual_score": [
+    2,
+    3
+   ],
+   "actual": "away_win",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Denmark",
+   "away": "Norway",
+   "tournament": "UEFA Nations League",
+   "p_home": 0.499,
+   "p_draw": 0.226,
+   "p_away": 0.275,
+   "pick": 0,
+   "pick_label": "home_win",
+   "score": [
+    2,
+    1
+   ],
+   "lambda_home": 1.61,
+   "lambda_away": 1.09,
+   "confidence": "low",
+   "elo_p": [
+    0.593,
+    0.197,
+    0.21
+   ],
+   "dc_p": [
+    0.478,
+    0.281,
+    0.241
+   ],
+   "ml_p": [
+    0.486,
+    0.187,
+    0.327
+   ],
+   "actual_score": [
+    2,
+    3
+   ],
+   "actual": "away_win",
+   "correct": false,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Ukraine",
+   "away": "Georgia",
+   "tournament": "UEFA Nations League",
+   "p_home": 0.588,
+   "p_draw": 0.211,
+   "p_away": 0.201,
+   "pick": 0,
+   "pick_label": "home_win",
+   "score": [
+    2,
+    1
+   ],
+   "lambda_home": 1.64,
+   "lambda_away": 1.01,
+   "confidence": "medium",
+   "elo_p": [
+    0.558,
+    0.209,
+    0.233
+   ],
+   "dc_p": [
+    0.504,
+    0.279,
+    0.217
+   ],
+   "ml_p": [
+    0.61,
+    0.133,
+    0.257
+   ],
+   "actual_score": [
+    1,
+    0
+   ],
+   "actual": "home_win",
+   "correct": true,
+   "date": "2026-11-17"
+  },
+  {
+   "home": "Iraq",
+   "away": "Iran",
+   "tournament": "Basra International Tournament",
+   "p_home": 0.243,
+   "p_draw": 0.247,
+   "p_away": 0.51,
+   "pick": 2,
+   "pick_label": "away_win",
+   "score": [
+    1,
+    2
+   ],
+   "lambda_home": 0.87,
+   "lambda_away": 1.66,
+   "confidence": "medium",
+   "elo_p": [
+    0.287,
+    0.237,
+    0.476
+   ],
+   "dc_p": [
+    0.18,
+    0.275,
+    0.545
+   ],
+   "ml_p": [
+    0.285,
+    0.225,
+    0.489
+   ],
+   "actual_score": [
+    1,
+    1
+   ],
+   "actual": "draw",
+   "correct": false,
+   "date": "2026-11-17"
+  }
+ ]
+}

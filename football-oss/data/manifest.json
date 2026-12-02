@@ -1,0 +1,78 @@
+{
+ "channels": {
+  "s1_kaggle": {
+   "ok": true,
+   "files": {
+    "results.csv": {
+     "cached": true,
+     "path": "/home/hatch/workspace/football-oss/engine/data/results.csv"
+    },
+    "goalscorers.csv": {
+     "cached": false,
+     "path": "/home/hatch/workspace/football-oss/engine/data/goalscorers.csv",
+     "bytes": 3442482
+    },
+    "shootouts.csv": {
+     "cached": false,
+     "path": "/home/hatch/workspace/football-oss/engine/data/shootouts.csv",
+     "bytes": 30989
+    }
+   }
+  },
+  "s2_football_data_co_uk": {
+   "E0": {
+    "ok": true,
+    "rows": 380,
+    "path": "/home/hatch/workspace/football-oss/engine/data/club_2526_E0.csv"
+   },
+   "SP1": {
+    "ok": true,
+    "rows": 380,
+    "path": "/home/hatch/workspace/football-oss/engine/data/club_2526_SP1.csv"
+   },
+   "D1": {
+    "ok": true,
+    "rows": 306,
+    "path": "/home/hatch/workspace/football-oss/engine/data/club_2526_D1.csv"
+   },
+   "I1": {
+    "ok": true,
+    "rows": 380,
+    "path": "/home/hatch/workspace/football-oss/engine/data/club_2526_I1.csv"
+   },
+   "F1": {
+    "ok": true,
+    "rows": 306,
+    "path": "/home/hatch/workspace/football-oss/engine/data/club_2526_F1.csv"
+   }
+  },
+  "s3_clubelo": {
+   "ok": false,
+   "error": "Remote end closed connection without response"
+  },
+  "s3_football_data_org": {
+   "ok": false,
+   "keyed": true,
+   "note": "needs FOOTBALL_DATA_KEY env var (free tier, 10 req/min)"
+  },
+  "s3_api_football": {
+   "ok": false,
+   "keyed": true,
+   "note": "needs API_FOOTBALL_KEY env var (api-sports.io v3)"
+  },
+  "s4_fotmob": {
+   "ok": false,
+   "error": "HTTP Error 404: Not Found"
+  },
+  "s4_openfootball": {
+   "ok": true,
+   "file": "2025-26/en.1.json",
+   "matches": 380
+  }
+ },
+ "history": {
+  "matches": 50093,
+  "from": "1872-11-30",
+  "to": "2026-11-17"
+ }
+}

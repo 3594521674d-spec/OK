@@ -1,0 +1,13 @@
+{
+ "tested": 3212,
+ "correct": 1948,
+ "picked_home": 1983,
+ "picked_draw": 102,
+ "picked_away": 1127,
+ "correct_home": 1282,
+ "correct_draw": 39,
+ "correct_away": 627,
+ "rps_mean": 0.169,
+ "train_matches": 7440,
+ "test_from": "2024-01-01"
+}
