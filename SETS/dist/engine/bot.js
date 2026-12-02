@@ -4,8 +4,18 @@
 // 持仓满 15 分钟就按市价平仓，止盈/止损/强平先到先平。
 // 同一个类跑回测和实时模拟盘，面板上显示的和适应度量的是一回事。
 //
-// 策略已清掉（2026-12-02 郝爷定：旧的 9 个策略家族和因子全删，等他从视频里合并出原创策略再加）。
-// 现在 FAMILIES 是空的：没有信号方向，进化、回测、实时行情、模拟盘自动化全都在跑，只是不开单。
+// 策略 v1：机构日内短线（2026-12-02，按 PYTA 合集 7 条视频翻的，郝爷点头写进来）。
+// 核心是效率：用已经出现的真实信息（资金、主动买卖、持仓量变化），在 K 线收线之前、比别人更早入场。
+// 做多四条件（做空镜像）：
+//   1. 跌了一段：最近 nDrop 根收盘价跌了 dropPct 以上；
+//   2. 空头在里面：下跌那几根成交量放大（放量下跌 = 空头在进场；持仓量历史还没接，先用成交量顶）；
+//   3. 往上穿：现价穿回下跌低点上方 piercePct；
+//   4. 资金确认：现价这根放量（回测用成交量；实时用主动买量大于主动卖量）。
+// 时间过滤：北京时间 0 点到 6 点不用（晚上不用价格行为），其余时间都用。
+// 出场：止损放在下跌低点（逻辑失效的价位），止盈看下跌前的高点（对手盘的位置）；
+//   结构点位算出来后用百分比基因封顶、兜底（止损距离不超过 g.stop，目标位没有就用 g.tp）。
+//   浮盈到 g.be 就把止损推到保本价（大不了保本）。
+// live（可选，第 4 个参数）：实时才有 {px, takerBuy, takerSell}；回测没有，走成交量那条路。
 
 export const FAMILIES = [];
 export const FEE = 0.0004; // per fill, taker-like
@@ -25,10 +35,59 @@ export function familySignals(g, s, j) {
   return [];
 }
 
-// 没有策略就没有方向：dir 0 表示不开单。进化、回测、实时自动化照常跑，只是不交易。
 // Entry signal decided on the close of bar j, executed at the open of bar j + 1.
-export function signal(g, s, j) {
-  return { dir: 0, ok: false, z: 0, need: '还没配策略' };
+// live（可选）：实时才有 {px, takerBuy, takerSell}；回测没有，走成交量那条路。
+// 返回：{dir, ok, z, stopPx, tpPx}，stopPx / tpPx 是结构点位（逻辑失效价 / 对手盘位置），
+//   没有结构点位时返回 0，调用方用百分比基因兜底。
+export function signal(g, s, j, live) {
+  if (!s || j < 1) return { dir: 0, ok: false, z: 0 };
+  // 时间过滤：北京时间 0 点到 6 点不用（晚上不用价格行为），其余时间都用。
+  const bjHour = (Math.floor(s.time[j] / 3600) + 8) % 24;
+  if (bjHour >= 0 && bjHour < 6) return { dir: 0, ok: false, z: 0, need: '晚上不用' };
+  const N = Math.max(2, Math.round(g.nDrop || 3));
+  if (j < 2 * N) return { dir: 0, ok: false, z: 0 };
+  const px = live && live.px > 0 ? live.px : s.close[j];
+  if (!(px > 0)) return { dir: 0, ok: false, z: 0 };
+  // 基准量：下跌前 N 根的平均成交量
+  let baseVol = 0;
+  for (let i = j - 2 * N; i < j - N; i++) baseVol += s.volume[i];
+  baseVol /= N;
+  if (!(baseVol > 0)) return { dir: 0, ok: false, z: 0 };
+  // 下跌那几根的低点、高点、平均成交量
+  let dropLow = Infinity, dropHigh = -Infinity, dropVol = 0;
+  for (let i = j - N; i < j; i++) {
+    if (s.low[i] < dropLow) dropLow = s.low[i];
+    if (s.high[i] > dropHigh) dropHigh = s.high[i];
+    dropVol += s.volume[i];
+  }
+  dropVol /= N;
+  const start = s.close[j - N], end = s.close[j - 1];
+  // 空头在里面：下跌那几根放量（放量下跌 = 空头在进场）
+  if (dropVol < g.volRatio * baseVol) return { dir: 0, ok: false, z: 0 };
+  // 做多：跌了一段 + 往上穿 + 资金确认
+  if (end < start && (start - end) / start >= g.dropPct) {
+    if (px > dropLow * (1 + g.piercePct) && capitalOk(g, s, j, baseVol, live, 1)) {
+      return { dir: 1, ok: true, z: (px - dropLow) / dropLow, stopPx: dropLow, tpPx: dropHigh };
+    }
+    return { dir: 0, ok: false, z: 0 };
+  }
+  // 做空：涨了一段 + 往下穿 + 资金确认
+  if (end > start && (end - start) / start >= g.dropPct) {
+    if (px < dropHigh * (1 - g.piercePct) && capitalOk(g, s, j, baseVol, live, -1)) {
+      return { dir: -1, ok: true, z: (dropHigh - px) / dropHigh, stopPx: dropHigh, tpPx: dropLow };
+    }
+    return { dir: 0, ok: false, z: 0 };
+  }
+  return { dir: 0, ok: false, z: 0 };
+}
+
+// 资金确认：实时用主动买卖量说了算（买盘大于卖盘做多，反过来做空）；
+// 没有主动买卖数据（回测）就用成交量顶：现价这根放量。
+function capitalOk(g, s, j, baseVol, live, dir) {
+  if (live && live.takerBuy != null && live.takerSell != null) {
+    return dir === 1 ? live.takerBuy > live.takerSell : live.takerSell > live.takerBuy;
+  }
+  return s.volume[j] >= g.volRatio * baseVol;
 }
 
 export class GridBot {
@@ -71,7 +130,7 @@ export class GridBot {
     // 空仓就开新仓：方向看领头，预测的是后边十分钟的方向，入场价就是实时价（这根开盘价），直接进，不算预测价，跟实盘一个逻辑
     if (!this.inPos && i > 0 && this.cash > 0) {
       const sig = signal(g, s, i - 1);
-      if (sig.dir !== 0) this._open(s.open[i], i, ev, sig.dir);
+      if (sig.dir !== 0) this._open(s.open[i], i, ev, sig.dir, { stopPx: sig.stopPx, tpPx: sig.tpPx });
     }
     if (this.inPos) {
       // adverse-first ordering inside a bar: grid fills, then liquidation, then stop, then take-profit
@@ -102,8 +161,13 @@ export class GridBot {
     const liq = this.liqPrice();
     if (this.side === 1 && lo <= liq) { this._close(liq, i, 'LIQ', ev); return; }
     if (this.side === -1 && hi >= liq) { this._close(liq, i, 'LIQ', ev); return; }
-    // 止损 / 止盈（止盈跟着均价走）
-    this.tp = this.side === 1 ? this.avg * (1 + g.tp) : this.avg * (1 - g.tp);
+    // 推保护：这根里浮盈到 g.be 就把止损推到保本价（大不了保本），只推一次
+    if (!this.protected) {
+      const retNow = this.side === 1 ? (hi - this.avg) / this.avg : (this.avg - lo) / this.avg;
+      if (retNow >= g.be) { this.stop = this.avg; this.protected = true; }
+    }
+    // 止损 / 止盈（止盈跟着均价走；结构止盈不跟着百分比基因走）
+    if (!this.tpStructural) this.tp = this.side === 1 ? this.avg * (1 + g.tp) : this.avg * (1 - g.tp);
     if (this.side === 1) {
       if (lo <= this.stop) this._close(this.stop, i, 'STOP', ev);
       else if (hi >= this.tp) this._close(this.tp, i, 'TP', ev);
@@ -116,9 +180,9 @@ export class GridBot {
   // ---- 实时模拟盘（live-only，回测不用）----
   // 开单：信号看刚收完那根 K 线，执行价是新 K 线的开盘价（和回测同一条因果规则）。
   // ts 是新 K 线的时间戳（秒），i 是它在当前窗口里的下标。
-  openLive(price, ts, i, ev, side) {
+  openLive(price, ts, i, ev, side, levels) {
     ev = ev || [];
-    this._open(price, i, ev, side);
+    this._open(price, i, ev, side, levels);
     this.openedTs = ts;
     return ev;
   }
@@ -152,7 +216,12 @@ export class GridBot {
     const liq = this.liqPrice();
     if (this.side === 1 && price <= liq) { this._close(liq, i, 'LIQ', ev); return ev; }
     if (this.side === -1 && price >= liq) { this._close(liq, i, 'LIQ', ev); return ev; }
-    this.tp = this.side === 1 ? this.avg * (1 + g.tp) : this.avg * (1 - g.tp);
+    // 推保护：浮盈到 g.be 就把止损推到保本价（大不了保本），只推一次
+    if (!this.protected) {
+      const retNow = this.side === 1 ? (price - this.avg) / this.avg : (this.avg - price) / this.avg;
+      if (retNow >= g.be) { this.stop = this.avg; this.protected = true; }
+    }
+    if (!this.tpStructural) this.tp = this.side === 1 ? this.avg * (1 + g.tp) : this.avg * (1 - g.tp);
     if (this.side === 1) {
       if (price <= this.stop) this._close(this.stop, i, 'STOP', ev);
       else if (price >= this.tp) this._close(this.tp, i, 'TP', ev);
@@ -166,7 +235,7 @@ export class GridBot {
     return ev;
   }
 
-  _open(price, i, ev, side) {
+  _open(price, i, ev, side, levels) {
     const g = this.g, eq = this.cash;
     if (eq <= 0) return;
     // 一把进：只建 1 档（L1），预测价到了就全仓进，不等回踩加仓。网格已撤，levels/spacing 基因不再用。
@@ -177,10 +246,24 @@ export class GridBot {
       this.levels.push({ name: 'L' + (k + 1), price: p, usd: ORDER_USD, filled: false, t: -1 });
     }
     const last = this.levels[this.levels.length - 1].price;
-    this.stop = side === 1 ? last * (1 - g.stop) : last * (1 + g.stop);
+    // 结构止损：信号给的点位优先，距离超过百分比基因就封顶；没有点位就用百分比基因。
+    if (levels && levels.stopPx > 0) {
+      this.stop = side === 1
+        ? Math.max(levels.stopPx, last * (1 - g.stop))
+        : Math.min(levels.stopPx, last * (1 + g.stop));
+    } else {
+      this.stop = side === 1 ? last * (1 - g.stop) : last * (1 + g.stop);
+    }
     this.openedAt = i;
+    this.protected = false; // 推保护还没推
+    this.tpStructural = false;
     this._fill(this.levels[0], price, i, ev);
-    this.tp = side === 1 ? this.avg * (1 + g.tp) : this.avg * (1 - g.tp); // 开完第一档止盈就定好（实时模式第一根 tick 之前显示也要对）
+    // 结构止盈：信号给的对手盘位置优先（必须在盈利那一边），没有就用百分比基因。
+    if (levels && levels.tpPx > 0 && ((side === 1 && levels.tpPx > this.avg) || (side === -1 && levels.tpPx < this.avg))) {
+      this.tp = levels.tpPx; this.tpStructural = true;
+    } else {
+      this.tp = side === 1 ? this.avg * (1 + g.tp) : this.avg * (1 - g.tp); // 开完第一档止盈就定好（实时模式第一根 tick 之前显示也要对）
+    }
   }
 
   _fill(L, price, i, ev) {
@@ -206,7 +289,7 @@ export class GridBot {
     ev.push({ type: why, i, price, pnl, side: this.side });
     this.cash = Math.max(0, this.cash + pnl);
     this.qty = 0; this.side = 0; this.cost = 0; this.openNotional = 0;
-    this.levels = []; this.tp = 0; this.stop = 0;
+    this.levels = []; this.tp = 0; this.stop = 0; this.protected = false; this.tpStructural = false;
   }
 
   // Mark-to-market close at the end of a test window so open losses count.

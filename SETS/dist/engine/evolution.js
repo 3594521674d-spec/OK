@@ -1,16 +1,23 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261202k';
-import { mulberry32, gauss } from './rng.js?v=20261202k';
+import { backtest, FAMILIES, dominantFamily } from './bot.js?v=20261202l';
+import { mulberry32, gauss } from './rng.js?v=20261202l';
 
 export const GENES = [
   // 策略已清掉（2026-12-02）：9 个家族权重基因和家族参数基因（回看、入场 Z 值、网格档位、
   // 档位间距、扫荡、回踩、衰竭、量能）全删了。只留交易执行参数：止盈、止损。
   // 杠杆不在基因里：郝爷 2026-12-02 定死 35 倍，写在 bot.js 的 LEV 里，不跟进化走。
   // 原创策略加进来时，基因再跟着策略加。
+  // 2026-12-02 策略 v1（机构日内短线，按 PYTA 合集 7 条视频）：进场四条件的阈值进基因，
+  // 止盈止损仍是百分比基因（结构点位算出来后用它俩封顶、兜底）；推保护触发也是基因。
   { key: 'tp', label: '止盈', min: 0.001, max: 0.02, fmt: (v) => (v * 100).toFixed(2) + '%' },
   { key: 'stop', label: '止损', min: 0.01, max: 0.12, fmt: (v) => (v * 100).toFixed(1) + '%' },
+  { key: 'nDrop', label: '回看根数', min: 2, max: 6, int: true, fmt: (v) => v + '根' },
+  { key: 'dropPct', label: '跌幅阈值', min: 0.002, max: 0.02, fmt: (v) => (v * 100).toFixed(2) + '%' },
+  { key: 'volRatio', label: '放量倍数', min: 1.2, max: 3, fmt: (v) => v.toFixed(2) + '倍' },
+  { key: 'piercePct', label: '穿过幅度', min: 0.0005, max: 0.005, fmt: (v) => (v * 100).toFixed(2) + '%' },
+  { key: 'be', label: '推保护触发', min: 0.0005, max: 0.01, fmt: (v) => (v * 100).toFixed(2) + '%' },
 ];
 
 const fix = (G, v) => { v = Math.min(G.max, Math.max(G.min, v)); return G.int ? Math.round(v) : v; };

@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202k';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202k';
-import { pub, startPub } from './data/pub.js?v=20261202k';
-import { makeSeries, volatility } from './engine/series.js?v=20261202k';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202k';
-import { Evolution, GENES } from './engine/evolution.js?v=20261202k';
-import * as D from './ui/draw.js?v=20261202k';
+import { CANDLES, META } from './data/candles.js?v=20261202l';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202l';
+import { pub, startPub } from './data/pub.js?v=20261202l';
+import { makeSeries, volatility } from './engine/series.js?v=20261202l';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202l';
+import { Evolution, GENES } from './engine/evolution.js?v=20261202l';
+import * as D from './ui/draw.js?v=20261202l';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -112,16 +112,24 @@ function onBarClose() {
   }
   const b2 = st.paper.bot;
   if (!b2 || b2.inPos) { savePaper(); return; }
-  const sig = signal(b2.g, S, j);
+  const sig = signal(b2.g, S, j, liveArg(S.open[ni]));
   if (sig.dir === 0) { savePaper(); return; }
   // 十五分钟预测：只挂单，不立即成交；预测的是后边十五分钟的方向，入场价就是实时价（新根开盘价），不算预测价
   const g = b2.g;
   const entryPx = S.open[ni];
-  const tpPx = sig.dir === 1 ? entryPx * (1 + g.tp) : entryPx * (1 - g.tp);
-  const slPx = sig.dir === 1 ? entryPx * (1 - g.stop) : entryPx * (1 + g.stop);
+  const tpPx = sig.tpPx > 0 && ((sig.dir === 1 && sig.tpPx > entryPx) || (sig.dir === -1 && sig.tpPx < entryPx))
+    ? sig.tpPx : (sig.dir === 1 ? entryPx * (1 + g.tp) : entryPx * (1 - g.tp));
+  const slPx = sig.stopPx > 0
+    ? (sig.dir === 1 ? Math.max(sig.stopPx, entryPx * (1 - g.stop)) : Math.min(sig.stopPx, entryPx * (1 + g.stop)))
+    : (sig.dir === 1 ? entryPx * (1 - g.stop) : entryPx * (1 + g.stop));
   p.pending = { dir: sig.dir, entryPx, tpPx, slPx, barIdx: ni, createdTs: S.time[ni] };
   pushLog('预测', '', `${DIR_LABEL[sig.dir]} 挂单 @ ${money(entryPx)} · 止盈 ${money(tpPx)} · 止损 ${money(slPx)}`, ni);
   savePaper();
+}
+
+// 实时数据给信号用：现价 + 主动买卖量；没拉到就只给现价，信号里用成交量顶。
+function liveArg(px) {
+  return { px, takerBuy: pub.takerBuy, takerSell: pub.takerSell };
 }
 
 // 平仓事件记日志 + 累计已实现盈亏（到时 / 止盈 / 止损 / 强平都走这里）
@@ -149,22 +157,43 @@ function onTick(px) {
     const msToNext = nextWinKey * winLen - nowMs; // 离下一个窗口边界还剩多少毫秒
     if (msToNext <= 1000 && p._lastPredWin !== nextWinKey) {
       p._lastPredWin = nextWinKey;
-      const sigLive = signal(bot.g, S, Math.max(1, S.n - 1));
+      const sigLive = signal(bot.g, S, Math.max(1, S.n - 1), liveArg(px));
       if (sigLive.dir === 0) { p.pending = null; }
       else {
         const gLive = bot.g;
         const jLive = S.n - 1;
         const entryLive = px; // 最后一秒的实时价，直接入场
+        const tpLive = sigLive.tpPx > 0 && ((sigLive.dir === 1 && sigLive.tpPx > entryLive) || (sigLive.dir === -1 && sigLive.tpPx < entryLive))
+          ? sigLive.tpPx : (sigLive.dir === 1 ? entryLive * (1 + gLive.tp) : entryLive * (1 - gLive.tp));
+        const slLive = sigLive.stopPx > 0
+          ? (sigLive.dir === 1 ? Math.max(sigLive.stopPx, entryLive * (1 - gLive.stop)) : Math.min(sigLive.stopPx, entryLive * (1 + gLive.stop)))
+          : (sigLive.dir === 1 ? entryLive * (1 - gLive.stop) : entryLive * (1 + gLive.stop));
         p.pending = {
           dir: sigLive.dir,
           entryPx: entryLive,
-          tpPx: sigLive.dir === 1 ? entryLive * (1 + gLive.tp) : entryLive * (1 - gLive.tp),
-          slPx: sigLive.dir === 1 ? entryLive * (1 - gLive.stop) : entryLive * (1 + gLive.stop),
+          tpPx: tpLive,
+          slPx: slLive,
           barIdx: jLive,
           createdTs: Math.floor(Date.now() / 1000),
         };
         pushLog('预测', '', `${DIR_LABEL[sigLive.dir]} 挂单 @ ${money(entryLive)} · 止盈 ${money(p.pending.tpPx)} · 止损 ${money(p.pending.slPx)}`, jLive);
       }
+    }
+  }
+  // 不等收线：每跳价都看一次信号（正在走的这根 + 实时价），条件一到就挂单，下一跳就进场。
+  // 一个 15 分钟窗口只开一场，挂过单的窗口不再看。
+  if (bot && !bot.inPos && !p.pending && p.lastTradeWin !== Math.floor(Date.now() / 900000)) {
+    const sigTick = signal(bot.g, S, Math.max(1, S.n - 1), liveArg(px));
+    if (sigTick.dir !== 0) {
+      const gTick = bot.g;
+      const entryTick = px;
+      const tpTick = sigTick.tpPx > 0 && ((sigTick.dir === 1 && sigTick.tpPx > entryTick) || (sigTick.dir === -1 && sigTick.tpPx < entryTick))
+        ? sigTick.tpPx : (sigTick.dir === 1 ? entryTick * (1 + gTick.tp) : entryTick * (1 - gTick.tp));
+      const slTick = sigTick.stopPx > 0
+        ? (sigTick.dir === 1 ? Math.max(sigTick.stopPx, entryTick * (1 - gTick.stop)) : Math.min(sigTick.stopPx, entryTick * (1 + gTick.stop)))
+        : (sigTick.dir === 1 ? entryTick * (1 - gTick.stop) : entryTick * (1 + gTick.stop));
+      p.pending = { dir: sigTick.dir, entryPx: entryTick, tpPx: tpTick, slPx: slTick, barIdx: S.n - 1, createdTs: Math.floor(Date.now() / 1000) };
+      pushLog('预测', '', `${DIR_LABEL[sigTick.dir]} 挂单 @ ${money(entryTick)} · 止盈 ${money(tpTick)} · 止损 ${money(slTick)}`, S.n - 1);
     }
   }
   // 挂单触发：价格到了入场价才进场（限价单：做多价 <= 入场价，做空价 >= 入场价，带 0.05% 容差）
@@ -173,7 +202,7 @@ function onTick(px) {
     const hit = (pd.dir === 1 && px <= pd.entryPx * 1.0005) || (pd.dir === -1 && px >= pd.entryPx * 0.9995);
     if (hit) {
       const i = S.n - 1, ts = candles[candles.length - 1][0];
-      const ev = bot.openLive(pd.entryPx, Math.floor(Date.now() / 1000), i, [], pd.dir);
+      const ev = bot.openLive(pd.entryPx, Math.floor(Date.now() / 1000), i, [], pd.dir, { stopPx: pd.slPx, tpPx: pd.tpPx });
       p.pending = null;
       p.lastTradeWin = Math.floor(Date.now() / 900000); // 这个 15 分钟窗口开过仓了，不再开第二场
       for (const e of ev) {
@@ -508,7 +537,7 @@ function renderTrade() {
   let sigNow = null;
   if (bot && !bot.inPos) {
     const px = livePrice || S.close[i];
-    sigNow = signal(g, S, Math.max(1, S.n - 2));
+    sigNow = signal(g, S, Math.max(1, S.n - 2), liveArg(px));
     const dir = sigNow.dir || 1;
     preview = Array.from({ length: 1 }, (_, k) => ({ name: 'L' + (k + 1), price: px, usd: ORDER_USD, filled: false }));
   }
@@ -552,7 +581,7 @@ function renderTrade() {
   const badge = $('gridBadge');
   setText(badge, bot && bot.inPos ? '已挂好' : '待触发'); if (badge) badge.classList.toggle('off', !(bot && bot.inPos));
   if (bot && !bot.inPos) {
-    const sg = sigNow || signal(g, S, Math.max(1, S.n - 2)); // 信号看刚收完那根，本根收完就开
+    const sg = sigNow || signal(g, S, Math.max(1, S.n - 2), liveArg(price)); // 信号看刚收完那根，本根收完就开
     setHTML($('sig'), `信号 <b>${sg.dir ? DIR_LABEL[sg.dir] : '—'}${sg.ok ? ' · 强信号' : ' · 弱信号'}</b> · z ${sg.z.toFixed(2)} · 需要 ${sg.need} · 本根收完挂单`);
   } else if (bot) {
     const mins = bot.openedTs ? Math.max(0, Math.round((Date.now() / 1000 - bot.openedTs) / 60)) : 0;
