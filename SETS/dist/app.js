@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202bm';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202bm';
-import { pub, startPub } from './data/pub.js?v=20261202bm';
-import { makeSeries, volatility } from './engine/series.js?v=20261202bm';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, backtest } from './engine/bot.js?v=20261202bm';
-import { Evolution, GENES, fitness, mutate, randomGenome } from './engine/evolution.js?v=20261202bm';
-import * as D from './ui/draw.js?v=20261202bm';
+import { CANDLES, META } from './data/candles.js?v=20261202bn';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202bn';
+import { pub, startPub } from './data/pub.js?v=20261202bn';
+import { makeSeries, volatility } from './engine/series.js?v=20261202bn';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, backtest } from './engine/bot.js?v=20261202bn';
+import { Evolution, GENES, fitness, mutate, randomGenome } from './engine/evolution.js?v=20261202bn';
+import * as D from './ui/draw.js?v=20261202bn';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -523,15 +523,20 @@ function topGenomes() {
   }
   return selected.slice(0, PAPER_SLOTS);
 }
-// 新开 5 个槽位：全部基因都拉到最低（郝爷 2026-12-02：全调到最低，让他们自己进化）。
+// 新开 5 个槽位：5 个基因从最低到最高均匀拉开（郝爷 2026-12-02：平仓有了但不升级，
+// 因为 5 个仓基因一模一样、盈亏分不开，最好的和最差的差不到 0.2% 就不换槽位、不变异；
+// 必须 5 个不一样，盈亏得分开，进化才能选出最好的往上走）。
 // 不再从回测前 5 名里取（郝爷 2026-12-02：不要回测，直接实时模拟盘升级）。
 function seedSlots(silent) {
   const p = st.paper;
-  const minG = {};
-  for (const G of GENES) minG[G.key] = G.min;
   const list = [];
   for (let k = 0; k < PAPER_SLOTS; k++) {
-    list.push({ id: 'min' + k, name: STRATEGY_NAME + '最低' + (k + 1), genome: { ...minG }, fit: 0 });
+    const g = {};
+    for (const G of GENES) {
+      const v = G.min + (G.max - G.min) * (k / (PAPER_SLOTS - 1));
+      g[G.key] = G.int ? Math.round(v) : v;
+    }
+    list.push({ id: 'spr' + k, name: STRATEGY_NAME + '拉开' + (k + 1), genome: g, fit: 0 });
   }
   for (let k = 0; k < PAPER_SLOTS; k++) {
     const g = list[k];
@@ -540,8 +545,8 @@ function seedSlots(silent) {
     p.slotFit[k] = 0;
     p.slotStartEq[k] = SLOT_CASH;
   }
-  st.shown = { id: 'min0', name: STRATEGY_NAME + '最低1', genome: { ...minG }, val: { ret: 0, maxDD: 0, trades: 0 } };
-  if (!silent) pushLog('进化', 'ev', '5 个槽位开跑：全部基因最低，自己往上进化');
+  st.shown = { id: 'spr0', name: STRATEGY_NAME + '拉开1', genome: { ...list[0].genome }, val: { ret: 0, maxDD: 0, trades: 0 } };
+  if (!silent) pushLog('进化', 'ev', '5 个槽位开跑：基因从最低拉到最高，盈亏分开才能选');
   savePaper();
 }
 // 每代完了刷新 5 个槽位：只看实时模拟盘的盈亏（郝爷 2026-12-02：不要回测，直接实时模拟盘升级）。
