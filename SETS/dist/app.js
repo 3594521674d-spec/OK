@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202bf';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202bf';
-import { pub, startPub } from './data/pub.js?v=20261202bf';
-import { makeSeries, volatility } from './engine/series.js?v=20261202bf';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202bf';
-import { Evolution, GENES, fitness, mutate } from './engine/evolution.js?v=20261202bf';
-import * as D from './ui/draw.js?v=20261202bf';
+import { CANDLES, META } from './data/candles.js?v=20261202bg';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202bg';
+import { pub, startPub } from './data/pub.js?v=20261202bg';
+import { makeSeries, volatility } from './engine/series.js?v=20261202bg';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202bg';
+import { Evolution, GENES, fitness, mutate } from './engine/evolution.js?v=20261202bg';
+import * as D from './ui/draw.js?v=20261202bg';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -662,7 +662,7 @@ function renderPub() {
   setPub('pFund', pub.funding == null ? '—' : (pub.funding >= 0 ? '+' : '−') + Math.abs(pub.funding * 100).toFixed(3) + '%');
   setPub('pTaker', pub.takerBuy == null ? '—' : `买 ${vol(pub.takerBuy)} · 卖 ${vol(pub.takerSell)}`);
   setPub('pLiq', pub.liqLong == null ? '—' : `多 ${vol(pub.liqLong)} · 空 ${vol(pub.liqShort)}`);
-  setPub('pBook', pub.bid == null || pub.ask == null ? '—' : `买一 ${money(pub.bid)} · 卖一 ${money(pub.ask)}`);
+  setPub('pBook', pub.bid == null || pub.ask == null ? '—' : `买一 \$${pub.bid.toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1})} · 卖一 \$${pub.ask.toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1})}`);
 }
 
 
