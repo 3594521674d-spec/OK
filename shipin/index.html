@@ -122,12 +122,6 @@
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
         <div class="stat p-2"><div class="stat-title text-xs">代数</div><div class="stat-value text-xl" id="sGen">#0</div></div>
         <div class="stat p-2"><div class="stat-title text-xs">回测次数</div><div class="stat-value text-xl" id="sTested">0</div></div>
-        <div class="stat p-2"><div class="stat-title text-xs">淘汰率</div><div class="stat-value text-xl" id="sKill">0%</div></div>
-        <div class="stat p-2"><div class="stat-title text-xs">幸存者</div><div class="stat-value text-xl" id="sSurv">0</div></div>
-      </div>
-      <div class="flex items-end justify-between mt-2">
-        <span class="text-xs opacity-50">每代幸存者</span>
-        <canvas id="spark" class="w-[110px] h-[34px]" aria-hidden="true"></canvas>
       </div>
     </div></div>
     <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body p-4">
@@ -180,10 +174,6 @@
         <span id="meshCount" class="shrink-0"></span>
       </div>
     </div></div>
-    <div class="card bg-base-200 shadow-2xl border border-white/10 mb-4"><div class="card-body p-4">
-      <div class="text-sm opacity-60 mb-2">基因池</div>
-      <canvas id="mesh" class="w-full h-64"></canvas>
-    </div></div>
     </div>
   </div>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.js"></script>
@@ -234,7 +224,7 @@ function checkRun() {
 // 每次改这个页面就改 APP_VER：页面每 60 秒查一次线上的号，
 // 号变了说明推了新版，自动刷新一次，不用退出重进。
 // 正在贴链接时不刷，等输入框空了再说。
-var APP_VER = "20261202n";
+var APP_VER = "20261202o";
 function checkVer() {
   if (linkEl.value) return;
   fetch("index.html?_=" + Date.now()).then(function (r) { return r.text(); }).then(function (t) {
@@ -443,6 +433,6 @@ setInterval(refreshLoop, 30000);
 setInterval(checkVer, 60000);
 if (window.lucide) lucide.createIcons();
 </script>
-<script type="module" src="../SETS/dist/app.js?v=20261202r"></script>
+<script type="module" src="../SETS/dist/app.js?v=20261202s"></script>
 </body>
 </html>
