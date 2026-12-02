@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202at';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202at';
-import { pub, startPub } from './data/pub.js?v=20261202at';
-import { makeSeries, volatility } from './engine/series.js?v=20261202at';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202at';
-import { Evolution, GENES, fitness, mutate } from './engine/evolution.js?v=20261202at';
-import * as D from './ui/draw.js?v=20261202at';
+import { CANDLES, META } from './data/candles.js?v=20261202au';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202au';
+import { pub, startPub } from './data/pub.js?v=20261202au';
+import { makeSeries, volatility } from './engine/series.js?v=20261202au';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202au';
+import { Evolution, GENES, fitness, mutate } from './engine/evolution.js?v=20261202au';
+import * as D from './ui/draw.js?v=20261202au';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -358,7 +358,7 @@ function restart(seed, warm = 0) {
     paper: { bots: Array(PAPER_SLOTS).fill(null), pendings: Array(PAPER_SLOTS).fill(null), queued: Array(PAPER_SLOTS).fill(null), slotFit: Array(PAPER_SLOTS).fill(undefined), slotStartEq: Array(PAPER_SLOTS).fill(0), realized: 0, lastFillAt: 0, lastFillLevel: '', _lastPredWin: Array(PAPER_SLOTS).fill(0) },
     log: [], marks: [], inspect: null, hover: null, P: new Map(), geneSel: null,
   };
-  evo.pop.forEach((ind) => addNode(ind, -1));
+  // 气泡不再显示进化种群，改成 5 个实时槽位（由 syncSlotNodes 建）
   rankNodes(); buildEdges();
   const hadBot = restorePaper(); // 本机有模拟盘状态就接着跑（持仓、盈亏都在）
   saveEvo(); // 进化状态也存本机，切后台回来接着跑
@@ -394,11 +394,34 @@ function addNode(ind, born) {
 }
 
 function rankNodes() {
-  const N = st.evo.pop.length;
-  st.evo.pop.forEach((ind, rank) => {
-    const n = st.nodes.get(ind.id); if (!n) return;
-    n.r = 2.6 + 8 * Math.pow(1 - rank / N, 2.5); n.halo = rank < st.evo.E;
+  // 气泡只显示 5 个实时槽位（郝爷 2026-12-02：不要回测，进化停了，气泡改成实时槽位）。
+  // 按实时盈亏排：最赚钱的气泡最大，带光圈。
+  const rets = [];
+  for (let k = 0; k < PAPER_SLOTS; k++) {
+    const bot = st.paper.bots[k];
+    if (!bot) continue;
+    rets.push({ k, ret: slotLiveRet(k) });
+  }
+  rets.sort((a, b) => b.ret - a.ret);
+  rets.forEach((s, rank) => {
+    const n = st.nodes.get(1000 + s.k); if (!n) return;
+    n.r = 2.6 + 8 * Math.pow(1 - rank / rets.length, 2.5); n.halo = rank === 0;
   });
+}
+
+// 5 个槽位各一个气泡：id 1000+k，基因就是槽位正在跑的基因
+function syncSlotNodes() {
+  for (let k = 0; k < PAPER_SLOTS; k++) {
+    const bot = st.paper.bots[k];
+    if (!bot) continue;
+    const id = 1000 + k;
+    const n = st.nodes.get(id);
+    if (!n || JSON.stringify(n.ind.genome) !== JSON.stringify(bot.g)) {
+      // 新槽位或基因换了：重建气泡
+      if (n) st.nodes.delete(id);
+      addNode({ id, genome: bot.g }, -1);
+    }
+  }
 }
 
 function buildEdges() {
@@ -415,12 +438,15 @@ function buildEdges() {
 // ---------------- generations ----------------
 function startGeneration() {
   for (const [id, n] of st.nodes) { if (n.dies !== null) st.nodes.delete(id); else n.born = -1; }
-  // 不再跑回测进化（郝爷 2026-12-02：不要回测，直接实时模拟盘升级）。基因池气泡停在最后一次跑完的样子。
+  // 不再跑回测进化（郝爷 2026-12-02：不要回测，直接实时模拟盘升级）。气泡改成 5 个实时槽位。
   st.rep = { gen: (st.rep ? st.rep.gen + 1 : 1), immigrants: [], offspring: [], died: [] };
   st.lineage = [];
+  syncSlotNodes();
   rankNodes(); buildEdges();
   // 5 个槽位只按实时模拟盘盈亏换人
   refreshSlots();
+  syncSlotNodes();
+  rankNodes(); buildEdges();
   // 全死光了自动恢复：5 个槽位都没钱了，从 $10 重开
   if (paperEquity() <= 0) {
     seedSlots(true);
