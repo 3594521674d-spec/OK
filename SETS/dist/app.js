@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202ax';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202ax';
-import { pub, startPub } from './data/pub.js?v=20261202ax';
-import { makeSeries, volatility } from './engine/series.js?v=20261202ax';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202ax';
-import { Evolution, GENES, fitness, mutate } from './engine/evolution.js?v=20261202ax';
-import * as D from './ui/draw.js?v=20261202ax';
+import { CANDLES, META } from './data/candles.js?v=20261202ay';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202ay';
+import { pub, startPub } from './data/pub.js?v=20261202ay';
+import { makeSeries, volatility } from './engine/series.js?v=20261202ay';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202ay';
+import { Evolution, GENES, fitness, mutate } from './engine/evolution.js?v=20261202ay';
+import * as D from './ui/draw.js?v=20261202ay';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -728,10 +728,17 @@ function renderTrade() {
 }
 
 function frame(now) {
-  const dt = Math.min(0.5, (now - last) / 1000); last = now;
-  if (seriesDirty) rebuildSeries();
-  if (running) update(dt * speed);
-  render();
+  try {
+    const dt = Math.min(0.5, (now - last) / 1000); last = now;
+    if (seriesDirty) rebuildSeries();
+    if (running) update(dt * speed);
+    render();
+  } catch (e) {
+    // 页面报错直接显示出来，别静默冻住（2026-12-02 调试用）
+    const el = $('log');
+    if (el) el.innerHTML = `<div style="color:#f66">JS错误: ${String(e && e.message || e).slice(0, 200)}<br>${String(e && e.stack || '').slice(0, 300)}</div>` + el.innerHTML;
+    console.error(e);
+  }
   requestAnimationFrame(frame);
 }
 
