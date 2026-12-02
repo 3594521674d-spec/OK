@@ -1,8 +1,8 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES, dominantFamily, DESIGNATED_GENOME } from './bot.js?v=20261202as';
-import { mulberry32, gauss } from './rng.js?v=20261202as';
+import { backtest, FAMILIES, dominantFamily, DESIGNATED_GENOME } from './bot.js?v=20261202at';
+import { mulberry32, gauss } from './rng.js?v=20261202at';
 
 export const GENES = [
   // 策略已清掉（2026-12-02）：9 个家族权重基因和家族参数基因（回看、入场 Z 值、网格档位、
@@ -97,22 +97,12 @@ export class Evolution {
     }
   }
 
-  // 换一批 K 线（实时窗口滑动/增长）：换数据和切分点，全员在新课本和新试卷上重考一遍，分数更新，领头重选；数据一更新门槛归零，重新从 0 往上爬
+  // 换一批 K 线（实时窗口滑动/增长）：只换数据，不重跑回测（郝爷 2026-12-02：不要回测，直接实时模拟盘升级）
   setSeries(series) {
     this.s = series;
     this.split = Math.floor(series.n * this.splitRatio);
     this.valFrom = this.split; this.valTo = series.n;
     this.gateRet = 0;
-    for (const x of this.pop) {
-      x.train = backtest(x.genome, this.s, this.trainFrom, this.split);
-      x.val = backtest(x.genome, this.s, this.valFrom, this.valTo);
-      x.fit = fitness(x.train);
-      x.pass = passesGate(x.val, this.gateRet);
-      this.tested++;
-    }
-    this._rank();
-    const survivors = this.pop.filter((x) => x.pass);
-    this.leader = survivors[0] || this.pop[0] || null;
   }
 
   // 进化状态存本机：只存基因组，恢复时在当前数据上重测一遍，代数/回测数/种群接着跑，不从头来。

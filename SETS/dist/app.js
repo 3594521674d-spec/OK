@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202as';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202as';
-import { pub, startPub } from './data/pub.js?v=20261202as';
-import { makeSeries, volatility } from './engine/series.js?v=20261202as';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202as';
-import { Evolution, GENES, fitness, mutate } from './engine/evolution.js?v=20261202as';
-import * as D from './ui/draw.js?v=20261202as';
+import { CANDLES, META } from './data/candles.js?v=20261202at';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202at';
+import { pub, startPub } from './data/pub.js?v=20261202at';
+import { makeSeries, volatility } from './engine/series.js?v=20261202at';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202at';
+import { Evolution, GENES, fitness, mutate } from './engine/evolution.js?v=20261202at';
+import * as D from './ui/draw.js?v=20261202at';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -415,25 +415,21 @@ function buildEdges() {
 // ---------------- generations ----------------
 function startGeneration() {
   for (const [id, n] of st.nodes) { if (n.dies !== null) st.nodes.delete(id); else n.born = -1; }
-  const rep = st.evo.step();
-  st.rep = rep; st.lineage = [];
-  rep.immigrants.forEach((id) => addNode(st.evo.byId(id), STAGE * (1 + hash(id) * 0.85)));
-  rep.offspring.forEach((id) => {
-    const born = STAGE * (2 + hash(id) * 0.85), ind = st.evo.byId(id);
-    addNode(ind, born);
-    ind.parents.forEach((p, k) => { if (st.nodes.has(p)) st.lineage.push({ from: p, to: id, t0: born - 0.55 + k * 0.08 }); });
-  });
-  rep.died.forEach((id) => { const n = st.nodes.get(id); if (n) n.dies = STAGE * (4 + hash(id * 5) * 0.85); });
-  if (st.inspect && rep.died.includes(st.inspect)) st.inspect = null;
+  // 不再跑回测进化（郝爷 2026-12-02：不要回测，直接实时模拟盘升级）。基因池气泡停在最后一次跑完的样子。
+  st.rep = { gen: (st.rep ? st.rep.gen + 1 : 1), immigrants: [], offspring: [], died: [] };
+  st.lineage = [];
   rankNodes(); buildEdges();
-  // 5 个槽位跟进化前 5 名走：有更好的基因超过某个槽位 0.2% 以上，那个槽位就换人
-  // 实盘盈亏也参与（郝爷 2026-12-02 定）：槽位适应度 = 回测适应度 + 上位以来的实盘盈亏；
-  // 亏了适应度就变小，更容易被更好的换掉；赚了就变大，更难被换掉
+  // 5 个槽位只按实时模拟盘盈亏换人
   refreshSlots();
-  st.pending = null; // 新一代开始，旧的挂单作废（领头可能换了）
+  // 全死光了自动恢复：5 个槽位都没钱了，从 $10 重开
+  if (paperEquity() <= 0) {
+    seedSlots(true);
+    pushLog('进化', 'ev', '5 个槽位全亏完了，自动从 $10 重开');
+  }
+  st.pending = null;
   st.deployed = false;
   const vol = volatility(S, S.n - 1) * 100;
-  pushLog('扫描', 'ev', `第 ${rep.gen} 代 · ${rep.immigrants.length + rep.offspring.length} 个新配置`);
+  pushLog('扫描', 'ev', `第 ${st.rep.gen} 代 · 实时模拟盘升级`);
   saveEvo();
 }
 
