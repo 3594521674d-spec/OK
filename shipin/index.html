@@ -164,7 +164,7 @@
         <span id="chState" class="text-xs opacity-60">空仓</span>
       </div>
       <div class="grid grid-cols-3 gap-2 mt-3">
-        <div class="stat p-2"><div class="stat-title text-xs">净值</div><div class="stat-value text-xl" id="cEq">$10,000</div></div>
+        <div class="stat p-2"><div class="stat-title text-xs">净值</div><div class="stat-value text-xl" id="cEq">$10.00</div></div>
         <div class="stat p-2"><div class="stat-title text-xs">已实现</div><div class="stat-value text-xl" id="cReal">+$0.00</div></div>
         <div class="stat p-2"><div class="stat-title text-xs">未实现</div><div class="stat-value text-xl" id="cUnr">+$0.00</div></div>
       </div>
@@ -227,7 +227,7 @@ function checkRun() {
 // 每次改这个页面就改 APP_VER：页面每 60 秒查一次线上的号，
 // 号变了说明推了新版，自动刷新一次，不用退出重进。
 // 正在贴链接时不刷，等输入框空了再说。
-var APP_VER = "20261203t";
+var APP_VER = "20261203u";
 function checkVer() {
   if (linkEl.value) return;
   fetch("index.html?_=" + Date.now()).then(function (r) { return r.text(); }).then(function (t) {
@@ -436,6 +436,6 @@ setInterval(refreshLoop, 30000);
 setInterval(checkVer, 60000);
 if (window.lucide) lucide.createIcons();
 </script>
-<script type="module" src="../SETS/dist/app.js?v=20261202aw"></script>
+<script type="module" src="../SETS/dist/app.js?v=20261202ax"></script>
 </body>
 </html>
