@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202aj';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202aj';
-import { pub, startPub } from './data/pub.js?v=20261202aj';
-import { makeSeries, volatility } from './engine/series.js?v=20261202aj';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202aj';
-import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202aj';
-import * as D from './ui/draw.js?v=20261202aj';
+import { CANDLES, META } from './data/candles.js?v=20261202ak';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202ak';
+import { pub, startPub } from './data/pub.js?v=20261202ak';
+import { makeSeries, volatility } from './engine/series.js?v=20261202ak';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202ak';
+import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202ak';
+import * as D from './ui/draw.js?v=20261202ak';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -25,7 +25,7 @@ const BAR_LABEL = '5 分钟'; // 一根 K 线 5 分钟
 const STAGE = 0.8, CYCLE = STAGE * 6, START_CASH = 10; // 模拟盘总共就 10 美金（郝爷 2026-12-02 定：启动资金），只用来测策略、按比例算盈亏；实盘他自己定用多少，策略不跟着钱数变
 const PAPER_SLOTS = 5; // 5 个仓，5 个不同的策略（前 5 名），不是同一个策略
 const SLOT_CASH = START_CASH / PAPER_SLOTS; // 每个槽位 2 美金，只是测试起步；盈亏按比例算，实盘他自己定金额
-const CHAMP_MARGIN = 0.002; // 冠军换人的门槛：领头要比冠军好出 0.2% 才换，好一点点是噪音不换
+const CHAMP_MARGIN = 0; // 冠军换人的门槛：0，好一点就换，一直往上提（郝爷 2026-12-02：新策略比旧的好就该换，才 0.2% 是什么门槛）
 const WINDOW = 200; // 实时窗口：最近 200 根 5 分钟 K 线（约 17 小时），新 K 线来了就丢最老的那根
 const PAPER_STORE = 'sets:paper-live-v7'; // 模拟盘状态（按币种存本机）；v7：改成 5 分钟，旧的模拟盘状态作废，从 $10,000 重开
 const EVO_STORE = 'sets:evo-v2'; // 进化状态（按币种+种子存本机），切后台/重载后接着跑，不从头来；v2：策略清掉了，旧基因组作废

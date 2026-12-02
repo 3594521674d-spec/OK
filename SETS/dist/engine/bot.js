@@ -45,9 +45,7 @@ export function familySignals(g, s, j) {
 //   没有结构点位时返回 0，调用方用百分比基因兜底。
 export function signal(g, s, j, live) {
   if (!s || j < 1) return { dir: 0, ok: false, z: 0 };
-  // 时间过滤：北京时间 0 点到 6 点不用（晚上不用价格行为），其余时间都用。
-  const bjHour = (Math.floor(s.time[j] / 3600) + 8) % 24;
-  if (bjHour >= 0 && bjHour < 6) return { dir: 0, ok: false, z: 0, need: '晚上不用' };
+  // 0-6 点不交易已删（郝爷 2026-12-02：这不是他定的，是 PYTA 视频里说的、助手写进来的；24 小时都交易）
   const px = live && live.px > 0 ? live.px : s.close[j];
   if (!(px > 0)) return { dir: 0, ok: false, z: 0 };
   // 动量方向（兜底）：看最近 momBars 根的方向，涨就做多、跌就做空。momBars 是基因（1-5 根），
