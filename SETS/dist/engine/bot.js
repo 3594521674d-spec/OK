@@ -26,7 +26,7 @@ export const ORDER_USD = 1.5; // 每档保证金 1.5u，名义仓位 = 1.5 × 35
 export const STRATEGY_NAME = '机构日内短线 v1'; // 郝爷 2026-12-02 定的原创策略（按 PYTA 合集 7 条视频翻的）
 // 领头就是他设的策略（郝爷 2026-12-02 定：不是进化选出来的最强者）。模拟盘只跑这套基因：
 // 中档值，本地实测真 BTC 5 分钟线 200 根能开 1-3 笔。进化在后台调基因，不换模拟盘的领头。
-export const DESIGNATED_GENOME = { tp: 0.01, stop: 0.03, nDrop: 3, dropPct: 0.005, volRatio: 1.5, piercePct: 0.002, be: 0.003 };
+export const DESIGNATED_GENOME = { tp: 0.01, stop: 0.03, nDrop: 3, dropPct: 0.005, volRatio: 1.5, piercePct: 0.002, be: 0.003, momBars: 1 };
 export const DIR_LABEL = { 1: '做多', '-1': '做空' };
 
 // 主导家族：现在只有一个物种（策略空着），全员都是 0 号，物种分组只用来保多样性
@@ -50,10 +50,13 @@ export function signal(g, s, j, live) {
   if (bjHour >= 0 && bjHour < 6) return { dir: 0, ok: false, z: 0, need: '晚上不用' };
   const px = live && live.px > 0 ? live.px : s.close[j];
   if (!(px > 0)) return { dir: 0, ok: false, z: 0 };
-  // 动量方向（兜底）：最近这根的方向，涨就做多、跌就做空。5 分钟开单频率（郝爷 2026-12-02 定：
-  // 每 5 分钟开一单，测准确度）：没有 v1 形态时也开单，方向看动量；有 v1 形态时优先用形态（带结构止盈止损）。
+  // 动量方向（兜底）：看最近 momBars 根的方向，涨就做多、跌就做空。momBars 是基因（1-5 根），
+  // 每个策略看的周期不一样，触发时间就错开了（郝爷 2026-12-02：5 个仓时间必须错开，不然跟开一个仓没区别）。
+  // 5 分钟开单频率（郝爷 2026-12-02 定：每 5 分钟开一单，测准确度）：没有 v1 形态时也开单，方向看动量；有 v1 形态时优先用形态（带结构止盈止损）。
   // 动量单没有结构点位，止盈止损走百分比基因。晚上不用，连动量也不开。
-  const momDir = px >= s.open[j] ? 1 : -1;
+  const momBars = Math.max(1, Math.round(g.momBars || 1));
+  const refIdx = Math.max(0, j - momBars + 1);
+  const momDir = px >= s.open[refIdx] ? 1 : -1;
   const mom = () => ({ dir: momDir, ok: false, z: 0, mom: true });
   const N = Math.max(2, Math.round(g.nDrop || 3));
   if (j < 2 * N) return mom();

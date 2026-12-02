@@ -1,8 +1,8 @@
 // Genetic search over grid-DCA configs.
 // Train window: fitness. Out-of-sample window: the gate that decides who may trade.
 
-import { backtest, FAMILIES, dominantFamily, DESIGNATED_GENOME } from './bot.js?v=20261202u';
-import { mulberry32, gauss } from './rng.js?v=20261202u';
+import { backtest, FAMILIES, dominantFamily, DESIGNATED_GENOME } from './bot.js?v=20261202y';
+import { mulberry32, gauss } from './rng.js?v=20261202y';
 
 export const GENES = [
   // 策略已清掉（2026-12-02）：9 个家族权重基因和家族参数基因（回看、入场 Z 值、网格档位、
@@ -18,6 +18,7 @@ export const GENES = [
   { key: 'volRatio', label: '放量倍数', min: 1.2, max: 3, fmt: (v) => v.toFixed(2) + '倍' },
   { key: 'piercePct', label: '穿过幅度', min: 0.0005, max: 0.005, fmt: (v) => (v * 100).toFixed(2) + '%' },
   { key: 'be', label: '推保护触发', min: 0.0005, max: 0.01, fmt: (v) => (v * 100).toFixed(2) + '%' },
+  { key: 'momBars', label: '动量看几根', min: 1, max: 5, int: true, fmt: (v) => v + '根' }, // 动量兜底看几根：每个策略周期不一样，进场时间就错开了（郝爷 2026-12-02：5 个仓时间必须错开）
 ];
 
 const fix = (G, v) => { v = Math.min(G.max, Math.max(G.min, v)); return G.int ? Math.round(v) : v; };
