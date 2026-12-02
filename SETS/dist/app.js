@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202bn';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202bn';
-import { pub, startPub } from './data/pub.js?v=20261202bn';
-import { makeSeries, volatility } from './engine/series.js?v=20261202bn';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, backtest } from './engine/bot.js?v=20261202bn';
-import { Evolution, GENES, fitness, mutate, randomGenome } from './engine/evolution.js?v=20261202bn';
-import * as D from './ui/draw.js?v=20261202bn';
+import { CANDLES, META } from './data/candles.js?v=20261202bo';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202bo';
+import { pub, startPub } from './data/pub.js?v=20261202bo';
+import { makeSeries, volatility } from './engine/series.js?v=20261202bo';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, backtest } from './engine/bot.js?v=20261202bo';
+import { Evolution, GENES, fitness, mutate, randomGenome } from './engine/evolution.js?v=20261202bo';
+import * as D from './ui/draw.js?v=20261202bo';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -562,11 +562,14 @@ function refreshSlots() {
   if (rets.length < 2) return;
   rets.sort((a, b) => b.ret - a.ret);
   const best = rets[0], worst = rets[rets.length - 1];
-  // 最差的亏钱、最好的赚钱，才换；都赚钱或都亏钱就不换
-  if (!(worst.ret < 0 && best.ret > worst.ret + CHAMP_MARGIN)) return;
+  // 老规则（最差的亏钱、最好的赚钱才换）是死局：一模一样的槽位没差距，永远不换、永远不进化（郝爷 2026-12-02：为什么不触发）。
+  // 新规则：有差距就换成最好的变异版；没差距、一模一样就换成随机基因，打破死局，反正都要进化。
+  const gap = best.ret - worst.ret;
+  const child = gap > CHAMP_MARGIN
+    ? mutate(st.paper.bots[best.k].g, Math.random).genome
+    : randomGenome(Math.random);
   const bot = p.bots[worst.k];
   if (!bot) return;
-  const child = mutate(st.paper.bots[best.k].g, Math.random).genome;
   if (!bot.inPos) {
     p.bots[worst.k] = swapBot(child, worst.k);
     p.slotStartEq[worst.k] = slotEquity(worst.k);
