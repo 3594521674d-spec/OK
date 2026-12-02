@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202ao';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202ao';
-import { pub, startPub } from './data/pub.js?v=20261202ao';
-import { makeSeries, volatility } from './engine/series.js?v=20261202ao';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202ao';
-import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202ao';
-import * as D from './ui/draw.js?v=20261202ao';
+import { CANDLES, META } from './data/candles.js?v=20261202ap';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade, fetchPubHistory, alignPubHistory } from './data/live.js?v=20261202ap';
+import { pub, startPub } from './data/pub.js?v=20261202ap';
+import { makeSeries, volatility } from './engine/series.js?v=20261202ap';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202ap';
+import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202ap';
+import * as D from './ui/draw.js?v=20261202ap';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -33,8 +33,13 @@ const GI = Object.fromEntries(GENES.map((G) => [G.key, G]));
 const norm = (key, v) => (v - GI[key].min) / (GI[key].max - GI[key].min);
 
 // 实时数据：窗口是活的，S 跟着重建；Evolution 只换 series，不动种群
+let pubHist = null; // 公开数据历史（资金费率/多空比/主动买卖），和 K 线对齐后挂在 S 上，回测也能用
 function rebuildSeries() {
   S = makeSeries(candles);
+  if (pubHist) {
+    const a = alignPubHistory(candles, pubHist);
+    S.funding = a.funding; S.lsRatio = a.lsRatio; S.takerBuy = a.takerBuy; S.takerSell = a.takerSell;
+  }
   if (st) st.evo.setSeries(S);
   seriesDirty = false;
 }
@@ -71,6 +76,8 @@ function bootLive() {
     candles = rows.slice(-WINDOW);
     historyLive = true;
     seriesDirty = true;
+    // 公开数据历史也拉进来（资金费率/多空比/主动买卖），和 K 线对齐后挂在 S 上，回测也能用
+    fetchPubHistory(bootInst, WINDOW).then((h) => { if (bootInst !== instId) return; pubHist = h; rebuildSeries(); }).catch(() => {});
     // 1 分钟 / 5 分钟线和逐笔成交也拉进 liveData 供系统用：不挡 5 分钟这条路，拉不到就等 WS 推
     loadSmallHistory(bootInst, () => bootInst === instId).catch(() => {});
     liveState = 'connecting';

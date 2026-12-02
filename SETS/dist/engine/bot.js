@@ -56,22 +56,21 @@ export function signal(g, s, j, live) {
   const refIdx = Math.max(0, j - momBars + 1);
   let momDir = px >= s.open[refIdx] ? 1 : -1;
   if (g.rev) momDir = -momDir; // 反着做：跌了做多、涨了做空（郝爷 2026-12-02：信号逻辑也要能进化，不能只调参数）
-  // 公开数据过滤（实时才有，郝爷 2026-12-02：所有公开数据都要用来做信号，不能只显示不用）：
+  // 公开数据过滤（郝爷 2026-12-02：所有公开数据都要用来做信号，不能只显示不用）：
   // 资金费率极高 = 多头挤、要反着做；多空比极高 = 多头挤、要反着做；反过来也一样。
   // 阈值是基因（fundThr、lsThr），进化自己调，不再写死。
-  if (live) {
-    const fund = live.funding;
-    const fundThr = g.fundThr || 0.0003;
-    if (typeof fund === 'number') {
-      if (fund > fundThr && momDir === 1) momDir = -1;
-      else if (fund < -fundThr && momDir === -1) momDir = 1;
-    }
-    const ls = live.lsRatio;
-    const lsThr = g.lsThr || 1.5;
-    if (typeof ls === 'number') {
-      if (ls > lsThr && momDir === 1) momDir = -1;
-      else if (ls < 1 / lsThr && momDir === -1) momDir = 1;
-    }
+  // 实时用 live 里的最新值，回测用 s 里对齐的历史值，两边同一套逻辑。
+  const fund = live ? live.funding : (s.funding ? s.funding[j] : null);
+  const fundThr = g.fundThr || 0.0003;
+  if (typeof fund === 'number') {
+    if (fund > fundThr && momDir === 1) momDir = -1;
+    else if (fund < -fundThr && momDir === -1) momDir = 1;
+  }
+  const ls = live ? live.lsRatio : (s.lsRatio ? s.lsRatio[j] : null);
+  const lsThr = g.lsThr || 1.5;
+  if (typeof ls === 'number') {
+    if (ls > lsThr && momDir === 1) momDir = -1;
+    else if (ls < 1 / lsThr && momDir === -1) momDir = 1;
   }
   const mom = () => ({ dir: momDir, ok: false, z: 0, mom: true });
   const N = Math.max(2, Math.round(g.nDrop || 3));
@@ -111,12 +110,14 @@ export function signal(g, s, j, live) {
 
 // 资金确认：实测主动买卖是反的（买多下一根跌 59%），所以反着用：
 // 做多要主动卖多（卖的人多，价格要反弹），做空要主动买多（买的人多，价格要跌）。
-// 回测没有主动买卖数据就用成交量顶：现价这根放量。
+// 实时用 live 里的最新值，回测用 s 里对齐的历史值；都没有就用成交量顶。
 function capitalOk(g, s, j, baseVol, live, dir) {
   const rev = g.takerRev !== 0; // 默认反着用（实测反着对 59%）
-  if (live && live.takerBuy != null && live.takerSell != null) {
-    if (rev) return dir === 1 ? live.takerSell > live.takerBuy : live.takerBuy > live.takerSell;
-    return dir === 1 ? live.takerBuy > live.takerSell : live.takerSell > live.takerBuy;
+  const tb = live ? live.takerBuy : (s.takerBuy ? s.takerBuy[j] : null);
+  const ts = live ? live.takerSell : (s.takerSell ? s.takerSell[j] : null);
+  if (tb != null && ts != null) {
+    if (rev) return dir === 1 ? ts > tb : tb > ts;
+    return dir === 1 ? tb > ts : ts > tb;
   }
   return s.volume[j] >= g.volRatio * baseVol;
 }
