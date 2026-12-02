@@ -1,7 +1,7 @@
-// 15 分钟一轮、固定 30 倍杠杆、多空双向的网格机器人。
+// 5 分钟一轮、固定 30 倍杠杆、多空双向的网格机器人。
 // 永续合约式记账：cash 是保证金，qty 是持仓数量（正数），side 是方向（+1 做多 / -1 做空）。
 // 每根 K 线必开一单（没有“不开单”）：方向永远由领头给，强弱只影响显示。
-// 持仓满 15 分钟就按市价平仓，止盈/止损/强平先到先平。
+// 持仓满 5 分钟就按市价平仓，止盈/止损/强平先到先平。
 // 同一个类跑回测和实时模拟盘，面板上显示的和适应度量的是一回事。
 //
 // 策略 v1：机构日内短线（2026-12-02，按 PYTA 合集 7 条视频翻的，郝爷点头写进来）。
@@ -20,8 +20,8 @@
 export const FAMILIES = [];
 export const FEE = 0.0004; // per fill, taker-like
 export const LEV = 35;     // 郝爷 2026-12-02 定死的固定杠杆 35 倍，不跟基因走，不跟领头变
-export const BAR_SEC = 900; // 一根 K 线 15 分钟
-export const HOLD_SEC = 900; // 持仓 15 分钟：方向只管后边十五分钟，单子也只拿十五分钟
+export const BAR_SEC = 300; // 一根 K 线 5 分钟
+export const HOLD_SEC = 300; // 持仓 5 分钟：方向只管后边五分钟，单子也只拿五分钟
 export const ORDER_USD = 10; // 每档保证金固定 10u，名义仓位 = 10 × 杠杆
 export const DIR_LABEL = { 1: '做多', '-1': '做空' };
 
@@ -127,7 +127,7 @@ export class GridBot {
     if (this.inPos && this.openedAt < i) {
       this._close(s.open[i], i, 'TIME', ev, i - this.openedAt);
     }
-    // 空仓就开新仓：方向看领头，预测的是后边十分钟的方向，入场价就是实时价（这根开盘价），直接进，不算预测价，跟实盘一个逻辑
+    // 空仓就开新仓：方向看领头，预测的是后边五分钟的方向，入场价就是实时价（这根开盘价），直接进，不算预测价，跟实盘一个逻辑
     if (!this.inPos && i > 0 && this.cash > 0) {
       const sig = signal(g, s, i - 1);
       if (sig.dir !== 0) this._open(s.open[i], i, ev, sig.dir, { stopPx: sig.stopPx, tpPx: sig.tpPx });
@@ -136,7 +136,7 @@ export class GridBot {
       // adverse-first ordering inside a bar: grid fills, then liquidation, then stop, then take-profit
       this._barMoves(s, i, ev);
     }
-    // 到时平仓：持仓 15 分钟。K 线是 15 分钟，根内没有更细的价，所以止盈止损没打到就按收盘价平
+    // 到时平仓：持仓 5 分钟。K 线是 5 分钟，根内没有更细的价，所以止盈止损没打到就按收盘价平
     if (this.inPos && this.openedAt === i) {
       this._close(s.close[i], i, 'TIME', ev, 0);
     }
@@ -187,7 +187,7 @@ export class GridBot {
     return ev;
   }
 
-  // 新 K 线开盘：上一根开的仓到时平仓（持仓满 1 小时），按开盘价平。
+  // 新 K 线开盘：上一根开的仓到时平仓（持仓满 5 分钟），按开盘价平。
   closeLive(price, i, ev) {
     ev = ev || [];
     if (!this.inPos) return ev;
@@ -195,13 +195,13 @@ export class GridBot {
     return ev;
   }
 
-  // 实时价跳动：网格档位碰到就成交（按档位价），再先强平、止损、后止盈；到时（墙上时钟满 1 小时）按市价平。
+  // 实时价跳动：网格档位碰到就成交（按档位价），再先强平、止损、后止盈；到时（墙上时钟满 5 分钟）按市价平。
   // 空仓时不处理，入场只在 K 线收完时看信号，不在这里开。
   tickLive(price, ts, i, ev) {
     ev = ev || [];
     const g = this.g;
     if (!this.inPos) return ev;
-    // 到时平仓（墙上时钟）：开仓满 15 分钟就按市价平
+    // 到时平仓（墙上时钟）：开仓满 5 分钟就按市价平
     if (this.openedTs && Date.now() / 1000 - this.openedTs >= HOLD_SEC) {
       const bars = Math.max(1, Math.round((Date.now() / 1000 - this.openedTs) / HOLD_SEC));
       this._close(price, i, 'TIME', ev, bars);

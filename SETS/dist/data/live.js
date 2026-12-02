@@ -3,8 +3,8 @@
 // 签名头名是 OKX 官方要的 OK-ACCESS-*（不是 OKX-ACCESS-*，OKX 不认那个）。
 // 和策略终端同一条路：https://www.okx.com/api/v5 + wss://ws.okx.com:443/ws/v5/public。
 // 注意：OKX 的 after 是往旧翻页（before 是往新翻），实测确认过。
-// 1 小时 K 线是 OKX 原生的档位（bar=15m），直接拉，不用合成。
-// 20261202k 起还拉 1 分钟 / 5 分钟 K 线和逐笔成交：系统要看的（拆开 K 线看
+// 5 分钟 K 线是 OKX 原生的档位（bar=5m），直接拉，不用合成。
+// 20261202m 起还拉 1 分钟 / 5 分钟 K 线和逐笔成交：系统要看的（拆开 K 线看
 // 里面的成交量、空头被套后止损变市价买单），不上显示，等策略设进来再用。
 const OKX_REST = 'https://www.okx.com/api/v5';
 const OKX_WS = 'wss://ws.okx.com:443/ws/v5/public';
@@ -78,9 +78,9 @@ async function okxGet(path) {
 // 上一次带签名的请求成功的时间（0 = 还没有）。给面板显示“Key 已接几点”用。
 export function lastSignedAt() { return lastSigned; }
 
-// 拉最近 target 根 K 线（最新在前翻页，回来倒成最旧在前）；bar 默认 15 分钟，
+// 拉最近 target 根 K 线（最新在前翻页，回来倒成最旧在前）；bar 默认 5 分钟，
 // 1 分钟 / 5 分钟也走同一个口，只换 bar 参数。
-export async function fetchHistory(instId, target = 168, bar = '15m') {
+export async function fetchHistory(instId, target = 168, bar = '5m') {
   let rows = [];
   let after = null;
   while (rows.length < target) {
@@ -94,8 +94,8 @@ export async function fetchHistory(instId, target = 168, bar = '15m') {
   return rows.slice(0, target).reverse().map(toRow);
 }
 
-// 最新 2 根 K 线（兜底轮询用）；bar 默认 15 分钟。
-export async function fetchLatestCandles(instId, bar = '15m') {
+// 最新 2 根 K 线（兜底轮询用）；bar 默认 5 分钟。
+export async function fetchLatestCandles(instId, bar = '5m') {
   const data = await okxGet(`/market/candles?instId=${instId}&bar=${bar}&limit=2`);
   return (Array.isArray(data) ? data : []).reverse().map(toRow);
 }
@@ -151,14 +151,13 @@ function pruneTrades() {
   if (i) liveData.trades.splice(0, i);
 }
 
-// 拉 1 分钟 / 5 分钟历史各 200 根进 liveData；失败就空着，不抛错、不挡 15 分钟那条路。
+// 拉 1 分钟历史 200 根进 liveData（5 分钟现在是主线，不用再单拉一份）；失败就空着，不抛错、不挡 5 分钟那条路。
 // isCurrent 是切币种的守卫：拉回来时币种已经切了就不写，防止旧币的数据盖住新币的。
 export async function loadSmallHistory(instId, isCurrent) {
   try {
-    const [r1, r5] = await Promise.all([fetchHistory(instId, SMALL_WINDOW, '1m'), fetchHistory(instId, SMALL_WINDOW, '5m')]);
+    const r1 = await fetchHistory(instId, SMALL_WINDOW, '1m');
     if (isCurrent && !isCurrent()) return;
     liveData.candles1m = r1;
-    liveData.candles5m = r5;
   } catch (e) { /* 留空，等 WS 推过来 */ }
 }
 
@@ -181,9 +180,9 @@ export async function fetchTicker(instId) {
   return +data[0].last;
 }
 
-// WS 实时推：15 分钟 K 线 + 最新价，直接交出去，不用合成。连不上会自动重连 10 次。公共频道不用认证。
-// 20261202k 起还推 1 分钟 / 5 分钟 K 线和逐笔成交，进 liveData 供系统读，不上显示。
-export function connectLive({ instId, onCandle, onTicker, onState, onCandle1m, onCandle5m, onTrade }) {
+// WS 实时推：5 分钟 K 线 + 最新价，直接交出去，不用合成。连不上会自动重连 10 次。公共频道不用认证。
+// 20261202m 起还推 1 分钟 / 5 分钟 K 线和逐笔成交，进 liveData 供系统读，不上显示。
+export function connectLive({ instId, onCandle, onTicker, onState, onCandle1m, onTrade }) {
   let ws = null, tries = 0, closed = false, pruneTimer = null;
   function schedule() {
     tries++;
@@ -198,9 +197,8 @@ export function connectLive({ instId, onCandle, onTicker, onState, onCandle1m, o
       tries = 0;
       onState('connected');
       ws.send(JSON.stringify({ op: 'subscribe', args: [
-        { channel: 'candle15m', instId },
-        { channel: 'candle1m', instId },
         { channel: 'candle5m', instId },
+        { channel: 'candle1m', instId },
         { channel: 'tickers', instId },
         { channel: 'trades', instId },
       ] }));
@@ -211,9 +209,8 @@ export function connectLive({ instId, onCandle, onTicker, onState, onCandle1m, o
       try { j = JSON.parse(ev.data); } catch (e) { return; }
       if (!j || !j.data || !j.data.length || !j.arg) return;
       if (j.arg.instId && j.arg.instId !== instId) return; // 切币种后旧连接的迟到消息
-      if (j.arg.channel === 'candle15m') onCandle(toRow(j.data[0]));
+      if (j.arg.channel === 'candle5m') onCandle(toRow(j.data[0]));
       else if (j.arg.channel === 'candle1m') { const c = toRow(j.data[0]); ingestSmall('1m', c); if (onCandle1m) onCandle1m(c); }
-      else if (j.arg.channel === 'candle5m') { const c = toRow(j.data[0]); ingestSmall('5m', c); if (onCandle5m) onCandle5m(c); }
       else if (j.arg.channel === 'tickers') onTicker(+j.data[0].last);
       else if (j.arg.channel === 'trades') {
         for (const t of j.data) {

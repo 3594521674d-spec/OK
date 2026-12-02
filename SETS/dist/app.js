@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202l';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202l';
-import { pub, startPub } from './data/pub.js?v=20261202l';
-import { makeSeries, volatility } from './engine/series.js?v=20261202l';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202l';
-import { Evolution, GENES } from './engine/evolution.js?v=20261202l';
-import * as D from './ui/draw.js?v=20261202l';
+import { CANDLES, META } from './data/candles.js?v=20261202m';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202m';
+import { pub, startPub } from './data/pub.js?v=20261202m';
+import { makeSeries, volatility } from './engine/series.js?v=20261202m';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily } from './engine/bot.js?v=20261202m';
+import { Evolution, GENES } from './engine/evolution.js?v=20261202m';
+import * as D from './ui/draw.js?v=20261202m';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -20,11 +20,11 @@ function setStat(id, s) {
 }
 const pct = (x, d = 1) => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(d) + '%';
 const tapeTime = (sec) => { const d = new Date(sec * 1000); return `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
-const BAR_LABEL = '15 分钟'; // 一根 K 线 15 分钟
+const BAR_LABEL = '5 分钟'; // 一根 K 线 5 分钟
 
 const STAGE = 0.8, CYCLE = STAGE * 6, START_CASH = 10000;
-const WINDOW = 200; // 实时窗口：最近 200 根 15 分钟 K 线（50 小时），新 K 线来了就丢最老的那根
-const PAPER_STORE = 'sets:paper-live-v6'; // 模拟盘状态（按币种存本机）；v6：策略清掉了，旧的模拟盘状态作废，从 $10,000 重开
+const WINDOW = 200; // 实时窗口：最近 200 根 5 分钟 K 线（约 17 小时），新 K 线来了就丢最老的那根
+const PAPER_STORE = 'sets:paper-live-v7'; // 模拟盘状态（按币种存本机）；v7：改成 5 分钟，旧的模拟盘状态作废，从 $10,000 重开
 const EVO_STORE = 'sets:evo-v2'; // 进化状态（按币种+种子存本机），切后台/重载后接着跑，不从头来；v2：策略清掉了，旧基因组作废
 const GI = Object.fromEntries(GENES.map((G) => [G.key, G]));
 const norm = (key, v) => (v - GI[key].min) / (GI[key].max - GI[key].min);
@@ -68,7 +68,7 @@ function bootLive() {
     candles = rows.slice(-WINDOW);
     historyLive = true;
     seriesDirty = true;
-    // 1 分钟 / 5 分钟线和逐笔成交也拉进 liveData 供系统用：不挡 15 分钟这条路，拉不到就等 WS 推
+    // 1 分钟 / 5 分钟线和逐笔成交也拉进 liveData 供系统用：不挡 5 分钟这条路，拉不到就等 WS 推
     loadSmallHistory(bootInst, () => bootInst === instId).catch(() => {});
     liveState = 'connecting';
     updateMeta();
@@ -83,7 +83,7 @@ function bootLive() {
 }
 
 // ---------------- 实时模拟盘 ----------------
-// K 线窗口滑动：新 K 线来了就加进来，最老的丢掉，一直留最近 1 440 根。
+// K 线窗口滑动：新 K 线来了就加进来，最老的丢掉，一直留最近 200 根。
 function trimWindow() { if (candles.length > WINDOW) candles = candles.slice(-WINDOW); }
 
 // 新 K 线到了（WS 或 REST 轮询）：同一根就更新；新一根开了 = 上一根收完了，先收线再进窗口。
@@ -97,7 +97,7 @@ function ingestCandle(c) {
   onBarClose();
 }
 
-// 上一根 K 线刚收完：先把上一根开的仓按新 K 线开盘价平掉（兜底，正常 15 分钟就平了），再按领头方向开新仓。
+// 上一根 K 线刚收完：先把上一根开的仓按新 K 线开盘价平掉（兜底，正常 5 分钟就平了），再按领头方向开新仓。
 // 每根必开一单（没有“不开单”），方向看刚收完那根的信号，执行价是新 K 线的开盘价（和回测同一条因果规则）。
 function onBarClose() {
   const p = st.paper, bot = p.bot;
@@ -114,7 +114,7 @@ function onBarClose() {
   if (!b2 || b2.inPos) { savePaper(); return; }
   const sig = signal(b2.g, S, j, liveArg(S.open[ni]));
   if (sig.dir === 0) { savePaper(); return; }
-  // 十五分钟预测：只挂单，不立即成交；预测的是后边十五分钟的方向，入场价就是实时价（新根开盘价），不算预测价
+  // 五分钟预测：只挂单，不立即成交；预测的是后边五分钟的方向，入场价就是实时价（新根开盘价），不算预测价
   const g = b2.g;
   const entryPx = S.open[ni];
   const tpPx = sig.tpPx > 0 && ((sig.dir === 1 && sig.tpPx > entryPx) || (sig.dir === -1 && sig.tpPx < entryPx))
@@ -145,14 +145,14 @@ function logCloseEvents(p, ev, i) {
   if (st.marks.length > 60) st.marks = st.marks.slice(-60);
 }
 
-// 实时价跳动：挂单先触发（价格到了入场价才进场），持仓才处理，网格档位碰到就成交，强平/止盈/止损碰到就实时平仓（不等 K 线收完），满 15 分钟也按市价平。
+// 实时价跳动：挂单先触发（价格到了入场价才进场），持仓才处理，网格档位碰到就成交，强平/止盈/止损碰到就实时平仓（不等 K 线收完），满 5 分钟也按市价平。
 function onTick(px) {
   const p = st.paper, bot = p.bot;
-  // 信号不实时跳：每 15 分钟一个窗口，在窗口快走完前 1 秒预测后边十五分钟的方向。1 秒贴不贴边界跟预测没关系，预测算的是后边十五分钟的数据；入场价就是最后一秒的实时价，直接挂入场单，不算预测价。
-  // 一个 15 分钟窗口只开一场：这个窗口已经开过仓的，不再预测挂单。持仓 15 分钟，同一根 K 线里可以开多场。
-  if (bot && !bot.inPos && p.lastTradeWin !== Math.floor(Date.now() / 900000)) {
+  // 信号不实时跳：每 5 分钟一个窗口，在窗口快走完前 1 秒预测后边五分钟的方向。1 秒贴不贴边界跟预测没关系，预测算的是后边五分钟的数据；入场价就是最后一秒的实时价，直接挂入场单，不算预测价。
+  // 一个 5 分钟窗口只开一场：这个窗口已经开过仓的，不再预测挂单。持仓 5 分钟，同一根 K 线里可以开多场。
+  if (bot && !bot.inPos && p.lastTradeWin !== Math.floor(Date.now() / 300000)) {
     const nowMs = Date.now();
-    const winLen = 900000; // 15 分钟
+    const winLen = 300000; // 5 分钟
     const nextWinKey = Math.floor(nowMs / winLen) + 1; // 下一个窗口
     const msToNext = nextWinKey * winLen - nowMs; // 离下一个窗口边界还剩多少毫秒
     if (msToNext <= 1000 && p._lastPredWin !== nextWinKey) {
@@ -181,8 +181,8 @@ function onTick(px) {
     }
   }
   // 不等收线：每跳价都看一次信号（正在走的这根 + 实时价），条件一到就挂单，下一跳就进场。
-  // 一个 15 分钟窗口只开一场，挂过单的窗口不再看。
-  if (bot && !bot.inPos && !p.pending && p.lastTradeWin !== Math.floor(Date.now() / 900000)) {
+  // 一个 5 分钟窗口只开一场，挂过单的窗口不再看。
+  if (bot && !bot.inPos && !p.pending && p.lastTradeWin !== Math.floor(Date.now() / 300000)) {
     const sigTick = signal(bot.g, S, Math.max(1, S.n - 1), liveArg(px));
     if (sigTick.dir !== 0) {
       const gTick = bot.g;
@@ -204,7 +204,7 @@ function onTick(px) {
       const i = S.n - 1, ts = candles[candles.length - 1][0];
       const ev = bot.openLive(pd.entryPx, Math.floor(Date.now() / 1000), i, [], pd.dir, { stopPx: pd.slPx, tpPx: pd.tpPx });
       p.pending = null;
-      p.lastTradeWin = Math.floor(Date.now() / 900000); // 这个 15 分钟窗口开过仓了，不再开第二场
+      p.lastTradeWin = Math.floor(Date.now() / 300000); // 这个 5 分钟窗口开过仓了，不再开第二场
       for (const e of ev) {
         e.t = ts;
         st.marks.push(e);
@@ -229,7 +229,7 @@ function onTick(px) {
   logCloseEvents(p, ev.filter((e) => e.type !== 'BUY'), i);
   if (st.marks.length > 60) st.marks = st.marks.slice(-60);
   if (!bot.inPos && p.queued) { p.bot = swapBot(p.queued); p.queued = null; pushLog('换帅', 'ev', '排队的领头接手', i); }
-  // 平仓后不再马上挂新单：等下一个 15 分钟窗口边界再预测（上面那段会处理）。持仓最长 15 分钟。
+  // 平仓后不再马上挂新单：等下一个 5 分钟窗口边界再预测（上面那段会处理）。持仓最长 5 分钟。
   savePaper();
 }
 
@@ -532,7 +532,7 @@ function renderPub() {
 function renderTrade() {
   const p = st.paper, bot = p.bot, g = bot ? bot.g : null;
   const i = S.n - 1; // 最新一根（正在走的 K 线）
-  const frac = clamp((Date.now() / 1000 - S.time[i]) / BAR_SEC, 0, 1); // 本根 K 线（1 小时）真实进度
+  const frac = clamp((Date.now() / 1000 - S.time[i]) / BAR_SEC, 0, 1); // 本根 K 线（5 分钟）真实进度
   let preview = null;
   let sigNow = null;
   if (bot && !bot.inPos) {
@@ -669,15 +669,14 @@ setInterval(() => {
     for (const c of rows) ingestCandle(c);
   }).catch(() => {});
   fetchLatestCandles(instId, '1m').then((rows) => { if (pollInst === instId) for (const c of rows) ingestSmall('1m', c); }).catch(() => {});
-  fetchLatestCandles(instId, '5m').then((rows) => { if (pollInst === instId) for (const c of rows) ingestSmall('5m', c); }).catch(() => {});
 }, 60000);
-// 兜底：WS 活着但 K 线不来（或 WS 刚断）也不让开仓停摆。墙上时钟每 30 秒看一次：当前 15 分钟窗口已经超过最后一根 K 线，说明上一根收完了，拉最新 K 线来收线开仓。WS 正常时这段基本不触发（WS 会先推过来）。
+// 兜底：WS 活着但 K 线不来（或 WS 刚断）也不让开仓停摆。墙上时钟每 30 秒看一次：当前 5 分钟窗口已经超过最后一根 K 线，说明上一根收完了，拉最新 K 线来收线开仓。WS 正常时这段基本不触发（WS 会先推过来）。
 setInterval(() => {
   if (document.hidden) return;
   const last = candles[candles.length - 1];
   if (!last) return;
   const nowSec = Math.floor(Date.now() / 1000);
-  const curT = Math.floor(nowSec / 900) * 900;
+  const curT = Math.floor(nowSec / 300) * 300;
   if (curT <= last[0]) return;
   const pollInst = instId;
   fetchLatestCandles(instId).then((rows) => {
