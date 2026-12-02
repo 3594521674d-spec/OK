@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202r';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202r';
-import { pub, startPub } from './data/pub.js?v=20261202r';
-import { makeSeries, volatility } from './engine/series.js?v=20261202r';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME } from './engine/bot.js?v=20261202r';
-import { Evolution, GENES } from './engine/evolution.js?v=20261202r';
-import * as D from './ui/draw.js?v=20261202r';
+import { CANDLES, META } from './data/candles.js?v=20261202s';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202s';
+import { pub, startPub } from './data/pub.js?v=20261202s';
+import { makeSeries, volatility } from './engine/series.js?v=20261202s';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME } from './engine/bot.js?v=20261202s';
+import { Evolution, GENES } from './engine/evolution.js?v=20261202s';
+import * as D from './ui/draw.js?v=20261202s';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -323,7 +323,7 @@ function syncCoinButtons() {
 
 
 const cv = {};
-['logo', 'spark', 'mesh', 'chart'].forEach((id) => { cv[id] = D.sized($(id)); });
+['logo', 'chart'].forEach((id) => { cv[id] = D.sized($(id)); });
 
 let st; // whole simulation state; rebuilt on restart
 
@@ -458,24 +458,6 @@ function update(dt) {
   if (st.ct >= CYCLE) { if (!st.deployed) deploy(); st.ct -= CYCLE; if (st.ct >= CYCLE) st.ct = 0; startGeneration(); }
 }
 
-function nodeStates() {
-  const ct = st.ct, births = [], deaths = [];
-  for (const n of st.nodes.values()) {
-    n.alpha = 1; n.scale = 1; n.dying = false;
-    if (n.born >= 0) {
-      const k = (ct - n.born) / 0.5;
-      if (k < 0) { n.alpha = 0; continue; }
-      n.scale = ease(k);
-      if (ct - n.born < 1.2) births.push([n.id, (ct - n.born) / 1.2, hash(n.id * 11) < 0.22 ? '+g' + n.id : '']);
-    }
-    if (n.dies !== null && ct >= n.dies) {
-      const k = (ct - n.dies) / 0.7;
-      n.dying = true; n.alpha = clamp(1 - k, 0, 1); n.scale = 1 - 0.4 * clamp(k, 0, 1);
-      if (k < 1.4) deaths.push([n.id, clamp((ct - n.dies) / 1.2, 0, 1), hash(n.id * 19) < 0.14 ? '✕ g' + n.id : '']);
-    }
-  }
-  return { births, deaths };
-}
 
 
 const PHASES = [[1, '扫描', '读行情'], [1, '扫描', '注入新想法'], [2, '繁殖', '杂交 + 变异'], [3, '测试', '给后代回测'], [3, '淘汰', '适应度低的被换掉'], [4, '部署', '领头进模拟网格']];
@@ -488,16 +470,11 @@ function render() {
   // header
   setStat('sGen', '#' + rep.gen);
   setStat('sTested', fmt(evo.tested));
-  setStat('sKill', (evo.born ? (evo.killed / evo.born) * 100 : 0).toFixed(1) + '%');
-  setStat('sSurv', `${rep.survivors}/${evo.N}`);
   setText($('clock'), new Date().toLocaleTimeString('en-GB'));
   document.querySelector('.pill i').style.opacity = (0.35 + 0.65 * (0.5 + 0.5 * Math.cos(t * Math.PI * 2))).toFixed(2);
   setText($('lat'), liveState === 'live' ? `实时模拟盘 · ${lastTickTs ? hhmm(lastTickTs) : '--:--'}` : liveState === 'failed' ? '实时模拟盘 · 离线' : '实时模拟盘 · 连接中');
   D.drawLogo(cv.logo, t);
-  D.drawSpark(cv.spark, evo.history.map((h) => h.survivors), evo.N);
-  // 基因池气泡：节点数据一直在维护，只是画的那句没人调，气泡一直空白（2026-12-02 补回）
-  const ns = nodeStates();
-  D.drawMesh(cv.mesh, { nodes: st.nodes, edges: st.edges, lineage: st.lineage, ct, t, leaderId: rep.leader ? rep.leader.id : null, inspectId: st.inspect, hoverId: st.hover, births: ns.births, deaths: ns.deaths });
+  // 淘汰率、幸存者、基因池的显示已删（郝爷 2026-12-02：不看了，让它自己跑），进化仍在后台跑，只是不显示。
   // 策略面板：策略 v1（机构日内短线，郝爷 2026-12-02 定）已配，显示它的进场条件和出场线；数字是基因，进化在后台调。
   const ph = PHASES[stage];
   setText($('phaseA'), `第 ${ph[0]} / 4 阶段 · ${ph[1]}`);
@@ -652,16 +629,6 @@ addEventListener('keydown', (e) => {
   else if ('1234'.includes(e.key)) setSpeed([1, 2, 4, 8][+e.key - 1]);
 });
 
-function pick(e) {
-  const r = cv.mesh.el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  let best = null, bd = Infinity;
-  for (const [id, [px, py]] of st.P) {
-    const n = st.nodes.get(id); if (!n || n.alpha < 0.3) continue;
-    const d = Math.hypot(px - x, py - y);
-    if (d < n.r * n.scale + 7 && d < bd) { bd = d; best = id; }
-  }
-  return best;
-}
 
 $('sym').textContent = instId;
 setSpeed(speed);

@@ -9,7 +9,7 @@
 <title>进化机 · SETS MACHINE · 自我进化交易系统</title>
 <meta name="description" content="遗传算法在真实 BTC K 线上养网格策略，通不过样本外那关的杀掉，活下来的模拟跑。直接在浏览器里跑。">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="style.css?v=20261202r">
+<link rel="stylesheet" href="style.css?v=20261202s">
 </head>
 <body>
 <div id="overlay" class="overlay" hidden></div>
@@ -36,10 +36,7 @@
     <div class="stats">
       <div class="stat"><label>代数</label><b id="sGen">#0</b></div>
       <div class="stat"><label>回测次数</label><b id="sTested">0</b></div>
-      <div class="stat"><label>淘汰率</label><b id="sKill" class="acc">0%</b></div>
-      <div class="stat"><label>幸存者</label><b id="sSurv">0</b></div>
     </div>
-    <div class="spark"><canvas id="spark" aria-hidden="true"></canvas><label>每代幸存者</label></div>
     <div class="clock"><b id="clock">--:--:--</b><span class="pill"><i></i><em id="lat">PAPER</em></span></div>
   </header>
 
@@ -65,18 +62,13 @@
     <div class="pf"><span>模拟盘按指定策略跑 · 进化在后台调基因</span><span id="meshCount"></span></div>
   </section>
 
-  <section class="panel">
-    <div class="ph"><h2>基因池</h2></div>
-    <canvas id="mesh"></canvas>
-  </section>
-
 
 
   <footer class="foot">
     基因进化 · 不是真实下单。· <a href="../shipin/">← 回工作台</a>
   </footer>
 </main>
-<script type="module" src="app.js?v=20261202r"></script>
+<script type="module" src="app.js?v=20261202s"></script>
 <script>
 (function () {
   var d = document.getElementById("drawer"), o = document.getElementById("overlay");
