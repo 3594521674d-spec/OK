@@ -1,13 +1,13 @@
 // SETS MACHINE controller: runs the evolution, animates each generation stage by stage,
 // and paper-trades the current leader on the out-of-sample part of the tape.
 
-import { CANDLES, META } from './data/candles.js?v=20261202w';
-import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202w';
-import { pub, startPub } from './data/pub.js?v=20261202w';
-import { makeSeries, volatility } from './engine/series.js?v=20261202w';
-import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202w';
-import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202w';
-import * as D from './ui/draw.js?v=20261202w';
+import { CANDLES, META } from './data/candles.js?v=20261202x';
+import { fetchHistory, connectLive, fetchTicker, fetchLatestCandles, loadSmallHistory, liveData, fetchLatestTrades, ingestSmall, ingestTrade } from './data/live.js?v=20261202x';
+import { pub, startPub } from './data/pub.js?v=20261202x';
+import { makeSeries, volatility } from './engine/series.js?v=20261202x';
+import { GridBot, signal, familySignals, FAMILIES, DIR_LABEL, LEV, BAR_SEC, ORDER_USD, dominantFamily, STRATEGY_NAME, DESIGNATED_GENOME, backtest } from './engine/bot.js?v=20261202x';
+import { Evolution, GENES, fitness } from './engine/evolution.js?v=20261202x';
+import * as D from './ui/draw.js?v=20261202x';
 
 const { clamp, ease, fmt, money, hash } = D;
 const $ = (id) => document.getElementById(id);
@@ -23,6 +23,8 @@ const tapeTime = (sec) => { const d = new Date(sec * 1000); return `${String(d.g
 const BAR_LABEL = '5 分钟'; // 一根 K 线 5 分钟
 
 const STAGE = 0.8, CYCLE = STAGE * 6, START_CASH = 10; // 模拟盘总共就 10 美金（郝爷 2026-12-02 定：启动资金），5 个槽位每人 2 美金
+const PAPER_SLOTS = 5; // 5 个仓，5 个不同的策略（前 5 名），不是同一个策略
+const SLOT_CASH = START_CASH / PAPER_SLOTS; // 每个槽位 2 美金
 const CHAMP_MARGIN = 0.002; // 冠军换人的门槛：领头要比冠军好出 0.2% 才换，好一点点是噪音不换
 const WINDOW = 200; // 实时窗口：最近 200 根 5 分钟 K 线（约 17 小时），新 K 线来了就丢最老的那根
 const PAPER_STORE = 'sets:paper-live-v7'; // 模拟盘状态（按币种存本机）；v7：改成 5 分钟，旧的模拟盘状态作废，从 $10,000 重开
@@ -98,34 +100,38 @@ function ingestCandle(c) {
   onBarClose();
 }
 
-// 上一根 K 线刚收完：先把上一根开的仓按新 K 线开盘价平掉（兜底，正常 5 分钟就平了），再按领头方向开新仓。
-// 每根必开一单（没有“不开单”），方向看刚收完那根的信号，执行价是新 K 线的开盘价（和回测同一条因果规则）。
+// 上一根 K 线刚收完：每个槽位把上一根开的仓按新 K 线开盘价平掉（兜底），再按各自策略的信号挂新单。
+// 5 个槽位 5 个不同策略，各跑各的仓。
 function onBarClose() {
-  const p = st.paper, bot = p.bot;
-  if (!bot) return;
+  const p = st.paper;
   const ni = S.n - 1; // 新 K 线（正在走）
   const j = S.n - 2;  // 刚收完那根
   if (j < 1) return;
-  if (bot.inPos && bot.openedAt < ni) {
-    const ev = bot.closeLive(S.open[ni], ni, []);
-    logCloseEvents(p, ev, ni);
-    if (p.queued) { p.bot = swapBot(p.queued); p.queued = null; p.champStartEquity = paperEquity(); pushLog('换帅', 'ev', '排队的领头接手', ni); }
+  for (let k = 0; k < PAPER_SLOTS; k++) {
+    const bot = p.bots[k];
+    if (!bot) continue;
+    if (bot.inPos && bot.openedAt < ni) {
+      const ev = bot.closeLive(S.open[ni], ni, []);
+      logCloseEvents(p, ev, ni);
+      if (p.queued[k]) { p.bots[k] = swapBot(p.queued[k], k); p.queued[k] = null; p.slotStartEq[k] = slotEquity(k); pushLog('换帅', 'ev', `槽位 ${k + 1} · 排队的领头接手`, ni); }
+    }
   }
-  const b2 = st.paper.bot;
-  if (!b2 || b2.inPos) { savePaper(); return; }
-  const sig = signal(b2.g, S, j, liveArg(S.open[ni]));
-  if (sig.dir === 0) { savePaper(); return; }
-  // 五分钟预测：只挂单，不立即成交；预测的是后边五分钟的方向，入场价就是实时价（新根开盘价），不算预测价
-  const g = b2.g;
-  const entryPx = S.open[ni];
-  const pctTp = sig.dir === 1 ? entryPx * (1 + g.tp) : entryPx * (1 - g.tp);
-  const tpPx = sig.tpPx > 0 && ((sig.dir === 1 && sig.tpPx > entryPx) || (sig.dir === -1 && sig.tpPx < entryPx))
-    ? (sig.dir === 1 ? Math.min(sig.tpPx, pctTp) : Math.max(sig.tpPx, pctTp)) : pctTp;
-  const slPx = sig.stopPx > 0
-    ? (sig.dir === 1 ? Math.max(sig.stopPx, entryPx * (1 - g.stop)) : Math.min(sig.stopPx, entryPx * (1 + g.stop)))
-    : (sig.dir === 1 ? entryPx * (1 - g.stop) : entryPx * (1 + g.stop));
-  p.pending = { dir: sig.dir, entryPx, tpPx, slPx, barIdx: ni, createdTs: S.time[ni] };
-  pushLog('预测', '', `${DIR_LABEL[sig.dir]} 挂单 @ ${money(entryPx)} · 止盈 ${money(tpPx)} · 止损 ${money(slPx)}`, ni);
+  for (let k = 0; k < PAPER_SLOTS; k++) {
+    const bot = p.bots[k];
+    if (!bot || bot.inPos) continue;
+    const sig = signal(bot.g, S, j, liveArg(S.open[ni]));
+    if (sig.dir === 0) continue;
+    const g = bot.g;
+    const entryPx = S.open[ni];
+    const pctTp = sig.dir === 1 ? entryPx * (1 + g.tp) : entryPx * (1 - g.tp);
+    const tpPx = sig.tpPx > 0 && ((sig.dir === 1 && sig.tpPx > entryPx) || (sig.dir === -1 && sig.tpPx < entryPx))
+      ? (sig.dir === 1 ? Math.min(sig.tpPx, pctTp) : Math.max(sig.tpPx, pctTp)) : pctTp;
+    const slPx = sig.stopPx > 0
+      ? (sig.dir === 1 ? Math.max(sig.stopPx, entryPx * (1 - g.stop)) : Math.min(sig.stopPx, entryPx * (1 + g.stop)))
+      : (sig.dir === 1 ? entryPx * (1 - g.stop) : entryPx * (1 + g.stop));
+    p.pendings[k] = { dir: sig.dir, entryPx, tpPx, slPx, barIdx: ni, createdTs: S.time[ni] };
+    pushLog('预测', '', `槽位 ${k + 1} · ${DIR_LABEL[sig.dir]} 挂单 @ ${money(entryPx)} · 止盈 ${money(tpPx)} · 止损 ${money(slPx)}`, ni);
+  }
   savePaper();
 }
 
@@ -147,20 +153,25 @@ function logCloseEvents(p, ev, i) {
   if (st.marks.length > 60) st.marks = st.marks.slice(-60);
 }
 
-// 实时价跳动：挂单先触发（价格到了入场价才进场），持仓才处理，网格档位碰到就成交，强平/止盈/止损碰到就实时平仓（不等 K 线收完），满 5 分钟也按市价平。
+// 实时价跳动：5 个槽位各跑各的。挂单先触发（价格到了入场价才进场），持仓才处理，强平/止盈/止损碰到就实时平仓，满 5 分钟也按市价平。
 function onTick(px) {
-  const p = st.paper, bot = p.bot;
-  // 信号不实时跳：每 5 分钟一个窗口，在窗口快走完前 1 秒预测后边五分钟的方向。1 秒贴不贴边界跟预测没关系，预测算的是后边五分钟的数据；入场价就是最后一秒的实时价，直接挂入场单，不算预测价。
-  // 5 分钟之内开几单都行，不限一场（郝爷 2026-12-02 定：不是每 5 分钟一单，这个不固定，开多少单不管）。
-  if (bot && !bot.inPos) {
+  const p = st.paper;
+  for (let k = 0; k < PAPER_SLOTS; k++) tickSlot(k, px);
+  savePaper();
+}
+function tickSlot(k, px) {
+  const p = st.paper, bot = p.bots[k];
+  if (!bot) return;
+  // 信号不实时跳：每 5 分钟一个窗口，在窗口快走完前 1 秒预测后边五分钟的方向。
+  if (!bot.inPos) {
     const nowMs = Date.now();
     const winLen = 300000; // 5 分钟
     const nextWinKey = Math.floor(nowMs / winLen) + 1; // 下一个窗口
     const msToNext = nextWinKey * winLen - nowMs; // 离下一个窗口边界还剩多少毫秒
-    if (msToNext <= 1000 && p._lastPredWin !== nextWinKey) {
-      p._lastPredWin = nextWinKey;
+    if (msToNext <= 1000 && p._lastPredWin[k] !== nextWinKey) {
+      p._lastPredWin[k] = nextWinKey;
       const sigLive = signal(bot.g, S, Math.max(1, S.n - 1), liveArg(px));
-      if (sigLive.dir === 0) { p.pending = null; }
+      if (sigLive.dir === 0) { p.pendings[k] = null; }
       else {
         const gLive = bot.g;
         const jLive = S.n - 1;
@@ -171,7 +182,7 @@ function onTick(px) {
         const slLive = sigLive.stopPx > 0
           ? (sigLive.dir === 1 ? Math.max(sigLive.stopPx, entryLive * (1 - gLive.stop)) : Math.min(sigLive.stopPx, entryLive * (1 + gLive.stop)))
           : (sigLive.dir === 1 ? entryLive * (1 - gLive.stop) : entryLive * (1 + gLive.stop));
-        p.pending = {
+        p.pendings[k] = {
           dir: sigLive.dir,
           entryPx: entryLive,
           tpPx: tpLive,
@@ -179,13 +190,12 @@ function onTick(px) {
           barIdx: jLive,
           createdTs: Math.floor(Date.now() / 1000),
         };
-        pushLog('预测', '', `${DIR_LABEL[sigLive.dir]} 挂单 @ ${money(entryLive)} · 止盈 ${money(p.pending.tpPx)} · 止损 ${money(p.pending.slPx)}`, jLive);
+        pushLog('预测', '', `槽位 ${k + 1} · ${DIR_LABEL[sigLive.dir]} 挂单 @ ${money(entryLive)} · 止盈 ${money(p.pendings[k].tpPx)} · 止损 ${money(p.pendings[k].slPx)}`, jLive);
       }
     }
   }
-  // 不等收线：每跳价都看一次信号（正在走的这根 + 实时价），条件一到就挂单，下一跳就进场。
-  // 5 分钟之内开几单都行，不限一场；一单平了，信号还在就接着开。
-  if (bot && !bot.inPos && !p.pending) {
+  // 不等收线：每跳价都看一次信号，条件一到就挂单，下一跳就进场。
+  if (!bot.inPos && !p.pendings[k]) {
     const sigTick = signal(bot.g, S, Math.max(1, S.n - 1), liveArg(px));
     if (sigTick.dir !== 0) {
       const gTick = bot.g;
@@ -196,28 +206,27 @@ function onTick(px) {
       const slTick = sigTick.stopPx > 0
         ? (sigTick.dir === 1 ? Math.max(sigTick.stopPx, entryTick * (1 - gTick.stop)) : Math.min(sigTick.stopPx, entryTick * (1 + gTick.stop)))
         : (sigTick.dir === 1 ? entryTick * (1 - gTick.stop) : entryTick * (1 + gTick.stop));
-      p.pending = { dir: sigTick.dir, entryPx: entryTick, tpPx: tpTick, slPx: slTick, barIdx: S.n - 1, createdTs: Math.floor(Date.now() / 1000) };
-      pushLog('预测', '', `${DIR_LABEL[sigTick.dir]} 挂单 @ ${money(entryTick)} · 止盈 ${money(tpTick)} · 止损 ${money(slTick)}`, S.n - 1);
+      p.pendings[k] = { dir: sigTick.dir, entryPx: entryTick, tpPx: tpTick, slPx: slTick, barIdx: S.n - 1, createdTs: Math.floor(Date.now() / 1000) };
+      pushLog('预测', '', `槽位 ${k + 1} · ${DIR_LABEL[sigTick.dir]} 挂单 @ ${money(entryTick)} · 止盈 ${money(tpTick)} · 止损 ${money(slTick)}`, S.n - 1);
     }
   }
   // 挂单触发：价格到了入场价才进场（限价单：做多价 <= 入场价，做空价 >= 入场价，带 0.05% 容差）
-  if (bot && !bot.inPos && p.pending) {
-    const pd = p.pending;
+  if (!bot.inPos && p.pendings[k]) {
+    const pd = p.pendings[k];
     const hit = (pd.dir === 1 && px <= pd.entryPx * 1.0005) || (pd.dir === -1 && px >= pd.entryPx * 0.9995);
     if (hit) {
       const i = S.n - 1, ts = candles[candles.length - 1][0];
       const ev = bot.openLive(pd.entryPx, Math.floor(Date.now() / 1000), i, [], pd.dir, { stopPx: pd.slPx, tpPx: pd.tpPx });
-      p.pending = null;
+      p.pendings[k] = null;
       for (const e of ev) {
         e.t = ts;
         st.marks.push(e);
-        if (e.type === 'BUY') pushLog('入场', '', `${DIR_LABEL[e.side]} ${e.level} @ ${money(e.price)}`, i);
+        if (e.type === 'BUY') pushLog('入场', '', `槽位 ${k + 1} · ${DIR_LABEL[e.side]} ${e.level} @ ${money(e.price)}`, i);
       }
       if (st.marks.length > 60) st.marks = st.marks.slice(-60);
-      savePaper();
     }
   }
-  if (!bot || !bot.inPos) return;
+  if (!bot.inPos) return;
   const i = S.n - 1, ts = candles[candles.length - 1][0];
   const ev = bot.tickLive(px, ts, i, []);
   if (!ev.length) return;
@@ -226,14 +235,12 @@ function onTick(px) {
     st.marks.push(e);
     if (e.type === 'BUY') {
       p.lastFillAt = Date.now(); p.lastFillLevel = e.level;
-      pushLog('买入', '', `${e.level} 成交 @ ${money(e.price)}`, i);
+      pushLog('买入', '', `槽位 ${k + 1} · ${e.level} 成交 @ ${money(e.price)}`, i);
     }
   }
   logCloseEvents(p, ev.filter((e) => e.type !== 'BUY'), i);
   if (st.marks.length > 60) st.marks = st.marks.slice(-60);
-  if (!bot.inPos && p.queued) { p.bot = swapBot(p.queued); p.queued = null; p.champStartEquity = paperEquity(); pushLog('换帅', 'ev', '排队的领头接手', i); }
-  // 平仓后不再马上挂新单：等下一个 5 分钟窗口边界再预测（上面那段会处理）。持仓最长 5 分钟。
-  savePaper();
+  if (!bot.inPos && p.queued[k]) { p.bots[k] = swapBot(p.queued[k], k); p.queued[k] = null; p.slotStartEq[k] = slotEquity(k); pushLog('换帅', 'ev', `槽位 ${k + 1} · 排队的领头接手`, i); }
 }
 
 // 模拟盘状态按币种存本机，关了页面再打开接着跑。
@@ -242,16 +249,20 @@ function loadPaperMap() {
 }
 const sameGenome = (a, b) => a && b && GENES.every((G) => a[G.key] === b[G.key]);
 function savePaper() {
-  const p = st && st.paper, bot = p && p.bot;
-  if (!bot) return;
+  const p = st && st.paper;
+  if (!p || !p.bots || !p.bots.some((b) => b)) return;
   const m = loadPaperMap();
+  const price = livePrice || (candles.length ? candles[candles.length - 1][4] : 0);
   m[instId] = {
-    genome: bot.g, leaderId: st.shown ? st.shown.id : null,
-    cash: bot.cash, qty: bot.qty, side: bot.side, cost: bot.cost,
-    levels: bot.levels.map((L) => ({ name: L.name, price: L.price, usd: L.usd, filled: L.filled, t: L.t, fillPrice: L.fillPrice || 0 })),
-    tp: bot.tp, stop: bot.stop, openedAt: bot.openedAt, openedTs: bot.openedTs || 0,
-    realized: p.realized || 0, trades: (bot.trades || []).slice(-50),
-    champFit: p.champFit, champStartEquity: p.champStartEquity,
+    bots: p.bots.map((bot) => bot ? {
+      genome: bot.g, leaderId: null,
+      cash: bot.cash, qty: bot.qty, side: bot.side, cost: bot.cost,
+      levels: bot.levels.map((L) => ({ name: L.name, price: L.price, usd: L.usd, filled: L.filled, t: L.t, fillPrice: L.fillPrice || 0 })),
+      tp: bot.tp, stop: bot.stop, openedAt: bot.openedAt, openedTs: bot.openedTs || 0,
+      trades: (bot.trades || []).slice(-50),
+    } : null),
+    realized: p.realized || 0,
+    slotFit: p.slotFit, slotStartEq: p.slotStartEq,
     updatedAt: Date.now(),
   };
   try { localStorage.setItem(PAPER_STORE, JSON.stringify(m)); } catch (e) {}
@@ -273,21 +284,26 @@ function saveEvo() {
 }
 function restorePaper() {
   const m = loadPaperMap(), s = m[instId];
-  if (!s || !s.genome) return false;
-  if ((s.cash || 0) > 100) return false; // 旧版 1 万美金账户的存档不要了，10 美金新账户重新开始
-  const bot = new GridBot(s.genome, s.cash);
-  bot.start = START_CASH;
-  bot.cash = s.cash; bot.qty = s.qty; bot.side = s.side || 0; bot.cost = s.cost;
-  bot.openNotional = bot.cost; // 恢复后手续费按名义本金估（已成交的档位）
-  bot.levels = (s.levels || []).map((L) => ({ ...L }));
-  bot.tp = s.tp || 0; bot.stop = s.stop || 0; bot.openedAt = s.openedAt; bot.openedTs = s.openedTs || 0;
-  bot.trades = (s.trades || []).slice(-50);
+  if (!s || !s.bots || !s.bots.some((b) => b && b.genome)) return false;
+  // 旧版 1 万美金账户的存档不要了，10 美金新账户重新开始
+  const totalCash = s.bots.reduce((a, b) => a + (b ? (b.cash || 0) : 0), 0);
+  if (totalCash > 100) return false;
   const ref = livePrice || (candles.length ? candles[candles.length - 1][4] : 0);
-  bot.peak = Math.max(bot.cash + bot.qty * ref, s.cash);
-  st.paper.bot = bot;
+  st.paper.bots = s.bots.map((sb) => {
+    if (!sb || !sb.genome) return null;
+    const bot = new GridBot(sb.genome, sb.cash);
+    bot.start = SLOT_CASH;
+    bot.cash = sb.cash; bot.qty = sb.qty; bot.side = sb.side || 0; bot.cost = sb.cost;
+    bot.openNotional = bot.cost;
+    bot.levels = (sb.levels || []).map((L) => ({ ...L }));
+    bot.tp = sb.tp || 0; bot.stop = sb.stop || 0; bot.openedAt = sb.openedAt; bot.openedTs = sb.openedTs || 0;
+    bot.trades = (sb.trades || []).slice(-50);
+    bot.peak = Math.max(bot.cash + bot.qty * ref, sb.cash);
+    return bot;
+  });
   st.paper.realized = s.realized || 0;
-  if (s.champFit !== undefined) st.paper.champFit = s.champFit;
-  if (s.champStartEquity) st.paper.champStartEquity = s.champStartEquity;
+  if (Array.isArray(s.slotFit)) st.paper.slotFit = s.slotFit;
+  if (Array.isArray(s.slotStartEq)) st.paper.slotStartEq = s.slotStartEq;
   return true;
 }
 
@@ -341,7 +357,7 @@ function restart(seed, warm = 0) {
     seed, evo, ct: CYCLE * 0.999, t: 0, rep: evo.last,
     nodes: new Map(), edges: [], lineage: [],
     shown: null, pending: null, geneFlash: null,
-    paper: { bot: null, realized: 0, queued: null, lastFillAt: 0, lastFillLevel: '', pending: null },
+    paper: { bots: Array(PAPER_SLOTS).fill(null), pendings: Array(PAPER_SLOTS).fill(null), queued: Array(PAPER_SLOTS).fill(null), slotFit: Array(PAPER_SLOTS).fill(undefined), slotStartEq: Array(PAPER_SLOTS).fill(0), realized: 0, lastFillAt: 0, lastFillLevel: '', _lastPredWin: Array(PAPER_SLOTS).fill(0) },
     log: [], marks: [], inspect: null, hover: null, P: new Map(), geneSel: null,
   };
   evo.pop.forEach((ind) => addNode(ind, -1));
@@ -349,13 +365,17 @@ function restart(seed, warm = 0) {
   const hadBot = restorePaper(); // 本机有模拟盘状态就接着跑（持仓、盈亏都在）
   saveEvo(); // 进化状态也存本机，切后台回来接着跑
   if (hadBot) {
-    // 接着跑：冠军就是存的那套基因，不重置回 v1；适应度和实盘起点用存的，没有就现算
-    if (st.paper.champFit === undefined) st.paper.champFit = genomeFit(st.paper.bot.g);
-    if (!st.paper.champStartEquity) st.paper.champStartEquity = paperEquity();
-    st.shown = { id: 'saved', name: null, genome: st.paper.bot.g, val: { ret: 0, maxDD: 0, trades: 0 } };
+    // 接着跑：5 个槽位各跑各的基因；适应度和实盘起点用存的，没有就现算
+    for (let k = 0; k < PAPER_SLOTS; k++) {
+      const bot = st.paper.bots[k];
+      if (!bot) continue;
+      if (st.paper.slotFit[k] === undefined) st.paper.slotFit[k] = genomeFit(bot.g);
+      if (!st.paper.slotStartEq[k]) st.paper.slotStartEq[k] = slotEquity(k);
+    }
+    const b0 = st.paper.bots[0];
+    st.shown = b0 ? { id: 'saved', name: null, genome: b0.g, val: { ret: 0, maxDD: 0, trades: 0 } } : null;
   } else {
-    promoteDesignated(true); // 新开：领头就是他设的策略 v1
-    st.paper.champFit = genomeFit(DESIGNATED_GENOME);
+    seedSlots(true); // 新开：1 号槽位就是他设的策略 v1，其余 4 个是进化前 4 名
   }
   $('seed').value = seed;
   syncUrl();
@@ -408,12 +428,10 @@ function startGeneration() {
   rep.died.forEach((id) => { const n = st.nodes.get(id); if (n) n.dies = STAGE * (4 + hash(id * 5) * 0.85); });
   if (st.inspect && rep.died.includes(st.inspect)) st.inspect = null;
   rankNodes(); buildEdges();
-  // 进化出更好的就换：领头适应度超过冠军 0.2% 以上，模拟盘就跟新的领头走
-  // 实盘盈亏也参与（郝爷 2026-12-02 定）：冠军的适应度 = 回测适应度 + 上位以来的实盘盈亏；
+  // 5 个槽位跟进化前 5 名走：有更好的基因超过某个槽位 0.2% 以上，那个槽位就换人
+  // 实盘盈亏也参与（郝爷 2026-12-02 定）：槽位适应度 = 回测适应度 + 上位以来的实盘盈亏；
   // 亏了适应度就变小，更容易被更好的换掉；赚了就变大，更难被换掉
-  const leader = st.evo.leader;
-  const effChampFit = (st.paper.champFit ?? -Infinity) + champLiveRet();
-  if (leader && leader.fit > effChampFit + CHAMP_MARGIN) promote(leader, false);
+  refreshSlots();
   st.pending = null; // 新一代开始，旧的挂单作废（领头可能换了）
   st.deployed = false;
   const vol = volatility(S, S.n - 1) * 100;
@@ -429,54 +447,91 @@ function deploy() {
   pushLog('持有', 'ev', `第 ${rep.gen} 代 · ${label} 守住领头`);
 }
 
-// 模拟盘当前净值（保证金 + 未实现盈亏），跟面板上显示的净值同一个数
+// 模拟盘当前总净值（5 个槽位保证金 + 未实现盈亏之和），跟面板上显示的净值同一个数
 function paperEquity() {
-  const bot = st.paper.bot;
-  if (!bot) return START_CASH;
+  const p = st.paper;
+  if (!p || !p.bots || !p.bots.some((b) => b)) return START_CASH;
+  const price = livePrice || S.close[S.n - 1];
+  return p.bots.reduce((a, b) => a + (b ? b.equity(price) : 0), 0);
+}
+// 某个槽位当前净值
+function slotEquity(k) {
+  const bot = st.paper.bots[k];
+  if (!bot) return SLOT_CASH;
   const price = livePrice || S.close[S.n - 1];
   return bot.equity(price);
 }
-// 冠军上位以来的实盘盈亏（相对它上位时的净值）：正数是赚、负数是亏
-function champLiveRet() {
-  const start = st.paper.champStartEquity;
+// 某个槽位上位以来的实盘盈亏（相对它上位时的净值）：正数是赚、负数是亏
+function slotLiveRet(k) {
+  const start = st.paper.slotStartEq[k];
   if (!start) return 0;
-  return paperEquity() / start - 1;
+  return slotEquity(k) / start - 1;
 }
 
-// 冠军的适应度：拿基因在当前数据训练窗上回测一遍，跟进化领头的适应度一个口径
+// 某个槽位的适应度：拿基因在当前数据训练窗上回测一遍，跟进化领头的适应度一个口径
 function genomeFit(genome) {
   return fitness(backtest(genome, S, st.evo.trainFrom, st.evo.split));
 }
 
-// 领头就是他设的策略（郝爷 2026-12-02 定：新开时领头是 v1；进化出更好的，模拟盘就跟更好的走）。
-// 模拟盘跑的冠军基因；进化在后台从 v1 出发找更好的，找到就换。
-function designatedLeader() {
-  return { id: 'v1', name: STRATEGY_NAME, genome: DESIGNATED_GENOME, val: { ret: 0, maxDD: 0, trades: 0 } };
+// 前 5 名基因（按适应度排），1 号槽位固定是他设的策略 v1
+function topGenomes() {
+  const pop = [...st.evo.pop].sort((a, b) => b.fit - a.fit);
+  return pop.slice(0, PAPER_SLOTS);
 }
-function promoteDesignated(silent) { promote(designatedLeader(), silent); }
-
-function promote(leader, silent) {
-  const prev = st.shown;
-  st.shown = leader;
-  // 冠军适应度跟上新领头：进化领头自带 fit，指定策略现算一遍
-  st.paper.champFit = leader.fit !== undefined ? leader.fit : genomeFit(leader.genome);
-  const label = leader.name || ('g' + leader.id);
-  if (prev) st.geneFlash = { keys: GENES.filter((G) => G.int ? prev.genome[G.key] !== leader.genome[G.key] : Math.abs(prev.genome[G.key] - leader.genome[G.key]) > 1e-9).map((G) => G.key), t: st.t };
+// 新开 5 个槽位：1 号是 v1，其余 4 个是进化前 4 名（v1 除外）
+function seedSlots(silent) {
   const p = st.paper;
-  if (!p.bot) { p.bot = new GridBot(leader.genome, START_CASH); p.champStartEquity = paperEquity(); }
-  else if (!p.bot.inPos) { p.bot = swapBot(leader.genome); p.champStartEquity = paperEquity(); }
-  else { p.queued = leader.genome; if (!silent) pushLog('排队', 'ev', `${label} 等持仓平掉再接手`); }
-  if (!silent) {
-    if (leader.name) pushLog('进化', 'ev', `指定策略 ${leader.name} 上位 · 模拟盘按指定策略跑`);
-    else pushLog('进化', 'ev', `第 ${st.rep.gen} 代 · g${leader.id} 上位 · 样本外 ${pct(leader.val.ret)} · 回撤 ${(leader.val.maxDD * 100).toFixed(1)}%`);
+  const tops = topGenomes();
+  const v1 = { id: 'v1', name: STRATEGY_NAME, genome: DESIGNATED_GENOME, fit: genomeFit(DESIGNATED_GENOME) };
+  const list = [v1];
+  for (const t of tops) {
+    if (list.length >= PAPER_SLOTS) break;
+    if (sameGenome(t.genome, DESIGNATED_GENOME)) continue;
+    list.push(t);
+  }
+  for (let k = 0; k < PAPER_SLOTS; k++) {
+    const g = list[k];
+    if (!g) break;
+    p.bots[k] = new GridBot(g.genome, SLOT_CASH);
+    p.slotFit[k] = g.fit !== undefined ? g.fit : genomeFit(g.genome);
+    p.slotStartEq[k] = SLOT_CASH;
+  }
+  st.shown = { id: 'v1', name: STRATEGY_NAME, genome: DESIGNATED_GENOME, val: { ret: 0, maxDD: 0, trades: 0 } };
+  if (!silent) pushLog('进化', 'ev', '5 个槽位开跑：1 号指定策略，其余 4 个进化前 4 名');
+  savePaper();
+}
+// 每代完了刷新 5 个槽位：前 5 名里有更好的超过某个槽位 0.2% 以上，那个槽位就换人
+function refreshSlots() {
+  const p = st.paper;
+  const tops = topGenomes();
+  const inSlots = new Set(p.bots.map((b) => b ? JSON.stringify(b.g) : ''));
+  for (let k = 0; k < PAPER_SLOTS; k++) {
+    const bot = p.bots[k];
+    if (!bot) continue;
+    const effFit = (p.slotFit[k] ?? -Infinity) + slotLiveRet(k);
+    // 找一个不在槽位里、比这个槽位好出 0.2% 以上的基因
+    const better = tops.find((t) => !inSlots.has(JSON.stringify(t.genome)) && t.fit > effFit + CHAMP_MARGIN);
+    if (!better) continue;
+    const label = better.name || ('g' + better.id);
+    p.slotFit[k] = better.fit;
+    if (!bot.inPos) {
+      p.bots[k] = swapBot(better.genome, k);
+      p.slotStartEq[k] = slotEquity(k);
+      inSlots.delete(JSON.stringify(bot.g)); inSlots.add(JSON.stringify(better.genome));
+      pushLog('进化', 'ev', `槽位 ${k + 1} · ${label} 上位`);
+    } else {
+      p.queued[k] = better.genome;
+      pushLog('排队', 'ev', `槽位 ${k + 1} · ${label} 等持仓平掉再接手`);
+    }
   }
   savePaper();
 }
 
-function swapBot(genome) {
-  const b = new GridBot(genome, st.paper.bot.cash);
-  b.start = START_CASH; b.peak = Math.max(b.peak, st.paper.bot.peak);
-  b.trades = st.paper.bot.trades.slice(-50); // 已平仓记录带过去，别丢
+function swapBot(genome, k) {
+  const old = st.paper.bots[k];
+  const b = new GridBot(genome, old ? old.cash : SLOT_CASH);
+  b.start = SLOT_CASH;
+  if (old) { b.peak = Math.max(b.peak, old.peak); b.trades = old.trades.slice(-50); } // 已平仓记录带过去，别丢
   return b;
 }
 
@@ -520,7 +575,7 @@ function render() {
   const ph = PHASES[stage];
   setText($('phaseA'), `第 ${ph[0]} / 4 阶段 · ${ph[1]}`);
   setText($('phaseB'), ph[2]);
-  const lg = st.shown ? st.shown.genome : (st.paper.bot ? st.paper.bot.g : null);
+  const lg = st.shown ? st.shown.genome : (st.paper.bots[0] ? st.paper.bots[0].g : null);
   if (lg && S.n > 1) {
     const rows = [
       ['开单频率', '5 分钟之内开几单都行 · 有形态用形态，没形态看最近一根的方向'],
@@ -569,7 +624,9 @@ function renderPub() {
 
 
 function renderTrade() {
-  const p = st.paper, bot = p.bot, g = bot ? bot.g : null;
+  const p = st.paper, bots = p.bots || [], bot = bots[0] || null, g = bot ? bot.g : null;
+  const openBots = bots.filter((b) => b && b.inPos);
+  const first = openBots[0] || null;
   const i = S.n - 1; // 最新一根（正在走的 K 线）
   const frac = clamp((Date.now() / 1000 - S.time[i]) / BAR_SEC, 0, 1); // 本根 K 线（5 分钟）真实进度
   let preview = null;
@@ -588,42 +645,39 @@ function renderTrade() {
   if (!bot) { setText($('chCfg'), '还没有领头'); setText($('chState'), '空仓'); }
   else {
     const leaderLabel = st.shown && st.shown.name ? st.shown.name : ('领头 g' + (st.shown ? st.shown.id : '?'));
-    setText($('chCfg'), `${leaderLabel} · 一把进 1 档 · 止盈 ${(g.tp * 100).toFixed(2)}% · ${LEV} 倍`);
-    setText($('chState'), bot.inPos ? `持仓中 · ${DIR_LABEL[bot.side]} · 已成交 ${bot.levels.filter((L) => L.filled).length}/${bot.levels.length}` : '空仓 · 等下一根 K 线');
+    setText($('chCfg'), `${leaderLabel} · 5 个槽位 · ${LEV} 倍`);
+    setText($('chState'), openBots.length ? `持仓 ${openBots.length}/5 · ${openBots.map((b) => DIR_LABEL[b.side]).join(' ')}` : '空仓 · 等下一根 K 线');
   }
-  const eq = bot ? bot.equity(price) : START_CASH;
-  setText($('cAvg'), bot && bot.inPos ? money(bot.avg) : '—');
-  setText($('cTp'), bot && bot.inPos ? money(bot.tp) : '—');
-  setText($('cPos'), bot && bot.inPos ? money(bot.cost) : '$0');
-  const unr = bot && bot.inPos ? bot.qty * price - bot.cost : 0;
+  const eq = paperEquity();
+  setText($('cAvg'), first ? money(first.avg) : '—');
+  setText($('cTp'), first ? money(first.tp) : '—');
+  const totalCost = openBots.reduce((a, b) => a + b.cost, 0);
+  setText($('cPos'), openBots.length ? money(totalCost) : '$0');
+  // 未实现盈亏：5 个槽位加起来，用 bot.unreal（带方向，做空也算对；以前直接 qty*price-cost，做空符号反了）
+  const unr = bots.reduce((a, b) => a + (b ? b.unreal(price) : 0), 0);
   const u = $('cUnr'); setText(u, (unr >= 0 ? '+$' : '−$') + Math.abs(unr).toFixed(2)); if (u) u.style.color = unr > 0 ? D.C.royal : D.C.ink;
   const rl = $('cReal'); setText(rl, (p.realized >= 0 ? '+$' : '−$') + Math.abs(p.realized).toFixed(2)); if (rl) rl.style.color = p.realized >= 0 ? D.C.royal : D.C.ink;
   setText($('cEq'), money(eq));
-  // order grid
+  // order grid：每个持仓各一行（止盈/止损），再加第一个持仓的档位
   const rows = [];
-  if (bot && bot.inPos) {
-    const tpArrow = bot.side === 1 ? '↑' : '↓';
-    rows.push(`<div class="grow2 tp"><span class="l">TP</span><span>${money(bot.tp)}</span><span>止盈</span><span class="s">${pct(bot.tp / price - 1, 2)} ${tpArrow}</span></div>`);
-    const next = bot.levels.find((L) => !L.filled);
-    bot.levels.forEach((L) => {
-      const flash = L.filled && L.name === p.lastFillLevel && Date.now() - p.lastFillAt < 5000;
-      const cls = flash ? ' flash f' : L.filled ? ' f' : L === next ? ' near' : '';
-      const s = L.filled ? '已成交' : L === next ? ((price / L.price - 1) * 100).toFixed(2) + '% 还差' : '待命';
-      rows.push(`<div class="grow2${cls}"><span class="l">${L.name}</span><span>${money(L.price)}</span><span>$${fmt(L.usd)}</span><span class="s">${s}</span></div>`);
-    });
-    rows.push(`<div class="grow2 ghost"><span class="l">SL</span><span>${money(bot.stop)}</span><span>ALL</span><span class="s">${pct(bot.stop / price - 1, 2)}</span></div>`);
-  } else if (preview) {
+  openBots.forEach((b) => {
+    const k = bots.indexOf(b);
+    const tpArrow = b.side === 1 ? '↑' : '↓';
+    rows.push(`<div class="grow2 tp"><span class="l">仓${k + 1}</span><span>${money(b.tp)}</span><span>止盈 ${DIR_LABEL[b.side]}</span><span class="s">${pct(b.tp / price - 1, 2)} ${tpArrow}</span></div>`);
+    rows.push(`<div class="grow2 ghost"><span class="l">仓${k + 1}</span><span>${money(b.stop)}</span><span>止损</span><span class="s">${pct(b.stop / price - 1, 2)}</span></div>`);
+  });
+  if (!openBots.length && preview) {
     preview.forEach((L) => rows.push(`<div class="grow2 ghost"><span class="l">${L.name}</span><span>${money(L.price)}</span><span>$${fmt(L.usd)}</span><span class="s">预览</span></div>`));
   }
   setHTML($('grows'), rows.join(''));
   const badge = $('gridBadge');
-  setText(badge, bot && bot.inPos ? '已挂好' : '待触发'); if (badge) badge.classList.toggle('off', !(bot && bot.inPos));
-  if (bot && !bot.inPos) {
+  setText(badge, openBots.length ? `持仓 ${openBots.length}/5` : '待触发'); if (badge) badge.classList.toggle('off', !openBots.length);
+  if (!openBots.length && bot) {
     const sg = sigNow || signal(g, S, Math.max(1, S.n - 2), liveArg(price)); // 信号看刚收完那根，本根收完就开
     setHTML($('sig'), `信号 <b>${sg.dir ? DIR_LABEL[sg.dir] : '—'}${sg.ok ? ' · 强信号' : ' · 弱信号'}</b> · z ${sg.z.toFixed(2)} · 需要 ${sg.need} · 本根收完挂单`);
-  } else if (bot) {
-    const mins = bot.openedTs ? Math.max(0, Math.round((Date.now() / 1000 - bot.openedTs) / 60)) : 0;
-    setHTML($('sig'), `交易中 <b>${DIR_LABEL[bot.side]} · 已跑 ${mins} 分钟</b>`);
+  } else if (first) {
+    const mins = first.openedTs ? Math.max(0, Math.round((Date.now() / 1000 - first.openedTs) / 60)) : 0;
+    setHTML($('sig'), `交易中 <b>${openBots.map((b) => DIR_LABEL[b.side]).join(' ')} · 已跑 ${mins} 分钟</b>`);
   }
   else setHTML($('sig'), '');
   setHTML($('log'), st.log.slice(-6).map((e) => `<div class="${st.t - e.t < 0.8 ? 'new' : ''}"><b class="${e.cls}">${e.k}</b>${tapeTime(e.time)} <span>${e.txt}</span></div>`).join(''));
@@ -723,12 +777,12 @@ window.SETS = {
   ingestCandle, pub, liveData, // pub：公开数据最新值（只读调试用，测试时可直接写值验显示）；liveData：1 分钟 / 5 分钟线 + 逐笔成交，供系统读
   // 测试用：在当前实时价按领头配置开一单（tp/stop 可收紧，side 可指定方向，方便验证实时平仓）；不是真实下单
   forceOpen(tp, stop, side) {
-    const p = st.paper, bot = p.bot;
+    const p = st.paper, bot = p.bots[0];
     const px = livePrice || (S.n ? S.close[S.n - 1] : 0);
     if (!bot || bot.inPos || !px) return false;
     const g = { ...bot.g }; if (tp) g.tp = tp; if (stop) g.stop = stop;
-    const b = new GridBot(g, bot.cash); b.start = START_CASH; b.trades = bot.trades.slice(-50);
-    p.bot = b;
+    const b = new GridBot(g, bot.cash); b.start = SLOT_CASH; b.trades = bot.trades.slice(-50);
+    p.bots[0] = b;
     const i = S.n - 1, ts = candles[candles.length - 1][0];
     const dir = side || (signal(g, S, Math.max(1, S.n - 2)).dir || 1);
     const ev = b.openLive(px, ts, i, [], dir);
