@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>足球自动预测</title>
+<title>足球自动预测 · JS 版</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #101418; color: #e8e8e8;
@@ -28,6 +28,7 @@
   .badge { font-size: 12px; padding: 2px 8px; border-radius: 10px; }
   .badge.ok { background: #1d4d2b; color: #7ddba0; }
   .badge.no { background: #4d1d1d; color: #e88; }
+  .badge.wait { background: #3a3f45; color: #c8cdd2; }
   .bar-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
   .bar-label { width: 52px; font-size: 13px; color: #c8cdd2; }
   .bar-track { flex: 1; height: 12px; background: #262c33; border-radius: 6px;
@@ -58,13 +59,21 @@
 </head>
 <body>
 <header>
-  <h1>足球自动预测</h1>
+  <h1>足球自动预测 · JS 版</h1>
   <div class="sub" id="data-status">数据加载中…</div>
 </header>
 <nav>
-  <a href="#pred">预测</a><a href="#acc">准度曲线</a><a href="#genes">基因变化</a>
+  <a href="#collect">数据收集</a><a href="#pred">预测</a><a href="#acc">准度曲线</a><a href="#genes">基因变化</a>
   <a href="#lab">策略实验室</a><a href="#leagues">联赛参数</a><a href="#llm">大模型分析</a>
 </nav>
+
+<section id="collect">
+  <h2>数据收集 · 自动拉最新</h2>
+  <div class="grid3" id="collect-stats"></div>
+  <p></p>
+  <div id="collect-table"><p class="muted">正在拉最新数据…</p></div>
+  <p class="muted" id="collect-note"></p>
+</section>
 
 <section id="pred">
   <h2>最近预测 · 概率图</h2>
@@ -89,7 +98,7 @@
 
 <section id="lab">
   <h2>策略实验室 · 同一测试集比准度</h2>
-  <div id="lab-table"><p class="muted">加载中…</p></div>
+  <div id="lab-table"><p class="muted">等待引擎就绪…</p></div>
   <p class="muted">每个策略都在同一批测试场次上跑，猜对场数多的留下。数字是场数，不是百分比。</p>
 </section>
 
@@ -100,132 +109,26 @@
 
 <section id="llm">
   <h2>大模型分析</h2>
-  <div class="card analysis" id="llm-text">还没生成分析。跑 engine/llm.py 生成后这里会显示。</div>
+  <div class="card analysis" id="llm-text">JS 版暂无大模型分析。</div>
 </section>
 
-<footer>引擎：Elo → Dixon-Coles 泊松 → XGBoost/LightGBM → 分联赛校准 → SETS 式自动进化。数据：Kaggle 国际比赛 + football-data.co.uk + OpenFootball。只报场数，不报百分比。</footer>
+<footer id="page-footer">引擎：Elo → Dixon-Coles 泊松 → JS 原生 ML 模型 → 分联赛校准 → SETS 式自动进化。ML 部分是 JS 原生模型，不是原来的 XGBoost / LightGBM。数据：Kaggle 国际比赛（内置最新 2026-11-17）+ ESPN 记分板 + OpenFootball。只报场数，不报百分比（概率条上的百分比是单场胜平负概率，不是准度）。</footer>
 
-<script>
-async function loadJSON(path) {
-  try { const r = await fetch(path); if (!r.ok) return null; return await r.json(); }
-  catch (e) { return null; }
-}
-function el(id) { return document.getElementById(id); }
-function barRow(label, val, color) {
-  const pct = Math.round(val * 1000) / 10;
-  return `<div class="bar-row"><div class="bar-label">${label}</div>` +
-    `<div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>` +
-    `<div class="bar-val">${pct}%</div></div>`;
-}
-function drawLines(canvas, series, opts) {
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height, pad = 36;
-  ctx.clearRect(0, 0, W, H);
-  ctx.strokeStyle = '#262c33'; ctx.fillStyle = '#9aa4ad'; ctx.font = '20px sans-serif';
-  const all = series.flatMap(s => s.data);
-  let mn = Math.min(...all), mx = Math.max(...all);
-  if (mx - mn < 1e-9) { mx = mn + 1; }
-  mn -= (mx - mn) * 0.1; mx += (mx - mn) * 0.1;
-  for (let i = 0; i <= 4; i++) {
-    const y = pad + (H - 2 * pad) * i / 4;
-    ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
-    ctx.fillText(String(Math.round(mx - (mx - mn) * i / 4)), 4, y + 7);
-  }
-  series.forEach(s => {
-    ctx.strokeStyle = s.color; ctx.lineWidth = 3; ctx.beginPath();
-    s.data.forEach((v, i) => {
-      const x = pad + (W - 2 * pad) * (s.data.length === 1 ? 0.5 : i / (s.data.length - 1));
-      const y = pad + (H - 2 * pad) * (1 - (v - mn) / (mx - mn));
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-    ctx.fillStyle = s.color;
-    s.data.forEach((v, i) => {
-      const x = pad + (W - 2 * pad) * (s.data.length === 1 ? 0.5 : i / (s.data.length - 1));
-      const y = pad + (H - 2 * pad) * (1 - (v - mn) / (mx - mn));
-      ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill();
-    });
-  });
-  ctx.fillStyle = '#9aa4ad';
-  const n = series[0] ? series[0].data.length : 0;
-  for (let i = 0; i < n; i++) {
-    const x = pad + (W - 2 * pad) * (n === 1 ? 0.5 : i / (n - 1));
-    ctx.fillText('第' + (i + 1) + '代', x - 18, H - 8);
-  }
-}
-(async function () {
-  const [preds, backtest, lab, evo, leagues, manifest, analysis] = await Promise.all([
-    loadJSON('data/predictions.json'), loadJSON('data/backtest.json'),
-    loadJSON('data/lab.json'), loadJSON('data/evolution.json'),
-    loadJSON('data/leagues.json'), loadJSON('data/manifest.json'),
-    loadJSON('data/analysis.json'),
-  ]);
-  if (manifest && manifest.history) {
-    el('data-status').textContent =
-      `历史 ${manifest.history.matches} 场（${manifest.history.from} 至 ${manifest.history.to}）· 样本外测试只看 2024 年以后`;
-  } else if (preds) {
-    el('data-status').textContent = `已加载 ${preds.count} 场预测`;
-  } else {
-    el('data-status').textContent = '数据文件还没生成，跑 engine/export_web.py';
-  }
-  if (preds) {
-    el('pred-list').innerHTML = preds.predictions.slice().reverse().map(p => `
-      <div class="card">
-        <div class="match-top"><span>${p.date} · ${p.tournament}</span>
-        <span class="badge ${p.correct ? 'ok' : 'no'}">${p.correct ? '猜对' : '猜错'}</span></div>
-        <div class="teams">${p.home} vs ${p.away}</div>
-        ${barRow('主胜', p.p_home, '#d4a94e')}${barRow('平局', p.p_draw, '#5b8dd9')}${barRow('客胜', p.p_away, '#7ddba0')}
-        <div class="score">最可能比分 <b>${p.score[0]}-${p.score[1]}</b> · 实际比分 <b>${p.actual_score[0]}-${p.actual_score[1]}</b> · 置信度 ${p.confidence}</div>
-      </div>`).join('');
-  }
-  if (backtest) {
-    el('acc-stats').innerHTML = `
-      <div class="stat"><div class="num">${backtest.tested}</div><div class="num-label">测试场数</div></div>
-      <div class="stat"><div class="num">${backtest.correct}</div><div class="num-label">猜对场数</div></div>
-      <div class="stat"><div class="num">${backtest.rps_mean}</div><div class="num-label">RPS 均值（越低越好）</div></div>`;
-    el('acc-note').textContent =
-      `默认基因：主胜猜对 ${backtest.correct_home} 场，平局 ${backtest.correct_draw} 场，客胜 ${backtest.correct_away} 场。` +
-      `预测分布：主胜 ${backtest.picked_home} 场，平局 ${backtest.picked_draw} 场，客胜 ${backtest.picked_away} 场。平局最难猜，模型很少敢猜平局。`;
-  }
-  const GENES = {
-    elo_k: [10, 25, '#d4a94e'], dc_rho: [-0.18, 0, '#5b8dd9'],
-    w_elo: [0.05, 0.4, '#7ddba0'], w_dc: [0.2, 0.6, '#e88'],
-    w_ml: [0.05, 0.5, '#c678dd'], draw_infl_cap: [1, 1.5, '#e8a33d'],
-  };
-  if (evo && evo.length) {
-    drawLines(el('acc-chart'), [
-      { color: '#d4a94e', data: evo.map(g => g.best) },
-      { color: '#5b8dd9', data: evo.map(g => Math.round(g.mean)) },
-    ]);
-    const series = Object.keys(GENES).map(k => ({
-      color: GENES[k][2],
-      data: evo.map(g => {
-        const v = g.leader_genome ? g.leader_genome[k] : null;
-        if (v === null || v === undefined) return 0;
-        return (v - GENES[k][0]) / (GENES[k][1] - GENES[k][0]);
-      }),
-    }));
-    drawLines(el('gene-chart'), series);
-    el('gene-legend').innerHTML = Object.keys(GENES).map(k =>
-      `<span><i class="dot" style="background:${GENES[k][2]}"></i>${k}</span>`).join('');
-  } else {
-    el('acc-note').textContent += ' 进化还没跑，跑 engine/runner.py 后这里出曲线。';
-  }
-  if (lab) {
-    el('lab-table').innerHTML = `<table><tr><th>策略</th><th>测试场数</th><th>猜对场数</th><th>RPS</th></tr>` +
-      lab.strategies.map((s, i) =>
-        `<tr class="${i === 0 ? 'best' : ''}"><td>${s.strategy}${i === 0 ? ' ★' : ''}</td><td>${s.tested}</td><td>${s.correct}</td><td>${s.rps_mean}</td></tr>`).join('') + `</table>`;
-  }
-  if (leagues) {
-    const rows = Object.entries(leagues.leagues).map(([k, v]) =>
-      `<tr><td>${v.display_name}</td><td>${v.avg_goals}</td><td>${v.home_adv}</td><td>${v.rho}</td><td>${v.draw_rate}</td></tr>`).join('');
-    el('league-table').innerHTML = `<table><tr><th>联赛</th><th>场均进球</th><th>主场加成</th><th>rho</th><th>平局率</th></tr>${rows}</table>
-      <p class="muted">默认联赛：场均进球 ${leagues.default.avg_goals}，主场加成 ${leagues.default.home_adv}，rho ${leagues.default.rho}，平局率 ${leagues.default.draw_rate}。</p>`;
-  }
-  if (analysis && analysis.text) {
-    el('llm-text').textContent = analysis.text;
-  }
-})();
-</script>
+<!-- 引擎模块（js/ 下，A、B 组提供；按 FB 接口约定挂全局 FB；普通 <script>，不要 ES module）
+     已有：genome / elo / features / dixon_coles / names / leagues
+     待 B 组补：model / evolution / slots（文件还没生成时浏览器 404 一下不影响，app.js 会降级显示） -->
+<script src="js/genome.js"></script>
+<script src="js/elo.js"></script>
+<script src="js/features.js"></script>
+<script src="js/dixon_coles.js"></script>
+<script src="js/names.js"></script>
+<script src="js/leagues.js"></script>
+<script src="js/ml.js"></script>
+<script src="js/model.js"></script>
+<script src="js/evolution.js"></script>
+<script src="js/slots.js"></script>
+<!-- 数据收集器（C 组）与页面主逻辑（C 组） -->
+<script src="collect.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
