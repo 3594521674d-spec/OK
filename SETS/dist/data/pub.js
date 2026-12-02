@@ -7,8 +7,8 @@
 // 2026-12-02 郝爷说面板很卡、不实时跳：原因一是 10 秒一拉还拿浏览器缓存，
 // 原因二是资金费率 8 小时才变一次、多空比 5 分钟才变一次——那几个数本身就慢。
 // 改法：fetch 禁缓存、盘口 5 秒一拉、数字一变就闪一下、右上角显示上次更新的时间。
-// 注意：接口 host 必须是 www.okx.com；20261202k 换成 api.okx.com 后他手机上全离线了，
-// api.okx.com 在他那边连不上，20261202k 换回 www.okx.com（原来就是这个，能显示）。
+// 注意：接口 host 必须是 www.okx.com；20261202az 换成 api.okx.com 后他手机上全离线了，
+// api.okx.com 在他那边连不上，20261202az 换回 www.okx.com（原来就是这个，能显示）。
 const OKX_REST = 'https://www.okx.com/api/v5';
 
 const baseOf = (inst) => (inst || '').split('-')[0];
@@ -47,19 +47,40 @@ async function fetchOi(inst) {
   ok();
 }
 
-async function fetchLs(inst) {
-  const d = await okxPublic(`/rubik/stat/contracts/long-short-account-ratio?instId=${inst}&period=5m&ccy=${baseOf(inst)}`);
-  if (!d.length || !Array.isArray(d[0])) return;
-  pub.lsRatio = num(d[0][1]);
+// rubik 数据（多空比/主动买卖/大户）不走浏览器直接拉 OKX：
+// OKX 的 rubik 接口不回 CORS 头，浏览器里直接拉被拦住，页面上那两项一直是横线。
+// 改成服务器端每 5 分钟拉一次写进 pub-rubik.json（okx-rubik-fetch.py），
+// 页面直接读同站 JSON 文件（同源，不存在 CORS 问题）。数据本身是公开的，
+// 服务器端不用 Key 也能拉到（2026-12-02 已验过）；郝爷说的接自己 API 也一样，
+// 都是服务器端拉、页面读文件，浏览器不再直接碰 rubik 接口。
+let rubikCache = null, rubikAt = 0;
+async function fetchRubikJson(inst) {
+  const now = Date.now();
+  if (!rubikCache || now - rubikAt > 30000) {
+    const url = new URL('./data/pub-rubik.json', import.meta.url);
+    url.searchParams.set('t', String(Math.floor(now / 30000)));
+    const r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    rubikCache = await r.json();
+    rubikAt = now;
+  }
+  const coin = rubikCache && rubikCache.coins ? rubikCache.coins[baseOf(inst)] : null;
+  if (!coin) return;
+  if (coin.lsRatio != null) pub.lsRatio = coin.lsRatio;
+  if (coin.takerBuy != null) pub.takerBuy = coin.takerBuy;
+  if (coin.takerSell != null) pub.takerSell = coin.takerSell;
+  if (coin.topLsAcc != null) pub.topLsAcc = coin.topLsAcc;
+  if (coin.topLsPos != null) pub.topLsPos = coin.topLsPos;
+  if (rubikCache.updatedAt) pub.updatedAt = Math.max(pub.updatedAt, rubikCache.updatedAt);
   ok();
 }
 
+async function fetchLs(inst) {
+  await fetchRubikJson(inst);
+}
+
 async function fetchTopLs(inst) {
-  const a = await okxPublic(`/rubik/stat/contracts/long-short-account-ratio-contract-top-trader?instId=${inst}&period=5m`);
-  if (a.length && Array.isArray(a[0])) pub.topLsAcc = num(a[0][1]);
-  const p = await okxPublic(`/rubik/stat/contracts/long-short-position-ratio-contract-top-trader?instId=${inst}&period=5m`);
-  if (p.length && Array.isArray(p[0])) pub.topLsPos = num(p[0][1]);
-  ok();
+  await fetchRubikJson(inst);
 }
 
 async function fetchFunding(inst) {
@@ -70,10 +91,7 @@ async function fetchFunding(inst) {
 }
 
 async function fetchTaker(inst) {
-  const d = await okxPublic(`/rubik/stat/taker-volume?instId=${inst}&period=5m&instType=CONTRACTS&ccy=${baseOf(inst)}`);
-  if (!d.length || !Array.isArray(d[0])) return;
-  pub.takerSell = num(d[0][1]); pub.takerBuy = num(d[0][2]);
-  ok();
+  await fetchRubikJson(inst);
 }
 
 async function fetchLiq(inst) {
