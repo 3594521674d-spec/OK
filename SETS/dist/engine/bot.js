@@ -26,7 +26,7 @@ export const ORDER_USD = 1.5; // 每档保证金 1.5u，名义仓位 = 1.5 × 35
 export const STRATEGY_NAME = '机构日内短线 v1'; // 郝爷 2026-12-02 定的原创策略（按 PYTA 合集 7 条视频翻的）
 // 领头就是他设的策略（郝爷 2026-12-02 定：不是进化选出来的最强者）。模拟盘只跑这套基因：
 // 中档值，本地实测真 BTC 5 分钟线 200 根能开 1-3 笔。进化在后台调基因，不换模拟盘的领头。
-export const DESIGNATED_GENOME = { tp: 0.004, stop: 0.01, nDrop: 3, dropPct: 0.002, volRatio: 1.2, piercePct: 0.002, be: 0.003, momBars: 1, rev: 0, lev: 35, ord: 0.75 };
+export const DESIGNATED_GENOME = { tp: 0.004, stop: 0.01, nDrop: 3, dropPct: 0.002, volRatio: 1.2, piercePct: 0.002, be: 0.003, momBars: 1, rev: 0, lev: 35, ord: 0.75, takerRev: 1, fundThr: 0.0003, lsThr: 1.5 };
 export const DIR_LABEL = { 1: '做多', '-1': '做空' };
 
 // 主导家族：现在只有一个物种（策略空着），全员都是 0 号，物种分组只用来保多样性
@@ -58,16 +58,19 @@ export function signal(g, s, j, live) {
   if (g.rev) momDir = -momDir; // 反着做：跌了做多、涨了做空（郝爷 2026-12-02：信号逻辑也要能进化，不能只调参数）
   // 公开数据过滤（实时才有，郝爷 2026-12-02：所有公开数据都要用来做信号，不能只显示不用）：
   // 资金费率极高 = 多头挤、要反着做；多空比极高 = 多头挤、要反着做；反过来也一样。
+  // 阈值是基因（fundThr、lsThr），进化自己调，不再写死。
   if (live) {
     const fund = live.funding;
+    const fundThr = g.fundThr || 0.0003;
     if (typeof fund === 'number') {
-      if (fund > 0.0003 && momDir === 1) momDir = -1;
-      else if (fund < -0.0003 && momDir === -1) momDir = 1;
+      if (fund > fundThr && momDir === 1) momDir = -1;
+      else if (fund < -fundThr && momDir === -1) momDir = 1;
     }
     const ls = live.lsRatio;
+    const lsThr = g.lsThr || 1.5;
     if (typeof ls === 'number') {
-      if (ls > 1.5 && momDir === 1) momDir = -1;
-      else if (ls < 0.67 && momDir === -1) momDir = 1;
+      if (ls > lsThr && momDir === 1) momDir = -1;
+      else if (ls < 1 / lsThr && momDir === -1) momDir = 1;
     }
   }
   const mom = () => ({ dir: momDir, ok: false, z: 0, mom: true });
@@ -106,10 +109,13 @@ export function signal(g, s, j, live) {
   return mom();
 }
 
-// 资金确认：实时用主动买卖量说了算（买盘大于卖盘做多，反过来做空）；
-// 没有主动买卖数据（回测）就用成交量顶：现价这根放量。
+// 资金确认：实测主动买卖是反的（买多下一根跌 59%），所以反着用：
+// 做多要主动卖多（卖的人多，价格要反弹），做空要主动买多（买的人多，价格要跌）。
+// 回测没有主动买卖数据就用成交量顶：现价这根放量。
 function capitalOk(g, s, j, baseVol, live, dir) {
+  const rev = g.takerRev !== 0; // 默认反着用（实测反着对 59%）
   if (live && live.takerBuy != null && live.takerSell != null) {
+    if (rev) return dir === 1 ? live.takerSell > live.takerBuy : live.takerBuy > live.takerSell;
     return dir === 1 ? live.takerBuy > live.takerSell : live.takerSell > live.takerBuy;
   }
   return s.volume[j] >= g.volRatio * baseVol;
