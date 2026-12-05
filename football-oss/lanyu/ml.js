@@ -1,7 +1,9 @@
-/* 蓝鱼 ML 模型 v2 · 近期加权逻辑回归 × 泊松进球 λ（几何混合）
-   2026-12-05 郝爷点头推上线：按联赛 V1 最好组合（COMPACT3 17 个 + 每次射门 xG 差 /
-   身价比 / 定位球 xG 差 / 大机会差），177 测试集 106 场（按联赛基线 100 场）。
-   每联赛一套 LR（scaler/coef/intercept/blend w），数据不混，ml-model.json 里 leagues[联赛]。
+/* 蓝鱼 ML 模型 v3 · 近期加权逻辑回归 × 泊松进球 λ（几何混合）
+   2026-12-06 郝爷点头推上线：按联赛 V1+同类主客场（COMPACT3 17 个 + 每次射门 xG 差 /
+   身价比 / 定位球 xG 差 / 大机会差 + 同类主客场 simH_pts_diff / simH_gd_diff），
+   177 测试集 106 场（跟 V1 持平，hl×C 9 格稳健性均值 104.0、赢 8 平 1 输 0，
+   三轮里最稳的配置）。每联赛一套 LR（scaler/coef/intercept/blend w），数据不混，
+   ml-model.json 里 leagues[联赛]。
    2026-12-05 深夜：加两步思考逻辑层（ML.twoStep，第一步判强弱、第二步细分为什么，
    另算近 5 场细分特征 xgf5/gf5/xga5/ga5/cs5 供解释用）。预测权重没动：
    回测证明第二步特征进 LR 反而降（177 按联赛 102 场，不如最好组合 106 场），
@@ -11,7 +13,8 @@
    SofaScore shotmap 抽的 2026/27 赛季 596 场全）；没注入、队名对不上、某队 0 场
    有数据时那行不显示，不编数。
    数据由调用方注入（LY.mlSetData）：ml-model.json（LR 系数）、dc-fits.json（MLE λ 拟合）、
-   xg-map.json（每场 xG/射门）、new-features-table.json（4 个新特征的每队滚动表）。
+   xg-map.json（每场 xG/射门）、new-features-table.json（4 个新特征的每队滚动表）、
+   sim-venue-table.json（同类主客场：每队历史 [日期, 对手 Elo, 积分, 净胜球, 是否主场]）。
    本文件只算数，不读文件、不联网。
    输出：raw（混合前三个数）+ probs（LY.shape 定型后，供显示/选边）。
    C 规则用的 rawD = raw[1] * 100（封顶前平局数），由调用方取。 */
@@ -24,6 +27,7 @@
   var FIVE = { "英超": 1, "西甲": 1, "德甲": 1, "意甲": 1, "法甲": 1 };
 
   ML.model = null; ML.dcFits = null; ML.xgMap = null; ML.newFeatures = null;
+  ML.simVenue = null; // 同类主客场表：sim-venue-table.json（{teams: {"<队 id>": {league, name, hist: [[date, 对手 Elo, 积分, 净胜球, 是否主场]]}}}）
   ML.goalTimes = null; // 进球时间表：goal-times.json 的 matches 数组（{date,league,home,away,goals:[{min,scorer,side,type}]}）
 
   ML.setData = function (d) {
@@ -31,6 +35,7 @@
     if (d.dcFits) ML.dcFits = d.dcFits;
     if (d.xgMap) ML.xgMap = d.xgMap;
     if (d.newFeatures) ML.newFeatures = d.newFeatures;
+    if (d.simVenue) ML.simVenue = d.simVenue;
     if (d.goalTimes) ML.goalTimes = Array.isArray(d.goalTimes) ? d.goalTimes : d.goalTimes.matches;
   };
 
@@ -361,8 +366,39 @@
     return out;
   }
 
+  // ---------- 同类主客场（v3，ml-model.json v3）----------
+  // sim-venue-table.json：teams["<队 id>"] = {league, name,
+  // hist: [[date, 对手 Elo, 积分, 净胜球, 是否主场], ...]}，按日期排好。
+  // 口径与 lanyu-backtest/build-matchup-venue.py 的 sim_venue_stats 一致：
+  // 取 date < 比赛日、同主客场的记录，按对手 Elo ±75 挑最近 10 场
+  // （不足 3 场取最近 10 场不分档），算场均积分/净胜球。
+  // 主队主场 vs 客队客场：simH_pts_diff / simH_gd_diff。
+  function simVenueStats(tid, oppElo, dateStr, wantHome) {
+    var t = ML.simVenue && ML.simVenue.teams && ML.simVenue.teams[String(tid)];
+    if (!t || !t.hist || !t.hist.length) return { pts: 0, gd: 0 };
+    var hist = [], i;
+    for (i = 0; i < t.hist.length; i++) {
+      var h = t.hist[i];
+      if (h[0] < dateStr && h[4] === wantHome) hist.push(h);
+    }
+    var sim = [];
+    for (i = 0; i < hist.length; i++) {
+      if (Math.abs(hist[i][1] - oppElo) <= 75) sim.push(hist[i]);
+    }
+    var use = sim.length >= 3 ? sim.slice(-10) : hist.slice(-10);
+    if (!use.length) return { pts: 0, gd: 0 };
+    var sp = 0, sg = 0;
+    for (i = 0; i < use.length; i++) { sp += use[i][2]; sg += use[i][3]; }
+    return { pts: sp / use.length, gd: sg / use.length };
+  }
+  function simVenueFeatures(fx, eh, ea) {
+    var h = simVenueStats(fx.homeId, ea, fx.date, 1);
+    var a = simVenueStats(fx.awayId, eh, fx.date, 0);
+    return { simH_pts_diff: h.pts - a.pts, simH_gd_diff: h.gd - a.gd };
+  }
+
   // fx：{date, league, homeId, awayId}；state 必须已 advanceTo(fx.date)。
-  // 返回 COMPACT3 17 个 + 新特征 4 个（按 ml-model.json 的 features 顺序）+ λ。
+  // 返回 COMPACT3 17 个 + V1 4 个 + 同类主客场 2 个（按 ml-model.json 的 features 顺序）+ λ。
   ML.features = function (st, fx) {
     var d0n = dayNum(fx.date);
     var lg = fx.league, hid = fx.homeId, aid = fx.awayId;
@@ -398,6 +434,7 @@
     var xgAttDiff = (dsH.xf - dsH.xa) - (dsA.xf - dsA.xa);
     var gAttDiff = (dsH.gf - dsH.ga) - (dsA.gf - dsA.ga);
     var nf = newFeatures4({ date: fx.date, homeId: hid, awayId: aid });
+    var sv = simVenueFeatures({ date: fx.date, homeId: hid, awayId: aid }, eh, ea);
     return {
       feats: {
         elo_diff: eh - ea, elo_chg_diff: echgH - echgA, pi_gd: piGd,
@@ -409,6 +446,7 @@
         xg_att_diff: xgAttDiff, g_att_diff: gAttDiff,
         xgps_diff: nf.xgps_diff, tm_logratio: nf.tm_logratio,
         sp_diff: nf.sp_diff, bc_diff: nf.bc_diff,
+        simH_pts_diff: sv.simH_pts_diff, simH_gd_diff: sv.simH_gd_diff,
         // 两步逻辑第二步的细分特征（只供解释/展示用，不进 LR 预测权重；
         // 回测证明它们进 LR 反而降，见 lanyu-backtest/TWO-STAGE-MODEL-2026-12-05.md）。
         xgf5_diff: x5h.xf - x5a.xf, gf5_diff: x5h.gf - x5a.gf,
@@ -422,14 +460,14 @@
       },
       lamH_g: lg_[0], lamA_g: lg_[1], lamH_x: lx[0], lamA_x: lx[1],
       lamH_b: lamHb, lamA_b: lamAb, lamH_m: lm[0], lamA_m: lm[1],
-      league: lg, newFeat: nf
+      league: lg, newFeat: nf, simVenue: sv
     };
   };
 
   // ---------- 两步思考逻辑 ----------
   // 第一步先判谁强谁弱（Elo 差 + 预期进球差），第二步再细分为什么
   // （进攻、防守、零封、近况、主场、净胜球、拿分）。只做思考/解释层，
-  // 不改预测数：预测仍用 ml-model.json 的 21 个特征 + 泊松混合。
+  // 不改预测数：预测仍用 ml-model.json 的 23 个特征 + 泊松混合。
   // tactics 可选（{form_h, form_a, squad_diff, topsc_diff}，来自 ESPN 阵容数据，
   // 由调用方注入；没有也不影响，战术那句直接不显示）。
   function strengthWord(d) {
@@ -636,8 +674,8 @@
     return [v[0] / s, v[1] / s, v[2] / s];
   }
 
-  // v2 按联赛模型：ml-model.json 里 leagues[联赛] 各一套 scaler/coef/intercept/blend；
-  // v1 平铺格式（无 leagues）直接用整份。f 没带联赛、v2 又没有该联赛时直接报错，别静默用错模型。
+  // v3 按联赛模型：ml-model.json 里 leagues[联赛] 各一套 scaler/coef/intercept/blend；
+  // v1 平铺格式（无 leagues）直接用整份。f 没带联赛、v3 又没有该联赛时直接报错，别静默用错模型。
   function modelFor(league) {
     var mdl = ML.model;
     if (!mdl) throw new Error("ML 模型没注入（先调 LY.mlSetData）");
@@ -686,7 +724,7 @@
     return {
       probs: r.probs, home: r.probs[0], draw: r.probs[1], away: r.probs[2],
       raw: r.raw, rawD: r.raw[1] * 100,
-      trace: { model: (ML.model && ML.model.leagues ? "ml-v2" : "ml-v1"), lr: r.lr, pois: r.pois, lamH_g: f.lamH_g, lamA_g: f.lamA_g,
+      trace: { model: (ML.model && ML.model.leagues ? "ml-v3" : "ml-v1"), lr: r.lr, pois: r.pois, lamH_g: f.lamH_g, lamA_g: f.lamA_g,
         twoStep: ML.twoStep(f, bf.home && bf.home.name, bf.away && bf.away.name, bf.tactics,
           ML.goalTimeLine(bf.context.league, bf.context.enHome, bf.context.enAway, fx.date,
             bf.home && bf.home.name, bf.away && bf.away.name)) }
