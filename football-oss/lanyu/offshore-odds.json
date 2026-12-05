@@ -1,0 +1,956 @@
+{
+ "meta": {
+  "fetchedAt": "2026-12-05 12:02:44 +08:00",
+  "source": "api.dongqiudi.com/mobile/match/analysis",
+  "dates": [
+   "2026-12-05",
+   "2026-12-06",
+   "2026-12-07"
+  ],
+  "total": 45,
+  "withOffshore": 45,
+  "withJingcai": 43,
+  "nullCount": 0,
+  "noId": 0,
+  "jingcaiMismatch": 4
+ },
+ "odds": {
+  "2026-12-05|周六001": {
+   "num": "周六001",
+   "date": "2026-12-05",
+   "time": "13:00",
+   "league": "日职联",
+   "home": "浦和红钻",
+   "away": "名古屋鲸鱼",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54480012",
+   "offshore": {
+    "home": 2.26,
+    "draw": 3.52,
+    "away": 2.83
+   },
+   "jingcai": {
+    "home": 1.97,
+    "draw": 3.35,
+    "away": 3
+   },
+   "jingcaiMatch": false
+  },
+  "2026-12-05|周六002": {
+   "num": "周六002",
+   "date": "2026-12-05",
+   "time": "13:00",
+   "league": "日职乙",
+   "home": "北海道札幌冈萨多",
+   "away": "新潟天鹅",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54480503",
+   "offshore": {
+    "home": 2.3,
+    "draw": 3.21,
+    "away": 2.88
+   },
+   "jingcai": {
+    "home": 2.3,
+    "draw": 3.2,
+    "away": 2.55
+   },
+   "jingcaiMatch": false
+  },
+  "2026-12-05|周六003": {
+   "num": "周六003",
+   "date": "2026-12-05",
+   "time": "14:00",
+   "league": "日职联",
+   "home": "大阪樱花",
+   "away": "水户蜀葵",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54480003",
+   "offshore": {
+    "home": 1.86,
+    "draw": 3.62,
+    "away": 3.77
+   },
+   "jingcai": {
+    "home": 1.75,
+    "draw": 3.4,
+    "away": 3.65
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-05|周六004": {
+   "num": "周六004",
+   "date": "2026-12-05",
+   "time": "16:40",
+   "league": "澳超",
+   "home": "西悉尼流浪者",
+   "away": "珀斯光荣",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54522399",
+   "offshore": {
+    "home": 1.49,
+    "draw": 4.61,
+    "away": 5.21
+   },
+   "jingcai": {
+    "home": 1.33,
+    "draw": 4.75,
+    "away": 5.7
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-05|周六005": {
+   "num": "周六005",
+   "date": "2026-12-05",
+   "time": "20:30",
+   "league": "英超",
+   "home": "切尔西",
+   "away": "利物浦",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54483702",
+   "offshore": {
+    "home": 3.22,
+    "draw": 3.74,
+    "away": 2.02
+   },
+   "jingcai": {
+    "home": 2.9,
+    "draw": 3.65,
+    "away": 1.92
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-05|周六006": {
+   "num": "周六006",
+   "date": "2026-12-05",
+   "time": "21:00",
+   "league": "西甲",
+   "home": "桑坦德竞技",
+   "away": "拉科鲁尼亚",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54493496",
+   "offshore": {
+    "home": 2.29,
+    "draw": 3.68,
+    "away": 2.73
+   },
+   "jingcai": {
+    "home": 2.12,
+    "draw": 3.45,
+    "away": 2.65
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-05|周六007": {
+   "num": "周六007",
+   "date": "2026-12-05",
+   "time": "22:00",
+   "league": "意甲",
+   "home": "蒙扎",
+   "away": "科莫",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54471014",
+   "offshore": {
+    "home": 6.77,
+    "draw": 4.75,
+    "away": 1.4
+   },
+   "jingcai": {
+    "home": 7.05,
+    "draw": 4.9,
+    "away": 1.26
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-05|周六008": {
+   "num": "周六008",
+   "date": "2026-12-05",
+   "time": "22:30",
+   "league": "德甲",
+   "home": "RB莱比锡",
+   "away": "美因茨",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54494657",
+   "offshore": {
+    "home": 1.51,
+    "draw": 4.74,
+    "away": 4.96
+   },
+   "jingcai": {
+    "home": 1.33,
+    "draw": 4.98,
+    "away": 5.35
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-05|周六009": {
+   "num": "周六009",
+   "date": "2026-12-05",
+   "time": "22:30",
+   "league": "德甲",
+   "home": "奥格斯堡",
+   "away": "科隆",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54494669",
+   "offshore": {
+    "home": 1.98,
+    "draw": 3.85,
+    "away": 3.21
+   },
+   "jingcai": {
+    "home": 1.78,
+    "draw": 3.75,
+    "away": 3.22
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-05|周六010": {
+   "num": "周六010",
+   "date": "2026-12-05",
+   "time": "22:30",
+   "league": "德甲",
+   "home": "柏林联合",
+   "away": "汉堡",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54494671",
+   "offshore": {
+    "home": 2.36,
+    "draw": 3.34,
+    "away": 2.84
+   },
+   "jingcai": {
+    "home": 2.15,
+    "draw": 3.15,
+    "away": 2.8
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-05|周六011": {
+   "num": "周六011",
+   "date": "2026-12-05",
+   "time": "22:30",
+   "league": "德甲",
+   "home": "弗赖堡",
+   "away": "霍芬海姆",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54494661",
+   "offshore": {
+    "home": 1.81,
+    "draw": 3.9,
+    "away": 3.75
+   },
+   "jingcai": {
+    "home": 1.64,
+    "draw": 3.9,
+    "away": 3.66
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-05|周六012": {
+   "num": "周六012",
+   "date": "2026-12-05",
+   "time": "23:00",
+   "league": "英超",
+   "home": "利兹联",
+   "away": "伊普斯维奇",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54483707",
+   "offshore": {
+    "home": 1.41,
+    "draw": 4.57,
+    "away": 6.84
+   },
+   "jingcai": {
+    "home": 1.34,
+    "draw": 4.3,
+    "away": 6.25
+   },
+   "jingcaiMatch": false
+  },
+  "2026-12-05|周六013": {
+   "num": "周六013",
+   "date": "2026-12-05",
+   "time": "23:00",
+   "league": "英超",
+   "home": "曼联",
+   "away": "考文垂",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54483710",
+   "offshore": {
+    "home": 1.53,
+    "draw": 4.43,
+    "away": 5.11
+   },
+   "jingcai": {
+    "home": 1.4,
+    "draw": 4.4,
+    "away": 5.05
+   },
+   "jingcaiMatch": false
+  },
+  "2026-12-05|周六014": {
+   "num": "周六014",
+   "date": "2026-12-05",
+   "time": "23:00",
+   "league": "英超",
+   "home": "伯恩茅斯",
+   "away": "赫尔城",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54483697",
+   "offshore": {
+    "home": 1.35,
+    "draw": 4.93,
+    "away": 7.76
+   },
+   "jingcai": {
+    "home": 1.2,
+    "draw": 5.25,
+    "away": 8.75
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-05|周六015": {
+   "num": "周六015",
+   "date": "2026-12-05",
+   "time": "23:00",
+   "league": "英超",
+   "home": "阿斯顿维拉",
+   "away": "水晶宫",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54483696",
+   "offshore": {
+    "home": 1.64,
+    "draw": 4.02,
+    "away": 4.72
+   },
+   "jingcai": {
+    "home": 1.52,
+    "draw": 3.9,
+    "away": 4.45
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-05|周六016": {
+   "num": "周六016",
+   "date": "2026-12-05",
+   "time": "23:00",
+   "league": "挪超",
+   "home": "奥勒松",
+   "away": "博德闪耀",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54341298",
+   "offshore": {
+    "home": 9.44,
+    "draw": 7.01,
+    "away": 1.2
+   },
+   "jingcai": null,
+   "jingcaiMatch": null
+  },
+  "2026-12-06|周六017": {
+   "num": "周六017",
+   "date": "2026-12-06",
+   "time": "01:00",
+   "league": "意甲",
+   "home": "弗罗西诺内",
+   "away": "国际米兰",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54471009",
+   "offshore": {
+    "home": 5.19,
+    "draw": 5.06,
+    "away": 1.46
+   },
+   "jingcai": {
+    "home": 5,
+    "draw": 4.9,
+    "away": 1.36
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周六018": {
+   "num": "周六018",
+   "date": "2026-12-06",
+   "time": "01:30",
+   "league": "德甲",
+   "home": "法兰克福",
+   "away": "云达不莱梅",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54494666",
+   "offshore": {
+    "home": 2.03,
+    "draw": 3.84,
+    "away": 3.08
+   },
+   "jingcai": {
+    "home": 1.86,
+    "draw": 3.7,
+    "away": 3.02
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周六019": {
+   "num": "周六019",
+   "date": "2026-12-06",
+   "time": "02:00",
+   "league": "葡超",
+   "home": "圣克拉拉",
+   "away": "波尔图",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54506860",
+   "offshore": {
+    "home": 7.26,
+    "draw": 4.17,
+    "away": 1.41
+   },
+   "jingcai": {
+    "home": 8.5,
+    "draw": 4.4,
+    "away": 1.26
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周六020": {
+   "num": "周六020",
+   "date": "2026-12-06",
+   "time": "03:00",
+   "league": "荷甲",
+   "home": "阿尔克马尔",
+   "away": "PSV埃因霍温",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54475700",
+   "offshore": {
+    "home": 2.66,
+    "draw": 3.82,
+    "away": 2.27
+   },
+   "jingcai": {
+    "home": 2.77,
+    "draw": 3.85,
+    "away": 1.93
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周六021": {
+   "num": "周六021",
+   "date": "2026-12-06",
+   "time": "03:45",
+   "league": "法甲",
+   "home": "斯特拉斯堡",
+   "away": "洛里昂",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54473961",
+   "offshore": {
+    "home": 2.04,
+    "draw": 3.35,
+    "away": 3.5
+   },
+   "jingcai": {
+    "home": 1.84,
+    "draw": 3.25,
+    "away": 3.47
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周六022": {
+   "num": "周六022",
+   "date": "2026-12-06",
+   "time": "03:45",
+   "league": "法甲",
+   "home": "巴黎FC",
+   "away": "勒芒",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54473959",
+   "offshore": {
+    "home": 1.43,
+    "draw": 4.58,
+    "away": 6.34
+   },
+   "jingcai": {
+    "home": 1.28,
+    "draw": 4.65,
+    "away": 7
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周六023": {
+   "num": "周六023",
+   "date": "2026-12-06",
+   "time": "04:00",
+   "league": "英超",
+   "home": "布伦特福德",
+   "away": "曼城",
+   "pageDate": "2026-12-05",
+   "jingcaiId": "54483699",
+   "offshore": {
+    "home": 3.21,
+    "draw": 3.79,
+    "away": 2.01
+   },
+   "jingcai": {
+    "home": 3.3,
+    "draw": 3.7,
+    "away": 1.77
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周日001": {
+   "num": "周日001",
+   "date": "2026-12-06",
+   "time": "13:00",
+   "league": "日职联",
+   "home": "广岛三箭",
+   "away": "神户胜利船",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54480036",
+   "offshore": {
+    "home": 1.89,
+    "draw": 3.66,
+    "away": 3.46
+   },
+   "jingcai": {
+    "home": 1.79,
+    "draw": 3.6,
+    "away": 3.3
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周日002": {
+   "num": "周日002",
+   "date": "2026-12-06",
+   "time": "13:00",
+   "league": "K联赛",
+   "home": "全北现代汽车",
+   "away": "仁川联",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54638283",
+   "offshore": {
+    "home": 2.19,
+    "draw": 3.31,
+    "away": 2.89
+   },
+   "jingcai": {
+    "home": 2.09,
+    "draw": 3.2,
+    "away": 2.88
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周日003": {
+   "num": "周日003",
+   "date": "2026-12-06",
+   "time": "14:00",
+   "league": "澳超",
+   "home": "悉尼",
+   "away": "墨尔本胜利",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54522340",
+   "offshore": {
+    "home": 2.29,
+    "draw": 3.47,
+    "away": 2.79
+   },
+   "jingcai": {
+    "home": 2.08,
+    "draw": 3.26,
+    "away": 2.84
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周日004": {
+   "num": "周日004",
+   "date": "2026-12-06",
+   "time": "15:00",
+   "league": "日职联",
+   "home": "町田泽维亚",
+   "away": "冈山绿雉",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54479994",
+   "offshore": {
+    "home": 1.84,
+    "draw": 3.44,
+    "away": 3.94
+   },
+   "jingcai": {
+    "home": 1.59,
+    "draw": 3.4,
+    "away": 4.65
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周日005": {
+   "num": "周日005",
+   "date": "2026-12-06",
+   "time": "19:15",
+   "league": "荷甲",
+   "home": "海伦芬",
+   "away": "坎布尔",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54475703",
+   "offshore": {
+    "home": 1.54,
+    "draw": 4.51,
+    "away": 4.65
+   },
+   "jingcai": {
+    "home": 1.48,
+    "draw": 4.2,
+    "away": 4.45
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周日006": {
+   "num": "周日006",
+   "date": "2026-12-06",
+   "time": "19:30",
+   "league": "意甲",
+   "home": "热那亚",
+   "away": "都灵",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54471016",
+   "offshore": {
+    "home": 2.22,
+    "draw": 3.09,
+    "away": 3.29
+   },
+   "jingcai": {
+    "home": 2.09,
+    "draw": 2.95,
+    "away": 3.12
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周日007": {
+   "num": "周日007",
+   "date": "2026-12-06",
+   "time": "20:00",
+   "league": "英冠",
+   "home": "伯恩利",
+   "away": "普雷斯顿",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54490424",
+   "offshore": {
+    "home": 1.66,
+    "draw": 3.86,
+    "away": 4.35
+   },
+   "jingcai": {
+    "home": 1.53,
+    "draw": 3.75,
+    "away": 4.56
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周日008": {
+   "num": "周日008",
+   "date": "2026-12-06",
+   "time": "21:00",
+   "league": "西甲",
+   "home": "奥萨苏纳",
+   "away": "埃尔切",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54493495",
+   "offshore": {
+    "home": 1.98,
+    "draw": 3.32,
+    "away": 3.64
+   },
+   "jingcai": {
+    "home": 1.78,
+    "draw": 3.25,
+    "away": 3.7
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周日009": {
+   "num": "周日009",
+   "date": "2026-12-06",
+   "time": "21:30",
+   "league": "荷甲",
+   "home": "前进之鹰",
+   "away": "特温特",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54475702",
+   "offshore": {
+    "home": 4.55,
+    "draw": 4.39,
+    "away": 1.56
+   },
+   "jingcai": {
+    "home": 4.75,
+    "draw": 4.35,
+    "away": 1.43
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周日010": {
+   "num": "周日010",
+   "date": "2026-12-06",
+   "time": "22:00",
+   "league": "英超",
+   "home": "埃弗顿",
+   "away": "富勒姆",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54483705",
+   "offshore": {
+    "home": 2.31,
+    "draw": 3.29,
+    "away": 2.94
+   },
+   "jingcai": {
+    "home": 2.17,
+    "draw": 3,
+    "away": 2.9
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周日011": {
+   "num": "周日011",
+   "date": "2026-12-06",
+   "time": "22:00",
+   "league": "英超",
+   "home": "纽卡斯尔联",
+   "away": "桑德兰",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54483712",
+   "offshore": {
+    "home": 1.79,
+    "draw": 3.61,
+    "away": 4.18
+   },
+   "jingcai": {
+    "home": 1.65,
+    "draw": 3.35,
+    "away": 4.25
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周日012": {
+   "num": "周日012",
+   "date": "2026-12-06",
+   "time": "22:00",
+   "league": "意甲",
+   "home": "拉齐奥",
+   "away": "亚特兰大",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54471028",
+   "offshore": {
+    "home": 1.96,
+    "draw": 3.78,
+    "away": 3.29
+   },
+   "jingcai": {
+    "home": 1.81,
+    "draw": 3.65,
+    "away": 3.2
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周日013": {
+   "num": "周日013",
+   "date": "2026-12-06",
+   "time": "22:00",
+   "league": "法甲",
+   "home": "特鲁瓦",
+   "away": "里昂",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54473963",
+   "offshore": {
+    "home": 3.6,
+    "draw": 3.49,
+    "away": 1.93
+   },
+   "jingcai": {
+    "home": 3.93,
+    "draw": 3.45,
+    "away": 1.68
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周日014": {
+   "num": "周日014",
+   "date": "2026-12-06",
+   "time": "22:30",
+   "league": "德甲",
+   "home": "沙尔克04",
+   "away": "多特蒙德",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54494674",
+   "offshore": {
+    "home": 4.84,
+    "draw": 4.12,
+    "away": 1.59
+   },
+   "jingcai": {
+    "home": 5.05,
+    "draw": 4.05,
+    "away": 1.44
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-06|周日015": {
+   "num": "周日015",
+   "date": "2026-12-06",
+   "time": "23:30",
+   "league": "葡超",
+   "home": "阿马多拉之星",
+   "away": "吉尔维森特",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54506856",
+   "offshore": {
+    "home": 2.74,
+    "draw": 3.19,
+    "away": 2.42
+   },
+   "jingcai": {
+    "home": 2.7,
+    "draw": 3.1,
+    "away": 2.25
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-07|周日016": {
+   "num": "周日016",
+   "date": "2026-12-07",
+   "time": "00:30",
+   "league": "英超",
+   "home": "托特纳姆热刺",
+   "away": "阿森纳",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54483716",
+   "offshore": {
+    "home": 3.74,
+    "draw": 3.43,
+    "away": 1.94
+   },
+   "jingcai": {
+    "home": 3.82,
+    "draw": 3.3,
+    "away": 1.74
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-07|周日017": {
+   "num": "周日017",
+   "date": "2026-12-07",
+   "time": "00:30",
+   "league": "德甲",
+   "home": "埃尔沃斯贝格",
+   "away": "斯图加特",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54494675",
+   "offshore": {
+    "home": 3.43,
+    "draw": 4.11,
+    "away": 1.84
+   },
+   "jingcai": {
+    "home": 3.4,
+    "draw": 3.9,
+    "away": 1.7
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-07|周日018": {
+   "num": "周日018",
+   "date": "2026-12-07",
+   "time": "01:00",
+   "league": "意甲",
+   "home": "尤文图斯",
+   "away": "乌迪内斯",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54471043",
+   "offshore": {
+    "home": 1.41,
+    "draw": 4.43,
+    "away": 7.07
+   },
+   "jingcai": {
+    "home": 1.29,
+    "draw": 4.5,
+    "away": 7.05
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-07|周日019": {
+   "num": "周日019",
+   "date": "2026-12-07",
+   "time": "03:00",
+   "league": "巴西杯",
+   "home": "格雷米奥",
+   "away": "帕尔梅拉斯",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54645849",
+   "offshore": {
+    "home": 6.08,
+    "draw": 3.46,
+    "away": 1.55
+   },
+   "jingcai": {
+    "home": 5.75,
+    "draw": 3.65,
+    "away": 1.45
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-07|周日020": {
+   "num": "周日020",
+   "date": "2026-12-07",
+   "time": "03:45",
+   "league": "意甲",
+   "home": "AC米兰",
+   "away": "帕尔马",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54470981",
+   "offshore": {
+    "home": 1.19,
+    "draw": 6.55,
+    "away": 12.7
+   },
+   "jingcai": null,
+   "jingcaiMatch": null
+  },
+  "2026-12-07|周日021": {
+   "num": "周日021",
+   "date": "2026-12-07",
+   "time": "03:45",
+   "league": "法甲",
+   "home": "马赛",
+   "away": "尼斯",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54473957",
+   "offshore": {
+    "home": 1.94,
+    "draw": 3.74,
+    "away": 3.36
+   },
+   "jingcai": {
+    "home": 1.73,
+    "draw": 3.65,
+    "away": 3.48
+   },
+   "jingcaiMatch": true
+  },
+  "2026-12-07|周日022": {
+   "num": "周日022",
+   "date": "2026-12-07",
+   "time": "04:00",
+   "league": "西甲",
+   "home": "马德里竞技",
+   "away": "皇家贝蒂斯",
+   "pageDate": "2026-12-06",
+   "jingcaiId": "54493492",
+   "offshore": {
+    "home": 1.57,
+    "draw": 4.24,
+    "away": 4.81
+   },
+   "jingcai": {
+    "home": 1.45,
+    "draw": 4.1,
+    "away": 4.85
+   },
+   "jingcaiMatch": true
+  }
+ }
+}

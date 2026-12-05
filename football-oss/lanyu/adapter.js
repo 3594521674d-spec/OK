@@ -1,5 +1,7 @@
 /* 蓝鱼模型 · 数据适配器（接老系统的数据）
    只用库里已有的数据（老系统每 2 小时刷新的 fixtures.js / matches.js），不拉新数据，不动老系统。
+   赔率锚例外：优先用蓝鱼目录里 offshore-odds.json 的外围平均值（懂球帝分析接口拉的，
+   拉取脚本在 lanyu-backtest/fetch-offshore-odds.js），没有外围数才回落到 fixtures.js 的竞彩 odds。
    只放当前赛季：按联赛分，8 月到次年 7 月踢的联赛当前赛季是 2026-27；
    按日历年踢的联赛（中超、日职联、巴甲、挪超）当前赛季是 2026。
    赛季一换，数据层自动清旧数、重新拉（接 data.js 的口子）；拉不到等下一轮。
@@ -136,9 +138,40 @@
     return { home: h, draw: d, away: a };
   }
 
+  // 外围赔率（懂球帝分析接口的 16 家平均值，见 offshore-odds.json）：
+  // 键是“开球日期|竞彩编号”，比如 "2026-12-05|周六005"。每场 {offshore:{home,draw,away}|null, ...}。
+  // 赔率锚优先用外围平均值；某场没有外围数时回落到竞彩 odds；都没有就当没赔率（原来行为）。
+  function offshoreKey(date, num) { return date + "|" + num; }
+
+  function validOdds(o) {
+    return o && typeof o.home === "number" && typeof o.draw === "number" && typeof o.away === "number"
+      && o.home > 1 && o.draw > 1 && o.away > 1;
+  }
+
+  // 一场赛程的赔率锚：外围优先，竞彩兜底。返回 {odds, source}，source 是 "offshore" / "jingcai" / null。
+  function pickOdds(f, offshoreMap) {
+    var entry = offshoreMap && offshoreMap[offshoreKey(f.date, f.num)];
+    if (entry && validOdds(entry.offshore)) {
+      return { odds: { home: entry.offshore.home, draw: entry.offshore.draw, away: entry.offshore.away }, source: "offshore" };
+    }
+    var j = parseOdds(f.odds);
+    if (j) return { odds: j, source: "jingcai" };
+    return { odds: null, source: null };
+  }
+
+  // offshore-odds.json 就放在面板同目录（football-oss/lanyu/），跟 adapter.js 一起。
+  // 拉不到（文件还没推上去、断网）也不炸，返回空表，全部回落到竞彩。
+  function loadOffshoreOdds(stamp) {
+    return fetchText("offshore-odds.json?v=" + stamp).then(function (t) {
+      var d = JSON.parse(t);
+      return (d && d.odds) || {};
+    }).catch(function () { return {}; });
+  }
+
   // 一条赛程拼成模型要的样子：队名中文直接用赛程里的，主客状态现算，赔率有就带上。
   // 队 id 先过重名表（见 ID_ALIAS），再去查状态；显示的名字不动，还是赛程里的中文名。
-  function buildFixture(f, byTeam) {
+  // offshoreMap 不传就全走竞彩（老行为）。
+  function buildFixture(f, byTeam, offshoreMap) {
     var hi = resolveTeamId(f.hi), ai = resolveTeamId(f.ai);
     var hf = teamForm(hi, byTeam[hi] || []);
     var af = teamForm(ai, byTeam[ai] || []);
@@ -146,11 +179,13 @@
       if (hf.games === 0) console.warn("[蓝鱼] " + f.num + " 主队 " + f.home + " 当前赛季没有比赛记录，中性算");
       if (af.games === 0) console.warn("[蓝鱼] " + f.num + " 客队 " + f.away + " 当前赛季没有比赛记录，中性算");
     }
+    var picked = pickOdds(f, offshoreMap);
     return {
       home: { id: hi, name: f.home, form: hf },
       away: { id: ai, name: f.away, form: af },
       context: { league: f.league, kickoff: f.date + "T" + f.time + ":00", num: f.num },
-      odds: parseOdds(f.odds)
+      odds: picked.odds,
+      oddsSource: picked.source
     };
   }
 
@@ -163,9 +198,10 @@
     var stamp = hourStamp(today);
     return Promise.all([
       fetchText(base + "fixtures.js?v=" + stamp).then(parseExported),
-      fetchText(base + "matches.js?v=" + stamp).then(parseExported)
+      fetchText(base + "matches.js?v=" + stamp).then(parseExported),
+      loadOffshoreOdds(stamp)
     ]).then(function (parts) {
-      var fx = parts[0], data = parts[1];
+      var fx = parts[0], data = parts[1], offshoreMap = parts[2];
       var leagues = data.leagues || [];
       var seasonKey = LY.season.seasonKey(today);
       var records = [];
@@ -187,7 +223,7 @@
       Object.keys(byTeam).forEach(function (k) {
         byTeam[k].sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
       });
-      var fixtures = (fx.fixtures || []).map(function (f) { return buildFixture(f, byTeam); });
+      var fixtures = (fx.fixtures || []).map(function (f) { return buildFixture(f, byTeam, offshoreMap); });
       return { records: records, fixtures: fixtures };
     });
   }
@@ -201,6 +237,9 @@
     leagueSeasonLabel: leagueSeasonLabel,
     teamForm: teamForm,
     parseOdds: parseOdds,
+    offshoreKey: offshoreKey,
+    pickOdds: pickOdds,
+    loadOffshoreOdds: loadOffshoreOdds,
     buildFixture: buildFixture,
     fetchAdapter: fetchAdapter
   };
