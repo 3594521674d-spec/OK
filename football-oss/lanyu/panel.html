@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>蓝鱼 · 今日预测</title>
+<title>蓝鱼 · 三天预测</title>
 <style>
   * { box-sizing: border-box; }
   html, body { overflow-x: hidden; }
@@ -27,6 +27,7 @@
   .sub { color: #7fa8bd; font-size: 13px; margin-top: 6px; }
   section { padding: 16px; }
   h2 { font-size: 17px; margin: 0 0 10px; color: #22d3ee; letter-spacing: 1px; }
+  #days-list h2:not(:first-child) { margin-top: 20px; }
   .card { background: linear-gradient(180deg, rgba(13,48,72,.85), rgba(8,30,46,.85));
     border: 1px solid rgba(56,189,248,.30); border-radius: 18px;
     padding: 14px; margin-bottom: 12px; min-width: 0;
@@ -34,19 +35,9 @@
   .match-top { display: flex; justify-content: space-between; gap: 8px;
     font-size: 13px; color: #7fa8bd; margin-bottom: 6px; }
   .match-top span { overflow-wrap: anywhere; }
-  .teams { font-size: 17px; font-weight: 700; margin-bottom: 10px; overflow-wrap: anywhere; color: #f0f9ff; }
-  .bar-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
-  .bar-label { width: 48px; flex: none; font-size: 13px; color: #b8d9e6; }
-  .bar-track { flex: 1; height: 12px; background: rgba(125,211,252,.14); border-radius: 6px;
-    overflow: hidden; min-width: 0; }
-  .bar-fill { height: 100%; border-radius: 6px; box-shadow: 0 0 8px rgba(34,211,238,.45); }
-  .bar-val { width: 44px; flex: none; text-align: right; font-size: 14px; font-weight: 700; color: #e6f4f8; }
+  .teams { font-size: 17px; font-weight: 700; margin-bottom: 8px; overflow-wrap: anywhere; color: #f0f9ff; }
+  .pred { font-size: 16px; font-weight: 700; color: #22d3ee; }
   .muted { color: #7fa8bd; font-size: 13px; }
-  .live-line { margin-top: 8px; font-size: 12px; color: #4ade80; }
-  .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-    background: #4ade80; margin-right: 6px; box-shadow: 0 0 8px #4ade80;
-    animation: lypulse 1.6s ease-in-out infinite; }
-  @keyframes lypulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
   .progress-total { font-size: 16px; font-weight: 700; color: #e6f4f8; margin-bottom: 6px; }
   .progress-row { display: flex; justify-content: space-between; gap: 8px;
     padding: 8px 2px; border-top: 1px solid rgba(56,189,248,.16); font-size: 14px; }
@@ -79,7 +70,7 @@
     </svg>
     <div class="brand-text">
       <div class="brand-name">蓝鱼</div>
-      <div class="brand-tag">今日预测</div>
+      <div class="brand-tag">三天预测</div>
     </div>
   </div>
   <svg class="wave" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
@@ -94,219 +85,84 @@
   <div id="progress-days"></div>
 </section>
 
-<section id="today"><h2>今天</h2><div id="today-list"></div></section>
-<section id="tomorrow"><h2>明天凌晨</h2><div id="tomorrow-list"></div></section>
-<script src="genome.js?v=202612051100"></script>
-<script src="scores.js?v=202612051100"></script>
-<script src="weights.js?v=202612051100"></script>
-<script src="model.js?v=202612051100"></script>
-<script src="explain.js?v=202612051100"></script>
-<script src="evolve.js?v=202612051100"></script>
-<script src="season.js?v=202612051100"></script>
-<script src="data.js?v=202612051100"></script>
-<script src="index.js?v=202612051100"></script>
-<script src="adapter.js?v=202612051220"></script>
+<section id="days"><div id="days-list"><p class="muted">加载中…</p></div></section>
 <script>
-/* 蓝鱼面板：只显示今天和明天凌晨的比赛预测，每场三个数（主胜/平局/客胜）。
-   自动跑的东西（数据自动刷新、赛季清理、进化口）在后台跑，不摆出来，但口子都在。
-   数据从 setFixtures / setDataSource / setFetcher 接进来；没到之前显示加载中，不报暂无比赛。 */
+/* 蓝鱼面板：显示五大联赛三天内的比赛预测（12 月 5、6、7 日，按比赛日分组）。
+   数据用 predictions-3day.json（已算好的三个数），直接显示预测谁赢，不显示百分比线。
+   比赛日：开球 06:00 之前算前一天的比赛日（竞彩口径）。
+   预测谁赢：三个数里最大的那一边（封顶前后顺序一样）；最大的是平局就写“预测：平局”。
+   三个数在后台照算（C 和进度还要用），只在面板上不显示百分比。
+   C 筛选 12 月 7 日才上，这里不筛，全显示。 */
 (function () {
   "use strict";
-  var LY = window.蓝鱼;
-  var genome = LY.defaultGenome();
-  var fixtures = [];
-  var dataSource = null;
-  var fitnessFn = null;
-  var store = LY.data.createStore();
-  var autoHandle = null;
-  var loaded = false; // 第一轮数据到了没有；没到之前只显示加载中，不报暂无比赛。
-
+  var WEEK = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  // 比赛日：开球时间在 06:00 之前，算前一天的比赛日。
+  function matchdayDate(m) {
+    var d = new Date(m.date + "T00:00:00");
+    if (m.time < "06:00") d = new Date(d.getTime() - 24 * 60 * 60 * 1000);
+    return d;
+  }
   function dayKey(d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
-
-  // 今天：开球日期是今天；明天凌晨：开球日期是明天、0 点到 6 点之前。
-  function group(list) {
-    var now = new Date();
-    var today = dayKey(now);
-    var tm = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    var tomorrow = dayKey(tm);
-    var t = [], n = [];
-    list.forEach(function (f) {
-      var k = new Date(f.context && f.context.kickoff);
-      if (isNaN(k.getTime())) return;
-      if (dayKey(k) === today) t.push(f);
-      else if (dayKey(k) === tomorrow && k.getHours() < 6) n.push(f);
-    });
-    return { today: t, tomorrow: n };
-  }
-
-  // 显示用的整数：最大余数法，三个加起来正好 100。只改显示，原数不动。
-  function displayPct(vals) {
-    var base = vals.map(function (v) { return Math.floor(v * 100); });
-    var frac = vals.map(function (v, i) { return v * 100 - base[i]; });
-    var rest = 100 - (base[0] + base[1] + base[2]);
-    var order = [0, 1, 2].sort(function (a, b) { return frac[b] - frac[a]; });
-    var out = base.slice();
-    var k;
-    if (rest > 0) {
-      for (k = 0; k < rest; k++) out[order[k % 3]] += 1;
-    } else if (rest < 0) {
-      var asc = [0, 1, 2].sort(function (a, b) { return frac[a] - frac[b]; });
-      for (k = 0; k < -rest; k++) out[asc[k % 3]] -= 1;
-    }
-    return out;
-  }
-
-  function bar(label, pct, color) {
-    return '<div class="bar-row"><span class="bar-label">' + label + '</span>' +
-      '<span class="bar-track"><span class="bar-fill" style="display:block;width:' + pct +
-      '%;background:' + color + '"></span></span>' +
-      '<span class="bar-val">' + pct + '%</span></div>';
-  }
-
-  function card(f) {
-    var r = LY.predict(f, genome);
-    var p = displayPct([r.home, r.draw, r.away]);
-    var kick = new Date(f.context.kickoff);
-    var hh = String(kick.getHours()).padStart(2, "0");
-    var mm = String(kick.getMinutes()).padStart(2, "0");
-    var liveLine = "";
-    if (f.oddsSource === "live" && f.odds && f.liveUpdatedAt) {
-      var lu = new Date(f.liveUpdatedAt);
-      var lh = String(lu.getHours()).padStart(2, "0");
-      var lm = String(lu.getMinutes()).padStart(2, "0");
-      liveLine = '<div class="live-line"><span class="live-dot"></span>滚盘中 ' + f.odds.home.toFixed(2) + " / " + f.odds.draw.toFixed(2) + " / " + f.odds.away.toFixed(2) + " · " + lh + ":" + lm + '更新</div>';
-    }
+  function card(m) {
+    var p = m.display || [0, 0, 0];
+    var bi = 0, i;
+    for (i = 1; i < 3; i++) if (p[i] > p[bi]) bi = i;
+    var pred;
+    if (bi === 0) pred = "预测：" + m.home + "胜";
+    else if (bi === 2) pred = "预测：" + m.away + "胜";
+    else pred = "预测：平局";
     return '<div class="card">' +
-      '<div class="match-top"><span>' + esc((f.context && f.context.league) || "") + '</span><span>' + hh + ":" + mm + '</span></div>' +
-      '<div class="teams">' + esc(f.home.name) + " vs " + esc(f.away.name) + '</div>' +
-      liveLine +
-      bar("主胜", p[0], "#22d3ee") + bar("平局", p[1], "#818cf8") + bar("客胜", p[2], "#fb7185") +
+      '<div class="match-top"><span>' + esc(m.league || "") + '</span><span>' + esc(m.time || "") + '</span></div>' +
+      '<div class="teams">' + esc(m.home) + " vs " + esc(m.away) + '</div>' +
+      '<div class="pred">' + esc(pred) + '</div>' +
       '</div>';
   }
-
-  function renderList(el, list) {
-    if (!loaded) { el.innerHTML = '<p class="muted">加载中…</p>'; return; }
-    if (!list.length) { el.innerHTML = '<p class="muted">暂无比赛</p>'; return; }
-    el.innerHTML = list.map(card).join("");
+  function render(days) {
+    var el = document.getElementById("days-list");
+    var total = 0;
+    var html = days.map(function (g) {
+      total += g.matches.length;
+      return '<h2>' + esc(g.label) + '</h2>' + g.matches.map(card).join("");
+    }).join("");
+    el.innerHTML = html;
+    document.getElementById("data-status").textContent = "共 " + total + " 场";
   }
-
-  function render() {
-    applyLive();
-    var g = group(fixtures);
-    renderList(document.getElementById("today-list"), g.today);
-    renderList(document.getElementById("tomorrow-list"), g.tomorrow);
-    var n = g.today.length + g.tomorrow.length;
-    document.getElementById("data-status").textContent =
-      !loaded ? "加载中…" : (n ? ("共 " + n + " 场") : "暂无比赛");
-  }
-
-  // ---- SofaScore 滚盘轮询 ----
-  // 每 60 秒一轮，只对开球时间已过、且开球 3 小时以内的场。
-  // 没 event id 的先 resolve（失败 3 次 adapter 里自动放弃这场）；有 id 的拉实时赔率，
-  // isLive 为真才把该场 odds 换成实时赔率、oddsSource 记成 live，重新渲染。
-  // 没开赛的场一个都不碰，还是赛前外围锚。拉不到就悄悄跳过、保留旧数。
-  var liveMap = {}; // 键 "开球日期|竞彩编号" -> { eventId, odds, updatedAt }
-  var liveTimer = null;
-
-  function liveKey(f) {
-    if (!f.context || !f.context.kickoff || !f.context.num) return null;
-    return LY.adapter.offshoreKey(f.context.kickoff.slice(0, 10), f.context.num);
-  }
-
-  // 后台每 30 分钟会换一遍 fixtures 数组，滚盘数不能跟着丢：每次渲染前按 liveMap 重贴一遍。
-  function applyLive() {
-    fixtures.forEach(function (f) {
-      var st = liveMap[liveKey(f)];
-      if (st && st.odds) {
-        f.odds = st.odds; f.oddsSource = "live"; f.liveUpdatedAt = st.updatedAt;
-      }
+  fetch("predictions-3day.json", { cache: "no-store" }).then(function (r) {
+    if (!r.ok) throw new Error("http " + r.status);
+    return r.json();
+  }).then(function (j) {
+    var matches = (j && j.matches) || [];
+    var groups = {};
+    matches.forEach(function (m) {
+      var d = matchdayDate(m);
+      var k = dayKey(d);
+      if (!groups[k]) groups[k] = { date: d, matches: [] };
+      groups[k].matches.push(m);
     });
-  }
-
-  function liveTick() {
-    if (!loaded || !fixtures.length) return;
-    var now = Date.now();
-    fixtures.forEach(function (f) {
-      var k = new Date(f.context && f.context.kickoff);
-      if (isNaN(k.getTime())) return;
-      var age = now - k.getTime();
-      if (age < 0 || age > 3 * 60 * 60 * 1000) return;
-      var key = liveKey(f);
-      if (!key) return;
-      var st = liveMap[key] || (liveMap[key] = {});
-      var job = st.eventId
-        ? LY.adapter.fetchLiveOdds(st.eventId)
-        : LY.adapter.resolveEventId(f.context.enHome, f.context.enAway, k.getTime(), key).then(function (id) {
-            if (!id) return null;
-            st.eventId = id;
-            return LY.adapter.fetchLiveOdds(id);
-          });
-      Promise.resolve(job).then(function (o) {
-        if (o && o.isLive) {
-          st.odds = { home: o.home, draw: o.draw, away: o.away };
-          st.updatedAt = new Date();
-          applyLive(); render();
-        }
-      }).catch(function () { /* 悄悄跳过，保留旧数 */ });
-    });
-  }
-
-  function startLivePoll() {
-    if (liveTimer) return;
-    liveTimer = setInterval(liveTick, 60 * 1000);
-    liveTick();
-  }
-
-  // 后台：数据自动刷新（赛季一换自动清旧数、拉新数），不渲染任何区块。
-  // 第一轮数据到了（或拉失败了）才算 loaded，之前只显示加载中。
-  function background() {
-    LY.data.refresh(store, new Date()).then(function (st) {
-      loaded = true;
-      if (st.fetched || st.cleared) { fixtures = store.fixtures.slice(); }
-      render();
-      startLivePoll();
-    }).catch(function () { loaded = true; render(); startLivePoll(); });
-    if (!autoHandle) {
-      autoHandle = LY.data.startAuto(store, {
-        onUpdate: function () { loaded = true; fixtures = store.fixtures.slice(); render(); }
+    var days = Object.keys(groups).sort().map(function (k) {
+      var g = groups[k];
+      g.matches.sort(function (a, b) {
+        return (a.date + a.time).localeCompare(b.date + b.time) || String(a.num).localeCompare(String(b.num));
       });
-    }
-  }
-
-  function refresh() {
-    if (dataSource) {
-      try { fixtures = dataSource() || []; } catch (e) { fixtures = []; }
-      if (fixtures.length) loaded = true;
-    }
-    render();
-    background();
-  }
-
+      var wd = WEEK[g.date.getDay()];
+      g.label = (g.date.getMonth() + 1) + "月" + g.date.getDate() + "日 " + wd;
+      return g;
+    });
+    render(days);
+  }).catch(function () {
+    document.getElementById("data-status").textContent = "加载失败";
+    var el = document.getElementById("days-list");
+    if (el) el.innerHTML = '<p class="muted">加载失败</p>';
+  });
+  // 对外口子：重新拉一次三天预测。
   window.蓝鱼面板 = {
-    // 直接推赛程进来（数据层以后调这个，或走 setFetcher 自动拉）。
-    setFixtures: function (list) { loaded = true; fixtures = list || []; render(); },
-    setGenome: function (g) { genome = LY.clampGenome(g); render(); },
-    // 只拉赛程的函数：fn() 返回赛程数组。
-    setDataSource: function (fn) { dataSource = fn; refresh(); },
-    // 全量拉数函数：fn(赛季) 返回比赛记录或 { records, fixtures }，走自动刷新。
-    setFetcher: function (fn) { LY.data.setFetcher(fn); refresh(); },
-    // 适应度函数：fn(基因组) 返回分数；交进来后进化口才能跑。
-    setFitnessFn: function (fn) { fitnessFn = fn; },
-    // 进化跑一步：数据层把种群交进来，这里跑一轮，返回最好的一套基因。
-    evolveStep: function (population) {
-      if (!fitnessFn || !population || !population.length) return null;
-      var res = LY.evolve(population, fitnessFn);
-      window.__lanyuBest = res.best;
-      return res;
-    },
-    refresh: refresh
+    refresh: function () { location.reload(); }
   };
-  refresh();
 })();
 </script>
 <script>
