@@ -709,7 +709,8 @@
       if (!league || !mdl.leagues[league]) throw new Error("ML v2 模型没有该联赛：" + league);
       var sub = mdl.leagues[league];
       return { features: mdl.features, scaler_mean: sub.scaler_mean, scaler_scale: sub.scaler_scale,
-        coef: sub.coef, intercept: sub.intercept, blend: sub.blend, poisson: mdl.poisson, classes: mdl.classes };
+        coef: sub.coef, intercept: sub.intercept, blend: sub.blend, poisson: mdl.poisson, classes: mdl.classes,
+        prob_floor: mdl.prob_floor, shape_floors: mdl.shape_floors };
     }
     return mdl;
   }
@@ -743,10 +744,43 @@
     return { from: pick, to: target, h2h_gd: h2h, fin5_diff: fin5 };
   }
 
+  // v12 下限托底（郝爷 2026-12-06 03:35 后令：平局不能低于 20%，主队客队不能低于 25%）。
+  // 低于下限的顶上去，多出来的从高于下限的按 (out-下限) 比例扣，迭代 10 轮；只托底不封顶。
+  // 复用旧 LY.shape 的托底算法，但下限是模型自带的 shape_floors（主/平/客），
+  // 不碰 LY.shape（旧系统 43%/26% 的定型，旧足球系统还在用它）。
+  function shapeFloors(p, floors) {
+    var out = [p[0], p[1], p[2]], i, iter, s;
+    for (iter = 0; iter < 10; iter++) {
+      s = out[0] + out[1] + out[2];
+      out[0] /= s; out[1] /= s; out[2] /= s;
+      var need = 0;
+      for (i = 0; i < 3; i++) if (out[i] < floors[i]) need += floors[i] - out[i];
+      if (need > 0) {
+        var excess = 0;
+        for (i = 0; i < 3; i++) if (out[i] > floors[i]) excess += out[i] - floors[i];
+        if (excess > 0) {
+          for (i = 0; i < 3; i++) {
+            if (out[i] < floors[i]) out[i] = floors[i];
+            else out[i] -= need * (out[i] - floors[i]) / excess;
+          }
+        }
+      }
+      s = out[0] + out[1] + out[2];
+      out[0] /= s; out[1] /= s; out[2] /= s;
+      if (out[0] >= floors[0] - 1e-12 && out[1] >= floors[1] - 1e-12 && out[2] >= floors[2] - 1e-12) break;
+    }
+    return out;
+  }
+
   // feats：ML.features 返回的 {feats, lamH_g, lamA_g}。返回 {raw, probs}。
   // v10 二分类：模型 classes 为 ["H","A"] 时只算主胜/客胜两个数，P主+P客=100%，
   // 相同（50/50）就是平局，跳过不买。LY.shape 是三个数的定型（赢方≤43%、另两个≥26%），
   // 两个数加起来 100% 没法套那个框，二分类不走 shape，probs 就是 raw。
+  // v11 下限（郝爷 2026-12-06 03:35 令）：P主/P客都不能低于 20%，低于 20% 的顶到 20%，
+  // 另一个 = 1 - 该数，两个加起来还是 100%。下限在翻转后加；下限不改变哪边 >0.5，
+  // 所以 pick、翻转、C 池都不变，只改显示的信心数（拜仁 91.2 -> 80.0）。
+  // v12 三分类恢复：模型 classes 为 ["H","D","A"] 时走三分类分支，定型用模型自带的
+  // shape_floors（主25/平20/客25，只托底不封顶），不再走旧 LY.shape（43%/26%）。
   ML.predictFromFeatures = function (f) {
     var mdl = modelFor(f && f.league);
     var names = mdl.features;
@@ -762,6 +796,11 @@
       // v7 翻转规则：主客胜负对调（raw[0] 与 raw[1] 互换）。
       var flipped = flipPick(raw, f.feats);
       if (flipped) { var tmp = raw[0]; raw[0] = raw[1]; raw[1] = tmp; }
+      // v11 下限：P主压到 [floor, 1-floor]，P客 = 1-P主。
+      var fl = (typeof mdl.prob_floor === "number" ? mdl.prob_floor : 0.2);
+      if (raw[0] < fl) raw[0] = fl;
+      if (raw[0] > 1 - fl) raw[0] = 1 - fl;
+      raw[1] = 1 - raw[0];
       return { raw: raw, probs: raw.slice(), lr: raw.slice(), pois: null, flipped: flipped };
     }
     var z3 = [0, 0, 0], c;
@@ -781,7 +820,10 @@
     // v7 翻转规则：主客胜负对调（raw[0] 与 raw[2] 互换），平局数 raw[1] 不动。
     var flipped3 = flipPick(raw3, f.feats);
     if (flipped3) { var tmp3 = raw3[0]; raw3[0] = raw3[2]; raw3[2] = tmp3; }
-    var probs3 = LY.shape ? LY.shape(raw3.slice()) : raw3.slice();
+    // v12：模型自带 shape_floors 时用新下限（主25/平20/客25，只托底不封顶）定型；
+    // 没有 shape_floors 的旧模型才走 LY.shape（43%/26%）。
+    var probs3 = mdl.shape_floors ? shapeFloors(raw3.slice(), mdl.shape_floors)
+      : (LY.shape ? LY.shape(raw3.slice()) : raw3.slice());
     return { raw: raw3, probs: probs3, lr: lr, pois: poisP, flipped: flipped3 };
   };
 

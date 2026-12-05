@@ -137,7 +137,7 @@
       return '<h2>' + esc(a.name || "") + '</h2>' + a.matches.map(card).join("");
     }).join("");
     el.innerHTML = html;
-    document.getElementById("data-status").textContent = "三串共 " + total + " 场 · 模型：v10 二分类 · 去身价 · Elo截尾 · 往绩翻转 · 两步解释";
+    document.getElementById("data-status").textContent = "三串共 " + total + " 场 · 模型：v12 三分类·下限25/20/25 · 去身价 · Elo截尾 · 往绩翻转 · 两步解释";
   }
   fetch("selections-3x8.json", { cache: "no-store" }).then(function (r) {
     if (!r.ok) throw new Error("http " + r.status);
