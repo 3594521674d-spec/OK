@@ -35,29 +35,32 @@
 
   LY.scores = {
     // 强度分：两队攻防净值之差 + 主场加成；分差越小，平局倾向相对越高。
+    // 2026-12-05 删基因：str_draw_pull 消融为 0，已删，平局拉力恒为 0。
     strength: function (homeForm, awayForm, g) {
       var h = form(homeForm), a = form(awayForm);
       var hn = g.str_attack_w * h.attack - g.str_def_w * h.defense;
       var an = g.str_attack_w * a.attack - g.str_def_w * a.defense;
       var edge = (hn - an) + g.str_home_bonus;
-      return { h: edge, d: -Math.abs(edge) * g.str_draw_pull, a: -edge };
+      return { h: edge, d: 0, a: -edge };
     },
     // 对阵分：主场进攻对客场防守、客场进攻对主场防守，两组交叉相减；
     // 不是历史交锋表，是两队风格当场的交叉。
+    // 2026-12-05 删基因：match_draw_pull 消融为 0，已删，平局拉力恒为 0。
     matchup: function (homeForm, awayForm, g) {
       var h = form(homeForm), a = form(awayForm);
       var m = (h.homeAttack - a.awayDefense) - (a.awayAttack - h.homeDefense);
       m = m * g.match_w;
-      return { h: m, d: -Math.abs(m) * g.match_draw_pull, a: -m };
+      return { h: m, d: 0, a: -m };
     },
-    // 势头分：两队近况方向之差，封顶；势头越强，平局倾向相对越低。
+    // 势头分：两队近况方向之差，封顶。
+    // 2026-12-05 删基因：mom_draw_pull 消融为 0，已删，平局拉力恒为 0。
     momentum: function (homeForm, awayForm, g) {
       var h = form(homeForm), a = form(awayForm);
       var mom = h.streak - a.streak;
       if (mom > g.mom_cap) mom = g.mom_cap;
       if (mom < -g.mom_cap) mom = -g.mom_cap;
       mom = mom * g.mom_w;
-      return { h: mom, d: -Math.abs(mom) * g.mom_draw_pull, a: -mom };
+      return { h: mom, d: 0, a: -mom };
     },
     // 赔率锚：把赔率换成去水概率，再减 1/3 得到倾向；没赔率就返回 null。
     odds: function (odds) {

@@ -9,17 +9,15 @@
 
   LY.GENES = [
     // 强度分（2026-12-05 进化后默认值：训练集 1110 场 / 测试集 287 场；原默认 1009/280）
+    // 2026-12-05 删基因：str_draw_pull 消融为 0，已删。
     { key: "str_attack_w", min: 0.2, max: 1.0, default: 0.2 },
     { key: "str_def_w", min: 0.2, max: 1.0, default: 0.23627525198917815 },
     { key: "str_home_bonus", min: 0.0, max: 0.3, default: 0.28486916748874863 },
-    { key: "str_draw_pull", min: 0.0, max: 1.0, default: 0.28333957425716794 },
-    // 对阵分
+    // 对阵分（2026-12-05 删基因：match_draw_pull 消融为 0，已删）
     { key: "match_w", min: 0.2, max: 1.5, default: 0.2 },
-    { key: "match_draw_pull", min: 0.0, max: 1.0, default: 0.29469350438592123 },
-    // 势头分
+    // 势头分（2026-12-05 删基因：mom_draw_pull 消融为 0，已删）
     { key: "mom_w", min: 0.0, max: 1.5, default: 0.4844851167842465 },
     { key: "mom_cap", min: 0.2, max: 1.0, default: 0.6748738203462202 },
-    { key: "mom_draw_pull", min: 0.0, max: 1.0, default: 0.38938896858443683 },
     // 赔率锚
     { key: "odds_anchor_w", min: 0.0, max: 0.6, default: 0.6 },
     // 每场权重的底数（每场再按比赛背景单独调）
