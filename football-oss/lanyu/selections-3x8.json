@@ -13,7 +13,7 @@
    "周六010"
   ],
   "twoStepModel": "ml-v2",
-  "twoStepAddedAt": "2026-12-05T16:06:57.125Z"
+  "twoStepAddedAt": "2026-12-05T16:22:09.345Z"
  },
  "accs": [
   {
@@ -47,7 +47,7 @@
      "twoStep": {
       "tier": "A",
       "step1": "科莫强（强得多）。Elo 高 192 分，预期进球多 0.95 个（2.06 对 1.11）。",
-      "step2": "进攻差不多：近5场预期进球差 +0.6（但实际进球少 4 球，xG 和进球打架）；防守松：近5场被预期进球多 5.7，实际丢球多 8 球；零封少 2 场；近况差：近5场少拿 9 分，净胜球 -12；主场：主队预期进球 1.11，客队 2.06。"
+      "step2": "进攻差不多：近5场预期进球差 +0.6（但实际进球少 4 球，xG 和进球打架）；防守松：近5场被预期进球多 5.7，实际丢球多 8 球；零封少 2 场；近况差：近5场少拿 9 分，净胜球 -12；主场：主队预期进球 1.11，客队 2.06；进球时间：近5场上半场蒙扎进3球（6' Gustavo Varela（点球）、43' Gustavo Varela、45' Gustavo Varela（点球））、科莫进3球（24' Jacobo Ramón、43' Lucas Da Cunha（点球）、45' Nico Paz）；下半场蒙扎进2球（51' Gustavo Varela、59' Jay Robinson）、科莫进6球（56' Lucas Da Cunha、63' Anastasios Douvikas、80' Anastasios Douvikas、81' Jacobo Ramón、87' Nico Paz、90' Martin Baturina）。"
      }
     },
     {
@@ -78,7 +78,7 @@
      "twoStep": {
       "tier": "H",
       "step1": "奥格斯堡强（明显强）。Elo 高 62 分，预期进球多 0.20 个（2.00 对 1.80）。",
-      "step2": "进攻强：近5场预期进球多 2.3，实际进球多 3 球；防守差不多：近5场被预期进球差 +0.6，实际丢球多 5 球；零封少 1 场；近况差不多：近5场积分差 +1 分，净胜球 -2；主场：主队预期进球 2.00，客队 1.80。"
+      "step2": "进攻强：近5场预期进球多 2.3，实际进球多 3 球；防守差不多：近5场被预期进球差 +0.6，实际丢球多 5 球；零封少 1 场；近况差不多：近5场积分差 +1 分，净胜球 -2；主场：主队预期进球 2.00，客队 1.80；进球时间：近5场上半场奥格斯堡进8球（1' Anton Kade、12' Yannik Keitel、18' Michael Gregoritsch、19' Michael Gregoritsch、23' Fabian Rieder、34' Marius Wolf、36' Abdulai Juma Bah、45' Abdulai Juma Bah）、科隆进4球（8' Marius Bülter、12' Mikey Moore、16' Said El Mala、39' Marius Bülter）；下半场奥格斯堡进3球（48' Michael Gregoritsch、71' Han-Noah Massengo、90' Uchenna Ogundu）、科隆进4球（63' Marius Bülter、68' Said El Mala、79' Malek El Mala、90' Said El Mala）。"
      }
     },
     {
@@ -109,7 +109,7 @@
      "twoStep": {
       "tier": "H",
       "step1": "利兹联强（强得多）。Elo 高 81 分，预期进球多 0.75 个（1.91 对 1.16）。",
-      "step2": "进攻强：近5场预期进球多 3.1，实际进球多 3 球；防守紧：近5场被预期进球少 4.3，实际丢球少 5 球；零封多 2 场；近况好：近5场多拿 7 分，净胜球 +8；主场：主队预期进球 1.91，客队 1.16。"
+      "step2": "进攻强：近5场预期进球多 3.1，实际进球多 3 球；防守紧：近5场被预期进球少 4.3，实际丢球少 5 球；零封多 2 场；近况好：近5场多拿 7 分，净胜球 +8；主场：主队预期进球 1.91，客队 1.16；进球时间：近5场上半场利兹联进3球（28' Noah Okafor、40' Dominic Calvert-Lewin、45' Sean Longstaff）、伊普斯维奇进2球（18' Emersonn、22' Florentino Luís）；下半场利兹联进5球（53' Dominic Calvert-Lewin（点球）、58' Noah Okafor、66' Sean Longstaff、79' Noah Okafor、90' Brenden Aaronson）、伊普斯维奇进3球（56' Leif Davis、73' Jack Clarke（点球）、74' Julio Enciso）。"
      }
     },
     {
@@ -140,7 +140,7 @@
      "twoStep": {
       "tier": "E",
       "step1": "两队差不多。Elo 只差 3 分，预期进球差 +0.09 个。",
-      "step2": "进攻强：近5场预期进球多 2.4，实际进球多 6 球；防守紧：近5场被预期进球少 1.4（但实际丢球多 4 球，xG 和丢球打架）；零封少 2 场；近况差不多：近5场积分差 +1 分，净胜球 +2；主场：主队预期进球 1.50，客队 1.41。"
+      "step2": "进攻强：近5场预期进球多 2.4，实际进球多 6 球；防守紧：近5场被预期进球少 1.4（但实际丢球多 4 球，xG 和丢球打架）；零封少 2 场；近况差不多：近5场积分差 +1 分，净胜球 +2；主场：主队预期进球 1.50，客队 1.41；进球时间：近5场上半场斯特拉斯堡进2球（7' Conrad Harder、41' Dário Essugo）、洛里昂进2球（18' Isaak Touré、45' Montassar Talbi）；下半场斯特拉斯堡进7球（55' Martial Godo、58' Sebastian Nanasi、62' Conrad Harder（点球）、67' Giovanni Reyna、77' Gessime Yassine、85' Gessime Yassine、88' Samir El Mourabet）、洛里昂进1球（90' Jean Victor Makengo）。"
      }
     },
     {
@@ -171,7 +171,7 @@
      "twoStep": {
       "tier": "A",
       "step1": "曼城强（明显强）。Elo 高 70 分，预期进球多 0.42 个（1.79 对 1.37）。",
-      "step2": "进攻差不多：近5场预期进球差 +0.3，实际进球多 5 球；防守松：近5场被预期进球多 3.3（但实际丢球少 4 球，xG 和丢球打架）；零封多 2 场；近况好：近5场多拿 5 分，净胜球 +9；主场：主队预期进球 1.37，客队 1.79。"
+      "step2": "进攻差不多：近5场预期进球差 +0.3，实际进球多 5 球；防守松：近5场被预期进球多 3.3（但实际丢球少 4 球，xG 和丢球打架）；零封多 2 场；近况好：近5场多拿 5 分，净胜球 +9；主场：主队预期进球 1.37，客队 1.79；进球时间：近5场上半场布伦特福德进5球（19' Callum Wilson、23' Keane Lewis-Potter、26' Keane Lewis-Potter、30' Nikola Milenković（乌龙）、32' Callum Wilson）、曼城进3球（28' Enzo Fernández、34' Erling Haaland、40' Erling Haaland）；下半场布伦特福德进6球（67' Vitaly Janelt、76' Igor Thiago、82' Kristoffer Ajer、88' Dango Ouattara、90' Fabio Carvalho、90' Kevin Schade）、曼城进3球（48' Enzo Fernández、52' Rayan Cherki、57' Elliot Anderson）。"
      }
     },
     {
@@ -202,7 +202,7 @@
      "twoStep": {
       "tier": "E",
       "step1": "两队差不多。Elo 只差 12 分，预期进球差 +0.34 个。",
-      "step2": "进攻弱：近5场预期进球少 1.1，实际进球少 2 球；防守差不多：近5场被预期进球差 -0.3，实际丢球少 1 球；近况差不多：近5场积分差 +1 分，净胜球 -1；主场：主队预期进球 1.61，客队 1.27。"
+      "step2": "进攻弱：近5场预期进球少 1.1，实际进球少 2 球；防守差不多：近5场被预期进球差 -0.3，实际丢球少 1 球；近况差不多：近5场积分差 +1 分，净胜球 -1；主场：主队预期进球 1.61，客队 1.27；进球时间：近5场上半场奥萨苏纳进2球（20' Ante Budimir、32' Ante Budimir）、埃尔切进3球（24' Federico Redondo（点球）、27' Martim Neto、36' Fernando Niño（点球））；下半场奥萨苏纳进2球（63' Rubén García、90' Alejandro Catena）、埃尔切进3球（48' Buba Sangaré、62' Roy Revivo、68' Germán Valera）。"
      }
     },
     {
@@ -233,7 +233,7 @@
      "twoStep": {
       "tier": "A",
       "step1": "阿森纳强（强得多）。Elo 高 172 分，预期进球多 0.52 个（1.48 对 0.96）。",
-      "step2": "进攻差不多：近5场预期进球差 +0.4；防守差不多：近5场被预期进球差 +0.0（但实际丢球少 3 球，xG 和丢球打架）；零封多 1 场；近况差不多：近5场积分差 +1 分，净胜球 +3；主场：主队预期进球 0.96，客队 1.48。"
+      "step2": "进攻差不多：近5场预期进球差 +0.4；防守差不多：近5场被预期进球差 +0.0（但实际丢球少 3 球，xG 和丢球打架）；零封多 1 场；近况差不多：近5场积分差 +1 分，净胜球 +3；主场：主队预期进球 0.96，客队 1.48；进球时间：近5场上半场托特纳姆热刺进3球（15' Luca Williams-Barnett、25' Archie Gray、35' James Maddison）、阿森纳进4球（16' Kai Havertz、29' Eberechi Eze、33' Eberechi Eze、40' Kai Havertz）；下半场托特纳姆热刺进4球（52' Dominic Solanke、60' Lucas Bergvall、70' James Maddison、73' Jan Paul van Hecke）、阿森纳进3球（72' Martin Ødegaard、78' Noni Madueke、83' Jurriën Timber）。"
      }
     },
     {
@@ -264,7 +264,7 @@
      "twoStep": {
       "tier": "H",
       "step1": "AC米兰强（强得多）。Elo 高 206 分，预期进球多 1.14 个（2.05 对 0.91）。",
-      "step2": "进攻强：近5场预期进球多 1.5，实际进球多 8 球；防守紧：近5场被预期进球少 6.1，实际丢球少 3 球；零封少 1 场；近况好：近5场多拿 8 分，净胜球 +11；主场：主队预期进球 2.05，客队 0.91。"
+      "step2": "进攻强：近5场预期进球多 1.5，实际进球多 8 球；防守紧：近5场被预期进球少 6.1，实际丢球少 3 球；零封少 1 场；近况好：近5场多拿 8 分，净胜球 +11；主场：主队预期进球 2.05，客队 0.91；进球时间：近5场上半场AC米兰进10球（4' Christian Pulišić、4' Gabriele Calvani（乌龙）、8' Adrien Rabiot、10' Adrien Rabiot、13' Alphadjo Cisse、14' Alphadjo Cisse、19' Christian Pulišić、19' Gonçalo Ramos、27' Alphadjo Cisse、43' Diego Moreira）、帕尔马进1球（41' Giovanni Fabbian）；下半场AC米兰进3球（48' Ardon Jashari、60' Alphadjo Cisse、68' Christian Pulišić）、帕尔马进4球（47' Davide Zappacosta（乌龙）、54' Nesta Elphege、58' Simone Lontani、81' Vincent Sierro（点球））。"
      }
     }
    ],
@@ -312,7 +312,7 @@
      "twoStep": {
       "tier": "H",
       "step1": "RB莱比锡强（强得多）。Elo 高 133 分，预期进球多 1.21 个（2.66 对 1.45）。",
-      "step2": "进攻强：近5场预期进球多 10.2，实际进球多 11 球；防守紧：近5场被预期进球少 4.9，实际丢球少 8 球；零封多 2 场；近况好：近5场多拿 10 分，净胜球 +19；主场：主队预期进球 2.66，客队 1.45。"
+      "step2": "进攻强：近5场预期进球多 10.2，实际进球多 11 球；防守紧：近5场被预期进球少 4.9，实际丢球少 8 球；零封多 2 场；近况好：近5场多拿 10 分，净胜球 +19；主场：主队预期进球 2.66，客队 1.45；进球时间：近5场上半场RB莱比锡进5球（18' Antonio Nusa（点球）、34' Ezechiel Banzuzi、35' Christopher Nkunku、37' Antonio Nusa（点球）、45' David Raum）、美因茨进1球（33' Anthony Caci）；下半场RB莱比锡进13球（48' Tidiam Gomis、50' Rômulo、53' Christopher Nkunku（点球）、60' Rômulo、66' Rômulo、66' Christoph Baumgartner、72' Brajan Gruda、76' Rocco Reitz、78' Rômulo、84' Christoph Baumgartner、89' Ridle Baku、90' Rômulo、90' Christoph Baumgartner）、美因茨进6球（51' Ransford Yeboah Königsdörffer、63' Jae-sung Lee、85' Phillip Tietz、90' Benedict Hollerbach、90' Phillip Tietz、90' Anthony Caci）。"
      }
     },
     {
@@ -343,7 +343,7 @@
      "twoStep": {
       "tier": "H",
       "step1": "弗赖堡强（明显强）。Elo 高 65 分，预期进球多 0.24 个（1.80 对 1.55）。",
-      "step2": "进攻弱：近5场预期进球少 2.1（但实际进球多 3 球，xG 和进球打架）；防守紧：近5场被预期进球少 1.4，实际丢球少 2 球；零封多 1 场；近况好：近5场多拿 4 分，净胜球 +5；主场：主队预期进球 1.80，客队 1.55。"
+      "step2": "进攻弱：近5场预期进球少 2.1（但实际进球多 3 球，xG 和进球打架）；防守紧：近5场被预期进球少 1.4，实际丢球少 2 球；零封多 1 场；近况好：近5场多拿 4 分，净胜球 +5；主场：主队预期进球 1.80，客队 1.55；进球时间：近5场上半场弗赖堡进2球（11' Igor Matanović、43' Maximilian Eggestein（点球））、霍芬海姆进2球（10' Fisnik Asllani、26' Tim Lemperle）；下半场弗赖堡进6球（55' Rani Khedira（乌龙）、65' Igor Matanović、67' Yuito Suzuki、68' Igor Matanović、82' Tom Bischof（乌龙）、85' Cyriaque Irié）、霍芬海姆进3球（79' Andrej Kramarić（点球）、89' Alexander Prass、90' Max Moerstedt）。"
      }
     },
     {
@@ -374,7 +374,7 @@
      "twoStep": {
       "tier": "H",
       "step1": "巴黎FC强（明显强）。Elo 高 70 分，预期进球多 0.70 个（1.94 对 1.25）。",
-      "step2": "进攻差不多：近5场预期进球差 +0.9，实际进球多 2 球；防守紧：近5场被预期进球少 1.5，实际丢球少 3 球；零封多 2 场；近况差不多：近5场积分差 +1 分，净胜球 +5；主场：主队预期进球 1.94，客队 1.25。"
+      "step2": "进攻差不多：近5场预期进球差 +0.9，实际进球多 2 球；防守紧：近5场被预期进球少 1.5，实际丢球少 3 球；零封多 2 场；近况差不多：近5场积分差 +1 分，净胜球 +5；主场：主队预期进球 1.94，客队 1.25；进球时间：近5场上半场巴黎FC进3球（38' Lassine Sinayoko、44' Lassine Sinayoko、45' Luca Koleosho）、勒芒进1球（45' Louis Mafouta）；下半场巴黎FC进6球（47' Patrick Zabi、55' Luca Koleosho、63' Lassine Sinayoko、65' Maxime López、72' Diego Coppola、74' Pablo Pagis）、勒芒进6球（48' Danny Namaso（乌龙）、70' Louis Mafouta、84' Erwan Colas、88' Antoine Rabillard、90' Erwan Colas、90' Jean Vercruysse）。"
      }
     },
     {
@@ -405,7 +405,7 @@
      "twoStep": {
       "tier": "E",
       "step1": "两队差不多。Elo 只差 4 分，预期进球差 -0.05 个。",
-      "step2": "进攻差不多：近5场预期进球差 +0.6，实际进球多 1 球；防守松：近5场被预期进球多 1.6，实际丢球多 2 球；零封多 1 场；近况好：近5场多拿 3 分，净胜球 -1；主场：主队预期进球 1.30，客队 1.35。"
+      "step2": "进攻差不多：近5场预期进球差 +0.6，实际进球多 1 球；防守松：近5场被预期进球多 1.6，实际丢球多 2 球；零封多 1 场；近况好：近5场多拿 3 分，净胜球 -1；主场：主队预期进球 1.30，客队 1.35；进球时间：近5场上半场埃弗顿进2球（7' Jake O'Brien、25' Jeremie Frimpong（乌龙））、富勒姆进3球（16' Rodrigo Muniz、21' Rodrigo Muniz、28' Rodrigo Muniz（点球））；下半场埃弗顿进4球（49' Thierno Barry、56' Thierno Barry、61' Thierno Barry、81' Kiernan Dewsbury-Hall）、富勒姆进2球（64' Zion Suzuki（乌龙）、83' Rodrigo Muniz）。"
      }
     },
     {
@@ -436,7 +436,7 @@
      "twoStep": {
       "tier": "H",
       "step1": "纽卡斯尔联强（明显强）。Elo 高 71 分，预期进球多 0.41 个（1.65 对 1.23）。",
-      "step2": "进攻强：近5场预期进球多 1.3，实际进球多 3 球；防守差不多：近5场被预期进球差 +0.8（但实际丢球少 2 球，xG 和丢球打架）；零封少 1 场；近况好：近5场多拿 4 分，净胜球 +5；主场：主队预期进球 1.65，客队 1.23。"
+      "step2": "进攻强：近5场预期进球多 1.3，实际进球多 3 球；防守差不多：近5场被预期进球差 +0.8（但实际丢球少 2 球，xG 和丢球打架）；零封少 1 场；近况好：近5场多拿 4 分，净胜球 +5；主场：主队预期进球 1.65，客队 1.23；进球时间：近5场上半场纽卡斯尔联进2球（8' Harvey Barnes（点球）、30' Harvey Barnes）、桑德兰进2球（33' Wilson Isidor、36' Enzo Le Fée（点球））；下半场纽卡斯尔联进4球（49' Harvey Barnes、62' Malick Thiaw、80' Jacob Murphy、85' Harvey Barnes）、桑德兰进1球（67' Enzo Le Fée（点球））。"
      }
     },
     {
@@ -467,7 +467,7 @@
      "twoStep": {
       "tier": "H",
       "step1": "拉齐奥强（强得多）。Elo 高 103 分，预期进球多 0.30 个（1.77 对 1.47）。",
-      "step2": "进攻弱：近5场预期进球少 1.0（但实际进球多 5 球，xG 和进球打架）；防守紧：近5场被预期进球少 2.3，实际丢球少 5 球；近况好：近5场多拿 5 分，净胜球 +10；主场：主队预期进球 1.77，客队 1.47。"
+      "step2": "进攻弱：近5场预期进球少 1.0（但实际进球多 5 球，xG 和进球打架）；防守紧：近5场被预期进球少 2.3，实际丢球少 5 球；近况好：近5场多拿 5 分，净胜球 +10；主场：主队预期进球 1.77，客队 1.47；进球时间：近5场上半场拉齐奥进9球（2' Kenneth Taylor、13' Gustav Isaksen、16' Romano Floriani Mussolini、25' Tijjani Noslin、28' Davide Frattesi、36' Gustav Isaksen、42' Oliver Provstgaard、44' Gustav Isaksen、45' Mattia Zaccagni）、亚特兰大进4球（5' Eljif Elmas、6' Nikola Krstović、35' Eljif Elmas、41' Charles De Ketelaere）；下半场拉齐奥进5球（56' Tijjani Noslin、65' Tijjani Noslin、68' Tijjani Noslin、83' Andrea Pinamonti、90' Davide Frattesi）、亚特兰大进5球（49' Nikola Krstović、72' Charles De Ketelaere、74' Nicola Zalewski、80' Charles De Ketelaere、90' Franck Kessié（点球））。"
      }
     },
     {
@@ -498,7 +498,7 @@
      "twoStep": {
       "tier": "H",
       "step1": "尤文图斯强（强得多）。Elo 高 128 分，预期进球多 1.05 个（2.02 对 0.97）。",
-      "step2": "进攻差不多：近5场预期进球差 +0.2，实际进球多 3 球；防守紧：近5场被预期进球少 1.8，实际丢球少 1 球；近况差不多：近5场积分差 +2 分，净胜球 +4；主场：主队预期进球 2.02，客队 0.97。"
+      "step2": "进攻差不多：近5场预期进球差 +0.2，实际进球多 3 球；防守紧：近5场被预期进球少 1.8，实际丢球少 1 球；近况差不多：近5场积分差 +2 分，净胜球 +4；主场：主队预期进球 2.02，客队 0.97；进球时间：近5场上半场尤文图斯进1球（32' Nick Woltemade）、乌迪内斯进1球（8' Sandi Lovrić）；下半场尤文图斯进7球（53' Nick Woltemade、59' Teun Koopmeiners、65' Juan Cabal、66' Gleison Bremer、70' Kerim Alajbegović、71' Randal Kolo Muani（点球）、87' Jérémie Boga）、乌迪内斯进4球（50' Nicolò Zaniolo、57' Matias Moreno（乌龙）、67' Nicolò Zaniolo、78' Matteo Palma）。"
      }
     },
     {
@@ -577,7 +577,7 @@
      "twoStep": {
       "tier": "H",
       "step1": "伯恩茅斯强（明显强）。Elo 高 55 分，预期进球多 0.48 个（1.62 对 1.14）。",
-      "step2": "进攻强：近5场预期进球多 5.2；防守差不多：近5场被预期进球差 +0.5（但实际丢球少 4 球，xG 和丢球打架）；零封多 2 场；近况好：近5场多拿 5 分，净胜球 +4；主场：主队预期进球 1.62，客队 1.14。"
+      "step2": "进攻强：近5场预期进球多 5.2；防守差不多：近5场被预期进球差 +0.5（但实际丢球少 4 球，xG 和丢球打架）；零封多 2 场；近况好：近5场多拿 5 分，净胜球 +4；主场：主队预期进球 1.62，客队 1.14；进球时间：近5场上半场伯恩茅斯进5球（5' Evanilson、19' Evanilson、21' Marcus Tavernier、31' Evanilson、45' Justin Kluivert）、赫尔城进2球（38' Oliver McBurnie、45' Oliver McBurnie（点球））；下半场伯恩茅斯进3球（46' Leif Davis（乌龙）、62' Justin Kluivert、90' Amine Adli）、赫尔城进6球（48' Sorba Thomas、58' Tim Iroegbunam、68' Oliver McBurnie、80' Regan Slater、90' Oliver McBurnie、90' Oliver McBurnie）。"
      }
     },
     {
@@ -608,7 +608,7 @@
      "twoStep": {
       "tier": "H",
       "step1": "阿斯顿维拉强（强得多）。Elo 高 141 分，预期进球多 0.66 个（2.03 对 1.36）。",
-      "step2": "进攻强：近5场预期进球多 2.9，实际进球多 3 球；防守紧：近5场被预期进球少 2.2，实际丢球少 5 球；零封多 1 场；近况好：近5场多拿 7 分，净胜球 +8；主场：主队预期进球 2.03，客队 1.36。"
+      "step2": "进攻强：近5场预期进球多 2.9，实际进球多 3 球；防守紧：近5场被预期进球少 2.2，实际丢球少 5 球；零封多 1 场；近况好：近5场多拿 7 分，净胜球 +8；主场：主队预期进球 2.03，客队 1.36；进球时间：近5场上半场阿斯顿维拉进5球（1' Alysson、4' Nicolas Jackson、16' Alysson、27' João Gomes、39' Nicolas Jackson）、水晶宫进2球（13' Yéremy Pino、45' Jørgen Strand Larsen）；下半场阿斯顿维拉进4球（48' John McGinn（点球）、53' Leon Goretzka、60' João Gomes、75' Brian Madjo）、水晶宫进4球（49' Jean-Philippe Mateta、90' Eddie Nketiah（点球）、90' Adam Wharton、90' Jørgen Strand Larsen）。"
      }
     },
     {
@@ -670,7 +670,7 @@
      "twoStep": {
       "tier": "E",
       "step1": "两队差不多。Elo 只差 13 分，预期进球差 +0.07 个。",
-      "step2": "进攻差不多：近5场预期进球差 -0.8，实际进球少 4 球；防守松：近5场被预期进球多 1.3；零封少 1 场；近况差不多：近5场积分差 -2 分，净胜球 -4；主场：主队预期进球 1.79，客队 1.72。"
+      "step2": "进攻差不多：近5场预期进球差 -0.8，实际进球少 4 球；防守松：近5场被预期进球多 1.3；零封少 1 场；近况差不多：近5场积分差 -2 分，净胜球 -4；主场：主队预期进球 1.79，客队 1.72；进球时间：近5场上半场法兰克福进4球（10' Warmed Omari（乌龙）、23' Jonathan Burkardt、25' Jonathan Burkardt、45' Ansgar Knauff）、云达不莱梅进3球（7' Niclas Füllkrug（点球）、25' Niclas Füllkrug（点球）、38' Eren Dinkçi）；下半场法兰克福进4球（47' Raphael Onyedika、62' Younes Ebnoutalib、69' Younes Ebnoutalib、90' Jonathan Burkardt）、云达不莱梅进9球（55' Marco Friedl、57' Niclas Füllkrug、61' Ludovit Reis、66' Justin Njinmah、70' Justin Njinmah、82' Eren Dinkçi、85' Eren Dinkçi、90' Niclas Füllkrug、90' Niclas Füllkrug）。"
      }
     },
     {
@@ -701,7 +701,7 @@
      "twoStep": {
       "tier": "A",
       "step1": "多特蒙德强（强得多）。Elo 高 189 分，预期进球多 0.92 个（1.91 对 0.98）。",
-      "step2": "进攻强：近5场预期进球多 1.3（但实际进球少 5 球，xG 和进球打架）；防守松：近5场被预期进球多 4.0，实际丢球多 7 球；近况差：近5场少拿 8 分，净胜球 -12；主场：主队预期进球 0.98，客队 1.91。"
+      "step2": "进攻强：近5场预期进球多 1.3（但实际进球少 5 球，xG 和进球打架）；防守松：近5场被预期进球多 4.0，实际丢球多 7 球；近况差：近5场少拿 8 分，净胜球 -12；主场：主队预期进球 0.98，客队 1.91；进球时间：近5场上半场沙尔克04进0球、多特蒙德进1球（8' Felix Nmecha）；下半场沙尔克04进2球（59' Adil Aouchiche、81' Junior Adamu）、多特蒙德进6球（55' Felix Nmecha、60' Serhou Guirassy、71' Felix Nmecha、80' Maximilian Beier、80' Felix Nmecha、89' Fábio Silva）。"
      }
     },
     {
@@ -732,7 +732,7 @@
      "twoStep": {
       "tier": "H",
       "step1": "马赛强（明显强）。Elo 高 73 分，预期进球多 0.52 个（2.05 对 1.53）。",
-      "step2": "进攻弱：近5场预期进球少 2.4，实际进球少 3 球；防守松：近5场被预期进球多 2.7；零封多 1 场；近况差不多：近5场积分差 +0 分，净胜球 -3；主场：主队预期进球 2.05，客队 1.53。"
+      "step2": "进攻弱：近5场预期进球少 2.4，实际进球少 3 球；防守松：近5场被预期进球多 2.7；零封多 1 场；近况差不多：近5场积分差 +0 分，净胜球 -3；主场：主队预期进球 2.05，客队 1.53；进球时间：近5场上半场马赛进9球（2' Amine Harit、2' Amine Gouiri、5' CJ Egan-Riley、5' Amine Gouiri、25' Amine Gouiri、33' Timothy Weah、33' Amine Gouiri、40' Igor Paixão、45' Igor Paixão（点球））、尼斯进7球（2' Sofiane Diop、8' Mohamed Amoura、8' Youssouf Ndayishimiye、12' Elye Wahi（点球）、35' Elye Wahi（点球）、36' Elye Wahi、45' Jonathan Clauss）；下半场马赛进3球（50' Igor Paixão、55' Himad Abdelli、82' Keyliane Abdallah）、尼斯进8球（52' Mohamed Amoura、61' Elye Wahi、65' Elye Wahi、69' Elye Wahi、73' Elye Wahi、78' Jonathan Clauss、83' Sofiane Diop、90' Ali Abdi）。"
      }
     },
     {
@@ -763,7 +763,7 @@
      "twoStep": {
       "tier": "E",
       "step1": "两队差不多。Elo 只差 9 分，预期进球差 +0.25 个。",
-      "step2": "进攻强：近5场预期进球多 2.7，实际进球多 4 球；防守紧：近5场被预期进球少 1.1，实际丢球多 1 球；零封少 1 场；近况差不多：近5场积分差 +2 分，净胜球 +3；主场：主队预期进球 1.56，客队 1.31。"
+      "step2": "进攻强：近5场预期进球多 2.7，实际进球多 4 球；防守紧：近5场被预期进球少 1.1，实际丢球多 1 球；零封少 1 场；近况差不多：近5场积分差 +2 分，净胜球 +3；主场：主队预期进球 1.56，客队 1.31；进球时间：近5场上半场佛罗伦萨进2球（4' Mateo Pellegrino、45' Mateo Pellegrino）、卡利亚里进3球（10' M'bala Nzola（点球）、20' M'bala Nzola、38' Michel Adopo）；下半场佛罗伦萨进6球（50' Alieu Njie、53' Alieu Njie、54' Alieu Njie、61' João Mário、79' Franco Mastantuono、90' Víctor Valdepeñas）、卡利亚里进1球（81' Daniel Maldini）。"
      }
     },
     {
@@ -794,7 +794,7 @@
      "twoStep": {
       "tier": "H",
       "step1": "塞维利亚强（强得多）。Elo 高 87 分，预期进球多 0.73 个（1.76 对 1.03）。",
-      "step2": "进攻差不多：近5场预期进球差 +0.7，实际进球多 2 球；防守紧：近5场被预期进球少 5.8，实际丢球少 4 球；零封多 2 场；近况好：近5场多拿 7 分，净胜球 +6；主场：主队预期进球 1.76，客队 1.03。"
+      "step2": "进攻差不多：近5场预期进球差 +0.7，实际进球多 2 球；防守紧：近5场被预期进球少 5.8，实际丢球少 4 球；零封多 2 场；近况好：近5场多拿 7 分，净胜球 +6；主场：主队预期进球 1.76，客队 1.03；进球时间：近5场上半场塞维利亚进4球（2' Félix Correia、19' Kike Salas、24' Isaac Romero、37' Rubén Vargas）、马拉加进3球（28' Carlos Dotor、36' Jens-Lys Cajuste、44' Adrián Niño）；下半场塞维利亚进4球（82' Félix Correia、84' Youssouf Fofana、90' Kike Salas、90' Isaac Romero）、马拉加进3球（49' Adrián Niño、68' Adrián Niño、82' Adrián Niño）。"
      }
     }
    ],
