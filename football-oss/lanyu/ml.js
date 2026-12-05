@@ -714,12 +714,13 @@
     return mdl;
   }
 
-  // ---------- v7 翻转规则（英超专项逐场比对后的硬规则）----------
+  // ---------- v7 翻转规则（英超专项逐场比对后的硬规则），v10 二分类版 ----------
   // 往绩 h2h_gd 与终结回归 fin5_diff（= feats.gf5_diff - feats.xgf5_diff，
   // 近5场进球-xG，主队减客队；>0 主队超常该回落、指客队，<0 主队低效该反弹、指主队）
-  // 方向一致、且都反对模型预测的胜负边时，翻转主客胜负（平局不翻转）。
+  // 方向一致、且都反对模型预测的胜负边时，翻转主客胜负。
   // 阈值 |h2h_gd|>=2 且 |fin5_diff|>=2.0。feats 里两项都有才生效（两步逻辑已算好，
   // 不用新表）。返回 {from, to, h2h_gd, fin5_diff}，不翻转返回 null。
+  // v10：raw 只有两个数 [P主, P客]，from/to：0=主胜，1=客胜。
   function flipPick(raw, feats) {
     if (!feats) return null;
     var h2h = feats.h2h_gd, gf5 = feats.gf5_diff, xgf5 = feats.xgf5_diff;
@@ -729,36 +730,59 @@
     var fDir = fin5 > 0 ? -1 : (fin5 < 0 ? 1 : 0);
     if (hDir === 0 || hDir !== fDir) return null;
     if (Math.abs(h2h) < 2 || Math.abs(fin5) < 2.0) return null;
-    var pick = raw[0] >= raw[1] ? (raw[0] >= raw[2] ? 0 : 2) : (raw[1] >= raw[2] ? 1 : 2);
-    var target = hDir === 1 ? 0 : 2;
-    if (pick === target || pick === 1) return null;
+    var pick, target;
+    if (raw.length === 2) {
+      pick = raw[0] >= raw[1] ? 0 : 1;
+      target = hDir === 1 ? 0 : 1;
+    } else {
+      pick = raw[0] >= raw[1] ? (raw[0] >= raw[2] ? 0 : 2) : (raw[1] >= raw[2] ? 1 : 2);
+      target = hDir === 1 ? 0 : 2;
+      if (pick === 1) return null;
+    }
+    if (pick === target) return null;
     return { from: pick, to: target, h2h_gd: h2h, fin5_diff: fin5 };
   }
 
   // feats：ML.features 返回的 {feats, lamH_g, lamA_g}。返回 {raw, probs}。
+  // v10 二分类：模型 classes 为 ["H","A"] 时只算主胜/客胜两个数，P主+P客=100%，
+  // 相同（50/50）就是平局，跳过不买。LY.shape 是三个数的定型（赢方≤43%、另两个≥26%），
+  // 两个数加起来 100% 没法套那个框，二分类不走 shape，probs 就是 raw。
   ML.predictFromFeatures = function (f) {
     var mdl = modelFor(f && f.league);
     var names = mdl.features;
     var x = names.map(function (n) { return f.feats[n]; });
-    var z = [0, 0, 0], c, j;
+    var j;
+    if (mdl.classes && mdl.classes.length === 2) {
+      var z = mdl.intercept[0];
+      for (j = 0; j < x.length; j++) {
+        z += mdl.coef[0][j] * ((x[j] - mdl.scaler_mean[j]) / mdl.scaler_scale[j]);
+      }
+      var pH = 1 / (1 + Math.exp(-z));
+      var raw = [pH, 1 - pH];
+      // v7 翻转规则：主客胜负对调（raw[0] 与 raw[1] 互换）。
+      var flipped = flipPick(raw, f.feats);
+      if (flipped) { var tmp = raw[0]; raw[0] = raw[1]; raw[1] = tmp; }
+      return { raw: raw, probs: raw.slice(), lr: raw.slice(), pois: null, flipped: flipped };
+    }
+    var z3 = [0, 0, 0], c;
     for (c = 0; c < 3; c++) {
       var s = mdl.intercept[c];
       for (j = 0; j < x.length; j++) {
         s += mdl.coef[c][j] * ((x[j] - mdl.scaler_mean[j]) / mdl.scaler_scale[j]);
       }
-      z[c] = s;
+      z3[c] = s;
     }
-    var mx = Math.max(z[0], z[1], z[2]);
-    var e0 = Math.exp(z[0] - mx), e1 = Math.exp(z[1] - mx), e2 = Math.exp(z[2] - mx);
+    var mx = Math.max(z3[0], z3[1], z3[2]);
+    var e0 = Math.exp(z3[0] - mx), e1 = Math.exp(z3[1] - mx), e2 = Math.exp(z3[2] - mx);
     var es = e0 + e1 + e2;
     var lr = [e0 / es, e1 / es, e2 / es];
     var poisP = matrixProbs(f.lamH_g, f.lamA_g, mdl.poisson ? mdl.poisson.rho : 0);
-    var raw = geoBlend([lr, poisP], [mdl.blend.rec_weight, mdl.blend.pois_weight]);
+    var raw3 = geoBlend([lr, poisP], [mdl.blend.rec_weight, mdl.blend.pois_weight]);
     // v7 翻转规则：主客胜负对调（raw[0] 与 raw[2] 互换），平局数 raw[1] 不动。
-    var flipped = flipPick(raw, f.feats);
-    if (flipped) { var tmp = raw[0]; raw[0] = raw[2]; raw[2] = tmp; }
-    var probs = LY.shape ? LY.shape(raw.slice()) : raw.slice();
-    return { raw: raw, probs: probs, lr: lr, pois: poisP, flipped: flipped };
+    var flipped3 = flipPick(raw3, f.feats);
+    if (flipped3) { var tmp3 = raw3[0]; raw3[0] = raw3[2]; raw3[2] = tmp3; }
+    var probs3 = LY.shape ? LY.shape(raw3.slice()) : raw3.slice();
+    return { raw: raw3, probs: probs3, lr: lr, pois: poisP, flipped: flipped3 };
   };
 
   // 一场已拼好的赛程（adapter.buildFixture 的产物）+ 已推进到该场日期的状态。
@@ -780,9 +804,14 @@
       ts.step2 += "；往绩+终结回归一致反对（往绩净胜球" + (r.flipped.h2h_gd >= 0 ? "+" : "") + r.flipped.h2h_gd +
         "、终结差" + (r.flipped.fin5_diff >= 0 ? "+" : "") + r.flipped.fin5_diff.toFixed(2) + "），改判" + toName;
     }
+    // v10 二分类：probs 只有两个数 [P主, P客]，平局数没有了（draw: 0，rawD: 0）。
+    // margin = |P主 - P客|，两个相同（margin 0）就是平局，跳过不买。C 规则只看 margin。
+    var isBin = r.probs.length === 2;
     return {
-      probs: r.probs, home: r.probs[0], draw: r.probs[1], away: r.probs[2],
-      raw: r.raw, rawD: r.raw[1] * 100, flipped: r.flipped || null,
+      probs: r.probs, home: r.probs[0], draw: isBin ? 0 : r.probs[1], away: isBin ? r.probs[1] : r.probs[2],
+      raw: r.raw, rawD: isBin ? 0 : r.raw[1] * 100,
+      margin: isBin ? Math.abs(r.raw[0] - r.raw[1]) : Math.abs(r.raw[0] - r.raw[2]),
+      flipped: r.flipped || null,
       trace: { model: (ML.model && ML.model.name ? ML.model.name : "ml-v1"), lr: r.lr, pois: r.pois, lamH_g: f.lamH_g, lamA_g: f.lamA_g,
         twoStep: ts }
     };

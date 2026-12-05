@@ -107,13 +107,12 @@
   }
   function md(s) { var p = String(s || "").split("-"); if (p.length < 3) return s; return (+p[1]) + "月" + (+p[2]) + "日"; }
   function card(m) {
-    var p = m.display || [0, 0, 0];
+    var p = m.display || [0, 0];
     var bi = 0, i;
-    for (i = 1; i < 3; i++) if (p[i] > p[bi]) bi = i;
+    for (i = 1; i < p.length; i++) if (p[i] > p[bi]) bi = i;
     var pred;
     if (bi === 0) pred = "预测：" + m.home + "胜";
-    else if (bi === 2) pred = "预测：" + m.away + "胜";
-    else pred = "预测：平局";
+    else pred = "预测：" + m.away + "胜";
     /* 两步解释：后端 ML.twoStep 的输出（第一步判谁强谁弱，第二步细分为什么赢）。
        有 twoStep 才显示，没有就不显示解释块、不报错、不留空框。 */
     var ts = "";
@@ -138,7 +137,7 @@
       return '<h2>' + esc(a.name || "") + '</h2>' + a.matches.map(card).join("");
     }).join("");
     el.innerHTML = html;
-    document.getElementById("data-status").textContent = "三串共 " + total + " 场 · 模型：V1+同类主客场 · 去身价 · Elo截尾 · 往绩翻转 · 两步解释";
+    document.getElementById("data-status").textContent = "三串共 " + total + " 场 · 模型：v10 二分类 · 去身价 · Elo截尾 · 往绩翻转 · 两步解释";
   }
   fetch("selections-3x8.json", { cache: "no-store" }).then(function (r) {
     if (!r.ok) throw new Error("http " + r.status);
