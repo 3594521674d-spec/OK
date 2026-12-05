@@ -7,52 +7,37 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: #0d1117; color: #e6edf3; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; padding: 12px; }
-  h1 { font-size: 20px; margin: 4px 0 2px; }
-  .sub { color: #8b949e; font-size: 12px; margin-bottom: 12px; }
+  h1 { font-size: 20px; margin: 4px 0 12px; }
   .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
   .card h2 { font-size: 15px; margin-bottom: 8px; color: #d4a94e; }
-  .row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #21262d; font-size: 14px; }
-  .row:last-child { border-bottom: none; }
-  .k { color: #8b949e; }
-  .v { font-weight: 600; }
-  .good { color: #3fb950; }
-  .bad { color: #f85149; }
+  .match { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #21262d; font-size: 14px; }
+  .match:last-child { border-bottom: none; }
+  .match .t { color: #8b949e; white-space: nowrap; margin-right: 8px; }
+  .match .m { flex: 1; }
+  .match .s { color: #d4a94e; font-weight: 600; white-space: nowrap; margin-left: 8px; }
+  .sub { color: #8b949e; font-size: 12px; margin-bottom: 12px; }
 </style>
 </head>
 <body>
 <h1>统一系统 · 足球版</h1>
-<div class="sub" id="meta">加载中…</div>
-
-<div class="card">
-  <h2>模拟盘</h2>
-  <div id="paper"></div>
-</div>
-
-<div class="card">
-  <h2>推荐</h2>
-  <div id="picks"></div>
-</div>
-
+<div class="sub" id="meta"></div>
+<div class="card"><h2>串一</h2><div id="p1"></div></div>
+<div class="card"><h2>串二</h2><div id="p2"></div></div>
 <script>
-fetch('./results.json').then(r => r.json()).then(d => {
+fetch('./parlays.json').then(r => r.json()).then(d => {
   document.getElementById('meta').textContent =
-    '模型：' + d.model + ' · 测试 ' + d.data.test + ' 场 · 生成于 ' + d.generated_at;
-
-  const pb = d.evolution.paper, pd = d.default_genome.paper;
-  document.getElementById('paper').innerHTML =
-    row('进化后', '资金 ' + pb.bankroll + '（+' + pb.profit + '），下 ' + pb.bets + ' 注，对 ' + pb.wins + ' 注', pb.profit >= 0) +
-    row('郝爷规则', '资金 ' + pd.bankroll + '（+' + pd.profit + '），下 ' + pd.bets + ' 注，对 ' + pd.wins + ' 注', pd.profit >= 0);
-
-  const ev = d.evolution;
-  document.getElementById('picks').innerHTML =
-    row('进化后', '选 ' + ev.test.selected + ' 场，对 ' + ev.test.correct + ' 场') +
-    row('郝爷规则', '选 ' + d.default_genome.test.selected + ' 场，对 ' + d.default_genome.test.correct + ' 场');
+    '12月6日11:00 至 12月10日11:00 · 五大联赛 · ' + d.meta.generated_at;
+  function rows(list) {
+    return list.map(m =>
+      '<div class="match"><span class="t">' + m.date.slice(5) + ' ' + m.time + '</span>' +
+      '<span class="m">' + m.home + ' vs ' + m.away + '</span>' +
+      '<span class="s">买' + m.pick_zh + '</span></div>').join('');
+  }
+  document.getElementById('p1').innerHTML = rows(d.parlay1);
+  document.getElementById('p2').innerHTML = rows(d.parlay2);
 }).catch(e => {
-  document.getElementById('meta').textContent = 'results.json 没读到：' + e;
+  document.getElementById('meta').textContent = 'parlays.json 没读到：' + e;
 });
-function row(k, v, good) {
-  return '<div class="row"><span class="k">' + k + '</span><span class="v ' + (good === undefined ? '' : (good ? 'good' : 'bad')) + '">' + v + '</span></div>';
-}
 </script>
 </body>
 </html>
