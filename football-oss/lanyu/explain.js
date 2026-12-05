@@ -16,37 +16,59 @@
     return { toward: best, amount: bv };
   }
 
-  LY.trace = function (match, scores, weights, lean, probs) {
+  LY.trace = function (match, scores, weights, lean, probs, strategy) {
+    strategy = strategy || null;
+    var effW = (strategy && strategy.effWeights) ? strategy.effWeights : weights;
+    var activeKeys = (strategy && strategy.activeKeys) ? strategy.activeKeys : ["strength", "matchup", "momentum", "odds"];
+    function isActive(key) { return activeKeys.indexOf(key) >= 0; }
+    function influence(key, amount, weight) {
+      if (!strategy) return amount * weight;
+      if (strategy.combine === 1) return (key === strategy.chosenKey) ? amount : 0;
+      if (strategy.combine === 2) return amount / Math.max(1, activeKeys.length);
+      return amount * weight;
+    }
     var parts = [];
     [["strength", scores.strength], ["matchup", scores.matchup], ["momentum", scores.momentum]].forEach(function (pair) {
+      if (!isActive(pair[0])) return;
       var p = pushOf(pair[1]);
       parts.push({
         name: NAMES[pair[0]], key: pair[0],
-        weight: weights[pair[0]],
+        weight: effW[pair[0]] || 0,
         lean: { h: pair[1].h, d: pair[1].d, a: pair[1].a },
         toward: p.toward, amount: p.amount,
-        weightedAmount: p.amount * weights[pair[0]]
+        weightedAmount: influence(pair[0], p.amount, effW[pair[0]] || 0)
       });
     });
-    if (scores.odds) {
+    if (scores.odds && isActive("odds")) {
       var p = pushOf(scores.odds);
       parts.push({
-        name: NAMES.odds, key: "odds", weight: weights.odds,
+        name: NAMES.odds, key: "odds", weight: effW.odds || 0,
         lean: { h: scores.odds.h, d: scores.odds.d, a: scores.odds.a },
         toward: p.toward, amount: p.amount,
-        weightedAmount: p.amount * weights.odds
+        weightedAmount: influence("odds", p.amount, effW.odds || 0)
       });
     }
     var predIdx = 0;
     for (var i = 1; i < 3; i++) if (probs[i] > probs[predIdx]) predIdx = i;
-    return {
+    var out = {
       match: { home: match.home && match.home.name, away: match.away && match.away.name },
       probs: probs.slice(),
       predicted: OUT[predIdx],
       combinedLean: { h: lean.h, d: lean.d, a: lean.a },
-      weights: { strength: weights.strength, matchup: weights.matchup, momentum: weights.momentum, odds: weights.odds },
+      weights: {
+        strength: effW.strength || 0, matchup: effW.matchup || 0,
+        momentum: effW.momentum || 0, odds: effW.odds || 0
+      },
       parts: parts
     };
+    if (strategy) {
+      out.strategy = {
+        profile: strategy.profile, combine: strategy.combine,
+        routerFeature: strategy.routerFeature, activeKeys: strategy.activeKeys.slice(),
+        chosenKey: strategy.chosenKey || null
+      };
+    }
+    return out;
   };
 
   LY.diagnose = function (prediction, actual) {

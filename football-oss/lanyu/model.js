@@ -63,6 +63,54 @@
     return r;
   };
 
+  // 分档特征，归一到 0..1：0 赔率果断度，1 风格反差，2 样本量。
+  LY.routerFeature = function (scores, weights, g) {
+    var f = g.route_feat;
+    if (f === 1) return Math.min(1, Math.max(0, weights.contrast / 2));
+    if (f === 2) return Math.min(1, Math.max(0, (weights.sampleFactor - 0.3) / 0.7));
+    // 默认 0：赔率果断度（去水后最大那个减 1/3，再除以 2/3）
+    if (!scores.odds || !scores.odds.implied) return 0;
+    var m = Math.max(scores.odds.implied[0], scores.odds.implied[1], scores.odds.implied[2]);
+    return Math.min(1, Math.max(0, (m - 1 / 3) / (2 / 3)));
+  };
+
+  // 合成：0 加权和，1 最强一股说了算，2 中位数。
+  LY.combineLean = function (active, rule) {
+    if (rule === 1) {
+      var best = null, bestScore = -Infinity;
+      active.forEach(function (a) {
+        var spread = Math.max(a.lean.h, a.lean.d, a.lean.a) - Math.min(a.lean.h, a.lean.d, a.lean.a);
+        var sc = a.weight * spread;
+        if (sc > bestScore) { bestScore = sc; best = a; }
+      });
+      return { lean: { h: best.lean.h, d: best.lean.d, a: best.lean.a }, chosenKey: best.key };
+    }
+    if (rule === 2) {
+      var n = active.length;
+      function med(vals) {
+        var v = vals.slice().sort(function (x, y) { return x - y; });
+        if (n === 1) return v[0];
+        if (n % 2 === 1) return v[(n - 1) / 2];
+        return (v[n / 2 - 1] + v[n / 2]) / 2;
+      }
+      return {
+        lean: {
+          h: med(active.map(function (a) { return a.lean.h; })),
+          d: med(active.map(function (a) { return a.lean.d; })),
+          a: med(active.map(function (a) { return a.lean.a; }))
+        }, chosenKey: null
+      };
+    }
+    // 默认 0：加权和
+    var lean = { h: 0, d: 0, a: 0 };
+    active.forEach(function (a) {
+      lean.h += a.weight * a.lean.h;
+      lean.d += a.weight * a.lean.d;
+      lean.a += a.weight * a.lean.a;
+    });
+    return { lean: lean, chosenKey: null };
+  };
+
   LY.predict = function (match, genome) {
     var g = LY.clampGenome(genome || LY.defaultGenome());
     var hf = LY.normalizeForm(match.home && match.home.form);
@@ -74,23 +122,42 @@
       odds: LY.scores.odds(match.odds)
     };
     var w = LY.weightsFor(match, g);
-    var lean = { h: 0, d: 0, a: 0 };
+    // 分档：按比赛背景选 A 档还是 B 档（策略基因定的）。
+    var feat = LY.routerFeature(s, w, g);
+    var profile = (feat > g.route_thr) ? "B" : "A";
+    var use = (profile === "B")
+      ? { strength: g.b_str, matchup: g.b_match, momentum: g.b_mom, odds: g.b_odds, combine: g.b_combine }
+      : { strength: g.s_str, matchup: g.s_match, momentum: g.s_mom, odds: g.s_odds, combine: g.s_combine };
+    // 激活的流：关掉的流不参与，权重在激活的流之间重归一。
+    var active = [];
     [["strength", s.strength], ["matchup", s.matchup], ["momentum", s.momentum]].forEach(function (pair) {
-      var wk = w[pair[0]];
-      lean.h += wk * pair[1].h;
-      lean.d += wk * pair[1].d;
-      lean.a += wk * pair[1].a;
+      if (use[pair[0]]) active.push({ key: pair[0], lean: pair[1], weight: w[pair[0]] });
     });
-    if (s.odds) {
-      lean.h += w.odds * s.odds.h;
-      lean.d += w.odds * s.odds.d;
-      lean.a += w.odds * s.odds.a;
+    if (s.odds && use.odds) active.push({ key: "odds", lean: s.odds, weight: w.odds });
+    if (active.length === 0) {
+      // 全关的退路：回到全开（现在的打法），不让基因组算出空结果。
+      [["strength", s.strength], ["matchup", s.matchup], ["momentum", s.momentum]].forEach(function (pair) {
+        active.push({ key: pair[0], lean: pair[1], weight: w[pair[0]] });
+      });
+      if (s.odds) active.push({ key: "odds", lean: s.odds, weight: w.odds });
+      use.combine = 0;
     }
+    var wsum = 0;
+    active.forEach(function (a) { wsum += a.weight; });
+    if (!(wsum > 0)) wsum = 1;
+    active.forEach(function (a) { a.weight = a.weight / wsum; });
+    var combined = LY.combineLean(active, use.combine);
+    var lean = combined.lean;
     var t = g.map_temp;
     var eh = Math.exp(lean.h / t), ed = Math.exp(lean.d / t), ea = Math.exp(lean.a / t);
     var sum = eh + ed + ea;
     var probs = LY.shape([eh / sum, ed / sum, ea / sum]);
-    var trace = LY.trace(match, s, w, lean, probs);
+    var trace = LY.trace(match, s, w, lean, probs, {
+      profile: profile, combine: use.combine, routerFeature: feat,
+      activeKeys: active.map(function (a) { return a.key; }),
+      chosenKey: combined.chosenKey,
+      effWeights: active.reduce(function (o, a) { o[a.key] = a.weight; return o; }, {})
+    });
     return { probs: probs, home: probs[0], draw: probs[1], away: probs[2], trace: trace };
   };
 

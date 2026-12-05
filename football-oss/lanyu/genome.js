@@ -30,7 +30,22 @@
     { key: "w_contrast_w", min: 0.0, max: 1.0, default: 0 },
     { key: "w_mom_w", min: 0.0, max: 1.0, default: 0.3691468501535017 },
     // 映射温度
-    { key: "map_temp", min: 0.05, max: 0.5, default: 0.42203919892192787 }
+    { key: "map_temp", min: 0.05, max: 0.5, default: 0.42203919892192787 },
+    // 策略基因（离散，进化能换策略本身，不只是调数值）。
+    // A 档是默认打法，B 档是分档打法，route 按比赛背景选 A 还是 B。
+    // 默认值 = 现在的打法（四股全开、加权和、永远 A 档），老基因组不带这些基因时行为不变。
+    { key: "s_str", min: 0, max: 1, int: true, disc: true, default: 1 },      // A档 强度分开/关
+    { key: "s_match", min: 0, max: 1, int: true, disc: true, default: 1 },    // A档 对阵分开/关
+    { key: "s_mom", min: 0, max: 1, int: true, disc: true, default: 1 },      // A档 势头分开/关
+    { key: "s_odds", min: 0, max: 1, int: true, disc: true, default: 1 },     // A档 赔率锚开/关
+    { key: "s_combine", min: 0, max: 2, int: true, disc: true, default: 0 },  // A档 合成法：0加权和 1最强一股 2中位数
+    { key: "b_str", min: 0, max: 1, int: true, disc: true, default: 1 },      // B档 强度分开/关
+    { key: "b_match", min: 0, max: 1, int: true, disc: true, default: 1 },    // B档 对阵分开/关
+    { key: "b_mom", min: 0, max: 1, int: true, disc: true, default: 1 },      // B档 势头分开/关
+    { key: "b_odds", min: 0, max: 1, int: true, disc: true, default: 1 },     // B档 赔率锚开/关
+    { key: "b_combine", min: 0, max: 2, int: true, disc: true, default: 0 },  // B档 合成法
+    { key: "route_feat", min: 0, max: 2, int: true, disc: true, default: 0 }, // 分档依据：0赔率果断度 1风格反差 2样本量
+    { key: "route_thr", min: 0, max: 1, default: 1 }              // 分档阈值：特征超过它用 B 档；1 等于永远 A 档
   ];
 
   // 硬规矩（郝爷定的，不进基因）：赢的一方不超过 43%，另外两个不低于 26%。
@@ -68,17 +83,24 @@
   };
 
   // 高斯扰动（Box-Muller），只动一部分基因，动了哪些记下来。
+  // 离散基因（disc）不用高斯：高斯步长几乎翻不动 0/1 基因，离散基因直接均匀重抽一个值。
   LY.mutateGenome = function (g, rate, rng) {
     var out = LY.clampGenome(g);
     var changed = [];
     var r = (rate === undefined) ? 0.3 : rate;
     LY.GENES.forEach(function (gd) {
       if (rand(rng) > r) return;
+      if (gd.disc) {
+        var nv = gd.min + Math.floor(rand(rng) * (gd.max - gd.min + 1));
+        nv = fix(gd, nv);
+        if (nv !== out[gd.key]) { out[gd.key] = nv; changed.push(gd.key); }
+        return;
+      }
       var u1 = Math.max(1e-9, rand(rng)), u2 = rand(rng);
       var gauss = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
       var step = gauss * 0.15 * (gd.max - gd.min);
-      var nv = fix(gd, out[gd.key] + step);
-      if (nv !== out[gd.key]) { out[gd.key] = nv; changed.push(gd.key); }
+      var nv2 = fix(gd, out[gd.key] + step);
+      if (nv2 !== out[gd.key]) { out[gd.key] = nv2; changed.push(gd.key); }
     });
     return { genome: out, changed: changed };
   };
