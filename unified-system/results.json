@@ -1,0 +1,11610 @@
+{
+ "version": "v1-football",
+ "generated_at": "2026-12-05 23:34:04",
+ "model": "蓝鱼 v14（ml-model.json），下限主25/平20/客25",
+ "data": {
+  "total": 2360,
+  "train": 2183,
+  "test": 177
+ },
+ "default_genome": {
+  "genome": {
+   "C_rawD": 25.0,
+   "gap": 0.05,
+   "floor_H": 0.25,
+   "floor_D": 0.2,
+   "floor_A": 0.25,
+   "elo_mult": 1.0
+  },
+  "train": {
+   "selected": 936,
+   "correct": 563
+  },
+  "test": {
+   "selected": 89,
+   "correct": 58
+  },
+  "paper": {
+   "bankroll": 103.38,
+   "bets": 76,
+   "wins": 50,
+   "profit": 3.38
+  },
+  "blocked": {
+   "rawD 25.0 >= C 25.0，C 池外跳过": 2,
+   "一天已下满 10 场": 11
+  }
+ },
+ "evolution": {
+  "pop_size": 20,
+  "generations": 10,
+  "best_genome": {
+   "C_rawD": 34.9224,
+   "gap": 0.0205,
+   "floor_H": 0.2498,
+   "floor_D": 0.2185,
+   "floor_A": 0.2813,
+   "elo_mult": 1.439
+  },
+  "history": [
+   1016,
+   1030,
+   1037,
+   1050,
+   1053,
+   1062,
+   1063,
+   1064,
+   1065,
+   1066
+  ],
+  "best_fitness_train": 1066,
+  "test": {
+   "selected": 169,
+   "correct": 101
+  },
+  "kernel": {
+   "train_correct": 1066,
+   "test_correct": 101,
+   "holdout_gap": 965,
+   "shuffle_correct": 795,
+   "pass_": true,
+   "train_rate": 0.5249,
+   "test_rate": 0.5976,
+   "rate_gap": -0.0728,
+   "n_train_selected": 2031,
+   "n_test_selected": 169,
+   "shuffle_rate": 0.3914,
+   "pass_reason": "通过"
+  },
+  "paper": {
+   "bankroll": 110.49,
+   "bets": 103,
+   "wins": 64,
+   "profit": 10.49
+  },
+  "blocked": {
+   "一天已下满 10 场": 66
+  }
+ },
+ "research": [
+  {
+   "round": 1,
+   "description": "主队近5场进攻：主队进 xG 减失 xG",
+   "n_test": 177,
+   "name": "home_att5",
+   "train_correct": 1128,
+   "test_correct": 100,
+   "baseline_test_correct": 102,
+   "keep": false
+  },
+  {
+   "round": 1,
+   "description": "客队近5场防守：客队失 xG 减进 xG（越大客队防线越漏）",
+   "n_test": 177,
+   "name": "away_def5",
+   "train_correct": 1128,
+   "test_correct": 100,
+   "baseline_test_correct": 102,
+   "keep": false
+  },
+  {
+   "round": 1,
+   "description": "连胜/连败：主队连胜势头减客队连胜势头",
+   "n_test": 177,
+   "name": "streak_diff",
+   "train_correct": 1133,
+   "test_correct": 102,
+   "baseline_test_correct": 102,
+   "keep": false
+  },
+  {
+   "round": 1,
+   "description": "赔率隐含主胜概率：1 / 主胜赔率",
+   "n_test": 177,
+   "name": "odds_imp_home",
+   "train_correct": 1178,
+   "test_correct": 100,
+   "baseline_test_correct": 102,
+   "keep": false
+  },
+  {
+   "round": 1,
+   "description": "主客赔率差：隐含主胜概率减隐含客胜概率",
+   "n_test": 177,
+   "name": "odds_gap",
+   "train_correct": 1168,
+   "test_correct": 101,
+   "baseline_test_correct": 102,
+   "keep": false
+  },
+  {
+   "round": 1,
+   "description": "历史交锋净胜：两队交锋主队净胜球",
+   "n_test": 177,
+   "name": "h2h_gd",
+   "train_correct": 1135,
+   "test_correct": 101,
+   "baseline_test_correct": 102,
+   "keep": false
+  },
+  {
+   "round": 1,
+   "description": "近5场终结能力差：主队终结减客队终结",
+   "n_test": 177,
+   "name": "fin5_diff",
+   "train_correct": 1134,
+   "test_correct": 101,
+   "baseline_test_correct": 102,
+   "keep": false
+  },
+  {
+   "round": 1,
+   "description": "休息天数差：主队休息天数减客队",
+   "n_test": 177,
+   "name": "rest_diff",
+   "train_correct": 1133,
+   "test_correct": 102,
+   "baseline_test_correct": 102,
+   "keep": false
+  },
+  {
+   "round": 1,
+   "description": "近5场积分差：主队近5场积分减客队",
+   "n_test": 177,
+   "name": "pts5_diff",
+   "train_correct": 1133,
+   "test_correct": 102,
+   "baseline_test_correct": 102,
+   "keep": false
+  },
+  {
+   "round": 1,
+   "description": "近5场净胜球差：主队近5场净胜球减客队",
+   "n_test": 177,
+   "name": "gd5_diff",
+   "train_correct": 1132,
+   "test_correct": 102,
+   "baseline_test_correct": 102,
+   "keep": false
+  },
+  {
+   "round": 1,
+   "description": "身价比：两队总身价对数比",
+   "n_test": 177,
+   "name": "tm_logratio",
+   "train_correct": 1163,
+   "test_correct": 97,
+   "baseline_test_correct": 102,
+   "keep": false
+  },
+  {
+   "round": 1,
+   "description": "泊松进球期望差：主队期望进球减客队",
+   "n_test": 177,
+   "name": "lam_diff_g",
+   "train_correct": 1135,
+   "test_correct": 102,
+   "baseline_test_correct": 102,
+   "keep": false
+  }
+ ],
+ "predict_demo": [
+  {
+   "date": "2026-12-02",
+   "league": "英超",
+   "home": "赫尔城",
+   "away": "诺丁汉森林",
+   "actual": "D",
+   "score": "1-1",
+   "lr": {
+    "value": 0.1,
+    "reason": "蓝鱼：主胜 39% / 平局 33% / 客胜 28%，看主胜",
+    "confidence": 0.39
+   },
+   "rl": {
+    "value": 0.08,
+    "reason": "线性策略：主胜 41% / 平局 25% / 客胜 33%，看主胜",
+    "confidence": 0.41
+   },
+   "blended": {
+    "value": 0.09,
+    "reason": "综合 2 个信号（lr+rl）按信心加权，看平局/难分",
+    "confidence": 0.4
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "英超",
+   "home": "阿斯顿维拉",
+   "away": "埃弗顿",
+   "actual": "H",
+   "score": "2-1",
+   "lr": {
+    "value": 0.22,
+    "reason": "蓝鱼：主胜 47% / 平局 28% / 客胜 25%，看主胜",
+    "confidence": 0.47
+   },
+   "rl": {
+    "value": 0.35,
+    "reason": "线性策略：主胜 55% / 平局 25% / 客胜 20%，看主胜",
+    "confidence": 0.55
+   },
+   "blended": {
+    "value": 0.29,
+    "reason": "综合 2 个信号（lr+rl）按信心加权，看主胜",
+    "confidence": 0.51
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "西甲",
+   "home": "巴塞罗那",
+   "away": "马竞",
+   "actual": "H",
+   "score": "2-1",
+   "lr": {
+    "value": 0.27,
+    "reason": "蓝鱼：主胜 52% / 平局 23% / 客胜 25%，看主胜",
+    "confidence": 0.52
+   },
+   "rl": {
+    "value": 0.66,
+    "reason": "线性策略：主胜 74% / 平局 19% / 客胜 8%，看主胜",
+    "confidence": 0.74
+   },
+   "blended": {
+    "value": 0.5,
+    "reason": "综合 2 个信号（lr+rl）按信心加权，看主胜",
+    "confidence": 0.65
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "西甲",
+   "home": "皇家社会",
+   "away": "皇马",
+   "actual": "A",
+   "score": "0-4",
+   "lr": {
+    "value": -0.29,
+    "reason": "蓝鱼：主胜 25% / 平局 21% / 客胜 54%，看客胜",
+    "confidence": 0.54
+   },
+   "rl": {
+    "value": -0.67,
+    "reason": "线性策略：主胜 8% / 平局 18% / 客胜 74%，看客胜",
+    "confidence": 0.74
+   },
+   "blended": {
+    "value": -0.51,
+    "reason": "综合 2 个信号（lr+rl）按信心加权，看客胜",
+    "confidence": 0.65
+   }
+  },
+  {
+   "date": "2026-12-03",
+   "league": "英超",
+   "home": "热刺",
+   "away": "富勒姆",
+   "actual": "D",
+   "score": "1-1",
+   "lr": {
+    "value": 0.23,
+    "reason": "蓝鱼：主胜 48% / 平局 27% / 客胜 25%，看主胜",
+    "confidence": 0.48
+   },
+   "rl": {
+    "value": 0.28,
+    "reason": "线性策略：主胜 51% / 平局 26% / 客胜 23%，看主胜",
+    "confidence": 0.51
+   },
+   "blended": {
+    "value": 0.25,
+    "reason": "综合 2 个信号（lr+rl）按信心加权，看主胜",
+    "confidence": 0.49
+   },
+   "llm": {
+    "value": 0.58,
+    "reason": "大模型：主场之利且热刺阵容深度优于富勒姆，缺状态数据仍略占优。",
+    "confidence": 0.58
+   }
+  }
+ ],
+ "test_picks": [
+  {
+   "date": "2026-11-01",
+   "league": "德甲",
+   "home": "法兰克福",
+   "away": "汉堡",
+   "home_en": "Eintracht Frankfurt",
+   "away_en": "Hamburger SV",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.475,
+    0.223,
+    0.302
+   ],
+   "shaped": [
+    0.496,
+    0.223,
+    0.281
+   ],
+   "rawD": 22.3,
+   "gap": 0.214,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.53,
+    "draw": 4.66,
+    "away": 5.3
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "德甲",
+   "home": "柏林联合",
+   "away": "科隆",
+   "home_en": "1. Union Berlin",
+   "away_en": "1. Köln",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.409,
+    0.281,
+    0.31
+   ],
+   "shaped": [
+    0.43,
+    0.281,
+    0.289
+   ],
+   "rawD": 28.1,
+   "gap": 0.141,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.65,
+    "draw": 3.5,
+    "away": 2.5
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "意甲",
+   "home": "尤文图斯",
+   "away": "那不勒斯",
+   "home_en": "Juventus",
+   "away_en": "SSC Napoli",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.358,
+    0.295,
+    0.346
+   ],
+   "shaped": [
+    0.361,
+    0.295,
+    0.344
+   ],
+   "rawD": 29.5,
+   "gap": 0.017,
+   "selected": false,
+   "reason": "gap太小",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.21,
+    "draw": 3.27,
+    "away": 3.32
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "意甲",
+   "home": "弗洛西诺内",
+   "away": "都灵",
+   "home_en": "Frosinone",
+   "away_en": "Torino",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.577,
+    0.165,
+    0.258
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 16.5,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2.12,
+    "draw": 3.86,
+    "away": 3.02
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "意甲",
+   "home": "拉齐奥",
+   "away": "卡利亚里",
+   "home_en": "SS Lazio",
+   "away_en": "Cagliari",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.772,
+    0.113,
+    0.115
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 11.3,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.43,
+    "draw": 4.54,
+    "away": 7.09
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "意甲",
+   "home": "科莫",
+   "away": "威尼斯",
+   "home_en": "Como",
+   "away_en": "Venezia",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.823,
+    0.111,
+    0.067
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 11.1,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.28,
+    "draw": 6,
+    "away": 8.92
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "意甲",
+   "home": "莱切",
+   "away": "热那亚",
+   "home_en": "US Lecce",
+   "away_en": "Genoa",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.377,
+    0.224,
+    0.399
+   ],
+   "shaped": [
+    0.372,
+    0.224,
+    0.404
+   ],
+   "rawD": 22.4,
+   "gap": 0.032,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 3.11,
+    "draw": 2.98,
+    "away": 2.48
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "法甲",
+   "home": "巴黎FC",
+   "away": "摩纳哥",
+   "home_en": "巴黎FC",
+   "away_en": "AS Monaco",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.397,
+    0.26,
+    0.343
+   ],
+   "shaped": [
+    0.408,
+    0.26,
+    0.331
+   ],
+   "rawD": 26.0,
+   "gap": 0.077,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2.47,
+    "draw": 3.49,
+    "away": 2.74
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "法甲",
+   "home": "斯特拉斯堡",
+   "away": "欧塞尔",
+   "home_en": "RC Strasbourg",
+   "away_en": "AJ Auxerre",
+   "actual": "H",
+   "score": "5-1",
+   "raw": [
+    0.441,
+    0.255,
+    0.304
+   ],
+   "shaped": [
+    0.465,
+    0.254,
+    0.281
+   ],
+   "rawD": 25.5,
+   "gap": 0.184,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.82,
+    "draw": 3.9,
+    "away": 3.96
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "法甲",
+   "home": "里昂",
+   "away": "昂热",
+   "home_en": "Olympique Lyonnais",
+   "away_en": "Angers SCO",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.687,
+    0.215,
+    0.097
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 21.5,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.4,
+    "draw": 4.87,
+    "away": 7.38
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "法甲",
+   "home": "马赛",
+   "away": "图卢兹",
+   "home_en": "Olympique Marseille",
+   "away_en": "Toulouse",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.353,
+    0.319,
+    0.328
+   ],
+   "shaped": [
+    0.358,
+    0.319,
+    0.323
+   ],
+   "rawD": 31.9,
+   "gap": 0.035,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.91,
+    "draw": 3.92,
+    "away": 3.56
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "英超",
+   "home": "利物浦",
+   "away": "阿森纳",
+   "home_en": "Liverpool",
+   "away_en": "Arsenal",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.222,
+    0.323,
+    0.455
+   ],
+   "shaped": [
+    0.25,
+    0.3,
+    0.451
+   ],
+   "rawD": 32.3,
+   "gap": 0.151,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 2.77,
+    "draw": 3.4,
+    "away": 2.5
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "西甲",
+   "home": "埃尔切",
+   "away": "瓦伦西亚",
+   "home_en": "Elche",
+   "away_en": "Valencia",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.427,
+    0.251,
+    0.322
+   ],
+   "shaped": [
+    0.449,
+    0.251,
+    0.3
+   ],
+   "rawD": 25.1,
+   "gap": 0.149,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.33,
+    "draw": 3.36,
+    "away": 3.03
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "西甲",
+   "home": "桑坦德竞技",
+   "away": "皇马",
+   "home_en": "Real Racing Club Santander",
+   "away_en": "Real Madrid",
+   "actual": "A",
+   "score": "0-3",
+   "raw": [
+    0.192,
+    0.208,
+    0.6
+   ],
+   "shaped": [
+    0.25,
+    0.218,
+    0.532
+   ],
+   "rawD": 20.8,
+   "gap": 0.282,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 10.14,
+    "draw": 7.52,
+    "away": 1.21
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "西甲",
+   "home": "毕尔巴鄂竞技",
+   "away": "皇家社会",
+   "home_en": "Athletic Club",
+   "away_en": "Real Sociedad Fútbol",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.349,
+    0.344,
+    0.308
+   ],
+   "shaped": [
+    0.357,
+    0.344,
+    0.299
+   ],
+   "rawD": 34.4,
+   "gap": 0.014,
+   "selected": false,
+   "reason": "gap太小",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2,
+    "draw": 3.63,
+    "away": 3.61
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "西甲",
+   "home": "赫塔费",
+   "away": "塞维利亚",
+   "home_en": "Getafe",
+   "away_en": "Sevilla",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.356,
+    0.271,
+    0.373
+   ],
+   "shaped": [
+    0.353,
+    0.271,
+    0.376
+   ],
+   "rawD": 27.1,
+   "gap": 0.024,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 3.17,
+    "draw": 2.97,
+    "away": 2.47
+   }
+  },
+  {
+   "date": "2026-11-02",
+   "league": "意甲",
+   "home": "亚特兰大",
+   "away": "帕尔马",
+   "home_en": "Atalanta BC",
+   "away_en": "Parma",
+   "actual": "A",
+   "score": "0-3",
+   "raw": [
+    0.668,
+    0.157,
+    0.174
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 15.7,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.49,
+    "draw": 4.57,
+    "away": 5.87
+   }
+  },
+  {
+   "date": "2026-11-02",
+   "league": "意甲",
+   "home": "萨索洛",
+   "away": "佛罗伦萨",
+   "home_en": "US Sassuolo",
+   "away_en": "ACF Fiorentina",
+   "actual": "A",
+   "score": "2-4",
+   "raw": [
+    0.418,
+    0.221,
+    0.361
+   ],
+   "shaped": [
+    0.431,
+    0.221,
+    0.348
+   ],
+   "rawD": 22.1,
+   "gap": 0.083,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.79,
+    "draw": 3.63,
+    "away": 2.34
+   }
+  },
+  {
+   "date": "2026-11-02",
+   "league": "法甲",
+   "home": "洛里昂",
+   "away": "布雷斯特",
+   "home_en": "FC Lorient",
+   "away_en": "Stade Brestois 29",
+   "actual": "A",
+   "score": "0-2",
+   "raw": [
+    0.497,
+    0.27,
+    0.233
+   ],
+   "shaped": [
+    0.463,
+    0.256,
+    0.281
+   ],
+   "rawD": 27.0,
+   "gap": 0.182,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.42,
+    "draw": 3.18,
+    "away": 2.99
+   }
+  },
+  {
+   "date": "2026-11-02",
+   "league": "英超",
+   "home": "纽卡斯尔",
+   "away": "埃弗顿",
+   "home_en": "Newcastle United",
+   "away_en": "Everton",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.365,
+    0.351,
+    0.284
+   ],
+   "shaped": [
+    0.376,
+    0.343,
+    0.281
+   ],
+   "rawD": 35.1,
+   "gap": 0.032,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.18,
+    "draw": 3.53,
+    "away": 3.16
+   }
+  },
+  {
+   "date": "2026-11-02",
+   "league": "西甲",
+   "home": "拉科鲁尼亚",
+   "away": "奥萨苏纳",
+   "home_en": "RC Deportivo La Coruña",
+   "away_en": "CA Osasuna",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.493,
+    0.246,
+    0.261
+   ],
+   "shaped": [
+    0.478,
+    0.24,
+    0.281
+   ],
+   "rawD": 24.6,
+   "gap": 0.197,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2.13,
+    "draw": 3.22,
+    "away": 3.6
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "league": "德甲",
+   "home": "汉堡",
+   "away": "门兴格拉德巴赫",
+   "home_en": "Hamburger SV",
+   "away_en": "Borussia Mönchengladbach",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.441,
+    0.266,
+    0.293
+   ],
+   "shaped": [
+    0.456,
+    0.263,
+    0.281
+   ],
+   "rawD": 26.6,
+   "gap": 0.174,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2.35,
+    "draw": 3.48,
+    "away": 2.91
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "league": "意甲",
+   "home": "威尼斯",
+   "away": "乌迪内斯",
+   "home_en": "Venezia",
+   "away_en": "Udinese",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.376,
+    0.325,
+    0.299
+   ],
+   "shaped": [
+    0.393,
+    0.325,
+    0.283
+   ],
+   "rawD": 32.5,
+   "gap": 0.068,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2.26,
+    "draw": 3.35,
+    "away": 3.16
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "league": "法甲",
+   "home": "图卢兹",
+   "away": "斯特拉斯堡",
+   "home_en": "Toulouse",
+   "away_en": "RC Strasbourg",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.479,
+    0.251,
+    0.27
+   ],
+   "shaped": [
+    0.473,
+    0.245,
+    0.281
+   ],
+   "rawD": 25.1,
+   "gap": 0.192,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2.18,
+    "draw": 3.64,
+    "away": 3.09
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "league": "英超",
+   "home": "埃弗顿",
+   "away": "考文垂",
+   "home_en": "Everton",
+   "away_en": "Coventry City",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.457,
+    0.261,
+    0.282
+   ],
+   "shaped": [
+    0.463,
+    0.256,
+    0.281
+   ],
+   "rawD": 26.1,
+   "gap": 0.182,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.66,
+    "draw": 3.99,
+    "away": 4.92
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "league": "西甲",
+   "home": "塞维利亚",
+   "away": "阿拉维斯",
+   "home_en": "Sevilla",
+   "away_en": "Deportivo Alavés",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.434,
+    0.233,
+    0.333
+   ],
+   "shaped": [
+    0.456,
+    0.233,
+    0.311
+   ],
+   "rawD": 23.3,
+   "gap": 0.145,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.86,
+    "draw": 3.43,
+    "away": 4.46
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "德甲",
+   "home": "多特蒙德",
+   "away": "埃尔弗斯贝格",
+   "home_en": "Borussia Dortmund",
+   "away_en": "SV 07 Elversberg",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.595,
+    0.169,
+    0.236
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 16.9,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.29,
+    "draw": 5.77,
+    "away": 8.38
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "德甲",
+   "home": "莱比锡红牛",
+   "away": "奥格斯堡",
+   "home_en": "RB Leipzig",
+   "away_en": "FC Augsburg",
+   "actual": "H",
+   "score": "5-2",
+   "raw": [
+    0.616,
+    0.234,
+    0.151
+   ],
+   "shaped": [
+    0.492,
+    0.227,
+    0.281
+   ],
+   "rawD": 23.4,
+   "gap": 0.21,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.45,
+    "draw": 5.17,
+    "away": 5.64
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "德甲",
+   "home": "斯图加特",
+   "away": "云达不莱梅",
+   "home_en": "VfB Stuttgart",
+   "away_en": "SV Werder Bremen",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.545,
+    0.185,
+    0.27
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 18.5,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.86,
+    "draw": 4.19,
+    "away": 3.57
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "德甲",
+   "home": "帕德博恩",
+   "away": "法兰克福",
+   "home_en": "SC Paderborn 07",
+   "away_en": "Eintracht Frankfurt",
+   "actual": "D",
+   "score": "2-2",
+   "raw": [
+    0.427,
+    0.238,
+    0.336
+   ],
+   "shaped": [
+    0.446,
+    0.238,
+    0.316
+   ],
+   "rawD": 23.8,
+   "gap": 0.13,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 3.01,
+    "draw": 3.76,
+    "away": 2.17
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "德甲",
+   "home": "美因茨",
+   "away": "拜仁慕尼黑",
+   "home_en": "1. FSV Mainz",
+   "away_en": "FC Bayern München",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.127,
+    0.242,
+    0.631
+   ],
+   "shaped": [
+    0.25,
+    0.232,
+    0.518
+   ],
+   "rawD": 24.2,
+   "gap": 0.268,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 7.48,
+    "draw": 6.14,
+    "away": 1.31
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "意甲",
+   "home": "卡利亚里",
+   "away": "弗洛西诺内",
+   "home_en": "Cagliari",
+   "away_en": "Frosinone",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.173,
+    0.318,
+    0.509
+   ],
+   "shaped": [
+    0.25,
+    0.284,
+    0.466
+   ],
+   "rawD": 31.8,
+   "gap": 0.182,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 2.71,
+    "draw": 3.69,
+    "away": 2.4
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "意甲",
+   "home": "帕尔马",
+   "away": "博洛尼亚",
+   "home_en": "Parma",
+   "away_en": "Bologna",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.174,
+    0.22,
+    0.605
+   ],
+   "shaped": [
+    0.25,
+    0.22,
+    0.53
+   ],
+   "rawD": 22.0,
+   "gap": 0.281,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 4.41,
+    "draw": 3.47,
+    "away": 1.84
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "意甲",
+   "home": "罗马",
+   "away": "萨索洛",
+   "home_en": "AS Roma",
+   "away_en": "US Sassuolo",
+   "actual": "H",
+   "score": "3-0",
+   "raw": [
+    0.844,
+    0.112,
+    0.044
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 11.2,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.31,
+    "draw": 5.69,
+    "away": 8.26
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "意甲",
+   "home": "都灵",
+   "away": "莱切",
+   "home_en": "Torino",
+   "away_en": "US Lecce",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.524,
+    0.241,
+    0.235
+   ],
+   "shaped": [
+    0.484,
+    0.234,
+    0.281
+   ],
+   "rawD": 24.1,
+   "gap": 0.203,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.83,
+    "draw": 3.57,
+    "away": 4.35
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "法甲",
+   "home": "巴黎圣日耳曼",
+   "away": "特鲁瓦",
+   "home_en": "Paris Saint-Germain",
+   "away_en": "ES Troyes",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.629,
+    0.258,
+    0.113
+   ],
+   "shaped": [
+    0.479,
+    0.239,
+    0.281
+   ],
+   "rawD": 25.8,
+   "gap": 0.198,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.17,
+    "draw": 7.81,
+    "away": 13.95
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "法甲",
+   "home": "欧塞尔",
+   "away": "巴黎FC",
+   "home_en": "AJ Auxerre",
+   "away_en": "巴黎FC",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.198,
+    0.22,
+    0.582
+   ],
+   "shaped": [
+    0.25,
+    0.219,
+    0.531
+   ],
+   "rawD": 22.0,
+   "gap": 0.281,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 4.58,
+    "draw": 3.97,
+    "away": 1.71
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "英超",
+   "home": "利兹联",
+   "away": "热刺",
+   "home_en": "Leeds United",
+   "away_en": "Tottenham Hotspur",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.311,
+    0.3,
+    0.389
+   ],
+   "shaped": [
+    0.294,
+    0.3,
+    0.405
+   ],
+   "rawD": 30.0,
+   "gap": 0.105,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 2.73,
+    "draw": 3.36,
+    "away": 2.52
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "英超",
+   "home": "富勒姆",
+   "away": "纽卡斯尔",
+   "home_en": "Fulham",
+   "away_en": "Newcastle United",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.503,
+    0.25,
+    0.248
+   ],
+   "shaped": [
+    0.477,
+    0.242,
+    0.281
+   ],
+   "rawD": 25.0,
+   "gap": 0.195,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.02,
+    "draw": 3.66,
+    "away": 3.44
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "英超",
+   "home": "诺丁汉森林",
+   "away": "曼城",
+   "home_en": "Nottingham Forest",
+   "away_en": "Manchester City",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.207,
+    0.254,
+    0.538
+   ],
+   "shaped": [
+    0.25,
+    0.244,
+    0.506
+   ],
+   "rawD": 25.4,
+   "gap": 0.256,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 4.53,
+    "draw": 3.99,
+    "away": 1.72
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "英超",
+   "home": "阿森纳",
+   "away": "赫尔城",
+   "home_en": "Arsenal",
+   "away_en": "Hull City",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.715,
+    0.157,
+    0.128
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 15.7,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.16,
+    "draw": 7.69,
+    "away": 16.89
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "西甲",
+   "home": "西班牙人",
+   "away": "拉科鲁尼亚",
+   "home_en": "RCD Espanyol Barcelona",
+   "away_en": "RC Deportivo La Coruña",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.336,
+    0.254,
+    0.411
+   ],
+   "shaped": [
+    0.319,
+    0.254,
+    0.427
+   ],
+   "rawD": 25.4,
+   "gap": 0.108,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 2.33,
+    "draw": 3.3,
+    "away": 3.07
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "西甲",
+   "home": "奥萨苏纳",
+   "away": "毕尔巴鄂竞技",
+   "home_en": "CA Osasuna",
+   "away_en": "Athletic Club",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.344,
+    0.261,
+    0.396
+   ],
+   "shaped": [
+    0.332,
+    0.261,
+    0.407
+   ],
+   "rawD": 26.1,
+   "gap": 0.075,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 3.66,
+    "draw": 3.39,
+    "away": 2.06
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "西甲",
+   "home": "瓦伦西亚",
+   "away": "皇马",
+   "home_en": "Valencia",
+   "away_en": "Real Madrid",
+   "actual": "A",
+   "score": "0-3",
+   "raw": [
+    0.093,
+    0.231,
+    0.676
+   ],
+   "shaped": [
+    0.25,
+    0.225,
+    0.525
+   ],
+   "rawD": 23.1,
+   "gap": 0.275,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 10.22,
+    "draw": 6.15,
+    "away": 1.26
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "西甲",
+   "home": "马拉加",
+   "away": "桑坦德竞技",
+   "home_en": "Malaga",
+   "away_en": "Real Racing Club Santander",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.358,
+    0.295,
+    0.347
+   ],
+   "shaped": [
+    0.361,
+    0.295,
+    0.344
+   ],
+   "rawD": 29.5,
+   "gap": 0.017,
+   "selected": false,
+   "reason": "gap太小",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": null
+  },
+  {
+   "date": "2026-11-08",
+   "league": "德甲",
+   "home": "弗赖堡",
+   "away": "柏林联合",
+   "home_en": "SC Freiburg",
+   "away_en": "1. Union Berlin",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.562,
+    0.211,
+    0.228
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 21.1,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.44,
+    "draw": 4.61,
+    "away": 6.72
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "德甲",
+   "home": "霍芬海姆",
+   "away": "沙尔克04",
+   "home_en": "TSG 1899 Hoffenheim",
+   "away_en": "FC Schalke 04",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.521,
+    0.281,
+    0.198
+   ],
+   "shaped": [
+    0.46,
+    0.259,
+    0.281
+   ],
+   "rawD": 28.1,
+   "gap": 0.179,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.58,
+    "draw": 4.34,
+    "away": 5.04
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "德甲",
+   "home": "科隆",
+   "away": "勒沃库森",
+   "home_en": "1. Köln",
+   "away_en": "Bayer 04 Leverkusen",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.29,
+    0.326,
+    0.384
+   ],
+   "shaped": [
+    0.269,
+    0.326,
+    0.405
+   ],
+   "rawD": 32.6,
+   "gap": 0.079,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 3.73,
+    "draw": 4.04,
+    "away": 1.84
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "意甲",
+   "home": "佛罗伦萨",
+   "away": "尤文图斯",
+   "home_en": "ACF Fiorentina",
+   "away_en": "Juventus",
+   "actual": "D",
+   "score": "2-2",
+   "raw": [
+    0.158,
+    0.162,
+    0.68
+   ],
+   "shaped": [
+    0.25,
+    0.218,
+    0.532
+   ],
+   "rawD": 16.2,
+   "gap": 0.282,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 3.3,
+    "draw": 3.37,
+    "away": 2.19
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "意甲",
+   "home": "国际米兰",
+   "away": "科莫",
+   "home_en": "FC Internazionale Milano",
+   "away_en": "Como",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.55,
+    0.196,
+    0.254
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 19.6,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.91,
+    "draw": 3.95,
+    "away": 3.47
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "意甲",
+   "home": "热那亚",
+   "away": "AC米兰",
+   "home_en": "Genoa",
+   "away_en": "AC Milan",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.172,
+    0.24,
+    0.588
+   ],
+   "shaped": [
+    0.25,
+    0.232,
+    0.518
+   ],
+   "rawD": 24.0,
+   "gap": 0.268,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 4.53,
+    "draw": 3.48,
+    "away": 1.81
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "意甲",
+   "home": "蒙扎",
+   "away": "亚特兰大",
+   "home_en": "AC Monza",
+   "away_en": "Atalanta BC",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.261,
+    0.246,
+    0.493
+   ],
+   "shaped": [
+    0.25,
+    0.243,
+    0.507
+   ],
+   "rawD": 24.6,
+   "gap": 0.258,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 3.21,
+    "draw": 3.72,
+    "away": 2.06
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "意甲",
+   "home": "那不勒斯",
+   "away": "拉齐奥",
+   "home_en": "SSC Napoli",
+   "away_en": "SS Lazio",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.391,
+    0.286,
+    0.323
+   ],
+   "shaped": [
+    0.406,
+    0.286,
+    0.309
+   ],
+   "rawD": 28.6,
+   "gap": 0.097,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.27,
+    "draw": 3.56,
+    "away": 2.93
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "法甲",
+   "home": "勒芒",
+   "away": "摩纳哥",
+   "home_en": "Le Mans",
+   "away_en": "AS Monaco",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.277,
+    0.215,
+    0.508
+   ],
+   "shaped": [
+    0.25,
+    0.218,
+    0.532
+   ],
+   "rawD": 21.5,
+   "gap": 0.282,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 5.36,
+    "draw": 3.96,
+    "away": 1.62
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "法甲",
+   "home": "勒阿弗尔",
+   "away": "洛里昂",
+   "home_en": "Le Havre",
+   "away_en": "FC Lorient",
+   "actual": "A",
+   "score": "0-2",
+   "raw": [
+    0.211,
+    0.205,
+    0.585
+   ],
+   "shaped": [
+    0.25,
+    0.218,
+    0.532
+   ],
+   "rawD": 20.5,
+   "gap": 0.282,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 2.87,
+    "draw": 3.28,
+    "away": 2.45
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "法甲",
+   "home": "布雷斯特",
+   "away": "里昂",
+   "home_en": "Stade Brestois 29",
+   "away_en": "Olympique Lyonnais",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.254,
+    0.263,
+    0.484
+   ],
+   "shaped": [
+    0.25,
+    0.257,
+    0.493
+   ],
+   "rawD": 26.3,
+   "gap": 0.237,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 2.73,
+    "draw": 3.48,
+    "away": 2.47
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "法甲",
+   "home": "昂热",
+   "away": "尼斯",
+   "home_en": "Angers SCO",
+   "away_en": "OGC Nice",
+   "actual": "A",
+   "score": "0-2",
+   "raw": [
+    0.282,
+    0.205,
+    0.513
+   ],
+   "shaped": [
+    0.25,
+    0.218,
+    0.532
+   ],
+   "rawD": 20.5,
+   "gap": 0.282,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 3.48,
+    "draw": 3.58,
+    "away": 2.02
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "法甲",
+   "home": "朗斯",
+   "away": "马赛",
+   "home_en": "RC Lens",
+   "away_en": "Olympique Marseille",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.549,
+    0.216,
+    0.235
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 21.6,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.26,
+    "draw": 3.62,
+    "away": 2.93
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "法甲",
+   "home": "雷恩",
+   "away": "里尔",
+   "home_en": "Stade Rennais",
+   "away_en": "Lille OSC",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.226,
+    0.255,
+    0.519
+   ],
+   "shaped": [
+    0.25,
+    0.247,
+    0.503
+   ],
+   "rawD": 25.5,
+   "gap": 0.254,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": null
+  },
+  {
+   "date": "2026-11-08",
+   "league": "英超",
+   "home": "布莱顿",
+   "away": "布伦特福德",
+   "home_en": "Brighton & Hove Albion",
+   "away_en": "Brentford",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.521,
+    0.285,
+    0.194
+   ],
+   "shaped": [
+    0.458,
+    0.261,
+    0.281
+   ],
+   "rawD": 28.5,
+   "gap": 0.176,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.86,
+    "draw": 3.85,
+    "away": 3.86
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "英超",
+   "home": "曼联",
+   "away": "阿斯顿维拉",
+   "home_en": "Manchester United",
+   "away_en": "Aston Villa",
+   "actual": "D",
+   "score": "4-4",
+   "raw": [
+    0.418,
+    0.246,
+    0.336
+   ],
+   "shaped": [
+    0.435,
+    0.246,
+    0.318
+   ],
+   "rawD": 24.6,
+   "gap": 0.117,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.16,
+    "draw": 3.75,
+    "away": 3.05
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "英超",
+   "home": "伊普斯维奇",
+   "away": "伯恩茅斯",
+   "home_en": "Ipswich Town",
+   "away_en": "AFC Bournemouth",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.216,
+    0.353,
+    0.431
+   ],
+   "shaped": [
+    0.25,
+    0.322,
+    0.428
+   ],
+   "rawD": 35.3,
+   "gap": 0.106,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.78,
+    "draw": 3.69,
+    "away": 1.91
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "英超",
+   "home": "桑德兰",
+   "away": "切尔西",
+   "home_en": "Sunderland",
+   "away_en": "Chelsea",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.518,
+    0.223,
+    0.258
+   ],
+   "shaped": [
+    0.496,
+    0.222,
+    0.281
+   ],
+   "rawD": 22.3,
+   "gap": 0.215,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 3.68,
+    "draw": 3.62,
+    "away": 1.96
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "英超",
+   "home": "水晶宫",
+   "away": "利物浦",
+   "home_en": "Crystal Palace",
+   "away_en": "Liverpool",
+   "actual": "A",
+   "score": "1-3",
+   "raw": [
+    0.167,
+    0.309,
+    0.523
+   ],
+   "shaped": [
+    0.25,
+    0.277,
+    0.473
+   ],
+   "rawD": 30.9,
+   "gap": 0.196,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 5.3,
+    "draw": 4.38,
+    "away": 1.56
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "西甲",
+   "home": "马竞",
+   "away": "巴塞罗那",
+   "home_en": "Club Atlético Madrid",
+   "away_en": "FC Barcelona",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.168,
+    0.212,
+    0.62
+   ],
+   "shaped": [
+    0.25,
+    0.218,
+    0.532
+   ],
+   "rawD": 21.2,
+   "gap": 0.282,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 3.27,
+    "draw": 4.2,
+    "away": 1.96
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "西甲",
+   "home": "皇家社会",
+   "away": "巴列卡诺",
+   "home_en": "Real Sociedad Fútbol",
+   "away_en": "Rayo Vallecano Madrid",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.409,
+    0.243,
+    0.347
+   ],
+   "shaped": [
+    0.423,
+    0.243,
+    0.334
+   ],
+   "rawD": 24.3,
+   "gap": 0.089,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.74,
+    "draw": 4.04,
+    "away": 4.23
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "西甲",
+   "home": "埃尔切",
+   "away": "贝蒂斯",
+   "home_en": "Elche",
+   "away_en": "Real Betis",
+   "actual": "A",
+   "score": "0-2",
+   "raw": [
+    0.285,
+    0.281,
+    0.434
+   ],
+   "shaped": [
+    0.254,
+    0.281,
+    0.465
+   ],
+   "rawD": 28.1,
+   "gap": 0.184,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 3.42,
+    "draw": 3.65,
+    "away": 2.04
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "西甲",
+   "home": "塞尔塔",
+   "away": "莱万特",
+   "home_en": "Celta Vigo",
+   "away_en": "Levante",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.398,
+    0.288,
+    0.314
+   ],
+   "shaped": [
+    0.416,
+    0.288,
+    0.296
+   ],
+   "rawD": 28.8,
+   "gap": 0.12,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.82,
+    "draw": 3.63,
+    "away": 4.34
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "西甲",
+   "home": "比利亚雷亚尔",
+   "away": "赫塔费",
+   "home_en": "Villarreal",
+   "away_en": "Getafe",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.57,
+    0.245,
+    0.185
+   ],
+   "shaped": [
+    0.484,
+    0.235,
+    0.281
+   ],
+   "rawD": 24.5,
+   "gap": 0.203,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.51,
+    "draw": 4.29,
+    "away": 6.22
+   }
+  },
+  {
+   "date": "2026-11-20",
+   "league": "德甲",
+   "home": "拜仁慕尼黑",
+   "away": "科隆",
+   "home_en": "FC Bayern München",
+   "away_en": "1. Köln",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.797,
+    0.14,
+    0.063
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 14.0,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.09,
+    "draw": 11.51,
+    "away": 19.39
+   }
+  },
+  {
+   "date": "2026-11-20",
+   "league": "法甲",
+   "home": "特鲁瓦",
+   "away": "勒阿弗尔",
+   "home_en": "ES Troyes",
+   "away_en": "Le Havre",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.516,
+    0.282,
+    0.202
+   ],
+   "shaped": [
+    0.459,
+    0.26,
+    0.281
+   ],
+   "rawD": 28.2,
+   "gap": 0.177,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2.19,
+    "draw": 3.4,
+    "away": 3.26
+   }
+  },
+  {
+   "date": "2026-11-20",
+   "league": "西甲",
+   "home": "毕尔巴鄂竞技",
+   "away": "西班牙人",
+   "home_en": "Athletic Club",
+   "away_en": "RCD Espanyol Barcelona",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.456,
+    0.282,
+    0.261
+   ],
+   "shaped": [
+    0.448,
+    0.27,
+    0.281
+   ],
+   "rawD": 28.2,
+   "gap": 0.167,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.49,
+    "draw": 4.43,
+    "away": 6.34
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "德甲",
+   "home": "门兴格拉德巴赫",
+   "away": "多特蒙德",
+   "home_en": "Borussia Mönchengladbach",
+   "away_en": "Borussia Dortmund",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.197,
+    0.309,
+    0.493
+   ],
+   "shaped": [
+    0.25,
+    0.283,
+    0.467
+   ],
+   "rawD": 30.9,
+   "gap": 0.185,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 5,
+    "draw": 4.42,
+    "away": 1.57
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "德甲",
+   "home": "法兰克福",
+   "away": "霍芬海姆",
+   "home_en": "Eintracht Frankfurt",
+   "away_en": "TSG 1899 Hoffenheim",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.332,
+    0.248,
+    0.42
+   ],
+   "shaped": [
+    0.313,
+    0.248,
+    0.439
+   ],
+   "rawD": 24.8,
+   "gap": 0.126,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 2.37,
+    "draw": 3.98,
+    "away": 2.58
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "德甲",
+   "home": "埃尔弗斯贝格",
+   "away": "弗赖堡",
+   "home_en": "SV 07 Elversberg",
+   "away_en": "SC Freiburg",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.36,
+    0.209,
+    0.431
+   ],
+   "shaped": [
+    0.341,
+    0.218,
+    0.44
+   ],
+   "rawD": 20.9,
+   "gap": 0.099,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 3.41,
+    "draw": 3.75,
+    "away": 2
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "德甲",
+   "home": "勒沃库森",
+   "away": "帕德博恩",
+   "home_en": "Bayer 04 Leverkusen",
+   "away_en": "SC Paderborn 07",
+   "actual": "H",
+   "score": "4-0",
+   "raw": [
+    0.534,
+    0.191,
+    0.275
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 19.1,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.27,
+    "draw": 6.33,
+    "away": 8.81
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "德甲",
+   "home": "沙尔克04",
+   "away": "斯图加特",
+   "home_en": "FC Schalke 04",
+   "away_en": "VfB Stuttgart",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.29,
+    0.265,
+    0.445
+   ],
+   "shaped": [
+    0.258,
+    0.265,
+    0.477
+   ],
+   "rawD": 26.5,
+   "gap": 0.212,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 3.81,
+    "draw": 3.94,
+    "away": 1.84
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "德甲",
+   "home": "柏林联合",
+   "away": "莱比锡红牛",
+   "home_en": "1. Union Berlin",
+   "away_en": "RB Leipzig",
+   "actual": "A",
+   "score": "1-5",
+   "raw": [
+    0.187,
+    0.223,
+    0.59
+   ],
+   "shaped": [
+    0.25,
+    0.222,
+    0.528
+   ],
+   "rawD": 22.3,
+   "gap": 0.279,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 5.61,
+    "draw": 4.67,
+    "away": 1.49
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "意甲",
+   "home": "帕尔马",
+   "away": "罗马",
+   "home_en": "Parma",
+   "away_en": "AS Roma",
+   "actual": "A",
+   "score": "1-5",
+   "raw": [
+    0.046,
+    0.177,
+    0.777
+   ],
+   "shaped": [
+    0.25,
+    0.218,
+    0.532
+   ],
+   "rawD": 17.7,
+   "gap": 0.282,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 11.48,
+    "draw": 6.54,
+    "away": 1.22
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "意甲",
+   "home": "拉齐奥",
+   "away": "莱切",
+   "home_en": "SS Lazio",
+   "away_en": "US Lecce",
+   "actual": "H",
+   "score": "3-0",
+   "raw": [
+    0.796,
+    0.12,
+    0.084
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 12.0,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.41,
+    "draw": 4.81,
+    "away": 6.97
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "意甲",
+   "home": "科莫",
+   "away": "卡利亚里",
+   "home_en": "Como",
+   "away_en": "Cagliari",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.773,
+    0.144,
+    0.083
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 14.4,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.29,
+    "draw": 5.73,
+    "away": 9.53
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "意甲",
+   "home": "那不勒斯",
+   "away": "都灵",
+   "home_en": "SSC Napoli",
+   "away_en": "Torino",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.661,
+    0.191,
+    0.148
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 19.1,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.5,
+    "draw": 4.39,
+    "away": 6.04
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "法甲",
+   "home": "尼斯",
+   "away": "巴黎圣日耳曼",
+   "home_en": "OGC Nice",
+   "away_en": "Paris Saint-Germain",
+   "actual": "A",
+   "score": "2-3",
+   "raw": [
+    0.118,
+    0.233,
+    0.649
+   ],
+   "shaped": [
+    0.25,
+    0.227,
+    0.523
+   ],
+   "rawD": 23.3,
+   "gap": 0.274,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 5.74,
+    "draw": 4.97,
+    "away": 1.46
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "法甲",
+   "home": "摩纳哥",
+   "away": "欧塞尔",
+   "home_en": "AS Monaco",
+   "away_en": "AJ Auxerre",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.576,
+    0.269,
+    0.155
+   ],
+   "shaped": [
+    0.471,
+    0.248,
+    0.281
+   ],
+   "rawD": 26.9,
+   "gap": 0.19,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.4,
+    "draw": 4.81,
+    "away": 7.18
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "法甲",
+   "home": "斯特拉斯堡",
+   "away": "布雷斯特",
+   "home_en": "RC Strasbourg",
+   "away_en": "Stade Brestois 29",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.355,
+    0.257,
+    0.388
+   ],
+   "shaped": [
+    0.347,
+    0.257,
+    0.396
+   ],
+   "rawD": 25.7,
+   "gap": 0.048,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 2.21,
+    "draw": 3.52,
+    "away": 3.06
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "法甲",
+   "home": "朗斯",
+   "away": "图卢兹",
+   "home_en": "RC Lens",
+   "away_en": "Toulouse",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.489,
+    0.261,
+    0.25
+   ],
+   "shaped": [
+    0.468,
+    0.251,
+    0.281
+   ],
+   "rawD": 26.1,
+   "gap": 0.186,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.12,
+    "draw": 3.57,
+    "away": 3.24
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "法甲",
+   "home": "里尔",
+   "away": "里昂",
+   "home_en": "Lille OSC",
+   "away_en": "Olympique Lyonnais",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.444,
+    0.29,
+    0.266
+   ],
+   "shaped": [
+    0.441,
+    0.278,
+    0.281
+   ],
+   "rawD": 29.0,
+   "gap": 0.159,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": null
+  },
+  {
+   "date": "2026-11-21",
+   "league": "英超",
+   "home": "曼城",
+   "away": "富勒姆",
+   "home_en": "Manchester City",
+   "away_en": "Fulham",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.575,
+    0.193,
+    0.233
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 19.3,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.37,
+    "draw": 5.28,
+    "away": 7.11
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "英超",
+   "home": "纽卡斯尔",
+   "away": "阿森纳",
+   "home_en": "Newcastle United",
+   "away_en": "Arsenal",
+   "actual": "D",
+   "score": "2-2",
+   "raw": [
+    0.135,
+    0.353,
+    0.512
+   ],
+   "shaped": [
+    0.25,
+    0.299,
+    0.451
+   ],
+   "rawD": 35.3,
+   "gap": 0.152,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 5.81,
+    "draw": 4.17,
+    "away": 1.56
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "英超",
+   "home": "热刺",
+   "away": "伊普斯维奇",
+   "home_en": "Tottenham Hotspur",
+   "away_en": "Ipswich Town",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.508,
+    0.255,
+    0.238
+   ],
+   "shaped": [
+    0.474,
+    0.245,
+    0.281
+   ],
+   "rawD": 25.5,
+   "gap": 0.193,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.53,
+    "draw": 4.44,
+    "away": 5.47
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "英超",
+   "home": "伯恩茅斯",
+   "away": "诺丁汉森林",
+   "home_en": "AFC Bournemouth",
+   "away_en": "Nottingham Forest",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.536,
+    0.249,
+    0.215
+   ],
+   "shaped": [
+    0.48,
+    0.239,
+    0.281
+   ],
+   "rawD": 24.9,
+   "gap": 0.198,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.92,
+    "draw": 3.55,
+    "away": 3.91
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "英超",
+   "home": "切尔西",
+   "away": "利兹联",
+   "home_en": "Chelsea",
+   "away_en": "Leeds United",
+   "actual": "A",
+   "score": "1-4",
+   "raw": [
+    0.303,
+    0.334,
+    0.362
+   ],
+   "shaped": [
+    0.29,
+    0.334,
+    0.375
+   ],
+   "rawD": 33.4,
+   "gap": 0.041,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 1.94,
+    "draw": 3.64,
+    "away": 3.77
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "英超",
+   "home": "考文垂",
+   "away": "水晶宫",
+   "home_en": "Coventry City",
+   "away_en": "Crystal Palace",
+   "actual": "H",
+   "score": "3-2",
+   "raw": [
+    0.546,
+    0.238,
+    0.216
+   ],
+   "shaped": [
+    0.487,
+    0.232,
+    0.281
+   ],
+   "rawD": 23.8,
+   "gap": 0.206,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2.47,
+    "draw": 3.49,
+    "away": 2.71
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "英超",
+   "home": "阿斯顿维拉",
+   "away": "桑德兰",
+   "home_en": "Aston Villa",
+   "away_en": "Sunderland",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.5,
+    0.264,
+    0.236
+   ],
+   "shaped": [
+    0.467,
+    0.251,
+    0.281
+   ],
+   "rawD": 26.4,
+   "gap": 0.186,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.76,
+    "draw": 3.88,
+    "away": 4.34
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "西甲",
+   "home": "塞维利亚",
+   "away": "贝蒂斯",
+   "home_en": "Sevilla",
+   "away_en": "Real Betis",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.263,
+    0.316,
+    0.421
+   ],
+   "shaped": [
+    0.25,
+    0.309,
+    0.442
+   ],
+   "rawD": 31.6,
+   "gap": 0.133,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 2.91,
+    "draw": 3.34,
+    "away": 2.4
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "西甲",
+   "home": "巴列卡诺",
+   "away": "瓦伦西亚",
+   "home_en": "Rayo Vallecano Madrid",
+   "away_en": "Valencia",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.462,
+    0.286,
+    0.252
+   ],
+   "shaped": [
+    0.448,
+    0.271,
+    0.281
+   ],
+   "rawD": 28.6,
+   "gap": 0.166,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.9,
+    "draw": 3.5,
+    "away": 4.05
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "西甲",
+   "home": "皇马",
+   "away": "塞尔塔",
+   "home_en": "Real Madrid",
+   "away_en": "Celta Vigo",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.722,
+    0.165,
+    0.113
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 16.5,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.16,
+    "draw": 7.88,
+    "away": 14.53
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "西甲",
+   "home": "阿拉维斯",
+   "away": "拉科鲁尼亚",
+   "home_en": "Deportivo Alavés",
+   "away_en": "RC Deportivo La Coruña",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.402,
+    0.256,
+    0.342
+   ],
+   "shaped": [
+    0.416,
+    0.256,
+    0.328
+   ],
+   "rawD": 25.6,
+   "gap": 0.087,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2.28,
+    "draw": 3.27,
+    "away": 3.15
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "德甲",
+   "home": "奥格斯堡",
+   "away": "美因茨",
+   "home_en": "FC Augsburg",
+   "away_en": "1. FSV Mainz",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.369,
+    0.231,
+    0.4
+   ],
+   "shaped": [
+    0.363,
+    0.231,
+    0.406
+   ],
+   "rawD": 23.1,
+   "gap": 0.044,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 2.6,
+    "draw": 3.88,
+    "away": 2.4
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "德甲",
+   "home": "云达不莱梅",
+   "away": "汉堡",
+   "home_en": "SV Werder Bremen",
+   "away_en": "Hamburger SV",
+   "actual": "H",
+   "score": "4-0",
+   "raw": [
+    0.48,
+    0.27,
+    0.25
+   ],
+   "shaped": [
+    0.46,
+    0.258,
+    0.281
+   ],
+   "rawD": 27.0,
+   "gap": 0.179,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.57,
+    "draw": 4.27,
+    "away": 5.18
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "意甲",
+   "home": "AC米兰",
+   "away": "弗洛西诺内",
+   "home_en": "AC Milan",
+   "away_en": "Frosinone",
+   "actual": "H",
+   "score": "5-1",
+   "raw": [
+    0.402,
+    0.289,
+    0.31
+   ],
+   "shaped": [
+    0.422,
+    0.289,
+    0.29
+   ],
+   "rawD": 28.9,
+   "gap": 0.132,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.6,
+    "draw": 4.48,
+    "away": 4.71
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "意甲",
+   "home": "亚特兰大",
+   "away": "国际米兰",
+   "home_en": "Atalanta BC",
+   "away_en": "FC Internazionale Milano",
+   "actual": "D",
+   "score": "4-4",
+   "raw": [
+    0.121,
+    0.216,
+    0.663
+   ],
+   "shaped": [
+    0.25,
+    0.218,
+    0.532
+   ],
+   "rawD": 21.6,
+   "gap": 0.282,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 5.16,
+    "draw": 4.63,
+    "away": 1.54
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "意甲",
+   "home": "博洛尼亚",
+   "away": "乌迪内斯",
+   "home_en": "Bologna",
+   "away_en": "Udinese",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.639,
+    0.209,
+    0.152
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 20.9,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.77,
+    "draw": 3.63,
+    "away": 4.65
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "意甲",
+   "home": "尤文图斯",
+   "away": "威尼斯",
+   "home_en": "Juventus",
+   "away_en": "Venezia",
+   "actual": "H",
+   "score": "4-0",
+   "raw": [
+    0.719,
+    0.173,
+    0.108
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 17.3,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.36,
+    "draw": 5.1,
+    "away": 7.99
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "意甲",
+   "home": "萨索洛",
+   "away": "热那亚",
+   "home_en": "US Sassuolo",
+   "away_en": "Genoa",
+   "actual": "A",
+   "score": "0-2",
+   "raw": [
+    0.273,
+    0.198,
+    0.529
+   ],
+   "shaped": [
+    0.25,
+    0.218,
+    0.532
+   ],
+   "rawD": 19.8,
+   "gap": 0.282,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 2.64,
+    "draw": 3.32,
+    "away": 2.64
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "法甲",
+   "home": "巴黎FC",
+   "away": "昂热",
+   "home_en": "巴黎FC",
+   "away_en": "Angers SCO",
+   "actual": "H",
+   "score": "4-0",
+   "raw": [
+    0.703,
+    0.211,
+    0.086
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 21.1,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.32,
+    "draw": 5.36,
+    "away": 8.7
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "法甲",
+   "home": "洛里昂",
+   "away": "雷恩",
+   "home_en": "FC Lorient",
+   "away_en": "Stade Rennais",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.501,
+    0.24,
+    0.259
+   ],
+   "shaped": [
+    0.483,
+    0.235,
+    0.281
+   ],
+   "rawD": 24.0,
+   "gap": 0.202,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 3.07,
+    "draw": 3.26,
+    "away": 2.33
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "法甲",
+   "home": "马赛",
+   "away": "勒芒",
+   "home_en": "Olympique Marseille",
+   "away_en": "Le Mans",
+   "actual": "A",
+   "score": "2-3",
+   "raw": [
+    0.537,
+    0.306,
+    0.156
+   ],
+   "shaped": [
+    0.449,
+    0.27,
+    0.281
+   ],
+   "rawD": 30.6,
+   "gap": 0.168,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.45,
+    "draw": 4.78,
+    "away": 6.36
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "英超",
+   "home": "利物浦",
+   "away": "曼联",
+   "home_en": "Liverpool",
+   "away_en": "Manchester United",
+   "actual": "H",
+   "score": "4-0",
+   "raw": [
+    0.459,
+    0.31,
+    0.231
+   ],
+   "shaped": [
+    0.433,
+    0.285,
+    0.281
+   ],
+   "rawD": 31.0,
+   "gap": 0.148,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.74,
+    "draw": 4.12,
+    "away": 4.21
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "英超",
+   "home": "赫尔城",
+   "away": "布莱顿",
+   "home_en": "Hull City",
+   "away_en": "Brighton & Hove Albion",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.181,
+    0.32,
+    0.499
+   ],
+   "shaped": [
+    0.25,
+    0.287,
+    0.463
+   ],
+   "rawD": 32.0,
+   "gap": 0.176,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 6.24,
+    "draw": 4.37,
+    "away": 1.49
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "西甲",
+   "home": "巴塞罗那",
+   "away": "比利亚雷亚尔",
+   "home_en": "FC Barcelona",
+   "away_en": "Villarreal",
+   "actual": "H",
+   "score": "3-2",
+   "raw": [
+    0.763,
+    0.147,
+    0.09
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 14.7,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.2,
+    "draw": 7.65,
+    "away": 10.73
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "西甲",
+   "home": "奥萨苏纳",
+   "away": "马拉加",
+   "home_en": "CA Osasuna",
+   "away_en": "Malaga",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.451,
+    0.264,
+    0.286
+   ],
+   "shaped": [
+    0.46,
+    0.259,
+    0.281
+   ],
+   "rawD": 26.4,
+   "gap": 0.178,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": null
+  },
+  {
+   "date": "2026-11-22",
+   "league": "西甲",
+   "home": "桑坦德竞技",
+   "away": "皇家社会",
+   "home_en": "Real Racing Club Santander",
+   "away_en": "Real Sociedad Fútbol",
+   "actual": "H",
+   "score": "3-2",
+   "raw": [
+    0.354,
+    0.256,
+    0.39
+   ],
+   "shaped": [
+    0.346,
+    0.256,
+    0.398
+   ],
+   "rawD": 25.6,
+   "gap": 0.052,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 3.15,
+    "draw": 4.05,
+    "away": 2.01
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "西甲",
+   "home": "赫塔费",
+   "away": "马竞",
+   "home_en": "Getafe",
+   "away_en": "Club Atlético Madrid",
+   "actual": "A",
+   "score": "0-3",
+   "raw": [
+    0.19,
+    0.271,
+    0.539
+   ],
+   "shaped": [
+    0.25,
+    0.254,
+    0.496
+   ],
+   "rawD": 27.1,
+   "gap": 0.241,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 6.63,
+    "draw": 3.92,
+    "away": 1.54
+   }
+  },
+  {
+   "date": "2026-11-23",
+   "league": "意甲",
+   "home": "蒙扎",
+   "away": "佛罗伦萨",
+   "home_en": "AC Monza",
+   "away_en": "ACF Fiorentina",
+   "actual": "H",
+   "score": "3-0",
+   "raw": [
+    0.369,
+    0.267,
+    0.364
+   ],
+   "shaped": [
+    0.37,
+    0.267,
+    0.363
+   ],
+   "rawD": 26.7,
+   "gap": 0.008,
+   "selected": false,
+   "reason": "gap太小",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.56,
+    "draw": 3.8,
+    "away": 1.94
+   }
+  },
+  {
+   "date": "2026-11-23",
+   "league": "英超",
+   "home": "布伦特福德",
+   "away": "埃弗顿",
+   "home_en": "Brentford",
+   "away_en": "Everton",
+   "actual": "H",
+   "score": "4-0",
+   "raw": [
+    0.385,
+    0.327,
+    0.288
+   ],
+   "shaped": [
+    0.397,
+    0.321,
+    0.281
+   ],
+   "rawD": 32.7,
+   "gap": 0.076,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2.28,
+    "draw": 3.48,
+    "away": 2.99
+   }
+  },
+  {
+   "date": "2026-11-23",
+   "league": "西甲",
+   "home": "莱万特",
+   "away": "埃尔切",
+   "home_en": "Levante",
+   "away_en": "Elche",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.449,
+    0.229,
+    0.322
+   ],
+   "shaped": [
+    0.476,
+    0.229,
+    0.295
+   ],
+   "rawD": 22.9,
+   "gap": 0.181,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.16,
+    "draw": 3.58,
+    "away": 3.12
+   }
+  },
+  {
+   "date": "2026-11-27",
+   "league": "德甲",
+   "home": "云达不莱梅",
+   "away": "门兴格拉德巴赫",
+   "home_en": "SV Werder Bremen",
+   "away_en": "Borussia Mönchengladbach",
+   "actual": "D",
+   "score": "3-3",
+   "raw": [
+    0.526,
+    0.241,
+    0.232
+   ],
+   "shaped": [
+    0.484,
+    0.235,
+    0.281
+   ],
+   "rawD": 24.1,
+   "gap": 0.203,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.68,
+    "draw": 4.18,
+    "away": 4.37
+   }
+  },
+  {
+   "date": "2026-11-27",
+   "league": "意甲",
+   "home": "威尼斯",
+   "away": "博洛尼亚",
+   "home_en": "Venezia",
+   "away_en": "Bologna",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.149,
+    0.25,
+    0.602
+   ],
+   "shaped": [
+    0.25,
+    0.238,
+    0.513
+   ],
+   "rawD": 25.0,
+   "gap": 0.263,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 3.04,
+    "draw": 3.24,
+    "away": 2.4
+   }
+  },
+  {
+   "date": "2026-11-27",
+   "league": "法甲",
+   "home": "布雷斯特",
+   "away": "巴黎FC",
+   "home_en": "Stade Brestois 29",
+   "away_en": "巴黎FC",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.258,
+    0.273,
+    0.469
+   ],
+   "shaped": [
+    0.25,
+    0.266,
+    0.484
+   ],
+   "rawD": 27.3,
+   "gap": 0.218,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 3.37,
+    "draw": 3.41,
+    "away": 2.13
+   }
+  },
+  {
+   "date": "2026-11-27",
+   "league": "英超",
+   "home": "诺丁汉森林",
+   "away": "切尔西",
+   "home_en": "Nottingham Forest",
+   "away_en": "Chelsea",
+   "actual": "H",
+   "score": "3-2",
+   "raw": [
+    0.451,
+    0.255,
+    0.294
+   ],
+   "shaped": [
+    0.466,
+    0.252,
+    0.281
+   ],
+   "rawD": 25.5,
+   "gap": 0.185,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2.42,
+    "draw": 3.41,
+    "away": 2.85
+   }
+  },
+  {
+   "date": "2026-11-27",
+   "league": "西甲",
+   "home": "莱万特",
+   "away": "桑坦德竞技",
+   "home_en": "Levante",
+   "away_en": "Real Racing Club Santander",
+   "actual": "A",
+   "score": "1-3",
+   "raw": [
+    0.42,
+    0.279,
+    0.301
+   ],
+   "shaped": [
+    0.441,
+    0.277,
+    0.281
+   ],
+   "rawD": 27.9,
+   "gap": 0.16,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.03,
+    "draw": 3.92,
+    "away": 3.21
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "德甲",
+   "home": "帕德博恩",
+   "away": "沙尔克04",
+   "home_en": "SC Paderborn 07",
+   "away_en": "FC Schalke 04",
+   "actual": "H",
+   "score": "8-1",
+   "raw": [
+    0.415,
+    0.257,
+    0.328
+   ],
+   "shaped": [
+    0.434,
+    0.257,
+    0.309
+   ],
+   "rawD": 25.7,
+   "gap": 0.126,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2.51,
+    "draw": 3.43,
+    "away": 2.69
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "德甲",
+   "home": "斯图加特",
+   "away": "法兰克福",
+   "home_en": "VfB Stuttgart",
+   "away_en": "Eintracht Frankfurt",
+   "actual": "D",
+   "score": "2-2",
+   "raw": [
+    0.534,
+    0.202,
+    0.264
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 20.2,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.8,
+    "draw": 4.36,
+    "away": 3.65
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "德甲",
+   "home": "汉堡",
+   "away": "拜仁慕尼黑",
+   "home_en": "Hamburger SV",
+   "away_en": "FC Bayern München",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.092,
+    0.209,
+    0.699
+   ],
+   "shaped": [
+    0.25,
+    0.218,
+    0.532
+   ],
+   "rawD": 20.9,
+   "gap": 0.282,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 8.58,
+    "draw": 6.05,
+    "away": 1.29
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "德甲",
+   "home": "科隆",
+   "away": "埃尔弗斯贝格",
+   "home_en": "1. Köln",
+   "away_en": "SV 07 Elversberg",
+   "actual": "H",
+   "score": "5-0",
+   "raw": [
+    0.378,
+    0.278,
+    0.344
+   ],
+   "shaped": [
+    0.385,
+    0.278,
+    0.337
+   ],
+   "rawD": 27.8,
+   "gap": 0.048,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2,
+    "draw": 3.76,
+    "away": 3.42
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "德甲",
+   "home": "美因茨",
+   "away": "柏林联合",
+   "home_en": "1. FSV Mainz",
+   "away_en": "1. Union Berlin",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.505,
+    0.224,
+    0.271
+   ],
+   "shaped": [
+    0.496,
+    0.223,
+    0.281
+   ],
+   "rawD": 22.4,
+   "gap": 0.214,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.46,
+    "draw": 4.64,
+    "away": 6.08
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "意甲",
+   "home": "国际米兰",
+   "away": "热那亚",
+   "home_en": "FC Internazionale Milano",
+   "away_en": "Genoa",
+   "actual": "H",
+   "score": "4-0",
+   "raw": [
+    0.818,
+    0.111,
+    0.072
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 11.1,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.29,
+    "draw": 5.69,
+    "away": 9.39
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "意甲",
+   "home": "弗洛西诺内",
+   "away": "帕尔马",
+   "home_en": "Frosinone",
+   "away_en": "Parma",
+   "actual": "H",
+   "score": "3-0",
+   "raw": [
+    0.757,
+    0.125,
+    0.119
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 12.5,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.47,
+    "draw": 4.85,
+    "away": 5.66
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "意甲",
+   "home": "都灵",
+   "away": "拉齐奥",
+   "home_en": "Torino",
+   "away_en": "SS Lazio",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.595,
+    0.262,
+    0.143
+   ],
+   "shaped": [
+    0.476,
+    0.243,
+    0.281
+   ],
+   "rawD": 26.2,
+   "gap": 0.195,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 3.31,
+    "draw": 3.41,
+    "away": 2.14
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "法甲",
+   "home": "勒芒",
+   "away": "里尔",
+   "home_en": "Le Mans",
+   "away_en": "Lille OSC",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.204,
+    0.215,
+    0.581
+   ],
+   "shaped": [
+    0.25,
+    0.218,
+    0.532
+   ],
+   "rawD": 21.5,
+   "gap": 0.282,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": null
+  },
+  {
+   "date": "2026-11-28",
+   "league": "法甲",
+   "home": "勒阿弗尔",
+   "away": "斯特拉斯堡",
+   "home_en": "Le Havre",
+   "away_en": "RC Strasbourg",
+   "actual": "A",
+   "score": "1-3",
+   "raw": [
+    0.306,
+    0.22,
+    0.474
+   ],
+   "shaped": [
+    0.272,
+    0.22,
+    0.509
+   ],
+   "rawD": 22.0,
+   "gap": 0.237,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 3.1,
+    "draw": 3.51,
+    "away": 2.2
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "法甲",
+   "home": "尼斯",
+   "away": "特鲁瓦",
+   "home_en": "OGC Nice",
+   "away_en": "ES Troyes",
+   "actual": "H",
+   "score": "4-1",
+   "raw": [
+    0.301,
+    0.291,
+    0.409
+   ],
+   "shaped": [
+    0.278,
+    0.291,
+    0.432
+   ],
+   "rawD": 29.1,
+   "gap": 0.141,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 1.73,
+    "draw": 3.87,
+    "away": 4.54
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "法甲",
+   "home": "巴黎圣日耳曼",
+   "away": "洛里昂",
+   "home_en": "Paris Saint-Germain",
+   "away_en": "FC Lorient",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.609,
+    0.237,
+    0.154
+   ],
+   "shaped": [
+    0.49,
+    0.229,
+    0.281
+   ],
+   "rawD": 23.7,
+   "gap": 0.208,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.2,
+    "draw": 6.89,
+    "away": 13.12
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "法甲",
+   "home": "昂热",
+   "away": "朗斯",
+   "home_en": "Angers SCO",
+   "away_en": "RC Lens",
+   "actual": "A",
+   "score": "2-5",
+   "raw": [
+    0.077,
+    0.177,
+    0.746
+   ],
+   "shaped": [
+    0.25,
+    0.218,
+    0.532
+   ],
+   "rawD": 17.7,
+   "gap": 0.282,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 4.56,
+    "draw": 3.93,
+    "away": 1.7
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "英超",
+   "home": "利兹联",
+   "away": "考文垂",
+   "home_en": "Leeds United",
+   "away_en": "Coventry City",
+   "actual": "H",
+   "score": "3-0",
+   "raw": [
+    0.522,
+    0.224,
+    0.254
+   ],
+   "shaped": [
+    0.496,
+    0.223,
+    0.281
+   ],
+   "rawD": 22.4,
+   "gap": 0.214,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.48,
+    "draw": 4.49,
+    "away": 6.24
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "英超",
+   "home": "曼联",
+   "away": "布伦特福德",
+   "home_en": "Manchester United",
+   "away_en": "Brentford",
+   "actual": "A",
+   "score": "0-4",
+   "raw": [
+    0.299,
+    0.285,
+    0.416
+   ],
+   "shaped": [
+    0.274,
+    0.285,
+    0.441
+   ],
+   "rawD": 28.5,
+   "gap": 0.156,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 2.17,
+    "draw": 3.75,
+    "away": 3.02
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "英超",
+   "home": "伊普斯维奇",
+   "away": "阿斯顿维拉",
+   "home_en": "Ipswich Town",
+   "away_en": "Aston Villa",
+   "actual": "D",
+   "score": "2-2",
+   "raw": [
+    0.294,
+    0.313,
+    0.393
+   ],
+   "shaped": [
+    0.273,
+    0.313,
+    0.414
+   ],
+   "rawD": 31.3,
+   "gap": 0.1,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 3.38,
+    "draw": 3.76,
+    "away": 2.02
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "西甲",
+   "home": "埃尔切",
+   "away": "马竞",
+   "home_en": "Elche",
+   "away_en": "Club Atlético Madrid",
+   "actual": "A",
+   "score": "2-3",
+   "raw": [
+    0.158,
+    0.295,
+    0.547
+   ],
+   "shaped": [
+    0.25,
+    0.266,
+    0.484
+   ],
+   "rawD": 29.5,
+   "gap": 0.217,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 6.2,
+    "draw": 4.47,
+    "away": 1.49
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "西甲",
+   "home": "皇马",
+   "away": "阿拉维斯",
+   "home_en": "Real Madrid",
+   "away_en": "Deportivo Alavés",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.722,
+    0.166,
+    0.112
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 16.6,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.15,
+    "draw": 8.65,
+    "away": 14.39
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "西甲",
+   "home": "贝蒂斯",
+   "away": "巴列卡诺",
+   "home_en": "Real Betis",
+   "away_en": "Rayo Vallecano Madrid",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.581,
+    0.186,
+    0.233
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 18.6,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.59,
+    "draw": 4.3,
+    "away": 5.08
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "西甲",
+   "home": "马拉加",
+   "away": "毕尔巴鄂竞技",
+   "home_en": "Malaga",
+   "away_en": "Athletic Club",
+   "actual": "A",
+   "score": "3-4",
+   "raw": [
+    0.274,
+    0.262,
+    0.464
+   ],
+   "shaped": [
+    0.25,
+    0.259,
+    0.491
+   ],
+   "rawD": 26.2,
+   "gap": 0.232,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": null
+  },
+  {
+   "date": "2026-11-29",
+   "league": "德甲",
+   "home": "多特蒙德",
+   "away": "勒沃库森",
+   "home_en": "Borussia Dortmund",
+   "away_en": "Bayer 04 Leverkusen",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.491,
+    0.193,
+    0.316
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 19.3,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.1,
+    "draw": 3.85,
+    "away": 3.06
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "德甲",
+   "home": "弗赖堡",
+   "away": "莱比锡红牛",
+   "home_en": "SC Freiburg",
+   "away_en": "RB Leipzig",
+   "actual": "D",
+   "score": "2-2",
+   "raw": [
+    0.271,
+    0.214,
+    0.514
+   ],
+   "shaped": [
+    0.25,
+    0.218,
+    0.532
+   ],
+   "rawD": 21.4,
+   "gap": 0.282,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 2.67,
+    "draw": 3.8,
+    "away": 2.36
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "德甲",
+   "home": "霍芬海姆",
+   "away": "奥格斯堡",
+   "home_en": "TSG 1899 Hoffenheim",
+   "away_en": "FC Augsburg",
+   "actual": "A",
+   "score": "0-4",
+   "raw": [
+    0.503,
+    0.187,
+    0.31
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 18.7,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.79,
+    "draw": 4.33,
+    "away": 3.62
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "意甲",
+   "home": "乌迪内斯",
+   "away": "佛罗伦萨",
+   "home_en": "Udinese",
+   "away_en": "ACF Fiorentina",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.299,
+    0.267,
+    0.434
+   ],
+   "shaped": [
+    0.271,
+    0.267,
+    0.462
+   ],
+   "rawD": 26.7,
+   "gap": 0.191,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 3.05,
+    "draw": 3.55,
+    "away": 2.22
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "意甲",
+   "home": "科莫",
+   "away": "尤文图斯",
+   "home_en": "Como",
+   "away_en": "Juventus",
+   "actual": "H",
+   "score": "3-0",
+   "raw": [
+    0.486,
+    0.213,
+    0.301
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 21.3,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.95,
+    "draw": 3.52,
+    "away": 3.81
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "意甲",
+   "home": "罗马",
+   "away": "蒙扎",
+   "home_en": "AS Roma",
+   "away_en": "AC Monza",
+   "actual": "H",
+   "score": "4-0",
+   "raw": [
+    0.846,
+    0.099,
+    0.055
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 9.9,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.22,
+    "draw": 7.08,
+    "away": 10.75
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "意甲",
+   "home": "萨索洛",
+   "away": "那不勒斯",
+   "home_en": "US Sassuolo",
+   "away_en": "SSC Napoli",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.099,
+    0.147,
+    0.754
+   ],
+   "shaped": [
+    0.25,
+    0.218,
+    0.532
+   ],
+   "rawD": 14.7,
+   "gap": 0.282,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 4.52,
+    "draw": 4.06,
+    "away": 1.68
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "法甲",
+   "home": "图卢兹",
+   "away": "雷恩",
+   "home_en": "Toulouse",
+   "away_en": "Stade Rennais",
+   "actual": "H",
+   "score": "3-2",
+   "raw": [
+    0.397,
+    0.267,
+    0.336
+   ],
+   "shaped": [
+    0.41,
+    0.267,
+    0.323
+   ],
+   "rawD": 26.7,
+   "gap": 0.087,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2.24,
+    "draw": 3.67,
+    "away": 2.91
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "法甲",
+   "home": "欧塞尔",
+   "away": "马赛",
+   "home_en": "AJ Auxerre",
+   "away_en": "Olympique Marseille",
+   "actual": "A",
+   "score": "0-2",
+   "raw": [
+    0.231,
+    0.205,
+    0.564
+   ],
+   "shaped": [
+    0.25,
+    0.218,
+    0.532
+   ],
+   "rawD": 20.5,
+   "gap": 0.282,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 3.53,
+    "draw": 3.78,
+    "away": 1.96
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "法甲",
+   "home": "里昂",
+   "away": "摩纳哥",
+   "home_en": "Olympique Lyonnais",
+   "away_en": "AS Monaco",
+   "actual": "A",
+   "score": "1-3",
+   "raw": [
+    0.483,
+    0.277,
+    0.239
+   ],
+   "shaped": [
+    0.457,
+    0.262,
+    0.281
+   ],
+   "rawD": 27.7,
+   "gap": 0.175,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.26,
+    "draw": 3.48,
+    "away": 2.99
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "英超",
+   "home": "布莱顿",
+   "away": "纽卡斯尔",
+   "home_en": "Brighton & Hove Albion",
+   "away_en": "Newcastle United",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.602,
+    0.224,
+    0.174
+   ],
+   "shaped": [
+    0.497,
+    0.222,
+    0.281
+   ],
+   "rawD": 22.4,
+   "gap": 0.215,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.56,
+    "draw": 4.45,
+    "away": 5.2
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "英超",
+   "home": "埃弗顿",
+   "away": "利物浦",
+   "home_en": "Everton",
+   "away_en": "Liverpool",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.232,
+    0.345,
+    0.422
+   ],
+   "shaped": [
+    0.25,
+    0.323,
+    0.428
+   ],
+   "rawD": 34.5,
+   "gap": 0.105,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 4.36,
+    "draw": 3.93,
+    "away": 1.75
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "英超",
+   "home": "富勒姆",
+   "away": "伯恩茅斯",
+   "home_en": "Fulham",
+   "away_en": "AFC Bournemouth",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.253,
+    0.335,
+    0.413
+   ],
+   "shaped": [
+    0.25,
+    0.322,
+    0.428
+   ],
+   "rawD": 33.5,
+   "gap": 0.106,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 2.85,
+    "draw": 3.41,
+    "away": 2.4
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "英超",
+   "home": "桑德兰",
+   "away": "热刺",
+   "home_en": "Sunderland",
+   "away_en": "Tottenham Hotspur",
+   "actual": "A",
+   "score": "0-2",
+   "raw": [
+    0.26,
+    0.296,
+    0.444
+   ],
+   "shaped": [
+    0.25,
+    0.289,
+    0.462
+   ],
+   "rawD": 29.6,
+   "gap": 0.173,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 3.81,
+    "draw": 3.42,
+    "away": 1.96
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "英超",
+   "home": "水晶宫",
+   "away": "赫尔城",
+   "home_en": "Crystal Palace",
+   "away_en": "Hull City",
+   "actual": "A",
+   "score": "2-3",
+   "raw": [
+    0.224,
+    0.261,
+    0.515
+   ],
+   "shaped": [
+    0.25,
+    0.251,
+    0.499
+   ],
+   "rawD": 26.1,
+   "gap": 0.249,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 1.91,
+    "draw": 3.6,
+    "away": 3.88
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "英超",
+   "home": "阿森纳",
+   "away": "曼城",
+   "home_en": "Arsenal",
+   "away_en": "Manchester City",
+   "actual": "D",
+   "score": "2-2",
+   "raw": [
+    0.437,
+    0.302,
+    0.261
+   ],
+   "shaped": [
+    0.432,
+    0.287,
+    0.281
+   ],
+   "rawD": 30.2,
+   "gap": 0.145,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.98,
+    "draw": 3.69,
+    "away": 3.55
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "西甲",
+   "home": "皇家社会",
+   "away": "塞维利亚",
+   "home_en": "Real Sociedad Fútbol",
+   "away_en": "Sevilla",
+   "actual": "A",
+   "score": "2-4",
+   "raw": [
+    0.455,
+    0.226,
+    0.319
+   ],
+   "shaped": [
+    0.483,
+    0.226,
+    0.29
+   ],
+   "rawD": 22.6,
+   "gap": 0.193,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.12,
+    "draw": 3.55,
+    "away": 3.29
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "西甲",
+   "home": "塞尔塔",
+   "away": "比利亚雷亚尔",
+   "home_en": "Celta Vigo",
+   "away_en": "Villarreal",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.297,
+    0.283,
+    0.42
+   ],
+   "shaped": [
+    0.271,
+    0.283,
+    0.446
+   ],
+   "rawD": 28.3,
+   "gap": 0.164,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 2.54,
+    "draw": 3.41,
+    "away": 2.7
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "西甲",
+   "home": "拉科鲁尼亚",
+   "away": "巴塞罗那",
+   "home_en": "RC Deportivo La Coruña",
+   "away_en": "FC Barcelona",
+   "actual": "A",
+   "score": "1-5",
+   "raw": [
+    0.082,
+    0.212,
+    0.706
+   ],
+   "shaped": [
+    0.25,
+    0.218,
+    0.532
+   ],
+   "rawD": 21.2,
+   "gap": 0.282,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 10.12,
+    "draw": 7.2,
+    "away": 1.22
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "西甲",
+   "home": "瓦伦西亚",
+   "away": "奥萨苏纳",
+   "home_en": "Valencia",
+   "away_en": "CA Osasuna",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.418,
+    0.225,
+    0.357
+   ],
+   "shaped": [
+    0.431,
+    0.225,
+    0.344
+   ],
+   "rawD": 22.5,
+   "gap": 0.087,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.14,
+    "draw": 3.24,
+    "away": 3.55
+   }
+  },
+  {
+   "date": "2026-11-30",
+   "league": "意甲",
+   "home": "卡利亚里",
+   "away": "AC米兰",
+   "home_en": "Cagliari",
+   "away_en": "AC Milan",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.123,
+    0.248,
+    0.629
+   ],
+   "shaped": [
+    0.25,
+    0.235,
+    0.515
+   ],
+   "rawD": 24.8,
+   "gap": 0.265,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 4.45,
+    "draw": 3.7,
+    "away": 1.77
+   }
+  },
+  {
+   "date": "2026-11-30",
+   "league": "意甲",
+   "home": "莱切",
+   "away": "亚特兰大",
+   "home_en": "US Lecce",
+   "away_en": "Atalanta BC",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.19,
+    0.226,
+    0.584
+   ],
+   "shaped": [
+    0.25,
+    0.224,
+    0.526
+   ],
+   "rawD": 22.6,
+   "gap": 0.277,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 3.93,
+    "draw": 3.81,
+    "away": 1.83
+   }
+  },
+  {
+   "date": "2026-11-30",
+   "league": "西甲",
+   "home": "西班牙人",
+   "away": "赫塔费",
+   "home_en": "RCD Espanyol Barcelona",
+   "away_en": "Getafe",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.432,
+    0.288,
+    0.28
+   ],
+   "shaped": [
+    0.439,
+    0.28,
+    0.281
+   ],
+   "rawD": 28.8,
+   "gap": 0.157,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.05,
+    "draw": 3.16,
+    "away": 3.92
+   }
+  },
+  {
+   "date": "2026-12-01",
+   "league": "英超",
+   "home": "考文垂",
+   "away": "伊普斯维奇",
+   "home_en": "Coventry City",
+   "away_en": "Ipswich Town",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.373,
+    0.302,
+    0.325
+   ],
+   "shaped": [
+    0.383,
+    0.302,
+    0.315
+   ],
+   "rawD": 30.2,
+   "gap": 0.068,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2.4,
+    "draw": 3.47,
+    "away": 2.83
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "英超",
+   "home": "伯恩茅斯",
+   "away": "布莱顿",
+   "home_en": "AFC Bournemouth",
+   "away_en": "Brighton & Hove Albion",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.372,
+    0.288,
+    0.34
+   ],
+   "shaped": [
+    0.38,
+    0.288,
+    0.332
+   ],
+   "rawD": 28.8,
+   "gap": 0.047,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.16,
+    "draw": 3.57,
+    "away": 3.19
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "英超",
+   "home": "切尔西",
+   "away": "水晶宫",
+   "home_en": "Chelsea",
+   "away_en": "Crystal Palace",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.515,
+    0.267,
+    0.218
+   ],
+   "shaped": [
+    0.467,
+    0.252,
+    0.281
+   ],
+   "rawD": 26.7,
+   "gap": 0.186,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.62,
+    "draw": 4.34,
+    "away": 4.88
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "英超",
+   "home": "利物浦",
+   "away": "桑德兰",
+   "home_en": "Liverpool",
+   "away_en": "Sunderland",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.666,
+    0.212,
+    0.122
+   ],
+   "shaped": [
+    0.5,
+    0.218,
+    0.281
+   ],
+   "rawD": 21.2,
+   "gap": 0.219,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.29,
+    "draw": 5.6,
+    "away": 9.66
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "英超",
+   "home": "布伦特福德",
+   "away": "阿森纳",
+   "home_en": "Brentford",
+   "away_en": "Arsenal",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.196,
+    0.426,
+    0.379
+   ],
+   "shaped": [
+    0.25,
+    0.371,
+    0.379
+   ],
+   "rawD": 42.6,
+   "gap": 0.008,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.75,
+    "draw": 3.6,
+    "away": 1.96
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "英超",
+   "home": "曼城",
+   "away": "利兹联",
+   "home_en": "Manchester City",
+   "away_en": "Leeds United",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.484,
+    0.248,
+    0.268
+   ],
+   "shaped": [
+    0.476,
+    0.242,
+    0.281
+   ],
+   "rawD": 24.8,
+   "gap": 0.195,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.66,
+    "draw": 4.13,
+    "away": 4.82
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "英超",
+   "home": "纽卡斯尔",
+   "away": "曼联",
+   "home_en": "Newcastle United",
+   "away_en": "Manchester United",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.407,
+    0.336,
+    0.257
+   ],
+   "shaped": [
+    0.404,
+    0.315,
+    0.281
+   ],
+   "rawD": 33.6,
+   "gap": 0.089,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2.39,
+    "draw": 3.76,
+    "away": 2.71
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "英超",
+   "home": "赫尔城",
+   "away": "诺丁汉森林",
+   "home_en": "Hull City",
+   "away_en": "Nottingham Forest",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.386,
+    0.329,
+    0.285
+   ],
+   "shaped": [
+    0.397,
+    0.322,
+    0.281
+   ],
+   "rawD": 32.9,
+   "gap": 0.075,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 3.88,
+    "draw": 3.46,
+    "away": 1.97
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "英超",
+   "home": "阿斯顿维拉",
+   "away": "埃弗顿",
+   "home_en": "Aston Villa",
+   "away_en": "Everton",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.472,
+    0.285,
+    0.243
+   ],
+   "shaped": [
+    0.45,
+    0.268,
+    0.281
+   ],
+   "rawD": 28.5,
+   "gap": 0.169,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.96,
+    "draw": 3.62,
+    "away": 3.69
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "西甲",
+   "home": "巴塞罗那",
+   "away": "马竞",
+   "home_en": "FC Barcelona",
+   "away_en": "Club Atlético Madrid",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.635,
+    0.238,
+    0.128
+   ],
+   "shaped": [
+    0.49,
+    0.229,
+    0.281
+   ],
+   "rawD": 23.8,
+   "gap": 0.208,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.38,
+    "draw": 5.49,
+    "away": 6.75
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "西甲",
+   "home": "皇家社会",
+   "away": "皇马",
+   "home_en": "Real Sociedad Fútbol",
+   "away_en": "Real Madrid",
+   "actual": "A",
+   "score": "0-4",
+   "raw": [
+    0.165,
+    0.218,
+    0.617
+   ],
+   "shaped": [
+    0.25,
+    0.218,
+    0.532
+   ],
+   "rawD": 21.8,
+   "gap": 0.282,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 6.05,
+    "draw": 5.35,
+    "away": 1.42
+   }
+  },
+  {
+   "date": "2026-12-03",
+   "league": "英超",
+   "home": "热刺",
+   "away": "富勒姆",
+   "home_en": "Tottenham Hotspur",
+   "away_en": "Fulham",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.478,
+    0.274,
+    0.248
+   ],
+   "shaped": [
+    0.458,
+    0.261,
+    0.281
+   ],
+   "rawD": 27.4,
+   "gap": 0.176,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": null
+  }
+ ],
+ "test_picks_default": [
+  {
+   "date": "2026-11-01",
+   "league": "德甲",
+   "home": "法兰克福",
+   "away": "汉堡",
+   "home_en": "Eintracht Frankfurt",
+   "away_en": "Hamburger SV",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.475,
+    0.223,
+    0.302
+   ],
+   "shaped": [
+    0.475,
+    0.223,
+    0.302
+   ],
+   "rawD": 22.3,
+   "gap": 0.172,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.53,
+    "draw": 4.66,
+    "away": 5.3
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "德甲",
+   "home": "柏林联合",
+   "away": "科隆",
+   "home_en": "1. Union Berlin",
+   "away_en": "1. Köln",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.409,
+    0.281,
+    0.31
+   ],
+   "shaped": [
+    0.409,
+    0.281,
+    0.31
+   ],
+   "rawD": 28.1,
+   "gap": 0.098,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.65,
+    "draw": 3.5,
+    "away": 2.5
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "意甲",
+   "home": "尤文图斯",
+   "away": "那不勒斯",
+   "home_en": "Juventus",
+   "away_en": "SSC Napoli",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.358,
+    0.295,
+    0.346
+   ],
+   "shaped": [
+    0.358,
+    0.295,
+    0.346
+   ],
+   "rawD": 29.5,
+   "gap": 0.012,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.21,
+    "draw": 3.27,
+    "away": 3.32
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "意甲",
+   "home": "弗洛西诺内",
+   "away": "都灵",
+   "home_en": "Frosinone",
+   "away_en": "Torino",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.577,
+    0.165,
+    0.258
+   ],
+   "shaped": [
+    0.542,
+    0.2,
+    0.258
+   ],
+   "rawD": 16.5,
+   "gap": 0.285,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2.12,
+    "draw": 3.86,
+    "away": 3.02
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "意甲",
+   "home": "拉齐奥",
+   "away": "卡利亚里",
+   "home_en": "SS Lazio",
+   "away_en": "Cagliari",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.772,
+    0.113,
+    0.115
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 11.3,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.43,
+    "draw": 4.54,
+    "away": 7.09
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "意甲",
+   "home": "科莫",
+   "away": "威尼斯",
+   "home_en": "Como",
+   "away_en": "Venezia",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.823,
+    0.111,
+    0.067
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 11.1,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.28,
+    "draw": 6,
+    "away": 8.92
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "意甲",
+   "home": "莱切",
+   "away": "热那亚",
+   "home_en": "US Lecce",
+   "away_en": "Genoa",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.377,
+    0.224,
+    0.399
+   ],
+   "shaped": [
+    0.377,
+    0.224,
+    0.399
+   ],
+   "rawD": 22.4,
+   "gap": 0.022,
+   "selected": false,
+   "reason": "gap太小",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.11,
+    "draw": 2.98,
+    "away": 2.48
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "法甲",
+   "home": "巴黎FC",
+   "away": "摩纳哥",
+   "home_en": "巴黎FC",
+   "away_en": "AS Monaco",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.397,
+    0.26,
+    0.343
+   ],
+   "shaped": [
+    0.397,
+    0.26,
+    0.343
+   ],
+   "rawD": 26.0,
+   "gap": 0.054,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.47,
+    "draw": 3.49,
+    "away": 2.74
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "法甲",
+   "home": "斯特拉斯堡",
+   "away": "欧塞尔",
+   "home_en": "RC Strasbourg",
+   "away_en": "AJ Auxerre",
+   "actual": "H",
+   "score": "5-1",
+   "raw": [
+    0.441,
+    0.255,
+    0.304
+   ],
+   "shaped": [
+    0.441,
+    0.255,
+    0.304
+   ],
+   "rawD": 25.5,
+   "gap": 0.137,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.82,
+    "draw": 3.9,
+    "away": 3.96
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "法甲",
+   "home": "里昂",
+   "away": "昂热",
+   "home_en": "Olympique Lyonnais",
+   "away_en": "Angers SCO",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.687,
+    0.215,
+    0.097
+   ],
+   "shaped": [
+    0.54,
+    0.21,
+    0.25
+   ],
+   "rawD": 21.5,
+   "gap": 0.29,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.4,
+    "draw": 4.87,
+    "away": 7.38
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "法甲",
+   "home": "马赛",
+   "away": "图卢兹",
+   "home_en": "Olympique Marseille",
+   "away_en": "Toulouse",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.353,
+    0.319,
+    0.328
+   ],
+   "shaped": [
+    0.353,
+    0.319,
+    0.328
+   ],
+   "rawD": 31.9,
+   "gap": 0.024,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.91,
+    "draw": 3.92,
+    "away": 3.56
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "英超",
+   "home": "利物浦",
+   "away": "阿森纳",
+   "home_en": "Liverpool",
+   "away_en": "Arsenal",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.222,
+    0.323,
+    0.455
+   ],
+   "shaped": [
+    0.25,
+    0.313,
+    0.437
+   ],
+   "rawD": 32.3,
+   "gap": 0.125,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.77,
+    "draw": 3.4,
+    "away": 2.5
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "西甲",
+   "home": "埃尔切",
+   "away": "瓦伦西亚",
+   "home_en": "Elche",
+   "away_en": "Valencia",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.427,
+    0.251,
+    0.322
+   ],
+   "shaped": [
+    0.427,
+    0.251,
+    0.322
+   ],
+   "rawD": 25.1,
+   "gap": 0.104,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.33,
+    "draw": 3.36,
+    "away": 3.03
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "西甲",
+   "home": "桑坦德竞技",
+   "away": "皇马",
+   "home_en": "Real Racing Club Santander",
+   "away_en": "Real Madrid",
+   "actual": "A",
+   "score": "0-3",
+   "raw": [
+    0.192,
+    0.208,
+    0.6
+   ],
+   "shaped": [
+    0.25,
+    0.206,
+    0.544
+   ],
+   "rawD": 20.8,
+   "gap": 0.294,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 10.14,
+    "draw": 7.52,
+    "away": 1.21
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "西甲",
+   "home": "毕尔巴鄂竞技",
+   "away": "皇家社会",
+   "home_en": "Athletic Club",
+   "away_en": "Real Sociedad Fútbol",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.349,
+    0.344,
+    0.308
+   ],
+   "shaped": [
+    0.349,
+    0.344,
+    0.308
+   ],
+   "rawD": 34.4,
+   "gap": 0.005,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2,
+    "draw": 3.63,
+    "away": 3.61
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "league": "西甲",
+   "home": "赫塔费",
+   "away": "塞维利亚",
+   "home_en": "Getafe",
+   "away_en": "Sevilla",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.356,
+    0.271,
+    0.373
+   ],
+   "shaped": [
+    0.356,
+    0.271,
+    0.373
+   ],
+   "rawD": 27.1,
+   "gap": 0.016,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.17,
+    "draw": 2.97,
+    "away": 2.47
+   }
+  },
+  {
+   "date": "2026-11-02",
+   "league": "意甲",
+   "home": "亚特兰大",
+   "away": "帕尔马",
+   "home_en": "Atalanta BC",
+   "away_en": "Parma",
+   "actual": "A",
+   "score": "0-3",
+   "raw": [
+    0.668,
+    0.157,
+    0.174
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 15.7,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.49,
+    "draw": 4.57,
+    "away": 5.87
+   }
+  },
+  {
+   "date": "2026-11-02",
+   "league": "意甲",
+   "home": "萨索洛",
+   "away": "佛罗伦萨",
+   "home_en": "US Sassuolo",
+   "away_en": "ACF Fiorentina",
+   "actual": "A",
+   "score": "2-4",
+   "raw": [
+    0.418,
+    0.221,
+    0.361
+   ],
+   "shaped": [
+    0.418,
+    0.221,
+    0.361
+   ],
+   "rawD": 22.1,
+   "gap": 0.058,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.79,
+    "draw": 3.63,
+    "away": 2.34
+   }
+  },
+  {
+   "date": "2026-11-02",
+   "league": "法甲",
+   "home": "洛里昂",
+   "away": "布雷斯特",
+   "home_en": "FC Lorient",
+   "away_en": "Stade Brestois 29",
+   "actual": "A",
+   "score": "0-2",
+   "raw": [
+    0.497,
+    0.27,
+    0.233
+   ],
+   "shaped": [
+    0.484,
+    0.266,
+    0.25
+   ],
+   "rawD": 27.0,
+   "gap": 0.217,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.42,
+    "draw": 3.18,
+    "away": 2.99
+   }
+  },
+  {
+   "date": "2026-11-02",
+   "league": "英超",
+   "home": "纽卡斯尔",
+   "away": "埃弗顿",
+   "home_en": "Newcastle United",
+   "away_en": "Everton",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.365,
+    0.351,
+    0.284
+   ],
+   "shaped": [
+    0.365,
+    0.351,
+    0.284
+   ],
+   "rawD": 35.1,
+   "gap": 0.015,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.18,
+    "draw": 3.53,
+    "away": 3.16
+   }
+  },
+  {
+   "date": "2026-11-02",
+   "league": "西甲",
+   "home": "拉科鲁尼亚",
+   "away": "奥萨苏纳",
+   "home_en": "RC Deportivo La Coruña",
+   "away_en": "CA Osasuna",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.493,
+    0.246,
+    0.261
+   ],
+   "shaped": [
+    0.493,
+    0.246,
+    0.261
+   ],
+   "rawD": 24.6,
+   "gap": 0.232,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2.13,
+    "draw": 3.22,
+    "away": 3.6
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "league": "德甲",
+   "home": "汉堡",
+   "away": "门兴格拉德巴赫",
+   "home_en": "Hamburger SV",
+   "away_en": "Borussia Mönchengladbach",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.441,
+    0.266,
+    0.293
+   ],
+   "shaped": [
+    0.441,
+    0.266,
+    0.293
+   ],
+   "rawD": 26.6,
+   "gap": 0.147,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.35,
+    "draw": 3.48,
+    "away": 2.91
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "league": "意甲",
+   "home": "威尼斯",
+   "away": "乌迪内斯",
+   "home_en": "Venezia",
+   "away_en": "Udinese",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.376,
+    0.325,
+    0.299
+   ],
+   "shaped": [
+    0.376,
+    0.325,
+    0.299
+   ],
+   "rawD": 32.5,
+   "gap": 0.051,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.26,
+    "draw": 3.35,
+    "away": 3.16
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "league": "法甲",
+   "home": "图卢兹",
+   "away": "斯特拉斯堡",
+   "home_en": "Toulouse",
+   "away_en": "RC Strasbourg",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.479,
+    0.251,
+    0.27
+   ],
+   "shaped": [
+    0.479,
+    0.251,
+    0.27
+   ],
+   "rawD": 25.1,
+   "gap": 0.21,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.18,
+    "draw": 3.64,
+    "away": 3.09
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "league": "英超",
+   "home": "埃弗顿",
+   "away": "考文垂",
+   "home_en": "Everton",
+   "away_en": "Coventry City",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.457,
+    0.261,
+    0.282
+   ],
+   "shaped": [
+    0.457,
+    0.261,
+    0.282
+   ],
+   "rawD": 26.1,
+   "gap": 0.175,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.66,
+    "draw": 3.99,
+    "away": 4.92
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "league": "西甲",
+   "home": "塞维利亚",
+   "away": "阿拉维斯",
+   "home_en": "Sevilla",
+   "away_en": "Deportivo Alavés",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.434,
+    0.233,
+    0.333
+   ],
+   "shaped": [
+    0.434,
+    0.233,
+    0.333
+   ],
+   "rawD": 23.3,
+   "gap": 0.102,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.86,
+    "draw": 3.43,
+    "away": 4.46
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "德甲",
+   "home": "多特蒙德",
+   "away": "埃尔弗斯贝格",
+   "home_en": "Borussia Dortmund",
+   "away_en": "SV 07 Elversberg",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.595,
+    0.169,
+    0.236
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 16.9,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.29,
+    "draw": 5.77,
+    "away": 8.38
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "德甲",
+   "home": "莱比锡红牛",
+   "away": "奥格斯堡",
+   "home_en": "RB Leipzig",
+   "away_en": "FC Augsburg",
+   "actual": "H",
+   "score": "5-2",
+   "raw": [
+    0.616,
+    0.234,
+    0.151
+   ],
+   "shaped": [
+    0.525,
+    0.225,
+    0.25
+   ],
+   "rawD": 23.4,
+   "gap": 0.275,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.45,
+    "draw": 5.17,
+    "away": 5.64
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "德甲",
+   "home": "斯图加特",
+   "away": "云达不莱梅",
+   "home_en": "VfB Stuttgart",
+   "away_en": "SV Werder Bremen",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.545,
+    0.185,
+    0.27
+   ],
+   "shaped": [
+    0.531,
+    0.2,
+    0.269
+   ],
+   "rawD": 18.5,
+   "gap": 0.261,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.86,
+    "draw": 4.19,
+    "away": 3.57
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "德甲",
+   "home": "帕德博恩",
+   "away": "法兰克福",
+   "home_en": "SC Paderborn 07",
+   "away_en": "Eintracht Frankfurt",
+   "actual": "D",
+   "score": "2-2",
+   "raw": [
+    0.427,
+    0.238,
+    0.336
+   ],
+   "shaped": [
+    0.427,
+    0.238,
+    0.336
+   ],
+   "rawD": 23.8,
+   "gap": 0.091,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 3.01,
+    "draw": 3.76,
+    "away": 2.17
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "德甲",
+   "home": "美因茨",
+   "away": "拜仁慕尼黑",
+   "home_en": "1. FSV Mainz",
+   "away_en": "FC Bayern München",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.127,
+    0.242,
+    0.631
+   ],
+   "shaped": [
+    0.25,
+    0.23,
+    0.52
+   ],
+   "rawD": 24.2,
+   "gap": 0.27,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 7.48,
+    "draw": 6.14,
+    "away": 1.31
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "意甲",
+   "home": "卡利亚里",
+   "away": "弗洛西诺内",
+   "home_en": "Cagliari",
+   "away_en": "Frosinone",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.173,
+    0.318,
+    0.509
+   ],
+   "shaped": [
+    0.25,
+    0.294,
+    0.456
+   ],
+   "rawD": 31.8,
+   "gap": 0.162,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.71,
+    "draw": 3.69,
+    "away": 2.4
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "意甲",
+   "home": "帕尔马",
+   "away": "博洛尼亚",
+   "home_en": "Parma",
+   "away_en": "Bologna",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.174,
+    0.22,
+    0.605
+   ],
+   "shaped": [
+    0.25,
+    0.216,
+    0.534
+   ],
+   "rawD": 22.0,
+   "gap": 0.284,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 4.41,
+    "draw": 3.47,
+    "away": 1.84
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "意甲",
+   "home": "罗马",
+   "away": "萨索洛",
+   "home_en": "AS Roma",
+   "away_en": "US Sassuolo",
+   "actual": "H",
+   "score": "3-0",
+   "raw": [
+    0.844,
+    0.112,
+    0.044
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 11.2,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.31,
+    "draw": 5.69,
+    "away": 8.26
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "意甲",
+   "home": "都灵",
+   "away": "莱切",
+   "home_en": "Torino",
+   "away_en": "US Lecce",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.524,
+    0.241,
+    0.235
+   ],
+   "shaped": [
+    0.511,
+    0.239,
+    0.25
+   ],
+   "rawD": 24.1,
+   "gap": 0.261,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.83,
+    "draw": 3.57,
+    "away": 4.35
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "法甲",
+   "home": "巴黎圣日耳曼",
+   "away": "特鲁瓦",
+   "home_en": "Paris Saint-Germain",
+   "away_en": "ES Troyes",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.629,
+    0.258,
+    0.113
+   ],
+   "shaped": [
+    0.51,
+    0.24,
+    0.25
+   ],
+   "rawD": 25.8,
+   "gap": 0.26,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.17,
+    "draw": 7.81,
+    "away": 13.95
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "法甲",
+   "home": "欧塞尔",
+   "away": "巴黎FC",
+   "home_en": "AJ Auxerre",
+   "away_en": "巴黎FC",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.198,
+    0.22,
+    0.582
+   ],
+   "shaped": [
+    0.25,
+    0.217,
+    0.533
+   ],
+   "rawD": 22.0,
+   "gap": 0.283,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 4.58,
+    "draw": 3.97,
+    "away": 1.71
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "英超",
+   "home": "利兹联",
+   "away": "热刺",
+   "home_en": "Leeds United",
+   "away_en": "Tottenham Hotspur",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.311,
+    0.3,
+    0.389
+   ],
+   "shaped": [
+    0.311,
+    0.3,
+    0.389
+   ],
+   "rawD": 30.0,
+   "gap": 0.077,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.73,
+    "draw": 3.36,
+    "away": 2.52
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "英超",
+   "home": "富勒姆",
+   "away": "纽卡斯尔",
+   "home_en": "Fulham",
+   "away_en": "Newcastle United",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.503,
+    0.25,
+    0.248
+   ],
+   "shaped": [
+    0.501,
+    0.249,
+    0.25
+   ],
+   "rawD": 25.0,
+   "gap": 0.251,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.02,
+    "draw": 3.66,
+    "away": 3.44
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "英超",
+   "home": "诺丁汉森林",
+   "away": "曼城",
+   "home_en": "Nottingham Forest",
+   "away_en": "Manchester City",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.207,
+    0.254,
+    0.538
+   ],
+   "shaped": [
+    0.25,
+    0.247,
+    0.503
+   ],
+   "rawD": 25.4,
+   "gap": 0.253,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 4.53,
+    "draw": 3.99,
+    "away": 1.72
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "英超",
+   "home": "阿森纳",
+   "away": "赫尔城",
+   "home_en": "Arsenal",
+   "away_en": "Hull City",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.715,
+    0.157,
+    0.128
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 15.7,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.16,
+    "draw": 7.69,
+    "away": 16.89
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "西甲",
+   "home": "西班牙人",
+   "away": "拉科鲁尼亚",
+   "home_en": "RCD Espanyol Barcelona",
+   "away_en": "RC Deportivo La Coruña",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.336,
+    0.254,
+    0.411
+   ],
+   "shaped": [
+    0.336,
+    0.254,
+    0.411
+   ],
+   "rawD": 25.4,
+   "gap": 0.075,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.33,
+    "draw": 3.3,
+    "away": 3.07
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "西甲",
+   "home": "奥萨苏纳",
+   "away": "毕尔巴鄂竞技",
+   "home_en": "CA Osasuna",
+   "away_en": "Athletic Club",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.344,
+    0.261,
+    0.396
+   ],
+   "shaped": [
+    0.344,
+    0.261,
+    0.396
+   ],
+   "rawD": 26.1,
+   "gap": 0.052,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.66,
+    "draw": 3.39,
+    "away": 2.06
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "西甲",
+   "home": "瓦伦西亚",
+   "away": "皇马",
+   "home_en": "Valencia",
+   "away_en": "Real Madrid",
+   "actual": "A",
+   "score": "0-3",
+   "raw": [
+    0.093,
+    0.231,
+    0.676
+   ],
+   "shaped": [
+    0.25,
+    0.22,
+    0.53
+   ],
+   "rawD": 23.1,
+   "gap": 0.28,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 10.22,
+    "draw": 6.15,
+    "away": 1.26
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "league": "西甲",
+   "home": "马拉加",
+   "away": "桑坦德竞技",
+   "home_en": "Malaga",
+   "away_en": "Real Racing Club Santander",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.358,
+    0.295,
+    0.347
+   ],
+   "shaped": [
+    0.358,
+    0.295,
+    0.347
+   ],
+   "rawD": 29.5,
+   "gap": 0.012,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": null
+  },
+  {
+   "date": "2026-11-08",
+   "league": "德甲",
+   "home": "弗赖堡",
+   "away": "柏林联合",
+   "home_en": "SC Freiburg",
+   "away_en": "1. Union Berlin",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.562,
+    0.211,
+    0.228
+   ],
+   "shaped": [
+    0.54,
+    0.21,
+    0.25
+   ],
+   "rawD": 21.1,
+   "gap": 0.29,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.44,
+    "draw": 4.61,
+    "away": 6.72
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "德甲",
+   "home": "霍芬海姆",
+   "away": "沙尔克04",
+   "home_en": "TSG 1899 Hoffenheim",
+   "away_en": "FC Schalke 04",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.521,
+    0.281,
+    0.198
+   ],
+   "shaped": [
+    0.481,
+    0.269,
+    0.25
+   ],
+   "rawD": 28.1,
+   "gap": 0.212,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.58,
+    "draw": 4.34,
+    "away": 5.04
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "德甲",
+   "home": "科隆",
+   "away": "勒沃库森",
+   "home_en": "1. Köln",
+   "away_en": "Bayer 04 Leverkusen",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.29,
+    0.326,
+    0.384
+   ],
+   "shaped": [
+    0.29,
+    0.326,
+    0.384
+   ],
+   "rawD": 32.6,
+   "gap": 0.058,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.73,
+    "draw": 4.04,
+    "away": 1.84
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "意甲",
+   "home": "佛罗伦萨",
+   "away": "尤文图斯",
+   "home_en": "ACF Fiorentina",
+   "away_en": "Juventus",
+   "actual": "D",
+   "score": "2-2",
+   "raw": [
+    0.158,
+    0.162,
+    0.68
+   ],
+   "shaped": [
+    0.25,
+    0.2,
+    0.55
+   ],
+   "rawD": 16.2,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 3.3,
+    "draw": 3.37,
+    "away": 2.19
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "意甲",
+   "home": "国际米兰",
+   "away": "科莫",
+   "home_en": "FC Internazionale Milano",
+   "away_en": "Como",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.55,
+    0.196,
+    0.254
+   ],
+   "shaped": [
+    0.546,
+    0.2,
+    0.254
+   ],
+   "rawD": 19.6,
+   "gap": 0.292,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.91,
+    "draw": 3.95,
+    "away": 3.47
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "意甲",
+   "home": "热那亚",
+   "away": "AC米兰",
+   "home_en": "Genoa",
+   "away_en": "AC Milan",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.172,
+    0.24,
+    0.588
+   ],
+   "shaped": [
+    0.25,
+    0.232,
+    0.518
+   ],
+   "rawD": 24.0,
+   "gap": 0.268,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 4.53,
+    "draw": 3.48,
+    "away": 1.81
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "意甲",
+   "home": "蒙扎",
+   "away": "亚特兰大",
+   "home_en": "AC Monza",
+   "away_en": "Atalanta BC",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.261,
+    0.246,
+    0.493
+   ],
+   "shaped": [
+    0.261,
+    0.246,
+    0.493
+   ],
+   "rawD": 24.6,
+   "gap": 0.231,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 3.21,
+    "draw": 3.72,
+    "away": 2.06
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "意甲",
+   "home": "那不勒斯",
+   "away": "拉齐奥",
+   "home_en": "SSC Napoli",
+   "away_en": "SS Lazio",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.391,
+    0.286,
+    0.323
+   ],
+   "shaped": [
+    0.391,
+    0.286,
+    0.323
+   ],
+   "rawD": 28.6,
+   "gap": 0.068,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.27,
+    "draw": 3.56,
+    "away": 2.93
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "法甲",
+   "home": "勒芒",
+   "away": "摩纳哥",
+   "home_en": "Le Mans",
+   "away_en": "AS Monaco",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.277,
+    0.215,
+    0.508
+   ],
+   "shaped": [
+    0.277,
+    0.215,
+    0.508
+   ],
+   "rawD": 21.5,
+   "gap": 0.231,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 5.36,
+    "draw": 3.96,
+    "away": 1.62
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "法甲",
+   "home": "勒阿弗尔",
+   "away": "洛里昂",
+   "home_en": "Le Havre",
+   "away_en": "FC Lorient",
+   "actual": "A",
+   "score": "0-2",
+   "raw": [
+    0.211,
+    0.205,
+    0.585
+   ],
+   "shaped": [
+    0.25,
+    0.204,
+    0.546
+   ],
+   "rawD": 20.5,
+   "gap": 0.296,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 2.87,
+    "draw": 3.28,
+    "away": 2.45
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "法甲",
+   "home": "布雷斯特",
+   "away": "里昂",
+   "home_en": "Stade Brestois 29",
+   "away_en": "Olympique Lyonnais",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.254,
+    0.263,
+    0.484
+   ],
+   "shaped": [
+    0.254,
+    0.263,
+    0.484
+   ],
+   "rawD": 26.3,
+   "gap": 0.221,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.73,
+    "draw": 3.48,
+    "away": 2.47
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "法甲",
+   "home": "昂热",
+   "away": "尼斯",
+   "home_en": "Angers SCO",
+   "away_en": "OGC Nice",
+   "actual": "A",
+   "score": "0-2",
+   "raw": [
+    0.282,
+    0.205,
+    0.513
+   ],
+   "shaped": [
+    0.282,
+    0.205,
+    0.513
+   ],
+   "rawD": 20.5,
+   "gap": 0.23,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 3.48,
+    "draw": 3.58,
+    "away": 2.02
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "法甲",
+   "home": "朗斯",
+   "away": "马赛",
+   "home_en": "RC Lens",
+   "away_en": "Olympique Marseille",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.549,
+    0.216,
+    0.235
+   ],
+   "shaped": [
+    0.535,
+    0.215,
+    0.25
+   ],
+   "rawD": 21.6,
+   "gap": 0.285,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.26,
+    "draw": 3.62,
+    "away": 2.93
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "法甲",
+   "home": "雷恩",
+   "away": "里尔",
+   "home_en": "Stade Rennais",
+   "away_en": "Lille OSC",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.226,
+    0.255,
+    0.519
+   ],
+   "shaped": [
+    0.25,
+    0.251,
+    0.499
+   ],
+   "rawD": 25.5,
+   "gap": 0.247,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": null
+  },
+  {
+   "date": "2026-11-08",
+   "league": "英超",
+   "home": "布莱顿",
+   "away": "布伦特福德",
+   "home_en": "Brighton & Hove Albion",
+   "away_en": "Brentford",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.521,
+    0.285,
+    0.194
+   ],
+   "shaped": [
+    0.478,
+    0.272,
+    0.25
+   ],
+   "rawD": 28.5,
+   "gap": 0.206,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.86,
+    "draw": 3.85,
+    "away": 3.86
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "英超",
+   "home": "曼联",
+   "away": "阿斯顿维拉",
+   "home_en": "Manchester United",
+   "away_en": "Aston Villa",
+   "actual": "D",
+   "score": "4-4",
+   "raw": [
+    0.418,
+    0.246,
+    0.336
+   ],
+   "shaped": [
+    0.418,
+    0.246,
+    0.336
+   ],
+   "rawD": 24.6,
+   "gap": 0.082,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.16,
+    "draw": 3.75,
+    "away": 3.05
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "英超",
+   "home": "伊普斯维奇",
+   "away": "伯恩茅斯",
+   "home_en": "Ipswich Town",
+   "away_en": "AFC Bournemouth",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.216,
+    0.353,
+    0.431
+   ],
+   "shaped": [
+    0.25,
+    0.338,
+    0.412
+   ],
+   "rawD": 35.3,
+   "gap": 0.075,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.78,
+    "draw": 3.69,
+    "away": 1.91
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "英超",
+   "home": "桑德兰",
+   "away": "切尔西",
+   "home_en": "Sunderland",
+   "away_en": "Chelsea",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.518,
+    0.223,
+    0.258
+   ],
+   "shaped": [
+    0.518,
+    0.223,
+    0.258
+   ],
+   "rawD": 22.3,
+   "gap": 0.26,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 3.68,
+    "draw": 3.62,
+    "away": 1.96
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "英超",
+   "home": "水晶宫",
+   "away": "利物浦",
+   "home_en": "Crystal Palace",
+   "away_en": "Liverpool",
+   "actual": "A",
+   "score": "1-3",
+   "raw": [
+    0.167,
+    0.309,
+    0.523
+   ],
+   "shaped": [
+    0.25,
+    0.286,
+    0.464
+   ],
+   "rawD": 30.9,
+   "gap": 0.179,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 5.3,
+    "draw": 4.38,
+    "away": 1.56
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "西甲",
+   "home": "马竞",
+   "away": "巴塞罗那",
+   "home_en": "Club Atlético Madrid",
+   "away_en": "FC Barcelona",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.168,
+    0.212,
+    0.62
+   ],
+   "shaped": [
+    0.25,
+    0.209,
+    0.541
+   ],
+   "rawD": 21.2,
+   "gap": 0.291,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 3.27,
+    "draw": 4.2,
+    "away": 1.96
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "西甲",
+   "home": "皇家社会",
+   "away": "巴列卡诺",
+   "home_en": "Real Sociedad Fútbol",
+   "away_en": "Rayo Vallecano Madrid",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.409,
+    0.243,
+    0.347
+   ],
+   "shaped": [
+    0.409,
+    0.243,
+    0.347
+   ],
+   "rawD": 24.3,
+   "gap": 0.062,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.74,
+    "draw": 4.04,
+    "away": 4.23
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "西甲",
+   "home": "埃尔切",
+   "away": "贝蒂斯",
+   "home_en": "Elche",
+   "away_en": "Real Betis",
+   "actual": "A",
+   "score": "0-2",
+   "raw": [
+    0.285,
+    0.281,
+    0.434
+   ],
+   "shaped": [
+    0.285,
+    0.281,
+    0.434
+   ],
+   "rawD": 28.1,
+   "gap": 0.149,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.42,
+    "draw": 3.65,
+    "away": 2.04
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "西甲",
+   "home": "塞尔塔",
+   "away": "莱万特",
+   "home_en": "Celta Vigo",
+   "away_en": "Levante",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.398,
+    0.288,
+    0.314
+   ],
+   "shaped": [
+    0.398,
+    0.288,
+    0.314
+   ],
+   "rawD": 28.8,
+   "gap": 0.084,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.82,
+    "draw": 3.63,
+    "away": 4.34
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "league": "西甲",
+   "home": "比利亚雷亚尔",
+   "away": "赫塔费",
+   "home_en": "Villarreal",
+   "away_en": "Getafe",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.57,
+    0.245,
+    0.185
+   ],
+   "shaped": [
+    0.513,
+    0.237,
+    0.25
+   ],
+   "rawD": 24.5,
+   "gap": 0.263,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.51,
+    "draw": 4.29,
+    "away": 6.22
+   }
+  },
+  {
+   "date": "2026-11-20",
+   "league": "德甲",
+   "home": "拜仁慕尼黑",
+   "away": "科隆",
+   "home_en": "FC Bayern München",
+   "away_en": "1. Köln",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.797,
+    0.14,
+    0.063
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 14.0,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.09,
+    "draw": 11.51,
+    "away": 19.39
+   }
+  },
+  {
+   "date": "2026-11-20",
+   "league": "法甲",
+   "home": "特鲁瓦",
+   "away": "勒阿弗尔",
+   "home_en": "ES Troyes",
+   "away_en": "Le Havre",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.516,
+    0.282,
+    0.202
+   ],
+   "shaped": [
+    0.479,
+    0.271,
+    0.25
+   ],
+   "rawD": 28.2,
+   "gap": 0.208,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.19,
+    "draw": 3.4,
+    "away": 3.26
+   }
+  },
+  {
+   "date": "2026-11-20",
+   "league": "西甲",
+   "home": "毕尔巴鄂竞技",
+   "away": "西班牙人",
+   "home_en": "Athletic Club",
+   "away_en": "RCD Espanyol Barcelona",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.456,
+    0.282,
+    0.261
+   ],
+   "shaped": [
+    0.456,
+    0.282,
+    0.261
+   ],
+   "rawD": 28.2,
+   "gap": 0.174,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.49,
+    "draw": 4.43,
+    "away": 6.34
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "德甲",
+   "home": "门兴格拉德巴赫",
+   "away": "多特蒙德",
+   "home_en": "Borussia Mönchengladbach",
+   "away_en": "Borussia Dortmund",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.197,
+    0.309,
+    0.493
+   ],
+   "shaped": [
+    0.25,
+    0.293,
+    0.457
+   ],
+   "rawD": 30.9,
+   "gap": 0.164,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 5,
+    "draw": 4.42,
+    "away": 1.57
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "德甲",
+   "home": "法兰克福",
+   "away": "霍芬海姆",
+   "home_en": "Eintracht Frankfurt",
+   "away_en": "TSG 1899 Hoffenheim",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.332,
+    0.248,
+    0.42
+   ],
+   "shaped": [
+    0.332,
+    0.248,
+    0.42
+   ],
+   "rawD": 24.8,
+   "gap": 0.088,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 2.37,
+    "draw": 3.98,
+    "away": 2.58
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "德甲",
+   "home": "埃尔弗斯贝格",
+   "away": "弗赖堡",
+   "home_en": "SV 07 Elversberg",
+   "away_en": "SC Freiburg",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.36,
+    0.209,
+    0.431
+   ],
+   "shaped": [
+    0.36,
+    0.209,
+    0.431
+   ],
+   "rawD": 20.9,
+   "gap": 0.071,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 3.41,
+    "draw": 3.75,
+    "away": 2
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "德甲",
+   "home": "勒沃库森",
+   "away": "帕德博恩",
+   "home_en": "Bayer 04 Leverkusen",
+   "away_en": "SC Paderborn 07",
+   "actual": "H",
+   "score": "4-0",
+   "raw": [
+    0.534,
+    0.191,
+    0.275
+   ],
+   "shaped": [
+    0.525,
+    0.2,
+    0.275
+   ],
+   "rawD": 19.1,
+   "gap": 0.251,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.27,
+    "draw": 6.33,
+    "away": 8.81
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "德甲",
+   "home": "沙尔克04",
+   "away": "斯图加特",
+   "home_en": "FC Schalke 04",
+   "away_en": "VfB Stuttgart",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.29,
+    0.265,
+    0.445
+   ],
+   "shaped": [
+    0.29,
+    0.265,
+    0.445
+   ],
+   "rawD": 26.5,
+   "gap": 0.155,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.81,
+    "draw": 3.94,
+    "away": 1.84
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "德甲",
+   "home": "柏林联合",
+   "away": "莱比锡红牛",
+   "home_en": "1. Union Berlin",
+   "away_en": "RB Leipzig",
+   "actual": "A",
+   "score": "1-5",
+   "raw": [
+    0.187,
+    0.223,
+    0.59
+   ],
+   "shaped": [
+    0.25,
+    0.219,
+    0.531
+   ],
+   "rawD": 22.3,
+   "gap": 0.281,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 5.61,
+    "draw": 4.67,
+    "away": 1.49
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "意甲",
+   "home": "帕尔马",
+   "away": "罗马",
+   "home_en": "Parma",
+   "away_en": "AS Roma",
+   "actual": "A",
+   "score": "1-5",
+   "raw": [
+    0.046,
+    0.177,
+    0.777
+   ],
+   "shaped": [
+    0.25,
+    0.2,
+    0.55
+   ],
+   "rawD": 17.7,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 11.48,
+    "draw": 6.54,
+    "away": 1.22
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "意甲",
+   "home": "拉齐奥",
+   "away": "莱切",
+   "home_en": "SS Lazio",
+   "away_en": "US Lecce",
+   "actual": "H",
+   "score": "3-0",
+   "raw": [
+    0.796,
+    0.12,
+    0.084
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 12.0,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.41,
+    "draw": 4.81,
+    "away": 6.97
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "意甲",
+   "home": "科莫",
+   "away": "卡利亚里",
+   "home_en": "Como",
+   "away_en": "Cagliari",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.773,
+    0.144,
+    0.083
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 14.4,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.29,
+    "draw": 5.73,
+    "away": 9.53
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "意甲",
+   "home": "那不勒斯",
+   "away": "都灵",
+   "home_en": "SSC Napoli",
+   "away_en": "Torino",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.661,
+    0.191,
+    0.148
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 19.1,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.5,
+    "draw": 4.39,
+    "away": 6.04
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "法甲",
+   "home": "尼斯",
+   "away": "巴黎圣日耳曼",
+   "home_en": "OGC Nice",
+   "away_en": "Paris Saint-Germain",
+   "actual": "A",
+   "score": "2-3",
+   "raw": [
+    0.118,
+    0.233,
+    0.649
+   ],
+   "shaped": [
+    0.25,
+    0.223,
+    0.527
+   ],
+   "rawD": 23.3,
+   "gap": 0.277,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 5.74,
+    "draw": 4.97,
+    "away": 1.46
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "法甲",
+   "home": "摩纳哥",
+   "away": "欧塞尔",
+   "home_en": "AS Monaco",
+   "away_en": "AJ Auxerre",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.576,
+    0.269,
+    0.155
+   ],
+   "shaped": [
+    0.498,
+    0.252,
+    0.25
+   ],
+   "rawD": 26.9,
+   "gap": 0.245,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.4,
+    "draw": 4.81,
+    "away": 7.18
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "法甲",
+   "home": "斯特拉斯堡",
+   "away": "布雷斯特",
+   "home_en": "RC Strasbourg",
+   "away_en": "Stade Brestois 29",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.355,
+    0.257,
+    0.388
+   ],
+   "shaped": [
+    0.355,
+    0.257,
+    0.388
+   ],
+   "rawD": 25.7,
+   "gap": 0.034,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.21,
+    "draw": 3.52,
+    "away": 3.06
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "法甲",
+   "home": "朗斯",
+   "away": "图卢兹",
+   "home_en": "RC Lens",
+   "away_en": "Toulouse",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.489,
+    0.261,
+    0.25
+   ],
+   "shaped": [
+    0.489,
+    0.261,
+    0.25
+   ],
+   "rawD": 26.1,
+   "gap": 0.228,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.12,
+    "draw": 3.57,
+    "away": 3.24
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "法甲",
+   "home": "里尔",
+   "away": "里昂",
+   "home_en": "Lille OSC",
+   "away_en": "Olympique Lyonnais",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.444,
+    0.29,
+    0.266
+   ],
+   "shaped": [
+    0.444,
+    0.29,
+    0.266
+   ],
+   "rawD": 29.0,
+   "gap": 0.154,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": null
+  },
+  {
+   "date": "2026-11-21",
+   "league": "英超",
+   "home": "曼城",
+   "away": "富勒姆",
+   "home_en": "Manchester City",
+   "away_en": "Fulham",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.575,
+    0.193,
+    0.233
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 19.3,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.37,
+    "draw": 5.28,
+    "away": 7.11
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "英超",
+   "home": "纽卡斯尔",
+   "away": "阿森纳",
+   "home_en": "Newcastle United",
+   "away_en": "Arsenal",
+   "actual": "D",
+   "score": "2-2",
+   "raw": [
+    0.135,
+    0.353,
+    0.512
+   ],
+   "shaped": [
+    0.25,
+    0.311,
+    0.439
+   ],
+   "rawD": 35.3,
+   "gap": 0.129,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 5.81,
+    "draw": 4.17,
+    "away": 1.56
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "英超",
+   "home": "热刺",
+   "away": "伊普斯维奇",
+   "home_en": "Tottenham Hotspur",
+   "away_en": "Ipswich Town",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.508,
+    0.255,
+    0.238
+   ],
+   "shaped": [
+    0.498,
+    0.252,
+    0.25
+   ],
+   "rawD": 25.5,
+   "gap": 0.245,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.53,
+    "draw": 4.44,
+    "away": 5.47
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "英超",
+   "home": "伯恩茅斯",
+   "away": "诺丁汉森林",
+   "home_en": "AFC Bournemouth",
+   "away_en": "Nottingham Forest",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.536,
+    0.249,
+    0.215
+   ],
+   "shaped": [
+    0.506,
+    0.244,
+    0.25
+   ],
+   "rawD": 24.9,
+   "gap": 0.256,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.92,
+    "draw": 3.55,
+    "away": 3.91
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "英超",
+   "home": "切尔西",
+   "away": "利兹联",
+   "home_en": "Chelsea",
+   "away_en": "Leeds United",
+   "actual": "A",
+   "score": "1-4",
+   "raw": [
+    0.303,
+    0.334,
+    0.362
+   ],
+   "shaped": [
+    0.303,
+    0.334,
+    0.362
+   ],
+   "rawD": 33.4,
+   "gap": 0.028,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.94,
+    "draw": 3.64,
+    "away": 3.77
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "英超",
+   "home": "考文垂",
+   "away": "水晶宫",
+   "home_en": "Coventry City",
+   "away_en": "Crystal Palace",
+   "actual": "H",
+   "score": "3-2",
+   "raw": [
+    0.546,
+    0.238,
+    0.216
+   ],
+   "shaped": [
+    0.516,
+    0.234,
+    0.25
+   ],
+   "rawD": 23.8,
+   "gap": 0.266,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 2.47,
+    "draw": 3.49,
+    "away": 2.71
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "英超",
+   "home": "阿斯顿维拉",
+   "away": "桑德兰",
+   "home_en": "Aston Villa",
+   "away_en": "Sunderland",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.5,
+    0.264,
+    0.236
+   ],
+   "shaped": [
+    0.489,
+    0.261,
+    0.25
+   ],
+   "rawD": 26.4,
+   "gap": 0.228,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.76,
+    "draw": 3.88,
+    "away": 4.34
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "西甲",
+   "home": "塞维利亚",
+   "away": "贝蒂斯",
+   "home_en": "Sevilla",
+   "away_en": "Real Betis",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.263,
+    0.316,
+    0.421
+   ],
+   "shaped": [
+    0.263,
+    0.316,
+    0.421
+   ],
+   "rawD": 31.6,
+   "gap": 0.106,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.91,
+    "draw": 3.34,
+    "away": 2.4
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "西甲",
+   "home": "巴列卡诺",
+   "away": "瓦伦西亚",
+   "home_en": "Rayo Vallecano Madrid",
+   "away_en": "Valencia",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.462,
+    0.286,
+    0.252
+   ],
+   "shaped": [
+    0.462,
+    0.286,
+    0.252
+   ],
+   "rawD": 28.6,
+   "gap": 0.176,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.9,
+    "draw": 3.5,
+    "away": 4.05
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "西甲",
+   "home": "皇马",
+   "away": "塞尔塔",
+   "home_en": "Real Madrid",
+   "away_en": "Celta Vigo",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.722,
+    0.165,
+    0.113
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 16.5,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.16,
+    "draw": 7.88,
+    "away": 14.53
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "league": "西甲",
+   "home": "阿拉维斯",
+   "away": "拉科鲁尼亚",
+   "home_en": "Deportivo Alavés",
+   "away_en": "RC Deportivo La Coruña",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.402,
+    0.256,
+    0.342
+   ],
+   "shaped": [
+    0.402,
+    0.256,
+    0.342
+   ],
+   "rawD": 25.6,
+   "gap": 0.061,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.28,
+    "draw": 3.27,
+    "away": 3.15
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "德甲",
+   "home": "奥格斯堡",
+   "away": "美因茨",
+   "home_en": "FC Augsburg",
+   "away_en": "1. FSV Mainz",
+   "actual": "H",
+   "score": "3-1",
+   "raw": [
+    0.369,
+    0.231,
+    0.4
+   ],
+   "shaped": [
+    0.369,
+    0.231,
+    0.4
+   ],
+   "rawD": 23.1,
+   "gap": 0.03,
+   "selected": false,
+   "reason": "gap太小",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.6,
+    "draw": 3.88,
+    "away": 2.4
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "德甲",
+   "home": "云达不莱梅",
+   "away": "汉堡",
+   "home_en": "SV Werder Bremen",
+   "away_en": "Hamburger SV",
+   "actual": "H",
+   "score": "4-0",
+   "raw": [
+    0.48,
+    0.27,
+    0.25
+   ],
+   "shaped": [
+    0.48,
+    0.27,
+    0.25
+   ],
+   "rawD": 27.0,
+   "gap": 0.21,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.57,
+    "draw": 4.27,
+    "away": 5.18
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "意甲",
+   "home": "AC米兰",
+   "away": "弗洛西诺内",
+   "home_en": "AC Milan",
+   "away_en": "Frosinone",
+   "actual": "H",
+   "score": "5-1",
+   "raw": [
+    0.402,
+    0.289,
+    0.31
+   ],
+   "shaped": [
+    0.402,
+    0.289,
+    0.31
+   ],
+   "rawD": 28.9,
+   "gap": 0.092,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.6,
+    "draw": 4.48,
+    "away": 4.71
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "意甲",
+   "home": "亚特兰大",
+   "away": "国际米兰",
+   "home_en": "Atalanta BC",
+   "away_en": "FC Internazionale Milano",
+   "actual": "D",
+   "score": "4-4",
+   "raw": [
+    0.121,
+    0.216,
+    0.663
+   ],
+   "shaped": [
+    0.25,
+    0.211,
+    0.539
+   ],
+   "rawD": 21.6,
+   "gap": 0.289,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 5.16,
+    "draw": 4.63,
+    "away": 1.54
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "意甲",
+   "home": "博洛尼亚",
+   "away": "乌迪内斯",
+   "home_en": "Bologna",
+   "away_en": "Udinese",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.639,
+    0.209,
+    0.152
+   ],
+   "shaped": [
+    0.543,
+    0.207,
+    0.25
+   ],
+   "rawD": 20.9,
+   "gap": 0.293,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.77,
+    "draw": 3.63,
+    "away": 4.65
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "意甲",
+   "home": "尤文图斯",
+   "away": "威尼斯",
+   "home_en": "Juventus",
+   "away_en": "Venezia",
+   "actual": "H",
+   "score": "4-0",
+   "raw": [
+    0.719,
+    0.173,
+    0.108
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 17.3,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.36,
+    "draw": 5.1,
+    "away": 7.99
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "意甲",
+   "home": "萨索洛",
+   "away": "热那亚",
+   "home_en": "US Sassuolo",
+   "away_en": "Genoa",
+   "actual": "A",
+   "score": "0-2",
+   "raw": [
+    0.273,
+    0.198,
+    0.529
+   ],
+   "shaped": [
+    0.273,
+    0.2,
+    0.527
+   ],
+   "rawD": 19.8,
+   "gap": 0.254,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 2.64,
+    "draw": 3.32,
+    "away": 2.64
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "法甲",
+   "home": "巴黎FC",
+   "away": "昂热",
+   "home_en": "巴黎FC",
+   "away_en": "Angers SCO",
+   "actual": "H",
+   "score": "4-0",
+   "raw": [
+    0.703,
+    0.211,
+    0.086
+   ],
+   "shaped": [
+    0.543,
+    0.207,
+    0.25
+   ],
+   "rawD": 21.1,
+   "gap": 0.293,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.32,
+    "draw": 5.36,
+    "away": 8.7
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "法甲",
+   "home": "洛里昂",
+   "away": "雷恩",
+   "home_en": "FC Lorient",
+   "away_en": "Stade Rennais",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.501,
+    0.24,
+    0.259
+   ],
+   "shaped": [
+    0.501,
+    0.24,
+    0.259
+   ],
+   "rawD": 24.0,
+   "gap": 0.242,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 3.07,
+    "draw": 3.26,
+    "away": 2.33
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "法甲",
+   "home": "马赛",
+   "away": "勒芒",
+   "home_en": "Olympique Marseille",
+   "away_en": "Le Mans",
+   "actual": "A",
+   "score": "2-3",
+   "raw": [
+    0.537,
+    0.306,
+    0.156
+   ],
+   "shaped": [
+    0.469,
+    0.281,
+    0.25
+   ],
+   "rawD": 30.6,
+   "gap": 0.188,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.45,
+    "draw": 4.78,
+    "away": 6.36
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "英超",
+   "home": "利物浦",
+   "away": "曼联",
+   "home_en": "Liverpool",
+   "away_en": "Manchester United",
+   "actual": "H",
+   "score": "4-0",
+   "raw": [
+    0.459,
+    0.31,
+    0.231
+   ],
+   "shaped": [
+    0.446,
+    0.304,
+    0.25
+   ],
+   "rawD": 31.0,
+   "gap": 0.143,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.74,
+    "draw": 4.12,
+    "away": 4.21
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "英超",
+   "home": "赫尔城",
+   "away": "布莱顿",
+   "home_en": "Hull City",
+   "away_en": "Brighton & Hove Albion",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.181,
+    0.32,
+    0.499
+   ],
+   "shaped": [
+    0.25,
+    0.298,
+    0.452
+   ],
+   "rawD": 32.0,
+   "gap": 0.154,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 6.24,
+    "draw": 4.37,
+    "away": 1.49
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "西甲",
+   "home": "巴塞罗那",
+   "away": "比利亚雷亚尔",
+   "home_en": "FC Barcelona",
+   "away_en": "Villarreal",
+   "actual": "H",
+   "score": "3-2",
+   "raw": [
+    0.763,
+    0.147,
+    0.09
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 14.7,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.2,
+    "draw": 7.65,
+    "away": 10.73
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "西甲",
+   "home": "奥萨苏纳",
+   "away": "马拉加",
+   "home_en": "CA Osasuna",
+   "away_en": "Malaga",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.451,
+    0.264,
+    0.286
+   ],
+   "shaped": [
+    0.451,
+    0.264,
+    0.286
+   ],
+   "rawD": 26.4,
+   "gap": 0.165,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": null
+  },
+  {
+   "date": "2026-11-22",
+   "league": "西甲",
+   "home": "桑坦德竞技",
+   "away": "皇家社会",
+   "home_en": "Real Racing Club Santander",
+   "away_en": "Real Sociedad Fútbol",
+   "actual": "H",
+   "score": "3-2",
+   "raw": [
+    0.354,
+    0.256,
+    0.39
+   ],
+   "shaped": [
+    0.354,
+    0.256,
+    0.39
+   ],
+   "rawD": 25.6,
+   "gap": 0.036,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.15,
+    "draw": 4.05,
+    "away": 2.01
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "league": "西甲",
+   "home": "赫塔费",
+   "away": "马竞",
+   "home_en": "Getafe",
+   "away_en": "Club Atlético Madrid",
+   "actual": "A",
+   "score": "0-3",
+   "raw": [
+    0.19,
+    0.271,
+    0.539
+   ],
+   "shaped": [
+    0.25,
+    0.259,
+    0.491
+   ],
+   "rawD": 27.1,
+   "gap": 0.231,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 6.63,
+    "draw": 3.92,
+    "away": 1.54
+   }
+  },
+  {
+   "date": "2026-11-23",
+   "league": "意甲",
+   "home": "蒙扎",
+   "away": "佛罗伦萨",
+   "home_en": "AC Monza",
+   "away_en": "ACF Fiorentina",
+   "actual": "H",
+   "score": "3-0",
+   "raw": [
+    0.369,
+    0.267,
+    0.364
+   ],
+   "shaped": [
+    0.369,
+    0.267,
+    0.364
+   ],
+   "rawD": 26.7,
+   "gap": 0.005,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.56,
+    "draw": 3.8,
+    "away": 1.94
+   }
+  },
+  {
+   "date": "2026-11-23",
+   "league": "英超",
+   "home": "布伦特福德",
+   "away": "埃弗顿",
+   "home_en": "Brentford",
+   "away_en": "Everton",
+   "actual": "H",
+   "score": "4-0",
+   "raw": [
+    0.385,
+    0.327,
+    0.288
+   ],
+   "shaped": [
+    0.385,
+    0.327,
+    0.288
+   ],
+   "rawD": 32.7,
+   "gap": 0.058,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.28,
+    "draw": 3.48,
+    "away": 2.99
+   }
+  },
+  {
+   "date": "2026-11-23",
+   "league": "西甲",
+   "home": "莱万特",
+   "away": "埃尔切",
+   "home_en": "Levante",
+   "away_en": "Elche",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.449,
+    0.229,
+    0.322
+   ],
+   "shaped": [
+    0.449,
+    0.229,
+    0.322
+   ],
+   "rawD": 22.9,
+   "gap": 0.127,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.16,
+    "draw": 3.58,
+    "away": 3.12
+   }
+  },
+  {
+   "date": "2026-11-27",
+   "league": "德甲",
+   "home": "云达不莱梅",
+   "away": "门兴格拉德巴赫",
+   "home_en": "SV Werder Bremen",
+   "away_en": "Borussia Mönchengladbach",
+   "actual": "D",
+   "score": "3-3",
+   "raw": [
+    0.526,
+    0.241,
+    0.232
+   ],
+   "shaped": [
+    0.511,
+    0.239,
+    0.25
+   ],
+   "rawD": 24.1,
+   "gap": 0.261,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.68,
+    "draw": 4.18,
+    "away": 4.37
+   }
+  },
+  {
+   "date": "2026-11-27",
+   "league": "意甲",
+   "home": "威尼斯",
+   "away": "博洛尼亚",
+   "home_en": "Venezia",
+   "away_en": "Bologna",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.149,
+    0.25,
+    0.602
+   ],
+   "shaped": [
+    0.25,
+    0.237,
+    0.513
+   ],
+   "rawD": 25.0,
+   "gap": 0.263,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 3.04,
+    "draw": 3.24,
+    "away": 2.4
+   }
+  },
+  {
+   "date": "2026-11-27",
+   "league": "法甲",
+   "home": "布雷斯特",
+   "away": "巴黎FC",
+   "home_en": "Stade Brestois 29",
+   "away_en": "巴黎FC",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.258,
+    0.273,
+    0.469
+   ],
+   "shaped": [
+    0.258,
+    0.273,
+    0.469
+   ],
+   "rawD": 27.3,
+   "gap": 0.197,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.37,
+    "draw": 3.41,
+    "away": 2.13
+   }
+  },
+  {
+   "date": "2026-11-27",
+   "league": "英超",
+   "home": "诺丁汉森林",
+   "away": "切尔西",
+   "home_en": "Nottingham Forest",
+   "away_en": "Chelsea",
+   "actual": "H",
+   "score": "3-2",
+   "raw": [
+    0.451,
+    0.255,
+    0.294
+   ],
+   "shaped": [
+    0.451,
+    0.255,
+    0.294
+   ],
+   "rawD": 25.5,
+   "gap": 0.157,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.42,
+    "draw": 3.41,
+    "away": 2.85
+   }
+  },
+  {
+   "date": "2026-11-27",
+   "league": "西甲",
+   "home": "莱万特",
+   "away": "桑坦德竞技",
+   "home_en": "Levante",
+   "away_en": "Real Racing Club Santander",
+   "actual": "A",
+   "score": "1-3",
+   "raw": [
+    0.42,
+    0.279,
+    0.301
+   ],
+   "shaped": [
+    0.42,
+    0.279,
+    0.301
+   ],
+   "rawD": 27.9,
+   "gap": 0.119,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.03,
+    "draw": 3.92,
+    "away": 3.21
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "德甲",
+   "home": "帕德博恩",
+   "away": "沙尔克04",
+   "home_en": "SC Paderborn 07",
+   "away_en": "FC Schalke 04",
+   "actual": "H",
+   "score": "8-1",
+   "raw": [
+    0.415,
+    0.257,
+    0.328
+   ],
+   "shaped": [
+    0.415,
+    0.257,
+    0.328
+   ],
+   "rawD": 25.7,
+   "gap": 0.088,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.51,
+    "draw": 3.43,
+    "away": 2.69
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "德甲",
+   "home": "斯图加特",
+   "away": "法兰克福",
+   "home_en": "VfB Stuttgart",
+   "away_en": "Eintracht Frankfurt",
+   "actual": "D",
+   "score": "2-2",
+   "raw": [
+    0.534,
+    0.202,
+    0.264
+   ],
+   "shaped": [
+    0.534,
+    0.202,
+    0.264
+   ],
+   "rawD": 20.2,
+   "gap": 0.271,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.8,
+    "draw": 4.36,
+    "away": 3.65
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "德甲",
+   "home": "汉堡",
+   "away": "拜仁慕尼黑",
+   "home_en": "Hamburger SV",
+   "away_en": "FC Bayern München",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.092,
+    0.209,
+    0.699
+   ],
+   "shaped": [
+    0.25,
+    0.206,
+    0.544
+   ],
+   "rawD": 20.9,
+   "gap": 0.294,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 8.58,
+    "draw": 6.05,
+    "away": 1.29
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "德甲",
+   "home": "科隆",
+   "away": "埃尔弗斯贝格",
+   "home_en": "1. Köln",
+   "away_en": "SV 07 Elversberg",
+   "actual": "H",
+   "score": "5-0",
+   "raw": [
+    0.378,
+    0.278,
+    0.344
+   ],
+   "shaped": [
+    0.378,
+    0.278,
+    0.344
+   ],
+   "rawD": 27.8,
+   "gap": 0.033,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2,
+    "draw": 3.76,
+    "away": 3.42
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "德甲",
+   "home": "美因茨",
+   "away": "柏林联合",
+   "home_en": "1. FSV Mainz",
+   "away_en": "1. Union Berlin",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.505,
+    0.224,
+    0.271
+   ],
+   "shaped": [
+    0.505,
+    0.224,
+    0.271
+   ],
+   "rawD": 22.4,
+   "gap": 0.234,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.46,
+    "draw": 4.64,
+    "away": 6.08
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "意甲",
+   "home": "国际米兰",
+   "away": "热那亚",
+   "home_en": "FC Internazionale Milano",
+   "away_en": "Genoa",
+   "actual": "H",
+   "score": "4-0",
+   "raw": [
+    0.818,
+    0.111,
+    0.072
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 11.1,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.29,
+    "draw": 5.69,
+    "away": 9.39
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "意甲",
+   "home": "弗洛西诺内",
+   "away": "帕尔马",
+   "home_en": "Frosinone",
+   "away_en": "Parma",
+   "actual": "H",
+   "score": "3-0",
+   "raw": [
+    0.757,
+    0.125,
+    0.119
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 12.5,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.47,
+    "draw": 4.85,
+    "away": 5.66
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "意甲",
+   "home": "都灵",
+   "away": "拉齐奥",
+   "home_en": "Torino",
+   "away_en": "SS Lazio",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.595,
+    0.262,
+    0.143
+   ],
+   "shaped": [
+    0.504,
+    0.246,
+    0.25
+   ],
+   "rawD": 26.2,
+   "gap": 0.254,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.31,
+    "draw": 3.41,
+    "away": 2.14
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "法甲",
+   "home": "勒芒",
+   "away": "里尔",
+   "home_en": "Le Mans",
+   "away_en": "Lille OSC",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.204,
+    0.215,
+    0.581
+   ],
+   "shaped": [
+    0.25,
+    0.213,
+    0.537
+   ],
+   "rawD": 21.5,
+   "gap": 0.287,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": null
+  },
+  {
+   "date": "2026-11-28",
+   "league": "法甲",
+   "home": "勒阿弗尔",
+   "away": "斯特拉斯堡",
+   "home_en": "Le Havre",
+   "away_en": "RC Strasbourg",
+   "actual": "A",
+   "score": "1-3",
+   "raw": [
+    0.306,
+    0.22,
+    0.474
+   ],
+   "shaped": [
+    0.306,
+    0.22,
+    0.474
+   ],
+   "rawD": 22.0,
+   "gap": 0.167,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 3.1,
+    "draw": 3.51,
+    "away": 2.2
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "法甲",
+   "home": "尼斯",
+   "away": "特鲁瓦",
+   "home_en": "OGC Nice",
+   "away_en": "ES Troyes",
+   "actual": "H",
+   "score": "4-1",
+   "raw": [
+    0.301,
+    0.291,
+    0.409
+   ],
+   "shaped": [
+    0.301,
+    0.291,
+    0.409
+   ],
+   "rawD": 29.1,
+   "gap": 0.108,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.73,
+    "draw": 3.87,
+    "away": 4.54
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "法甲",
+   "home": "巴黎圣日耳曼",
+   "away": "洛里昂",
+   "home_en": "Paris Saint-Germain",
+   "away_en": "FC Lorient",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.609,
+    0.237,
+    0.154
+   ],
+   "shaped": [
+    0.522,
+    0.228,
+    0.25
+   ],
+   "rawD": 23.7,
+   "gap": 0.272,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.2,
+    "draw": 6.89,
+    "away": 13.12
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "法甲",
+   "home": "昂热",
+   "away": "朗斯",
+   "home_en": "Angers SCO",
+   "away_en": "RC Lens",
+   "actual": "A",
+   "score": "2-5",
+   "raw": [
+    0.077,
+    0.177,
+    0.746
+   ],
+   "shaped": [
+    0.25,
+    0.2,
+    0.55
+   ],
+   "rawD": 17.7,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 4.56,
+    "draw": 3.93,
+    "away": 1.7
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "英超",
+   "home": "利兹联",
+   "away": "考文垂",
+   "home_en": "Leeds United",
+   "away_en": "Coventry City",
+   "actual": "H",
+   "score": "3-0",
+   "raw": [
+    0.522,
+    0.224,
+    0.254
+   ],
+   "shaped": [
+    0.522,
+    0.224,
+    0.254
+   ],
+   "rawD": 22.4,
+   "gap": 0.268,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.48,
+    "draw": 4.49,
+    "away": 6.24
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "英超",
+   "home": "曼联",
+   "away": "布伦特福德",
+   "home_en": "Manchester United",
+   "away_en": "Brentford",
+   "actual": "A",
+   "score": "0-4",
+   "raw": [
+    0.299,
+    0.285,
+    0.416
+   ],
+   "shaped": [
+    0.299,
+    0.285,
+    0.416
+   ],
+   "rawD": 28.5,
+   "gap": 0.117,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.17,
+    "draw": 3.75,
+    "away": 3.02
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "英超",
+   "home": "伊普斯维奇",
+   "away": "阿斯顿维拉",
+   "home_en": "Ipswich Town",
+   "away_en": "Aston Villa",
+   "actual": "D",
+   "score": "2-2",
+   "raw": [
+    0.294,
+    0.313,
+    0.393
+   ],
+   "shaped": [
+    0.294,
+    0.313,
+    0.393
+   ],
+   "rawD": 31.3,
+   "gap": 0.079,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.38,
+    "draw": 3.76,
+    "away": 2.02
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "西甲",
+   "home": "埃尔切",
+   "away": "马竞",
+   "home_en": "Elche",
+   "away_en": "Club Atlético Madrid",
+   "actual": "A",
+   "score": "2-3",
+   "raw": [
+    0.158,
+    0.295,
+    0.547
+   ],
+   "shaped": [
+    0.25,
+    0.273,
+    0.477
+   ],
+   "rawD": 29.5,
+   "gap": 0.205,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 6.2,
+    "draw": 4.47,
+    "away": 1.49
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "西甲",
+   "home": "皇马",
+   "away": "阿拉维斯",
+   "home_en": "Real Madrid",
+   "away_en": "Deportivo Alavés",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.722,
+    0.166,
+    0.112
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 16.6,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.15,
+    "draw": 8.65,
+    "away": 14.39
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "西甲",
+   "home": "贝蒂斯",
+   "away": "巴列卡诺",
+   "home_en": "Real Betis",
+   "away_en": "Rayo Vallecano Madrid",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.581,
+    0.186,
+    0.233
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 18.6,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.59,
+    "draw": 4.3,
+    "away": 5.08
+   }
+  },
+  {
+   "date": "2026-11-28",
+   "league": "西甲",
+   "home": "马拉加",
+   "away": "毕尔巴鄂竞技",
+   "home_en": "Malaga",
+   "away_en": "Athletic Club",
+   "actual": "A",
+   "score": "3-4",
+   "raw": [
+    0.274,
+    0.262,
+    0.464
+   ],
+   "shaped": [
+    0.274,
+    0.262,
+    0.464
+   ],
+   "rawD": 26.2,
+   "gap": 0.19,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": null
+  },
+  {
+   "date": "2026-11-29",
+   "league": "德甲",
+   "home": "多特蒙德",
+   "away": "勒沃库森",
+   "home_en": "Borussia Dortmund",
+   "away_en": "Bayer 04 Leverkusen",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.491,
+    0.193,
+    0.316
+   ],
+   "shaped": [
+    0.486,
+    0.2,
+    0.314
+   ],
+   "rawD": 19.3,
+   "gap": 0.171,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.1,
+    "draw": 3.85,
+    "away": 3.06
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "德甲",
+   "home": "弗赖堡",
+   "away": "莱比锡红牛",
+   "home_en": "SC Freiburg",
+   "away_en": "RB Leipzig",
+   "actual": "D",
+   "score": "2-2",
+   "raw": [
+    0.271,
+    0.214,
+    0.514
+   ],
+   "shaped": [
+    0.271,
+    0.214,
+    0.514
+   ],
+   "rawD": 21.4,
+   "gap": 0.243,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 2.67,
+    "draw": 3.8,
+    "away": 2.36
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "德甲",
+   "home": "霍芬海姆",
+   "away": "奥格斯堡",
+   "home_en": "TSG 1899 Hoffenheim",
+   "away_en": "FC Augsburg",
+   "actual": "A",
+   "score": "0-4",
+   "raw": [
+    0.503,
+    0.187,
+    0.31
+   ],
+   "shaped": [
+    0.492,
+    0.2,
+    0.308
+   ],
+   "rawD": 18.7,
+   "gap": 0.185,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.79,
+    "draw": 4.33,
+    "away": 3.62
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "意甲",
+   "home": "乌迪内斯",
+   "away": "佛罗伦萨",
+   "home_en": "Udinese",
+   "away_en": "ACF Fiorentina",
+   "actual": "H",
+   "score": "1-0",
+   "raw": [
+    0.299,
+    0.267,
+    0.434
+   ],
+   "shaped": [
+    0.299,
+    0.267,
+    0.434
+   ],
+   "rawD": 26.7,
+   "gap": 0.135,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.05,
+    "draw": 3.55,
+    "away": 2.22
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "意甲",
+   "home": "科莫",
+   "away": "尤文图斯",
+   "home_en": "Como",
+   "away_en": "Juventus",
+   "actual": "H",
+   "score": "3-0",
+   "raw": [
+    0.486,
+    0.213,
+    0.301
+   ],
+   "shaped": [
+    0.486,
+    0.213,
+    0.301
+   ],
+   "rawD": 21.3,
+   "gap": 0.186,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.95,
+    "draw": 3.52,
+    "away": 3.81
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "意甲",
+   "home": "罗马",
+   "away": "蒙扎",
+   "home_en": "AS Roma",
+   "away_en": "AC Monza",
+   "actual": "H",
+   "score": "4-0",
+   "raw": [
+    0.846,
+    0.099,
+    0.055
+   ],
+   "shaped": [
+    0.55,
+    0.2,
+    0.25
+   ],
+   "rawD": 9.9,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.22,
+    "draw": 7.08,
+    "away": 10.75
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "意甲",
+   "home": "萨索洛",
+   "away": "那不勒斯",
+   "home_en": "US Sassuolo",
+   "away_en": "SSC Napoli",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.099,
+    0.147,
+    0.754
+   ],
+   "shaped": [
+    0.25,
+    0.2,
+    0.55
+   ],
+   "rawD": 14.7,
+   "gap": 0.3,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
+   "odds": {
+    "home": 4.52,
+    "draw": 4.06,
+    "away": 1.68
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "法甲",
+   "home": "图卢兹",
+   "away": "雷恩",
+   "home_en": "Toulouse",
+   "away_en": "Stade Rennais",
+   "actual": "H",
+   "score": "3-2",
+   "raw": [
+    0.397,
+    0.267,
+    0.336
+   ],
+   "shaped": [
+    0.397,
+    0.267,
+    0.336
+   ],
+   "rawD": 26.7,
+   "gap": 0.061,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.24,
+    "draw": 3.67,
+    "away": 2.91
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "法甲",
+   "home": "欧塞尔",
+   "away": "马赛",
+   "home_en": "AJ Auxerre",
+   "away_en": "Olympique Marseille",
+   "actual": "A",
+   "score": "0-2",
+   "raw": [
+    0.231,
+    0.205,
+    0.564
+   ],
+   "shaped": [
+    0.25,
+    0.205,
+    0.545
+   ],
+   "rawD": 20.5,
+   "gap": 0.295,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 3.53,
+    "draw": 3.78,
+    "away": 1.96
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "法甲",
+   "home": "里昂",
+   "away": "摩纳哥",
+   "home_en": "Olympique Lyonnais",
+   "away_en": "AS Monaco",
+   "actual": "A",
+   "score": "1-3",
+   "raw": [
+    0.483,
+    0.277,
+    0.239
+   ],
+   "shaped": [
+    0.475,
+    0.275,
+    0.25
+   ],
+   "rawD": 27.7,
+   "gap": 0.201,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.26,
+    "draw": 3.48,
+    "away": 2.99
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "英超",
+   "home": "布莱顿",
+   "away": "纽卡斯尔",
+   "home_en": "Brighton & Hove Albion",
+   "away_en": "Newcastle United",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.602,
+    0.224,
+    0.174
+   ],
+   "shaped": [
+    0.531,
+    0.219,
+    0.25
+   ],
+   "rawD": 22.4,
+   "gap": 0.281,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 1.56,
+    "draw": 4.45,
+    "away": 5.2
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "英超",
+   "home": "埃弗顿",
+   "away": "利物浦",
+   "home_en": "Everton",
+   "away_en": "Liverpool",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.232,
+    0.345,
+    0.422
+   ],
+   "shaped": [
+    0.25,
+    0.337,
+    0.413
+   ],
+   "rawD": 34.5,
+   "gap": 0.075,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 4.36,
+    "draw": 3.93,
+    "away": 1.75
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "英超",
+   "home": "富勒姆",
+   "away": "伯恩茅斯",
+   "home_en": "Fulham",
+   "away_en": "AFC Bournemouth",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.253,
+    0.335,
+    0.413
+   ],
+   "shaped": [
+    0.253,
+    0.335,
+    0.413
+   ],
+   "rawD": 33.5,
+   "gap": 0.078,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.85,
+    "draw": 3.41,
+    "away": 2.4
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "英超",
+   "home": "桑德兰",
+   "away": "热刺",
+   "home_en": "Sunderland",
+   "away_en": "Tottenham Hotspur",
+   "actual": "A",
+   "score": "0-2",
+   "raw": [
+    0.26,
+    0.296,
+    0.444
+   ],
+   "shaped": [
+    0.26,
+    0.296,
+    0.444
+   ],
+   "rawD": 29.6,
+   "gap": 0.148,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.81,
+    "draw": 3.42,
+    "away": 1.96
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "英超",
+   "home": "水晶宫",
+   "away": "赫尔城",
+   "home_en": "Crystal Palace",
+   "away_en": "Hull City",
+   "actual": "A",
+   "score": "2-3",
+   "raw": [
+    0.224,
+    0.261,
+    0.515
+   ],
+   "shaped": [
+    0.25,
+    0.256,
+    0.494
+   ],
+   "rawD": 26.1,
+   "gap": 0.238,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.91,
+    "draw": 3.6,
+    "away": 3.88
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "英超",
+   "home": "阿森纳",
+   "away": "曼城",
+   "home_en": "Arsenal",
+   "away_en": "Manchester City",
+   "actual": "D",
+   "score": "2-2",
+   "raw": [
+    0.437,
+    0.302,
+    0.261
+   ],
+   "shaped": [
+    0.437,
+    0.302,
+    0.261
+   ],
+   "rawD": 30.2,
+   "gap": 0.134,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.98,
+    "draw": 3.69,
+    "away": 3.55
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "西甲",
+   "home": "皇家社会",
+   "away": "塞维利亚",
+   "home_en": "Real Sociedad Fútbol",
+   "away_en": "Sevilla",
+   "actual": "A",
+   "score": "2-4",
+   "raw": [
+    0.455,
+    0.226,
+    0.319
+   ],
+   "shaped": [
+    0.455,
+    0.226,
+    0.319
+   ],
+   "rawD": 22.6,
+   "gap": 0.136,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.12,
+    "draw": 3.55,
+    "away": 3.29
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "西甲",
+   "home": "塞尔塔",
+   "away": "比利亚雷亚尔",
+   "home_en": "Celta Vigo",
+   "away_en": "Villarreal",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.297,
+    0.283,
+    0.42
+   ],
+   "shaped": [
+    0.297,
+    0.283,
+    0.42
+   ],
+   "rawD": 28.3,
+   "gap": 0.123,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.54,
+    "draw": 3.41,
+    "away": 2.7
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "西甲",
+   "home": "拉科鲁尼亚",
+   "away": "巴塞罗那",
+   "home_en": "RC Deportivo La Coruña",
+   "away_en": "FC Barcelona",
+   "actual": "A",
+   "score": "1-5",
+   "raw": [
+    0.082,
+    0.212,
+    0.706
+   ],
+   "shaped": [
+    0.25,
+    0.207,
+    0.543
+   ],
+   "rawD": 21.2,
+   "gap": 0.293,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 10.12,
+    "draw": 7.2,
+    "away": 1.22
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "league": "西甲",
+   "home": "瓦伦西亚",
+   "away": "奥萨苏纳",
+   "home_en": "Valencia",
+   "away_en": "CA Osasuna",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.418,
+    0.225,
+    0.357
+   ],
+   "shaped": [
+    0.418,
+    0.225,
+    0.357
+   ],
+   "rawD": 22.5,
+   "gap": 0.061,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
+   "odds": {
+    "home": 2.14,
+    "draw": 3.24,
+    "away": 3.55
+   }
+  },
+  {
+   "date": "2026-11-30",
+   "league": "意甲",
+   "home": "卡利亚里",
+   "away": "AC米兰",
+   "home_en": "Cagliari",
+   "away_en": "AC Milan",
+   "actual": "A",
+   "score": "0-1",
+   "raw": [
+    0.123,
+    0.248,
+    0.629
+   ],
+   "shaped": [
+    0.25,
+    0.233,
+    0.517
+   ],
+   "rawD": 24.8,
+   "gap": 0.267,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 4.45,
+    "draw": 3.7,
+    "away": 1.77
+   }
+  },
+  {
+   "date": "2026-11-30",
+   "league": "意甲",
+   "home": "莱切",
+   "away": "亚特兰大",
+   "home_en": "US Lecce",
+   "away_en": "Atalanta BC",
+   "actual": "A",
+   "score": "1-2",
+   "raw": [
+    0.19,
+    0.226,
+    0.584
+   ],
+   "shaped": [
+    0.25,
+    0.222,
+    0.528
+   ],
+   "rawD": 22.6,
+   "gap": 0.278,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 3.93,
+    "draw": 3.81,
+    "away": 1.83
+   }
+  },
+  {
+   "date": "2026-11-30",
+   "league": "西甲",
+   "home": "西班牙人",
+   "away": "赫塔费",
+   "home_en": "RCD Espanyol Barcelona",
+   "away_en": "Getafe",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.432,
+    0.288,
+    0.28
+   ],
+   "shaped": [
+    0.432,
+    0.288,
+    0.28
+   ],
+   "rawD": 28.8,
+   "gap": 0.144,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.05,
+    "draw": 3.16,
+    "away": 3.92
+   }
+  },
+  {
+   "date": "2026-12-01",
+   "league": "英超",
+   "home": "考文垂",
+   "away": "伊普斯维奇",
+   "home_en": "Coventry City",
+   "away_en": "Ipswich Town",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.373,
+    0.302,
+    0.325
+   ],
+   "shaped": [
+    0.373,
+    0.302,
+    0.325
+   ],
+   "rawD": 30.2,
+   "gap": 0.047,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.4,
+    "draw": 3.47,
+    "away": 2.83
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "英超",
+   "home": "伯恩茅斯",
+   "away": "布莱顿",
+   "home_en": "AFC Bournemouth",
+   "away_en": "Brighton & Hove Albion",
+   "actual": "D",
+   "score": "0-0",
+   "raw": [
+    0.372,
+    0.288,
+    0.34
+   ],
+   "shaped": [
+    0.372,
+    0.288,
+    0.34
+   ],
+   "rawD": 28.8,
+   "gap": 0.033,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.16,
+    "draw": 3.57,
+    "away": 3.19
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "英超",
+   "home": "切尔西",
+   "away": "水晶宫",
+   "home_en": "Chelsea",
+   "away_en": "Crystal Palace",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.515,
+    0.267,
+    0.218
+   ],
+   "shaped": [
+    0.489,
+    0.261,
+    0.25
+   ],
+   "rawD": 26.7,
+   "gap": 0.229,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.62,
+    "draw": 4.34,
+    "away": 4.88
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "英超",
+   "home": "利物浦",
+   "away": "桑德兰",
+   "home_en": "Liverpool",
+   "away_en": "Sunderland",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.666,
+    0.212,
+    0.122
+   ],
+   "shaped": [
+    0.542,
+    0.208,
+    0.25
+   ],
+   "rawD": 21.2,
+   "gap": 0.292,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.29,
+    "draw": 5.6,
+    "away": 9.66
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "英超",
+   "home": "布伦特福德",
+   "away": "阿森纳",
+   "home_en": "Brentford",
+   "away_en": "Arsenal",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.196,
+    0.426,
+    0.379
+   ],
+   "shaped": [
+    0.25,
+    0.391,
+    0.359
+   ],
+   "rawD": 42.6,
+   "gap": 0.032,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.75,
+    "draw": 3.6,
+    "away": 1.96
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "英超",
+   "home": "曼城",
+   "away": "利兹联",
+   "home_en": "Manchester City",
+   "away_en": "Leeds United",
+   "actual": "H",
+   "score": "2-0",
+   "raw": [
+    0.484,
+    0.248,
+    0.268
+   ],
+   "shaped": [
+    0.484,
+    0.248,
+    0.268
+   ],
+   "rawD": 24.8,
+   "gap": 0.217,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.66,
+    "draw": 4.13,
+    "away": 4.82
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "英超",
+   "home": "纽卡斯尔",
+   "away": "曼联",
+   "home_en": "Newcastle United",
+   "away_en": "Manchester United",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.407,
+    0.336,
+    0.257
+   ],
+   "shaped": [
+    0.407,
+    0.336,
+    0.257
+   ],
+   "rawD": 33.6,
+   "gap": 0.071,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 2.39,
+    "draw": 3.76,
+    "away": 2.71
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "英超",
+   "home": "赫尔城",
+   "away": "诺丁汉森林",
+   "home_en": "Hull City",
+   "away_en": "Nottingham Forest",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.386,
+    0.329,
+    0.285
+   ],
+   "shaped": [
+    0.386,
+    0.329,
+    0.285
+   ],
+   "rawD": 32.9,
+   "gap": 0.056,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 3.88,
+    "draw": 3.46,
+    "away": 1.97
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "英超",
+   "home": "阿斯顿维拉",
+   "away": "埃弗顿",
+   "home_en": "Aston Villa",
+   "away_en": "Everton",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.472,
+    0.285,
+    0.243
+   ],
+   "shaped": [
+    0.467,
+    0.283,
+    0.25
+   ],
+   "rawD": 28.5,
+   "gap": 0.184,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": {
+    "home": 1.96,
+    "draw": 3.62,
+    "away": 3.69
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "西甲",
+   "home": "巴塞罗那",
+   "away": "马竞",
+   "home_en": "FC Barcelona",
+   "away_en": "Club Atlético Madrid",
+   "actual": "H",
+   "score": "2-1",
+   "raw": [
+    0.635,
+    0.238,
+    0.128
+   ],
+   "shaped": [
+    0.523,
+    0.227,
+    0.25
+   ],
+   "rawD": 23.8,
+   "gap": 0.273,
+   "selected": true,
+   "reason": "选中",
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
+   "odds": {
+    "home": 1.38,
+    "draw": 5.49,
+    "away": 6.75
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "league": "西甲",
+   "home": "皇家社会",
+   "away": "皇马",
+   "home_en": "Real Sociedad Fútbol",
+   "away_en": "Real Madrid",
+   "actual": "A",
+   "score": "0-4",
+   "raw": [
+    0.165,
+    0.218,
+    0.617
+   ],
+   "shaped": [
+    0.25,
+    0.214,
+    0.536
+   ],
+   "rawD": 21.8,
+   "gap": 0.286,
+   "selected": true,
+   "reason": "选中",
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
+   "odds": {
+    "home": 6.05,
+    "draw": 5.35,
+    "away": 1.42
+   }
+  },
+  {
+   "date": "2026-12-03",
+   "league": "英超",
+   "home": "热刺",
+   "away": "富勒姆",
+   "home_en": "Tottenham Hotspur",
+   "away_en": "Fulham",
+   "actual": "D",
+   "score": "1-1",
+   "raw": [
+    0.478,
+    0.274,
+    0.248
+   ],
+   "shaped": [
+    0.476,
+    0.274,
+    0.25
+   ],
+   "rawD": 27.4,
+   "gap": 0.202,
+   "selected": false,
+   "reason": "C池外(rawD>=C)",
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
+   "odds": null
+  }
+ ]
+}
