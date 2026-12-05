@@ -39,7 +39,7 @@
 <body>
 <header>
   <h1>蓝鱼 · 今日预测</h1>
-  <div class="sub" id="data-status">暂无比赛，数据接入后自动显示</div>
+  <div class="sub" id="data-status">加载中…</div>
 </header>
 <section id="today"><h2>今天</h2><div id="today-list"></div></section>
 <section id="tomorrow"><h2>明天凌晨</h2><div id="tomorrow-list"></div></section>
@@ -56,7 +56,7 @@
 <script>
 /* 蓝鱼面板：只显示今天和明天凌晨的比赛预测，每场三个数（主胜/平局/客胜）。
    自动跑的东西（数据自动刷新、赛季清理、进化口）在后台跑，不摆出来，但口子都在。
-   数据以后从 setFixtures / setDataSource / setFetcher 接进来；现在没数据，就显示暂无比赛。 */
+   数据从 setFixtures / setDataSource / setFetcher 接进来；没到之前显示加载中，不报暂无比赛。 */
 (function () {
   "use strict";
   var LY = window.蓝鱼;
@@ -66,6 +66,7 @@
   var fitnessFn = null;
   var store = LY.data.createStore();
   var autoHandle = null;
+  var loaded = false; // 第一轮数据到了没有；没到之前只显示加载中，不报暂无比赛。
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -90,8 +91,24 @@
     return { today: t, tomorrow: n };
   }
 
-  function bar(label, val, color) {
-    var pct = Math.round(val * 100);
+  // 显示用的整数：最大余数法，三个加起来正好 100。只改显示，原数不动。
+  function displayPct(vals) {
+    var base = vals.map(function (v) { return Math.floor(v * 100); });
+    var frac = vals.map(function (v, i) { return v * 100 - base[i]; });
+    var rest = 100 - (base[0] + base[1] + base[2]);
+    var order = [0, 1, 2].sort(function (a, b) { return frac[b] - frac[a]; });
+    var out = base.slice();
+    var k;
+    if (rest > 0) {
+      for (k = 0; k < rest; k++) out[order[k % 3]] += 1;
+    } else if (rest < 0) {
+      var asc = [0, 1, 2].sort(function (a, b) { return frac[a] - frac[b]; });
+      for (k = 0; k < -rest; k++) out[asc[k % 3]] -= 1;
+    }
+    return out;
+  }
+
+  function bar(label, pct, color) {
     return '<div class="bar-row"><span class="bar-label">' + label + '</span>' +
       '<span class="bar-track"><span class="bar-fill" style="display:block;width:' + pct +
       '%;background:' + color + '"></span></span>' +
@@ -100,17 +117,19 @@
 
   function card(f) {
     var r = LY.predict(f, genome);
+    var p = displayPct([r.home, r.draw, r.away]);
     var kick = new Date(f.context.kickoff);
     var hh = String(kick.getHours()).padStart(2, "0");
     var mm = String(kick.getMinutes()).padStart(2, "0");
     return '<div class="card">' +
       '<div class="match-top"><span>' + esc((f.context && f.context.league) || "") + '</span><span>' + hh + ":" + mm + '</span></div>' +
       '<div class="teams">' + esc(f.home.name) + " vs " + esc(f.away.name) + '</div>' +
-      bar("主胜", r.home, "#d4a94e") + bar("平局", r.draw, "#7fb3d5") + bar("客胜", r.away, "#e88") +
+      bar("主胜", p[0], "#d4a94e") + bar("平局", p[1], "#7fb3d5") + bar("客胜", p[2], "#e88") +
       '</div>';
   }
 
   function renderList(el, list) {
+    if (!loaded) { el.innerHTML = '<p class="muted">加载中…</p>'; return; }
     if (!list.length) { el.innerHTML = '<p class="muted">暂无比赛</p>'; return; }
     el.innerHTML = list.map(card).join("");
   }
@@ -121,30 +140,36 @@
     renderList(document.getElementById("tomorrow-list"), g.tomorrow);
     var n = g.today.length + g.tomorrow.length;
     document.getElementById("data-status").textContent =
-      n ? ("共 " + n + " 场") : "暂无比赛，数据接入后自动显示";
+      !loaded ? "加载中…" : (n ? ("共 " + n + " 场") : "暂无比赛");
   }
 
   // 后台：数据自动刷新（赛季一换自动清旧数、拉新数），不渲染任何区块。
+  // 第一轮数据到了（或拉失败了）才算 loaded，之前只显示加载中。
   function background() {
     LY.data.refresh(store, new Date()).then(function (st) {
-      if (st.fetched || st.cleared) { fixtures = store.fixtures.slice(); render(); }
-    }).catch(function () { /* 拉不到就等下一轮 */ });
+      loaded = true;
+      if (st.fetched || st.cleared) { fixtures = store.fixtures.slice(); }
+      render();
+    }).catch(function () { loaded = true; render(); });
     if (!autoHandle) {
       autoHandle = LY.data.startAuto(store, {
-        onUpdate: function () { fixtures = store.fixtures.slice(); render(); }
+        onUpdate: function () { loaded = true; fixtures = store.fixtures.slice(); render(); }
       });
     }
   }
 
   function refresh() {
-    if (dataSource) { try { fixtures = dataSource() || []; } catch (e) { fixtures = []; } }
+    if (dataSource) {
+      try { fixtures = dataSource() || []; } catch (e) { fixtures = []; }
+      if (fixtures.length) loaded = true;
+    }
     render();
     background();
   }
 
   window.蓝鱼面板 = {
     // 直接推赛程进来（数据层以后调这个，或走 setFetcher 自动拉）。
-    setFixtures: function (list) { fixtures = list || []; render(); },
+    setFixtures: function (list) { loaded = true; fixtures = list || []; render(); },
     setGenome: function (g) { genome = LY.clampGenome(g); render(); },
     // 只拉赛程的函数：fn() 返回赛程数组。
     setDataSource: function (fn) { dataSource = fn; refresh(); },
