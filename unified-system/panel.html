@@ -17,21 +17,6 @@
   .v { font-weight: 600; }
   .good { color: #3fb950; }
   .bad { color: #f85149; }
-  .mut { color: #8b949e; }
-  .pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; }
-  .pill.win { background: #12261a; color: #3fb950; }
-  .pill.lose { background: #2e1515; color: #f85149; }
-  .pill.skip { background: #21262d; color: #8b949e; }
-  .match { padding: 8px 0; border-bottom: 1px solid #21262d; font-size: 14px; }
-  .match:last-child { border-bottom: none; }
-  .match .line1 { display: flex; justify-content: space-between; }
-  .match .line2 { color: #8b949e; font-size: 12px; margin-top: 3px; }
-  .bar { height: 6px; background: #21262d; border-radius: 3px; margin-top: 6px; overflow: hidden; }
-  .bar > div { height: 100%; background: #d4a94e; }
-  .sig { font-size: 13px; padding: 6px 0; border-bottom: 1px solid #21262d; }
-  .sig:last-child { border-bottom: none; }
-  .sig b { color: #d4a94e; }
-  #err { color: #f85149; font-size: 14px; padding: 20px 0; }
 </style>
 </head>
 <body>
@@ -44,86 +29,25 @@
 </div>
 
 <div class="card">
-  <h2>进化进度</h2>
-  <div id="evo"></div>
-</div>
-
-<div class="card">
-  <h2>预测三源示例（最近 5 场）</h2>
-  <div id="demo"></div>
-</div>
-
-<div class="card">
-  <h2>研究层：新因子验证</h2>
-  <div id="research"></div>
-</div>
-
-<div class="card">
-  <h2>推荐场次（测试集 · 进化后基因组）</h2>
+  <h2>推荐</h2>
   <div id="picks"></div>
 </div>
 
 <script>
 fetch('./results.json').then(r => r.json()).then(d => {
   document.getElementById('meta').textContent =
-    '模型：' + d.model + ' · 数据 ' + d.data.total + ' 场（训练 ' + d.data.train + ' / 测试 ' + d.data.test + '）· 生成于 ' + d.generated_at;
+    '模型：' + d.model + ' · 测试 ' + d.data.test + ' 场 · 生成于 ' + d.generated_at;
 
-  // 模拟盘
   const pb = d.evolution.paper, pd = d.default_genome.paper;
   document.getElementById('paper').innerHTML =
-    row('进化后基因组', '资金 ' + pb.bankroll + '（+'+ pb.profit +'），下 ' + pb.bets + ' 注，对 ' + pb.wins + ' 注', pb.profit >= 0) +
-    row('郝爷规则基因组', '资金 ' + pd.bankroll + '（+'+ pd.profit +'），下 ' + pd.bets + ' 注，对 ' + pd.wins + ' 注', pd.profit >= 0) +
-    row('初始资金', '100', true);
+    row('进化后', '资金 ' + pb.bankroll + '（+' + pb.profit + '），下 ' + pb.bets + ' 注，对 ' + pb.wins + ' 注', pb.profit >= 0) +
+    row('郝爷规则', '资金 ' + pd.bankroll + '（+' + pd.profit + '），下 ' + pd.bets + ' 注，对 ' + pd.wins + ' 注', pd.profit >= 0);
 
-  // 进化
-  const ev = d.evolution, k = ev.kernel;
-  const bg = ev.best_genome;
-  document.getElementById('evo').innerHTML =
-    row('进化', ev.generations + ' 代，每代 20 个基因组') +
-    row('最好基因组 fitness', ev.best_fitness_train + '（训练集对的场数）') +
-    row('C 阈值 / gap 跳过', 'C=' + bg.C_rawD + '，gap=' + bg.gap) +
-    row('下限 主/平/客', bg.floor_H + ' / ' + bg.floor_D + ' / ' + bg.floor_A) +
-    row('Elo 倍率', bg.elo_mult) +
-    row('测试集', '选 ' + ev.test.selected + ' 场，对 ' + ev.test.correct + ' 场') +
-    row('防过拟合', k.pass_ ? '通过' : '没过：' + k.pass_reason, k.pass_) +
-    row('训练准度率 / 测试准度率', k.train_rate + ' / ' + k.test_rate) +
-    '<div class="bar"><div style="width:' + Math.round(k.test_rate * 100) + '%"></div></div>';
-
-  // 预测三源示例
-  document.getElementById('demo').innerHTML = d.predict_demo.map(m => {
-    const b = m.blended;
-    const side = !b ? '没合成' : (b.value > 0.15 ? '看主胜' : b.value < -0.15 ? '看客胜' : '看平局/难分');
-    return '<div class="sig"><b>' + m.date + ' ' + m.league + '</b> ' + m.home + ' vs ' + m.away +
-      '（实际 ' + m.score + ' ' + ({H:'主胜',D:'平局',A:'客胜'}[m.actual] || m.actual) + '）<br>' +
-      '蓝鱼：' + (m.lr ? m.lr.reason : '无') + '<br>' +
-      '线性策略：' + (m.rl ? m.rl.reason : '无') + '<br>' +
-      (m.llm ? '大模型：' + m.llm.reason + '<br>' : '') +
-      '合成：' + side + '（信心 ' + (b ? b.confidence : '-') + '）</div>';
-  }).join('');
-
-  // 研究层
-  const kept = d.research.filter(r => r.keep).length;
-  document.getElementById('research').innerHTML =
-    row('验证候选因子', d.research.length + ' 个') +
-    row('留下', kept + ' 个' + (kept === 0 ? '（这批数据已挖完，没人跑赢）' : '')) +
-    d.research.slice(0, 6).map(r =>
-      '<div class="sig">' + r.name + '：测试对 ' + r.test_correct + ' 场（当前库 ' + r.baseline_test_correct + ' 场）→ 扔掉</div>'
-    ).join('');
-
-  // 推荐场次
-  const sel = d.test_picks.filter(p => p.selected);
-  const ok = sel.filter(p => p.correct).length;
+  const ev = d.evolution;
   document.getElementById('picks').innerHTML =
-    '<div class="row"><span class="k">进化后选 ' + sel.length + ' 场，对 ' + ok + ' 场</span>' +
-    '<span class="v">郝爷规则：选 ' + d.default_genome.test.selected + ' 场，对 ' + d.default_genome.test.correct + ' 场</span></div>' +
-    sel.slice(0, 30).map(p =>
-      '<div class="match"><div class="line1"><span>' + p.date + ' ' + p.league + ' ' + p.home + ' vs ' + p.away + '</span>' +
-      '<span class="pill ' + (p.correct ? 'win' : 'lose') + '">' + (p.correct ? '对' : '错') + '</span></div>' +
-      '<div class="line2">买' + p.pick_zh + '（主 ' + Math.round(p.shaped[0]*100) + '% / 平 ' + Math.round(p.shaped[1]*100) + '% / 客 ' + Math.round(p.shaped[2]*100) + '%），实际 ' + p.score + '</div></div>'
-    ).join('') +
-    (sel.length > 30 ? '<div class="mut" style="font-size:12px;margin-top:6px">只显示前 30 场，共 ' + sel.length + ' 场</div>' : '');
+    row('进化后', '选 ' + ev.test.selected + ' 场，对 ' + ev.test.correct + ' 场') +
+    row('郝爷规则', '选 ' + d.default_genome.test.selected + ' 场，对 ' + d.default_genome.test.correct + ' 场');
 }).catch(e => {
-  document.getElementById('err') && 0;
   document.getElementById('meta').textContent = 'results.json 没读到：' + e;
 });
 function row(k, v, good) {
