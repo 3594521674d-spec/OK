@@ -1,49 +1,44 @@
 {
- "rule": "C：封顶前原数平局数 rawD < 25 才推荐",
- "updatedAt": "2026-12-05T18:59:12+08:00",
- "days": [
+ "rule": "三串：推荐的三串一共 24 场（八串一/八串二/八串三，各 8 场）",
+ "updatedAt": "2026-12-05T19:24:15+08:00",
+ "accs": [
   {
-   "date": "2026-12-03",
-   "picked": 0,
+   "name": "八串一",
+   "total": 8,
    "finished": 0,
    "hit": 0,
    "miss": 0,
-   "pending": 0,
-   "status": "noC",
-   "note": "C 规则 12 月 5 日才开始，当天无推荐"
-  },
-  {
-   "date": "2026-12-04",
-   "picked": 0,
-   "finished": 0,
-   "hit": 0,
-   "miss": 0,
-   "pending": 0,
-   "status": "noC",
-   "note": "C 规则 12 月 5 日才开始，当天无推荐"
-  },
-  {
-   "date": "2026-12-05",
-   "picked": 11,
-   "finished": 0,
-   "hit": 0,
-   "miss": 0,
-   "pending": 11,
+   "pending": 8,
    "status": "pending",
-   "note": "11 场已选，赛果还没出",
-   "fiveLeague": {
-    "picked": 8,
-    "finished": 0,
-    "hit": 0
-   }
+   "note": "8 场已选，赛果还没出"
+  },
+  {
+   "name": "八串二",
+   "total": 8,
+   "finished": 0,
+   "hit": 0,
+   "miss": 0,
+   "pending": 8,
+   "status": "pending",
+   "note": "8 场已选，赛果还没出"
+  },
+  {
+   "name": "八串三",
+   "total": 8,
+   "finished": 0,
+   "hit": 0,
+   "miss": 0,
+   "pending": 8,
+   "status": "pending",
+   "note": "8 场已选，赛果还没出"
   }
  ],
  "total": {
-  "picked": 11,
+  "total": 24,
   "finished": 0,
   "hit": 0,
   "miss": 0,
-  "pending": 11
+  "pending": 24
  },
- "_format": "days=最近 3 个自然日（按日期升序）；每天早上核对 lanyu-verify-yesterday 跑完后，把前一天的 C 推荐表 predictions-ruleC-<日期>.json 和赛果库对一遍，更新那天的 picked/finished/hit/miss/pending 和 status（done=已选的全踢完，pending=还有没踢完的，noC=当天无 C 推荐），再重算 total，更新 updatedAt；只保留最近 3 天。只报场数，不报百分比。更新后把本文件推到 football-oss/lanyu/lanyu-progress.json。"
+ "_format": "accs=推荐的三串（按串分组）；每串 8 场；每天早上 lanyu-verify-yesterday 跑完后，把三串里 24 场的赛果对一遍，更新每串的 finished/hit/miss/pending 和 status（done=这串 8 场全踢完，pending=还有没踢完的），再重算 total，更新 updatedAt。只报场数，不报百分比。更新后把本文件推到 football-oss/lanyu/lanyu-progress.json。"
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>蓝鱼 · 三天预测</title>
+<title>蓝鱼 · 推荐三串</title>
 <style>
   * { box-sizing: border-box; }
   html, body { overflow-x: hidden; }
@@ -70,7 +70,7 @@
     </svg>
     <div class="brand-text">
       <div class="brand-name">蓝鱼</div>
-      <div class="brand-tag">三天预测</div>
+      <div class="brand-tag">推荐三串</div>
     </div>
   </div>
   <svg class="wave" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
@@ -87,27 +87,19 @@
 
 <section id="days"><div id="days-list"><p class="muted">加载中…</p></div></section>
 <script>
-/* 蓝鱼面板：显示五大联赛三天内的比赛预测（12 月 5、6、7 日，按比赛日分组）。
-   数据用 predictions-3day.json（已算好的三个数），直接显示预测谁赢，不显示百分比线。
-   比赛日：开球 06:00 之前算前一天的比赛日（竞彩口径）。
-   预测谁赢：三个数里最大的那一边（封顶前后顺序一样）；最大的是平局就写“预测：平局”。
-   三个数在后台照算（C 和进度还要用），只在面板上不显示百分比。
-   C 筛选 12 月 7 日才上，这里不筛，全显示。 */
+/* 蓝鱼面板：只显示推荐的三串（三个八串一，共 24 场），不显示全部 32 场。
+   数据用 selections-3x8.json（后端已算好的三串，每场带预测），面板只显示，不在浏览器里算。
+   按串分组（八串一/八串二/八串三），每串 8 场，串内按开球时间排。
+   卡片只写预测谁赢（三个数里最大的那一边），不显示百分比线。
+   三个数在后台照算，只在面板上不显示。 */
 (function () {
   "use strict";
-  var WEEK = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  // 比赛日：开球时间在 06:00 之前，算前一天的比赛日。
-  function matchdayDate(m) {
-    var d = new Date(m.date + "T00:00:00");
-    if (m.time < "06:00") d = new Date(d.getTime() - 24 * 60 * 60 * 1000);
-    return d;
-  }
-  function dayKey(d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function md(s) { var p = String(s || "").split("-"); if (p.length < 3) return s; return (+p[1]) + "月" + (+p[2]) + "日"; }
   function card(m) {
     var p = m.display || [0, 0, 0];
     var bi = 0, i;
@@ -117,57 +109,47 @@
     else if (bi === 2) pred = "预测：" + m.away + "胜";
     else pred = "预测：平局";
     return '<div class="card">' +
-      '<div class="match-top"><span>' + esc(m.league || "") + '</span><span>' + esc(m.time || "") + '</span></div>' +
+      '<div class="match-top"><span>' + esc(m.league || "") + '</span><span>' + esc(md(m.date) + " " + (m.time || "")) + '</span></div>' +
       '<div class="teams">' + esc(m.home) + " vs " + esc(m.away) + '</div>' +
       '<div class="pred">' + esc(pred) + '</div>' +
       '</div>';
   }
-  function render(days) {
+  function render(accs) {
     var el = document.getElementById("days-list");
     var total = 0;
-    var html = days.map(function (g) {
-      total += g.matches.length;
-      return '<h2>' + esc(g.label) + '</h2>' + g.matches.map(card).join("");
+    var html = accs.map(function (a) {
+      total += a.matches.length;
+      return '<h2>' + esc(a.name || "") + '</h2>' + a.matches.map(card).join("");
     }).join("");
     el.innerHTML = html;
-    document.getElementById("data-status").textContent = "共 " + total + " 场";
+    document.getElementById("data-status").textContent = "三串共 " + total + " 场";
   }
-  fetch("predictions-3day.json", { cache: "no-store" }).then(function (r) {
+  fetch("selections-3x8.json", { cache: "no-store" }).then(function (r) {
     if (!r.ok) throw new Error("http " + r.status);
     return r.json();
   }).then(function (j) {
-    var matches = (j && j.matches) || [];
-    var groups = {};
-    matches.forEach(function (m) {
-      var d = matchdayDate(m);
-      var k = dayKey(d);
-      if (!groups[k]) groups[k] = { date: d, matches: [] };
-      groups[k].matches.push(m);
-    });
-    var days = Object.keys(groups).sort().map(function (k) {
-      var g = groups[k];
-      g.matches.sort(function (a, b) {
-        return (a.date + a.time).localeCompare(b.date + b.time) || String(a.num).localeCompare(String(b.num));
+    var accs = (j && j.accs) || [];
+    accs.forEach(function (a) {
+      a.matches.sort(function (x, y) {
+        return (x.date + x.time).localeCompare(y.date + y.time) || String(x.num).localeCompare(String(y.num));
       });
-      var wd = WEEK[g.date.getDay()];
-      g.label = (g.date.getMonth() + 1) + "月" + g.date.getDate() + "日 " + wd;
-      return g;
     });
-    render(days);
+    render(accs);
   }).catch(function () {
     document.getElementById("data-status").textContent = "加载失败";
     var el = document.getElementById("days-list");
     if (el) el.innerHTML = '<p class="muted">加载失败</p>';
   });
-  // 对外口子：重新拉一次三天预测。
+  // 对外口子：重新拉一次三串。
   window.蓝鱼面板 = {
     refresh: function () { location.reload(); }
   };
 })();
 </script>
 <script>
-/* 进化进度：读同目录 lanyu-progress.json，显示最近三天选了几场、中了几场。
-   读不到 / 没数就整块藏起来，不显示坏的。 */
+/* 进化进度：读同目录 lanyu-progress.json，按推荐的三串显示（每串 8 场，共 24 场），
+   跟面板同一批三串，数对得上。读不到 / 没数就整块藏起来，不显示坏的。
+   旧格式（按天，days）也认，万一进度文件还是旧版，别整个藏起来。 */
 (function () {
   "use strict";
   function md(s) { var p = String(s || "").split("-"); if (p.length < 3) return s; return (+p[1]) + "月" + (+p[2]) + "日"; }
@@ -176,19 +158,32 @@
     if (!r.ok) throw new Error("http " + r.status);
     return r.json();
   }).then(function (j) {
-    if (!j || !j.days || !j.days.length) return;
+    if (!j) return;
     var sec = document.getElementById("progress");
     if (!sec) return;
-    var t = j.total || {};
     var total = document.getElementById("progress-total");
-    if (total) total.textContent = "最近三天：选 " + (t.picked || 0) + " 场 · 中 " + (t.hit || 0) + " 场";
-    var html = j.days.slice(-3).map(function (d) {
-      var line;
-      if (d.status === "noC") line = "无推荐";
-      else if (d.status === "pending") line = "选 " + (d.picked || 0) + " 场 · 赛果还没出";
-      else line = "选 " + (d.picked || 0) + " 场 · 中 " + (d.hit || 0) + " 场";
-      return '<div class="progress-row"><span>' + esc(md(d.date)) + '</span><span>' + esc(line) + '</span></div>';
-    }).join("");
+    var html = "";
+    if (j.accs && j.accs.length) {
+      var t = j.total || {};
+      if (total) total.textContent = "三串共 " + (t.total || 0) + " 场 · 已完 " + (t.finished || 0) + " 场 · 中 " + (t.hit || 0) + " 场";
+      html = j.accs.map(function (a) {
+        var line;
+        if (a.status === "done") line = "中 " + (a.hit || 0) + " 场 · 错 " + (a.miss || 0) + " 场";
+        else if (a.status === "noC" || (a.total || 0) === 0) line = "无推荐";
+        else line = (a.total || 0) + " 场 · 赛果还没出";
+        return '<div class="progress-row"><span>' + esc(a.name || "") + '</span><span>' + esc(line) + '</span></div>';
+      }).join("");
+    } else if (j.days && j.days.length) {
+      var t2 = j.total || {};
+      if (total) total.textContent = "最近三天：选 " + (t2.picked || 0) + " 场 · 中 " + (t2.hit || 0) + " 场";
+      html = j.days.slice(-3).map(function (d) {
+        var line;
+        if (d.status === "noC") line = "无推荐";
+        else if (d.status === "pending") line = "选 " + (d.picked || 0) + " 场 · 赛果还没出";
+        else line = "选 " + (d.picked || 0) + " 场 · 中 " + (d.hit || 0) + " 场";
+        return '<div class="progress-row"><span>' + esc(md(d.date)) + '</span><span>' + esc(line) + '</span></div>';
+      }).join("");
+    } else return;
     var days = document.getElementById("progress-days");
     if (days) days.innerHTML = html;
     sec.hidden = false;
