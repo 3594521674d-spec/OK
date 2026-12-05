@@ -6,6 +6,10 @@
    另算近 5 场细分特征 xgf5/gf5/xga5/ga5/cs5 供解释用）。预测权重没动：
    回测证明第二步特征进 LR 反而降（177 按联赛 102 场，不如最好组合 106 场），
    所以两步逻辑只做思考/解释层，不进预测。
+   2026-12-06：第二步加“进球时间”一行（ML.goalTimeLine）：近 5 场按队、按上下半场
+   拆进球（分钟+射手，乌龙/点球标注）。数据由调用方注入（goal-times.json，
+   SofaScore shotmap 抽的 2026/27 赛季 596 场全）；没注入、队名对不上、某队 0 场
+   有数据时那行不显示，不编数。
    数据由调用方注入（LY.mlSetData）：ml-model.json（LR 系数）、dc-fits.json（MLE λ 拟合）、
    xg-map.json（每场 xG/射门）、new-features-table.json（4 个新特征的每队滚动表）。
    本文件只算数，不读文件、不联网。
@@ -20,12 +24,14 @@
   var FIVE = { "英超": 1, "西甲": 1, "德甲": 1, "意甲": 1, "法甲": 1 };
 
   ML.model = null; ML.dcFits = null; ML.xgMap = null; ML.newFeatures = null;
+  ML.goalTimes = null; // 进球时间表：goal-times.json 的 matches 数组（{date,league,home,away,goals:[{min,scorer,side,type}]}）
 
   ML.setData = function (d) {
     if (d.model) ML.model = d.model;
     if (d.dcFits) ML.dcFits = d.dcFits;
     if (d.xgMap) ML.xgMap = d.xgMap;
     if (d.newFeatures) ML.newFeatures = d.newFeatures;
+    if (d.goalTimes) ML.goalTimes = Array.isArray(d.goalTimes) ? d.goalTimes : d.goalTimes.matches;
   };
 
   function dayNum(s) {
@@ -433,7 +439,116 @@
     if (a >= 20) return "强一些";
     return "差不多";
   }
-  ML.twoStep = function (f, homeName, awayName, tactics) {
+  // ---------- 进球时间（第二步的“进球时间”行）----------
+  // 队名匹配：fixtures/cases 的英文名（"AFC Bournemouth"）和 SofaScore 名（"Bournemouth"）
+  // 写法不一样，先归一化（去变音、去 FC/CF/AC 这类后缀词）再按 token 交集挑；挑不准的
+  // 3 个用别名表钉死。对不上返回 null，不猜。跟 lanyu-backtest/goal_times.py 同一套规则。
+  var GOAL_DROP = { fc: 1, cf: 1, ac: 1, us: 1, sc: 1, sco: 1, osc: 1, bc: 1, ud: 1, sv: 1,
+    tsg: 1, vfl: 1, rcd: 1, ca: 1, as: 1, ss: 1, es: 1, rc: 1, de: 1, la: 1, di: 1, der: 1,
+    st: 1, club: 1, "1": 1, "05": 1, "1846": 1, "1899": 1, "1910": 1, "29": 1, "07": 1, "1896": 1, "04": 1 };
+  var GOAL_ALIASES = { "FC Internazionale Milano": "Inter",
+    "Borussia Mönchengladbach": "Borussia M'gladbach", "巴黎FC": "Paris FC" };
+
+  function goalNormTokens(name) {
+    var s = (name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      .replace(/[^a-z0-9 ]/g, " ");
+    var set = {}, i, toks = s.split(/\s+/);
+    for (i = 0; i < toks.length; i++) {
+      var t = toks[i];
+      if (t && !GOAL_DROP[t] && !/^\d+$/.test(t)) set[t] = 1;
+    }
+    return set;
+  }
+  function goalJaccard(a, b) {
+    var inter = 0, union = 0, k;
+    for (k in a) { if (b[k]) inter++; union++; }
+    for (k in b) { if (!a[k]) union++; }
+    return union ? inter / union : 0;
+  }
+  function goalResolve(league, teamName) {
+    var ms = ML.goalTimes, i, m;
+    var target = GOAL_ALIASES[teamName] || teamName;
+    for (i = 0; i < ms.length; i++) {
+      m = ms[i];
+      if (m.league === league && (m.home === target || m.away === target)) return target;
+    }
+    var nt = goalNormTokens(target), best = null, bs = 0;
+    var seen = {};
+    for (i = 0; i < ms.length; i++) {
+      m = ms[i];
+      if (m.league !== league) continue;
+      var names = [m.home, m.away];
+      for (var j = 0; j < names.length; j++) {
+        if (seen[names[j]]) continue;
+        seen[names[j]] = 1;
+        var s = goalJaccard(nt, goalNormTokens(names[j]));
+        if (s > bs) { bs = s; best = names[j]; }
+      }
+    }
+    return bs >= 0.5 ? best : null;
+  }
+
+  // 近 5 场（同联赛、日期 < date）按队、按上下半场拆进球。
+  // 返回格式化的一行字符串；没注入数据、队名对不上、任一队 0 场有数据时返回 null（那行不显示）。
+  // dispH/dispA 是显示用的队名（中文），enHome/enAway 是英文名（fixtures teams 表里的写法）。
+  ML.goalTimeLine = function (league, enHome, enAway, date, dispH, dispA) {
+    if (!ML.goalTimes || !league || !enHome || !enAway || !date) return null;
+    var ms = ML.goalTimes;
+    function last5(team) {
+      var sofa = goalResolve(league, team);
+      if (!sofa) return null;
+      var list = [], i, m;
+      for (i = 0; i < ms.length; i++) {
+        m = ms[i];
+        if (m.league !== league || m.date >= date) continue;
+        if (m.home === sofa || m.away === sofa) list.push(m);
+      }
+      list.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id; });
+      return { sofa: sofa, matches: list.slice(-5) };
+    }
+    var h = last5(enHome), a = last5(enAway);
+    if (!h || !a || !h.matches.length || !a.matches.length) return null;
+    function goalsOf(entry) {
+      var out = [], i, j, m, g;
+      for (i = 0; i < entry.matches.length; i++) {
+        m = entry.matches[i];
+        var isHome = m.home === entry.sofa;
+        for (j = 0; j < m.goals.length; j++) {
+          g = m.goals[j];
+          if ((isHome && g.side === "H") || (!isHome && g.side === "A")) out.push(g);
+        }
+      }
+      out.sort(function (x, y) { return x.min - y.min; });
+      return out;
+    }
+    function fmtHalf(name, goals) {
+      var s = name + "进" + goals.length + "球", i, g, det = [];
+      for (i = 0; i < goals.length; i++) {
+        g = goals[i];
+        var t = g.min + "' " + g.scorer;
+        if (g.type === "own") t += "（乌龙）";
+        else if (g.type === "penalty") t += "（点球）";
+        det.push(t);
+      }
+      if (det.length) s += "（" + det.join("、") + "）";
+      return s;
+    }
+    function split(goals) {
+      var h1 = [], h2 = [], i;
+      for (i = 0; i < goals.length; i++) (goals[i].min <= 45 ? h1 : h2).push(goals[i]);
+      return [h1, h2];
+    }
+    var hh = split(goalsOf(h)), aa = split(goalsOf(a));
+    var line = "进球时间：近5场上半场" + fmtHalf(dispH, hh[0]) + "、" + fmtHalf(dispA, aa[0]) +
+      "；下半场" + fmtHalf(dispH, hh[1]) + "、" + fmtHalf(dispA, aa[1]);
+    var notes = [];
+    if (h.matches.length < 5) notes.push(dispH + "仅" + h.matches.length + "场有进球时间数据");
+    if (a.matches.length < 5) notes.push(dispA + "仅" + a.matches.length + "场有进球时间数据");
+    if (notes.length) line += "（" + notes.join("、") + "）";
+    return line;
+  };
+
+  ML.twoStep = function (f, homeName, awayName, tactics, goalLine) {
     var h = homeName || "主队", a = awayName || "客队";
     var ft = f.feats;
     var eloDiff = ft.elo_diff, lamDiff = ft.lam_diff_b;
@@ -483,6 +598,7 @@
       }
       parts.push(tp);
     }
+    if (goalLine) parts.push(goalLine); // 进球时间：有数据才有这行，没数据不显示
     return { tier: tier, step1: step1, step2: parts.join("；") + "。" };
   };
 
@@ -571,7 +687,9 @@
       probs: r.probs, home: r.probs[0], draw: r.probs[1], away: r.probs[2],
       raw: r.raw, rawD: r.raw[1] * 100,
       trace: { model: (ML.model && ML.model.leagues ? "ml-v2" : "ml-v1"), lr: r.lr, pois: r.pois, lamH_g: f.lamH_g, lamA_g: f.lamA_g,
-        twoStep: ML.twoStep(f, bf.home && bf.home.name, bf.away && bf.away.name, bf.tactics) }
+        twoStep: ML.twoStep(f, bf.home && bf.home.name, bf.away && bf.away.name, bf.tactics,
+          ML.goalTimeLine(bf.context.league, bf.context.enHome, bf.context.enAway, fx.date,
+            bf.home && bf.home.name, bf.away && bf.away.name)) }
     };
   };
 })(typeof window !== "undefined" ? window : globalThis);
