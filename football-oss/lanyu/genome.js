@@ -8,26 +8,26 @@
   global.LANYU = LY;
 
   LY.GENES = [
-    // 强度分（2026-12-05 进化后默认值：训练集 1110 场 / 测试集 287 场；原默认 1009/280）
+    // 强度分（2026-12-05 五大联赛进化后默认值：五大联赛训练集 237 场 / 测试集 103 场；只看五大联赛，不看全联赛）
     // 2026-12-05 删基因：str_draw_pull 消融为 0，已删。
     { key: "str_attack_w", min: 0.2, max: 1.0, default: 0.2 },
-    { key: "str_def_w", min: 0.2, max: 1.0, default: 0.23627525198917815 },
-    { key: "str_home_bonus", min: 0.0, max: 0.3, default: 0.28486916748874863 },
+    { key: "str_def_w", min: 0.2, max: 1.0, default: 0.4985510147981538 },
+    { key: "str_home_bonus", min: 0.0, max: 0.3, default: 0.2718962243783943 },
     // 对阵分（2026-12-05 删基因：match_draw_pull 消融为 0，已删）
     { key: "match_w", min: 0.2, max: 1.5, default: 0.2 },
     // 势头分（2026-12-05 删基因：mom_draw_pull 消融为 0，已删）
-    { key: "mom_w", min: 0.0, max: 1.5, default: 0.4844851167842465 },
-    { key: "mom_cap", min: 0.2, max: 1.0, default: 0.6748738203462202 },
+    { key: "mom_w", min: 0.0, max: 1.5, default: 0.43536375087091084 },
+    { key: "mom_cap", min: 0.2, max: 1.0, default: 0.7006579035497155 },
     // 赔率锚
     { key: "odds_anchor_w", min: 0.0, max: 0.6, default: 0.6 },
     // 每场权重的底数（每场再按比赛背景单独调）
     { key: "w_str0", min: 0.1, max: 1.0, default: 0.1 },
     { key: "w_match0", min: 0.1, max: 1.0, default: 0.1 },
-    { key: "w_mom0", min: 0.0, max: 1.0, default: 0.04953059983106986 },
+    { key: "w_mom0", min: 0.0, max: 1.0, default: 0.04629788497315946 },
     { key: "w_sample_min", min: 3, max: 10, int: true, default: 9 },
-    { key: "w_mom_w", min: 0.0, max: 1.0, default: 0.3691468501535017 },
+    { key: "w_mom_w", min: 0.0, max: 1.0, default: 0.6310908632080053 },
     // 映射温度
-    { key: "map_temp", min: 0.05, max: 0.5, default: 0.42203919892192787 },
+    { key: "map_temp", min: 0.05, max: 0.5, default: 0.5 },
     // 策略基因（离散，进化能换策略本身，不只是调数值）。
     // A 档是默认打法，B 档是分档打法，route 按比赛背景选 A 还是 B。
     // 默认值 = 现在的打法（四股全开、加权和、永远 A 档），老基因组不带这些基因时行为不变。
