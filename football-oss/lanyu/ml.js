@@ -1,4 +1,12 @@
-/* 蓝鱼 ML 模型 v3 · 近期加权逻辑回归 × 泊松进球 λ（几何混合）
+/* 蓝鱼 ML 模型 v4 · 近期加权逻辑回归 × 泊松进球 λ（几何混合）
+   2026-12-06 郝爷让立刻改模型信心本身：身价比截尾 ±1.5（v4）。
+   诊断：live v3 前 10 高信心对 8 场，两个错单都是豪门（拜仁-科隆 0.85、
+   皇马-阿拉维斯 0.83），归因第一推手是 tm_logratio（皇马那场单特征贡献
+   +0.62，原始值 3.02；拜仁那场 +0.30，原始值 1.89）。温度校准试过不要
+   （前 10 只 +1 场，Brier/logloss 变差，C 池从 92 场砍到 49 场）。
+   v4：tm_logratio 训练和预测都截到 ±1.5（newFeatures4 里截，系数在截尾后的
+   X 上拟合）；177 测试集 107 场（v3 是 106，西甲 19→20），前 10 高信心
+   对 9 场（皇马-阿拉维斯掉出前 10），7 天 19 场，C 池 92 场不变。
    2026-12-06 郝爷点头推上线：按联赛 V1+同类主客场（COMPACT3 17 个 + 每次射门 xG 差 /
    身价比 / 定位球 xG 差 / 大机会差 + 同类主客场 simH_pts_diff / simH_gd_diff），
    177 测试集 106 场（跟 V1 持平，hl×C 9 格稳健性均值 104.0、赢 8 平 1 输 0，
@@ -353,6 +361,8 @@
   }
   // 返回 {xgps_diff, tm_logratio, sp_diff, bc_diff}；任一队没历史，三项射门差按 0；
   // 任一队没身价，身价比按 0（跟 Python 补 0 一致）。
+  // v4：tm_logratio 截尾到 ±1.5（ml-model.json 的 tm_logratio_cap），训练和预测都截，
+  // 不截线上预测就跟训练对不上。
   function newFeatures4(fx) {
     var h = newFeatRow(fx.homeId, fx.date), a = newFeatRow(fx.awayId, fx.date);
     var out = { xgps_diff: 0, tm_logratio: 0, sp_diff: 0, bc_diff: 0 };
@@ -362,11 +372,16 @@
       out.bc_diff = (h.bcF - h.bcA) - (a.bcF - a.bcA);
     }
     var vh = tmValue(fx.homeId, fx.date), va = tmValue(fx.awayId, fx.date);
-    if (vh !== null && va !== null && vh > 0 && va > 0) out.tm_logratio = Math.log(vh / va);
+    if (vh !== null && va !== null && vh > 0 && va > 0) {
+      out.tm_logratio = Math.log(vh / va);
+      var cap = (ML.model && ML.model.tm_logratio_cap) || 1.5;
+      if (out.tm_logratio > cap) out.tm_logratio = cap;
+      if (out.tm_logratio < -cap) out.tm_logratio = -cap;
+    }
     return out;
   }
 
-  // ---------- 同类主客场（v3，ml-model.json v3）----------
+  // ---------- 同类主客场（v3 起，ml-model.json v3/v4）----------
   // sim-venue-table.json：teams["<队 id>"] = {league, name,
   // hist: [[date, 对手 Elo, 积分, 净胜球, 是否主场], ...]}，按日期排好。
   // 口径与 lanyu-backtest/build-matchup-venue.py 的 sim_venue_stats 一致：
@@ -674,8 +689,8 @@
     return [v[0] / s, v[1] / s, v[2] / s];
   }
 
-  // v3 按联赛模型：ml-model.json 里 leagues[联赛] 各一套 scaler/coef/intercept/blend；
-  // v1 平铺格式（无 leagues）直接用整份。f 没带联赛、v3 又没有该联赛时直接报错，别静默用错模型。
+  // v4 按联赛模型：ml-model.json 里 leagues[联赛] 各一套 scaler/coef/intercept/blend；
+  // v1 平铺格式（无 leagues）直接用整份。f 没带联赛、v4 又没有该联赛时直接报错，别静默用错模型。
   function modelFor(league) {
     var mdl = ML.model;
     if (!mdl) throw new Error("ML 模型没注入（先调 LY.mlSetData）");
@@ -724,7 +739,7 @@
     return {
       probs: r.probs, home: r.probs[0], draw: r.probs[1], away: r.probs[2],
       raw: r.raw, rawD: r.raw[1] * 100,
-      trace: { model: (ML.model && ML.model.leagues ? "ml-v3" : "ml-v1"), lr: r.lr, pois: r.pois, lamH_g: f.lamH_g, lamA_g: f.lamA_g,
+      trace: { model: (ML.model && ML.model.leagues ? "ml-v4" : "ml-v1"), lr: r.lr, pois: r.pois, lamH_g: f.lamH_g, lamA_g: f.lamA_g,
         twoStep: ML.twoStep(f, bf.home && bf.home.name, bf.away && bf.away.name, bf.tactics,
           ML.goalTimeLine(bf.context.league, bf.context.enHome, bf.context.enAway, fx.date,
             bf.home && bf.home.name, bf.away && bf.away.name)) }
