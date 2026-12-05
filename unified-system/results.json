@@ -1,6 +1,6 @@
 {
  "version": "v1-football",
- "generated_at": "2026-12-05 23:34:04",
+ "generated_at": "2026-12-06 07:36:50 CST",
  "model": "蓝鱼 v14（ml-model.json），下限主25/平20/客25",
  "data": {
   "total": 2360,
@@ -325,9 +325,9 @@
     "confidence": 0.49
    },
    "llm": {
-    "value": 0.58,
-    "reason": "大模型：主场之利且热刺阵容深度优于富勒姆，缺状态数据仍略占优。",
-    "confidence": 0.58
+    "value": 0.0,
+    "reason": "大模型：两队均无连胜势头且无赔率参考，主场略占优但难分胜负，倾向闷平。",
+    "confidence": 0.48
    }
   }
  ],
