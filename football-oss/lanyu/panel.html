@@ -28,6 +28,7 @@
   .bar-fill { height: 100%; border-radius: 6px; }
   .bar-val { width: 44px; flex: none; text-align: right; font-size: 13px; }
   .muted { color: #9aa4ad; font-size: 13px; }
+  .live-line { margin-top: 6px; font-size: 12px; color: #8fce9b; }
   @media (max-width: 480px) {
     body { font-size: 14px; }
     header { padding: 12px 12px 8px; }
@@ -52,7 +53,7 @@
 <script src="season.js?v=202612051100"></script>
 <script src="data.js?v=202612051100"></script>
 <script src="index.js?v=202612051100"></script>
-<script src="adapter.js?v=202612051210"></script>
+<script src="adapter.js?v=202612051220"></script>
 <script>
 /* 蓝鱼面板：只显示今天和明天凌晨的比赛预测，每场三个数（主胜/平局/客胜）。
    自动跑的东西（数据自动刷新、赛季清理、进化口）在后台跑，不摆出来，但口子都在。
@@ -121,9 +122,17 @@
     var kick = new Date(f.context.kickoff);
     var hh = String(kick.getHours()).padStart(2, "0");
     var mm = String(kick.getMinutes()).padStart(2, "0");
+    var liveLine = "";
+    if (f.oddsSource === "live" && f.odds && f.liveUpdatedAt) {
+      var lu = new Date(f.liveUpdatedAt);
+      var lh = String(lu.getHours()).padStart(2, "0");
+      var lm = String(lu.getMinutes()).padStart(2, "0");
+      liveLine = '<div class="live-line">滚盘中 ' + f.odds.home.toFixed(2) + " / " + f.odds.draw.toFixed(2) + " / " + f.odds.away.toFixed(2) + " · " + lh + ":" + lm + '更新</div>';
+    }
     return '<div class="card">' +
       '<div class="match-top"><span>' + esc((f.context && f.context.league) || "") + '</span><span>' + hh + ":" + mm + '</span></div>' +
       '<div class="teams">' + esc(f.home.name) + " vs " + esc(f.away.name) + '</div>' +
+      liveLine +
       bar("主胜", p[0], "#d4a94e") + bar("平局", p[1], "#7fb3d5") + bar("客胜", p[2], "#e88") +
       '</div>';
   }
@@ -135,12 +144,70 @@
   }
 
   function render() {
+    applyLive();
     var g = group(fixtures);
     renderList(document.getElementById("today-list"), g.today);
     renderList(document.getElementById("tomorrow-list"), g.tomorrow);
     var n = g.today.length + g.tomorrow.length;
     document.getElementById("data-status").textContent =
       !loaded ? "加载中…" : (n ? ("共 " + n + " 场") : "暂无比赛");
+  }
+
+  // ---- SofaScore 滚盘轮询 ----
+  // 每 60 秒一轮，只对开球时间已过、且开球 3 小时以内的场。
+  // 没 event id 的先 resolve（失败 3 次 adapter 里自动放弃这场）；有 id 的拉实时赔率，
+  // isLive 为真才把该场 odds 换成实时赔率、oddsSource 记成 live，重新渲染。
+  // 没开赛的场一个都不碰，还是赛前外围锚。拉不到就悄悄跳过、保留旧数。
+  var liveMap = {}; // 键 "开球日期|竞彩编号" -> { eventId, odds, updatedAt }
+  var liveTimer = null;
+
+  function liveKey(f) {
+    if (!f.context || !f.context.kickoff || !f.context.num) return null;
+    return LY.adapter.offshoreKey(f.context.kickoff.slice(0, 10), f.context.num);
+  }
+
+  // 后台每 30 分钟会换一遍 fixtures 数组，滚盘数不能跟着丢：每次渲染前按 liveMap 重贴一遍。
+  function applyLive() {
+    fixtures.forEach(function (f) {
+      var st = liveMap[liveKey(f)];
+      if (st && st.odds) {
+        f.odds = st.odds; f.oddsSource = "live"; f.liveUpdatedAt = st.updatedAt;
+      }
+    });
+  }
+
+  function liveTick() {
+    if (!loaded || !fixtures.length) return;
+    var now = Date.now();
+    fixtures.forEach(function (f) {
+      var k = new Date(f.context && f.context.kickoff);
+      if (isNaN(k.getTime())) return;
+      var age = now - k.getTime();
+      if (age < 0 || age > 3 * 60 * 60 * 1000) return;
+      var key = liveKey(f);
+      if (!key) return;
+      var st = liveMap[key] || (liveMap[key] = {});
+      var job = st.eventId
+        ? LY.adapter.fetchLiveOdds(st.eventId)
+        : LY.adapter.resolveEventId(f.context.enHome, f.context.enAway, k.getTime(), key).then(function (id) {
+            if (!id) return null;
+            st.eventId = id;
+            return LY.adapter.fetchLiveOdds(id);
+          });
+      Promise.resolve(job).then(function (o) {
+        if (o && o.isLive) {
+          st.odds = { home: o.home, draw: o.draw, away: o.away };
+          st.updatedAt = new Date();
+          applyLive(); render();
+        }
+      }).catch(function () { /* 悄悄跳过，保留旧数 */ });
+    });
+  }
+
+  function startLivePoll() {
+    if (liveTimer) return;
+    liveTimer = setInterval(liveTick, 60 * 1000);
+    liveTick();
   }
 
   // 后台：数据自动刷新（赛季一换自动清旧数、拉新数），不渲染任何区块。
@@ -150,7 +217,8 @@
       loaded = true;
       if (st.fetched || st.cleared) { fixtures = store.fixtures.slice(); }
       render();
-    }).catch(function () { loaded = true; render(); });
+      startLivePoll();
+    }).catch(function () { loaded = true; render(); startLivePoll(); });
     if (!autoHandle) {
       autoHandle = LY.data.startAuto(store, {
         onUpdate: function () { loaded = true; fixtures = store.fixtures.slice(); render(); }
