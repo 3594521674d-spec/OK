@@ -1,4 +1,14 @@
-/* 蓝鱼 ML 模型 v6 · 近期加权逻辑回归 × 泊松进球 λ（几何混合）
+/* 蓝鱼 ML 模型 v7 · 近期加权逻辑回归 × 泊松进球 λ（几何混合）
+   2026-12-06 英超专项逐场比对后的硬规则（翻转规则）：往绩 h2h_gd 与终结回归
+   fin5_diff（= 近5场进球-xG，主队减客队）方向一致、且都反对模型预测的胜负边时，
+   翻转主客胜负（平局不翻转；平局数 raw[1] 不动，C 规则不受影响）。
+   阈值 |h2h_gd|>=2 且 |fin5_diff|>=2.0。177 测试集 102->103（英超 24->26，
+   翻对桑德兰-切尔西、切尔西-利兹 2 场，另 1 场意甲翻错），7 天 20 场不变
+   （英超 9 不变）；hl×C 9 格全稳（177 +1、英超 +2）。fin5 作特征进 LR 不涨
+   （英超还是 24），只作翻转规则才涨。LR 系数与 v6 完全相同。
+   每对单独搞模型实测不可行（纯往绩 16/42、经验贝叶斯最好 20/42、对赛单模型
+   20/42，均不如 v6 的 24/42——每对一季只打两场，同向往绩最多 3 场、8 场 0 交手；
+   见 lanyu-backtest/PL-PAIR-MODEL-2026-12-06.md）。
    2026-12-06 四场错单逐场比对后的调参（v28）：Elo 差截尾 ±150。
    拜仁-科隆 Elo 差 +293、λ 差 3.74，皇马-阿拉维斯 Elo 差 +211、λ 差 2.08，
    错的全是极端值；finishing 差、防线 xGA、xG 泊松、当红射手都测过，没涨
@@ -704,6 +714,27 @@
     return mdl;
   }
 
+  // ---------- v7 翻转规则（英超专项逐场比对后的硬规则）----------
+  // 往绩 h2h_gd 与终结回归 fin5_diff（= feats.gf5_diff - feats.xgf5_diff，
+  // 近5场进球-xG，主队减客队；>0 主队超常该回落、指客队，<0 主队低效该反弹、指主队）
+  // 方向一致、且都反对模型预测的胜负边时，翻转主客胜负（平局不翻转）。
+  // 阈值 |h2h_gd|>=2 且 |fin5_diff|>=2.0。feats 里两项都有才生效（两步逻辑已算好，
+  // 不用新表）。返回 {from, to, h2h_gd, fin5_diff}，不翻转返回 null。
+  function flipPick(raw, feats) {
+    if (!feats) return null;
+    var h2h = feats.h2h_gd, gf5 = feats.gf5_diff, xgf5 = feats.xgf5_diff;
+    if (typeof h2h !== "number" || typeof gf5 !== "number" || typeof xgf5 !== "number") return null;
+    var fin5 = gf5 - xgf5;
+    var hDir = h2h > 0 ? 1 : (h2h < 0 ? -1 : 0);
+    var fDir = fin5 > 0 ? -1 : (fin5 < 0 ? 1 : 0);
+    if (hDir === 0 || hDir !== fDir) return null;
+    if (Math.abs(h2h) < 2 || Math.abs(fin5) < 2.0) return null;
+    var pick = raw[0] >= raw[1] ? (raw[0] >= raw[2] ? 0 : 2) : (raw[1] >= raw[2] ? 1 : 2);
+    var target = hDir === 1 ? 0 : 2;
+    if (pick === target || pick === 1) return null;
+    return { from: pick, to: target, h2h_gd: h2h, fin5_diff: fin5 };
+  }
+
   // feats：ML.features 返回的 {feats, lamH_g, lamA_g}。返回 {raw, probs}。
   ML.predictFromFeatures = function (f) {
     var mdl = modelFor(f && f.league);
@@ -723,8 +754,11 @@
     var lr = [e0 / es, e1 / es, e2 / es];
     var poisP = matrixProbs(f.lamH_g, f.lamA_g, mdl.poisson ? mdl.poisson.rho : 0);
     var raw = geoBlend([lr, poisP], [mdl.blend.rec_weight, mdl.blend.pois_weight]);
+    // v7 翻转规则：主客胜负对调（raw[0] 与 raw[2] 互换），平局数 raw[1] 不动。
+    var flipped = flipPick(raw, f.feats);
+    if (flipped) { var tmp = raw[0]; raw[0] = raw[2]; raw[2] = tmp; }
     var probs = LY.shape ? LY.shape(raw.slice()) : raw.slice();
-    return { raw: raw, probs: probs, lr: lr, pois: poisP };
+    return { raw: raw, probs: probs, lr: lr, pois: poisP, flipped: flipped };
   };
 
   // 一场已拼好的赛程（adapter.buildFixture 的产物）+ 已推进到该场日期的状态。
@@ -737,13 +771,20 @@
     };
     var f = ML.features(st, fx);
     var r = ML.predictFromFeatures(f);
+    var ts = ML.twoStep(f, bf.home && bf.home.name, bf.away && bf.away.name, bf.tactics,
+      ML.goalTimeLine(bf.context.league, bf.context.enHome, bf.context.enAway, fx.date,
+        bf.home && bf.home.name, bf.away && bf.away.name));
+    // v7 翻转规则触发时，第二步末尾加一句交代（不然第一步强弱和预测会打架）。
+    if (r.flipped) {
+      var toName = r.flipped.to === 0 ? (bf.home && bf.home.name) : (bf.away && bf.away.name);
+      ts.step2 += "；往绩+终结回归一致反对（往绩净胜球" + (r.flipped.h2h_gd >= 0 ? "+" : "") + r.flipped.h2h_gd +
+        "、终结差" + (r.flipped.fin5_diff >= 0 ? "+" : "") + r.flipped.fin5_diff.toFixed(2) + "），改判" + toName;
+    }
     return {
       probs: r.probs, home: r.probs[0], draw: r.probs[1], away: r.probs[2],
-      raw: r.raw, rawD: r.raw[1] * 100,
+      raw: r.raw, rawD: r.raw[1] * 100, flipped: r.flipped || null,
       trace: { model: (ML.model && ML.model.name ? ML.model.name : "ml-v1"), lr: r.lr, pois: r.pois, lamH_g: f.lamH_g, lamA_g: f.lamA_g,
-        twoStep: ML.twoStep(f, bf.home && bf.home.name, bf.away && bf.away.name, bf.tactics,
-          ML.goalTimeLine(bf.context.league, bf.context.enHome, bf.context.enAway, fx.date,
-            bf.home && bf.home.name, bf.away && bf.away.name)) }
+        twoStep: ts }
     };
   };
 })(typeof window !== "undefined" ? window : globalThis);
