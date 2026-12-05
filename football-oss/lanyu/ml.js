@@ -1,4 +1,10 @@
-/* 蓝鱼 ML 模型 v4 · 近期加权逻辑回归 × 泊松进球 λ（几何混合）
+/* 蓝鱼 ML 模型 v5 · 近期加权逻辑回归 × 泊松进球 λ（几何混合）
+   2026-12-06 郝爷令：不要看身价了，把身价扔了，看他们踢球质量。
+   v5：tm_logratio（身价比）直接从模型里删了，22 个特征（COMPACT3 17 个 +
+   xgps_diff / sp_diff / bc_diff + 同类主客场 simH_pts_diff / simH_gd_diff），
+   每联赛重拟合；177 测试集 101 场（v4 是 107，身价比带的信号调参补不回来，
+   hl/C 网格最高 103），前 10 高信心对 8 场（v4 是 9 场），7 天 19 场不变，
+   C 池 95 场（v4 是 92 场）。射正 xG 差、总射门差都试过，没涨（99/101），不加。
    2026-12-06 郝爷让立刻改模型信心本身：身价比截尾 ±1.5（v4）。
    诊断：live v3 前 10 高信心对 8 场，两个错单都是豪门（拜仁-科隆 0.85、
    皇马-阿拉维斯 0.83），归因第一推手是 tm_logratio（皇马那场单特征贡献
@@ -351,32 +357,16 @@
     if (!best) return null;
     return { spF: best[1], spA: best[2], xgpsF: best[3], xgpsA: best[4], bcF: best[5], bcA: best[6] };
   }
-  function tmValue(tid, dateStr) {
-    var t = ML.newFeatures && ML.newFeatures.teams && ML.newFeatures.teams[String(tid)];
-    if (!t || !t.tm) return null;
-    var d = new Date(dateStr + "T00:00:00Z");
-    var startYear = (d.getUTCMonth() >= 7) ? d.getUTCFullYear() : d.getUTCFullYear() - 1;
-    var v = t.tm[String(startYear)];
-    return (v === undefined || v === null) ? null : v;
-  }
-  // 返回 {xgps_diff, tm_logratio, sp_diff, bc_diff}；任一队没历史，三项射门差按 0；
-  // 任一队没身价，身价比按 0（跟 Python 补 0 一致）。
-  // v4：tm_logratio 截尾到 ±1.5（ml-model.json 的 tm_logratio_cap），训练和预测都截，
-  // 不截线上预测就跟训练对不上。
+  // 返回 {xgps_diff, sp_diff, bc_diff}；任一队没历史，三项射门差按 0。
+  // v5：身价比 tm_logratio 删了（郝爷令：不要看身价，看踢球质量），
+  // newFeatures 表里 tm 字段还在，但预测不再读它。
   function newFeatures4(fx) {
     var h = newFeatRow(fx.homeId, fx.date), a = newFeatRow(fx.awayId, fx.date);
-    var out = { xgps_diff: 0, tm_logratio: 0, sp_diff: 0, bc_diff: 0 };
+    var out = { xgps_diff: 0, sp_diff: 0, bc_diff: 0 };
     if (h && a) {
       out.sp_diff = (h.spF - h.spA) - (a.spF - a.spA);
       out.xgps_diff = (h.xgpsF - h.xgpsA) - (a.xgpsF - a.xgpsA);
       out.bc_diff = (h.bcF - h.bcA) - (a.bcF - a.bcA);
-    }
-    var vh = tmValue(fx.homeId, fx.date), va = tmValue(fx.awayId, fx.date);
-    if (vh !== null && va !== null && vh > 0 && va > 0) {
-      out.tm_logratio = Math.log(vh / va);
-      var cap = (ML.model && ML.model.tm_logratio_cap) || 1.5;
-      if (out.tm_logratio > cap) out.tm_logratio = cap;
-      if (out.tm_logratio < -cap) out.tm_logratio = -cap;
     }
     return out;
   }
@@ -413,7 +403,8 @@
   }
 
   // fx：{date, league, homeId, awayId}；state 必须已 advanceTo(fx.date)。
-  // 返回 COMPACT3 17 个 + V1 4 个 + 同类主客场 2 个（按 ml-model.json 的 features 顺序）+ λ。
+  // 返回 COMPACT3 17 个 + 射门质量 3 个（xgps/sp/bc，身价比 v5 已删）+ 同类主客场 2 个
+  // （按 ml-model.json 的 features 顺序）+ λ。
   ML.features = function (st, fx) {
     var d0n = dayNum(fx.date);
     var lg = fx.league, hid = fx.homeId, aid = fx.awayId;
@@ -459,7 +450,7 @@
         att_diff: attH - attA, def_diff: defH - defA, streak_diff: stkH - stkA,
         pts5_diff: p5h.pts - p5a.pts, gd5_diff: p5h.gd - p5a.gd, h2h_gd: h2h.gd,
         xg_att_diff: xgAttDiff, g_att_diff: gAttDiff,
-        xgps_diff: nf.xgps_diff, tm_logratio: nf.tm_logratio,
+        xgps_diff: nf.xgps_diff,
         sp_diff: nf.sp_diff, bc_diff: nf.bc_diff,
         simH_pts_diff: sv.simH_pts_diff, simH_gd_diff: sv.simH_gd_diff,
         // 两步逻辑第二步的细分特征（只供解释/展示用，不进 LR 预测权重；
@@ -482,7 +473,7 @@
   // ---------- 两步思考逻辑 ----------
   // 第一步先判谁强谁弱（Elo 差 + 预期进球差），第二步再细分为什么
   // （进攻、防守、零封、近况、主场、净胜球、拿分）。只做思考/解释层，
-  // 不改预测数：预测仍用 ml-model.json 的 23 个特征 + 泊松混合。
+  // 不改预测数：预测仍用 ml-model.json 的 22 个特征 + 泊松混合。
   // tactics 可选（{form_h, form_a, squad_diff, topsc_diff}，来自 ESPN 阵容数据，
   // 由调用方注入；没有也不影响，战术那句直接不显示）。
   function strengthWord(d) {
