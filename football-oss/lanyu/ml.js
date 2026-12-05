@@ -1,8 +1,14 @@
-/* 蓝鱼 ML 模型 v1 · 近期加权逻辑回归 × 泊松进球 λ（几何混合 0.9/0.1）
-   2026-12-05 郝爷点头推上线：五大联赛测试集 108 场（基线 103 场）。
-   特征：COMPACT3（17 个），全部 walk-forward（只用当场日期之前的比赛）。
+/* 蓝鱼 ML 模型 v2 · 近期加权逻辑回归 × 泊松进球 λ（几何混合）
+   2026-12-05 郝爷点头推上线：按联赛 V1 最好组合（COMPACT3 17 个 + 每次射门 xG 差 /
+   身价比 / 定位球 xG 差 / 大机会差），177 测试集 106 场（按联赛基线 100 场）。
+   每联赛一套 LR（scaler/coef/intercept/blend w），数据不混，ml-model.json 里 leagues[联赛]。
+   2026-12-05 深夜：加两步思考逻辑层（ML.twoStep，第一步判强弱、第二步细分为什么，
+   另算近 5 场细分特征 xgf5/gf5/xga5/ga5/cs5 供解释用）。预测权重没动：
+   回测证明第二步特征进 LR 反而降（177 按联赛 102 场，不如最好组合 106 场），
+   所以两步逻辑只做思考/解释层，不进预测。
    数据由调用方注入（LY.mlSetData）：ml-model.json（LR 系数）、dc-fits.json（MLE λ 拟合）、
-   xg-map.json（每场 xG/射门）。本文件只算数，不读文件、不联网。
+   xg-map.json（每场 xG/射门）、new-features-table.json（4 个新特征的每队滚动表）。
+   本文件只算数，不读文件、不联网。
    输出：raw（混合前三个数）+ probs（LY.shape 定型后，供显示/选边）。
    C 规则用的 rawD = raw[1] * 100（封顶前平局数），由调用方取。 */
 (function (global) {
@@ -13,12 +19,13 @@
   var HALF = 180, PRIOR = 4.0;
   var FIVE = { "英超": 1, "西甲": 1, "德甲": 1, "意甲": 1, "法甲": 1 };
 
-  ML.model = null; ML.dcFits = null; ML.xgMap = null;
+  ML.model = null; ML.dcFits = null; ML.xgMap = null; ML.newFeatures = null;
 
   ML.setData = function (d) {
     if (d.model) ML.model = d.model;
     if (d.dcFits) ML.dcFits = d.dcFits;
     if (d.xgMap) ML.xgMap = d.xgMap;
+    if (d.newFeatures) ML.newFeatures = d.newFeatures;
   };
 
   function dayNum(s) {
@@ -242,6 +249,17 @@
     }
     return val;
   }
+  // 近 5 场明细（两步逻辑第二步用）：预期进球/实际进球/被预期进球/实际丢球/零封。
+  // st.prior 按日期顺序追加，取 dn < d0n 的最后 5 场。
+  function last5Xg(st, league, tid, d0n) {
+    var arr = (st.prior[league + "|" + tid] || []).filter(function (r) { return r.dn < d0n; }).slice(-5);
+    var xf = 0, xa = 0, gf = 0, ga = 0, cs = 0, i;
+    for (i = 0; i < arr.length; i++) {
+      xf += arr[i].xf; xa += arr[i].xa; gf += arr[i].gf; ga += arr[i].ga;
+      if (arr[i].ga === 0) cs++;
+    }
+    return { xf: xf, xa: xa, gf: gf, ga: ga, cs: cs, n: arr.length };
+  }
   function last5Stats(st, tid, d0n, homeOnly) {
     var ms = (st.teamMatches[tid] || []).filter(function (m) { return m.dn < d0n; });
     if (homeOnly === true) ms = ms.filter(function (m) { return m.isHome; });
@@ -299,8 +317,46 @@
     return form;
   }
 
+  // ---------- 新特征（V1 最好组合，ml-model.json v2）----------
+  // 滚动表 new-features-table.json：teams["<队 id>"] = {league, name, tm{2025, 2026},
+  // hist: [[date, spF, spA, xgpsF, xgpsA, bcF, bcA], ...]}，每条是截至该日（含当天）
+  // 近 5 场的均值。查表取 date < 比赛日的最后一条，正好等于比赛日之前 5 场的均值。
+  function newFeatRow(tid, dateStr) {
+    var t = ML.newFeatures && ML.newFeatures.teams && ML.newFeatures.teams[String(tid)];
+    if (!t || !t.hist || !t.hist.length) return null;
+    var best = null, i;
+    for (i = 0; i < t.hist.length; i++) {
+      if (t.hist[i][0] < dateStr) best = t.hist[i];
+      else break;
+    }
+    if (!best) return null;
+    return { spF: best[1], spA: best[2], xgpsF: best[3], xgpsA: best[4], bcF: best[5], bcA: best[6] };
+  }
+  function tmValue(tid, dateStr) {
+    var t = ML.newFeatures && ML.newFeatures.teams && ML.newFeatures.teams[String(tid)];
+    if (!t || !t.tm) return null;
+    var d = new Date(dateStr + "T00:00:00Z");
+    var startYear = (d.getUTCMonth() >= 7) ? d.getUTCFullYear() : d.getUTCFullYear() - 1;
+    var v = t.tm[String(startYear)];
+    return (v === undefined || v === null) ? null : v;
+  }
+  // 返回 {xgps_diff, tm_logratio, sp_diff, bc_diff}；任一队没历史，三项射门差按 0；
+  // 任一队没身价，身价比按 0（跟 Python 补 0 一致）。
+  function newFeatures4(fx) {
+    var h = newFeatRow(fx.homeId, fx.date), a = newFeatRow(fx.awayId, fx.date);
+    var out = { xgps_diff: 0, tm_logratio: 0, sp_diff: 0, bc_diff: 0 };
+    if (h && a) {
+      out.sp_diff = (h.spF - h.spA) - (a.spF - a.spA);
+      out.xgps_diff = (h.xgpsF - h.xgpsA) - (a.xgpsF - a.xgpsA);
+      out.bc_diff = (h.bcF - h.bcA) - (a.bcF - a.bcA);
+    }
+    var vh = tmValue(fx.homeId, fx.date), va = tmValue(fx.awayId, fx.date);
+    if (vh !== null && va !== null && vh > 0 && va > 0) out.tm_logratio = Math.log(vh / va);
+    return out;
+  }
+
   // fx：{date, league, homeId, awayId}；state 必须已 advanceTo(fx.date)。
-  // 返回 17 个 COMPACT3 特征（按 ml-model.json 的 features 顺序）+ λ。
+  // 返回 COMPACT3 17 个 + 新特征 4 个（按 ml-model.json 的 features 顺序）+ λ。
   ML.features = function (st, fx) {
     var d0n = dayNum(fx.date);
     var lg = fx.league, hid = fx.homeId, aid = fx.awayId;
@@ -331,9 +387,11 @@
     var stkH = (hf.streak === undefined ? 0 : hf.streak);
     var stkA = (af.streak === undefined ? 0 : af.streak);
     var p5h = last5Stats(st, hid, d0n), p5a = last5Stats(st, aid, d0n);
+    var x5h = last5Xg(st, lg, hid, d0n), x5a = last5Xg(st, lg, aid, d0n);
     var h2h = h2hStats(st, hid, aid, d0n);
     var xgAttDiff = (dsH.xf - dsH.xa) - (dsA.xf - dsA.xa);
     var gAttDiff = (dsH.gf - dsH.ga) - (dsA.gf - dsA.ga);
+    var nf = newFeatures4({ date: fx.date, homeId: hid, awayId: aid });
     return {
       feats: {
         elo_diff: eh - ea, elo_chg_diff: echgH - echgA, pi_gd: piGd,
@@ -342,11 +400,90 @@
         rest_diff: restH - restA,
         att_diff: attH - attA, def_diff: defH - defA, streak_diff: stkH - stkA,
         pts5_diff: p5h.pts - p5a.pts, gd5_diff: p5h.gd - p5a.gd, h2h_gd: h2h.gd,
-        xg_att_diff: xgAttDiff, g_att_diff: gAttDiff
+        xg_att_diff: xgAttDiff, g_att_diff: gAttDiff,
+        xgps_diff: nf.xgps_diff, tm_logratio: nf.tm_logratio,
+        sp_diff: nf.sp_diff, bc_diff: nf.bc_diff,
+        // 两步逻辑第二步的细分特征（只供解释/展示用，不进 LR 预测权重；
+        // 回测证明它们进 LR 反而降，见 lanyu-backtest/TWO-STAGE-MODEL-2026-12-05.md）。
+        xgf5_diff: x5h.xf - x5a.xf, gf5_diff: x5h.gf - x5a.gf,
+        xga5_diff: x5h.xa - x5a.xa, ga5_diff: x5h.ga - x5a.ga, cs5_diff: x5h.cs - x5a.cs
+      },
+      breakdown: {
+        xgfH: x5h.xf, xgfA: x5a.xf, gfH: x5h.gf, gfA: x5a.gf,
+        xgaH: x5h.xa, xgaA: x5a.xa, gaH: x5h.ga, gaA: x5a.ga,
+        csH: x5h.cs, csA: x5a.cs, ptsH: p5h.pts, ptsA: p5a.pts,
+        gdH: p5h.gd, gdA: p5a.gd, nH: x5h.n, nA: x5a.n
       },
       lamH_g: lg_[0], lamA_g: lg_[1], lamH_x: lx[0], lamA_x: lx[1],
-      lamH_b: lamHb, lamA_b: lamAb, lamH_m: lm[0], lamA_m: lm[1]
+      lamH_b: lamHb, lamA_b: lamAb, lamH_m: lm[0], lamA_m: lm[1],
+      league: lg, newFeat: nf
     };
+  };
+
+  // ---------- 两步思考逻辑 ----------
+  // 第一步先判谁强谁弱（Elo 差 + 预期进球差），第二步再细分为什么
+  // （进攻、防守、零封、近况、主场、净胜球、拿分）。只做思考/解释层，
+  // 不改预测数：预测仍用 ml-model.json 的 21 个特征 + 泊松混合。
+  // tactics 可选（{form_h, form_a, squad_diff, topsc_diff}，来自 ESPN 阵容数据，
+  // 由调用方注入；没有也不影响，战术那句直接不显示）。
+  function strengthWord(d) {
+    var a = Math.abs(d);
+    if (a >= 80) return "强得多";
+    if (a >= 40) return "明显强";
+    if (a >= 20) return "强一些";
+    return "差不多";
+  }
+  ML.twoStep = function (f, homeName, awayName, tactics) {
+    var h = homeName || "主队", a = awayName || "客队";
+    var ft = f.feats;
+    var eloDiff = ft.elo_diff, lamDiff = ft.lam_diff_b;
+    var lamH = f.lamH_b, lamA = f.lamA_b;
+    var tier = eloDiff >= 20 ? "H" : (eloDiff <= -20 ? "A" : "E");
+    var step1;
+    if (eloDiff >= 20) {
+      step1 = h + "强（" + strengthWord(eloDiff) + "）。Elo 高 " + Math.round(eloDiff) +
+        " 分，预期进球多 " + lamDiff.toFixed(2) + " 个（" + lamH.toFixed(2) + " 对 " + lamA.toFixed(2) + "）。";
+    } else if (eloDiff <= -20) {
+      step1 = a + "强（" + strengthWord(eloDiff) + "）。Elo 高 " + Math.round(-eloDiff) +
+        " 分，预期进球多 " + (-lamDiff).toFixed(2) + " 个（" + lamA.toFixed(2) + " 对 " + lamH.toFixed(2) + "）。";
+    } else {
+      step1 = "两队差不多。Elo 只差 " + Math.round(Math.abs(eloDiff)) + " 分，预期进球差 " +
+        (lamDiff >= 0 ? "+" : "") + lamDiff.toFixed(2) + " 个。";
+    }
+    var xgf = ft.xgf5_diff, gf = ft.gf5_diff, xga = ft.xga5_diff, ga = ft.ga5_diff, cs = ft.cs5_diff;
+    var pts = ft.pts5_diff, gd = ft.gd5_diff;
+    var parts = [], s;
+    if (xgf >= 1.0) s = "进攻强：近5场预期进球多 " + xgf.toFixed(1);
+    else if (xgf <= -1.0) s = "进攻弱：近5场预期进球少 " + (-xgf).toFixed(1);
+    else s = "进攻差不多：近5场预期进球差 " + (xgf >= 0 ? "+" : "") + xgf.toFixed(1);
+    if (gf !== 0 && (gf > 0) !== (xgf > 0) && Math.abs(gf) >= 2) {
+      s += "（但实际进球" + (gf > 0 ? "多" : "少") + " " + Math.abs(gf).toFixed(0) + " 球，xG 和进球打架）";
+    } else if (gf !== 0) {
+      s += "，实际进球" + (gf > 0 ? "多" : "少") + " " + Math.abs(gf).toFixed(0) + " 球";
+    }
+    parts.push(s);
+    if (xga <= -1.0) s = "防守紧：近5场被预期进球少 " + (-xga).toFixed(1);
+    else if (xga >= 1.0) s = "防守松：近5场被预期进球多 " + xga.toFixed(1);
+    else s = "防守差不多：近5场被预期进球差 " + (xga >= 0 ? "+" : "") + xga.toFixed(1);
+    if (ga !== 0 && (ga > 0) !== (xga > 0) && Math.abs(ga) >= 2) {
+      s += "（但实际丢球" + (ga > 0 ? "多" : "少") + " " + Math.abs(ga).toFixed(0) + " 球，xG 和丢球打架）";
+    } else if (ga !== 0) {
+      s += "，实际丢球" + (ga > 0 ? "多" : "少") + " " + Math.abs(ga).toFixed(0) + " 球";
+    }
+    parts.push(s);
+    if (cs !== 0) parts.push("零封" + (cs > 0 ? "多" : "少") + " " + Math.abs(cs).toFixed(0) + " 场");
+    if (pts >= 3) parts.push("近况好：近5场多拿 " + pts.toFixed(0) + " 分，净胜球 " + (gd >= 0 ? "+" : "") + gd.toFixed(0));
+    else if (pts <= -3) parts.push("近况差：近5场少拿 " + (-pts).toFixed(0) + " 分，净胜球 " + (gd >= 0 ? "+" : "") + gd.toFixed(0));
+    else parts.push("近况差不多：近5场积分差 " + (pts >= 0 ? "+" : "") + pts.toFixed(0) + " 分，净胜球 " + (gd >= 0 ? "+" : "") + gd.toFixed(0));
+    parts.push("主场：主队预期进球 " + lamH.toFixed(2) + "，客队 " + lamA.toFixed(2));
+    if (tactics && (tactics.form_h || tactics.form_a)) {
+      var tp = "战术：惯用阵型主队 " + (tactics.form_h || "未知") + "、客队 " + (tactics.form_a || "未知");
+      if (tactics.squad_diff !== undefined && tactics.squad_diff !== null) {
+        tp += "；阵容实力差 " + (tactics.squad_diff >= 0 ? "+" : "") + tactics.squad_diff.toFixed(2);
+      }
+      parts.push(tp);
+    }
+    return { tier: tier, step1: step1, step2: parts.join("；") + "。" };
   };
 
   // ---------- 预测 ----------
@@ -383,10 +520,23 @@
     return [v[0] / s, v[1] / s, v[2] / s];
   }
 
-  // feats：ML.features 返回的 {feats, lamH_g, lamA_g}。返回 {raw, probs}。
-  ML.predictFromFeatures = function (f) {
+  // v2 按联赛模型：ml-model.json 里 leagues[联赛] 各一套 scaler/coef/intercept/blend；
+  // v1 平铺格式（无 leagues）直接用整份。f 没带联赛、v2 又没有该联赛时直接报错，别静默用错模型。
+  function modelFor(league) {
     var mdl = ML.model;
     if (!mdl) throw new Error("ML 模型没注入（先调 LY.mlSetData）");
+    if (mdl.leagues) {
+      if (!league || !mdl.leagues[league]) throw new Error("ML v2 模型没有该联赛：" + league);
+      var sub = mdl.leagues[league];
+      return { features: mdl.features, scaler_mean: sub.scaler_mean, scaler_scale: sub.scaler_scale,
+        coef: sub.coef, intercept: sub.intercept, blend: sub.blend, poisson: mdl.poisson, classes: mdl.classes };
+    }
+    return mdl;
+  }
+
+  // feats：ML.features 返回的 {feats, lamH_g, lamA_g}。返回 {raw, probs}。
+  ML.predictFromFeatures = function (f) {
+    var mdl = modelFor(f && f.league);
     var names = mdl.features;
     var x = names.map(function (n) { return f.feats[n]; });
     var z = [0, 0, 0], c, j;
@@ -420,7 +570,8 @@
     return {
       probs: r.probs, home: r.probs[0], draw: r.probs[1], away: r.probs[2],
       raw: r.raw, rawD: r.raw[1] * 100,
-      trace: { model: "ml-v1", lr: r.lr, pois: r.pois, lamH_g: f.lamH_g, lamA_g: f.lamA_g }
+      trace: { model: (ML.model && ML.model.leagues ? "ml-v2" : "ml-v1"), lr: r.lr, pois: r.pois, lamH_g: f.lamH_g, lamA_g: f.lamA_g,
+        twoStep: ML.twoStep(f, bf.home && bf.home.name, bf.away && bf.away.name, bf.tactics) }
     };
   };
 })(typeof window !== "undefined" ? window : globalThis);

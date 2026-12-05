@@ -38,6 +38,9 @@
   .teams { font-size: 17px; font-weight: 700; margin-bottom: 8px; overflow-wrap: anywhere; color: #f0f9ff; }
   .pred { font-size: 16px; font-weight: 700; color: #22d3ee; }
   .muted { color: #7fa8bd; font-size: 13px; }
+  .twostep { margin-top: 10px; border-top: 1px solid rgba(56,189,248,.16); padding-top: 8px; }
+  .twostep summary { cursor: pointer; color: #8fd8ea; font-size: 13px; }
+  .twostep p { margin: 6px 0 0; color: #7fa8bd; font-size: 13px; line-height: 1.6; }
   .progress-total { font-size: 16px; font-weight: 700; color: #e6f4f8; margin-bottom: 6px; }
   .progress-row { display: flex; justify-content: space-between; gap: 8px;
     padding: 8px 2px; border-top: 1px solid rgba(56,189,248,.16); font-size: 14px; }
@@ -91,7 +94,10 @@
    数据用 selections-3x8.json（后端已算好的三串，每场带预测），面板只显示，不在浏览器里算。
    按串分组（八串一/八串二/八串三），每串 8 场，串内按开球时间排。
    卡片只写预测谁赢（三个数里最大的那一边），不显示百分比线。
-   三个数在后台照算，只在面板上不显示。 */
+   三个数在后台照算，只在面板上不显示。
+   每场若带 twoStep（ML.twoStep 输出），卡片在预测下面展开显示两步解释
+   （第一步判强弱、第二步细分为什么赢），<details> 默认展开、可点收起；
+   没有 twoStep 的场不显示解释块。 */
 (function () {
   "use strict";
   function esc(s) {
@@ -108,10 +114,20 @@
     if (bi === 0) pred = "预测：" + m.home + "胜";
     else if (bi === 2) pred = "预测：" + m.away + "胜";
     else pred = "预测：平局";
+    /* 两步解释：后端 ML.twoStep 的输出（第一步判谁强谁弱，第二步细分为什么赢）。
+       有 twoStep 才显示，没有就不显示解释块、不报错、不留空框。 */
+    var ts = "";
+    var t = m.twoStep;
+    if (t && (t.step1 || t.step2)) {
+      ts = '<details class="twostep" open><summary>两步解释</summary>' +
+        (t.step1 ? '<p>第一步：' + esc(t.step1) + '</p>' : "") +
+        (t.step2 ? '<p>第二步：为什么——' + esc(t.step2) + '</p>' : "") +
+        '</details>';
+    }
     return '<div class="card">' +
       '<div class="match-top"><span>' + esc(m.league || "") + '</span><span>' + esc(md(m.date) + " " + (m.time || "")) + '</span></div>' +
       '<div class="teams">' + esc(m.home) + " vs " + esc(m.away) + '</div>' +
-      '<div class="pred">' + esc(pred) + '</div>' +
+      '<div class="pred">' + esc(pred) + '</div>' + ts +
       '</div>';
   }
   function render(accs) {
@@ -122,7 +138,7 @@
       return '<h2>' + esc(a.name || "") + '</h2>' + a.matches.map(card).join("");
     }).join("");
     el.innerHTML = html;
-    document.getElementById("data-status").textContent = "三串共 " + total + " 场";
+    document.getElementById("data-status").textContent = "三串共 " + total + " 场 · 模型：V1 按联赛 · 两步解释";
   }
   fetch("selections-3x8.json", { cache: "no-store" }).then(function (r) {
     if (!r.ok) throw new Error("http " + r.status);
