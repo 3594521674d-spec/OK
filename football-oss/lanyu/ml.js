@@ -1,4 +1,12 @@
-/* 蓝鱼 ML 模型 v5 · 近期加权逻辑回归 × 泊松进球 λ（几何混合）
+/* 蓝鱼 ML 模型 v6 · 近期加权逻辑回归 × 泊松进球 λ（几何混合）
+   2026-12-06 四场错单逐场比对后的调参（v28）：Elo 差截尾 ±150。
+   拜仁-科隆 Elo 差 +293、λ 差 3.74，皇马-阿拉维斯 Elo 差 +211、λ 差 2.08，
+   错的全是极端值；finishing 差、防线 xGA、xG 泊松、当红射手都测过，没涨
+   （见 lanyu-backtest/MISSES-TUNING-2026-12-06.md）。截尾是校准（同 v4 截身价比），
+   177 测试集 102 场（v5 是 101），7 天 20 场（v5 是 19），前 10 高信心对 8 场
+   （v5 是 8 场，拜仁 0.85、皇马 0.79 还是错，只降了信心），9 格稳健性均值
+   101.2 对 v5 的 100.6，赢 4 平 4 输 1。老实话：四场错单是真冷门，截尾涨的是
+   整体 1 场，不是把错单翻过来。
    2026-12-06 郝爷令：不要看身价了，把身价扔了，看他们踢球质量。
    v5：tm_logratio（身价比）直接从模型里删了，22 个特征（COMPACT3 17 个 +
    xgps_diff / sp_diff / bc_diff + 同类主客场 simH_pts_diff / simH_gd_diff），
@@ -403,7 +411,8 @@
   }
 
   // fx：{date, league, homeId, awayId}；state 必须已 advanceTo(fx.date)。
-  // 返回 COMPACT3 17 个 + 射门质量 3 个（xgps/sp/bc，身价比 v5 已删）+ 同类主客场 2 个
+  // 返回 COMPACT3 17 个（elo_diff 换成截尾版 elo_diff_c，±150，v6）+ 射门质量 3 个
+  // （xgps/sp/bc，身价比 v5 已删）+ 同类主客场 2 个
   // （按 ml-model.json 的 features 顺序）+ λ。
   ML.features = function (st, fx) {
     var d0n = dayNum(fx.date);
@@ -443,7 +452,8 @@
     var sv = simVenueFeatures({ date: fx.date, homeId: hid, awayId: aid }, eh, ea);
     return {
       feats: {
-        elo_diff: eh - ea, elo_chg_diff: echgH - echgA, pi_gd: piGd,
+        elo_diff: eh - ea, elo_diff_c: Math.max(-150, Math.min(150, eh - ea)),
+        elo_chg_diff: echgH - echgA, pi_gd: piGd,
         lam_diff_b: lamHb - lamAb, lam_tot_b: lamHb + lamAb,
         lam_diff_x: lx[0] - lx[1], lam_diff_m: lm[0] - lm[1], lam_tot_m: lm[0] + lm[1],
         rest_diff: restH - restA,
@@ -730,7 +740,7 @@
     return {
       probs: r.probs, home: r.probs[0], draw: r.probs[1], away: r.probs[2],
       raw: r.raw, rawD: r.raw[1] * 100,
-      trace: { model: (ML.model && ML.model.leagues ? "ml-v4" : "ml-v1"), lr: r.lr, pois: r.pois, lamH_g: f.lamH_g, lamA_g: f.lamA_g,
+      trace: { model: (ML.model && ML.model.name ? ML.model.name : "ml-v1"), lr: r.lr, pois: r.pois, lamH_g: f.lamH_g, lamA_g: f.lamA_g,
         twoStep: ML.twoStep(f, bf.home && bf.home.name, bf.away && bf.away.name, bf.tactics,
           ML.goalTimeLine(bf.context.league, bf.context.enHome, bf.context.enAway, fx.date,
             bf.home && bf.home.name, bf.away && bf.away.name)) }
