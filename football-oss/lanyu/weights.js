@@ -15,8 +15,9 @@
     var sampleF = Math.max(0.3, Math.min(1, games / g.w_sample_min));
     wStr *= sampleF;
     // 风格反差：主队主场进攻对客队客场防守、客队客场进攻对主队主场防守，两组差的和。
+    // 2026-12-05 删基因：w_contrast_w 正确消融为 0（已删），反差不再调权，对阵流底权重恒乘 0.5。
     var contrast = Math.abs(hf.homeAttack - af.awayDefense) + Math.abs(af.awayAttack - hf.homeDefense);
-    wMatch *= (0.5 + contrast * g.w_contrast_w);
+    wMatch *= 0.5;
     // 势头强度：两队势头差的绝对值。
     var momMag = Math.abs(hf.streak - af.streak);
     wMom *= (0.5 + momMag * g.w_mom_w);

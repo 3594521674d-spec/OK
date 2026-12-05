@@ -39,6 +39,51 @@
     return LY.clampGenome(out);
   };
 
+  // 自动删基因（郝爷 2026-12-05 定：影响对错的基因不用等他提醒，系统自己删）。
+  // “关”值：连续基因设 0（mom_cap 设 1.0=不封顶，w_sample_min 设 3=最小）；
+  // map_temp 是结构参数（温度），策略基因是开关（打法），都不进自动删。
+  LY.GENE_OFF = {
+    str_attack_w: 0, str_def_w: 0, str_home_bonus: 0,
+    match_w: 0, mom_w: 0, mom_cap: 1.0,
+    odds_anchor_w: 0,
+    w_str0: 0, w_match0: 0, w_mom0: 0, w_sample_min: 3,
+    w_mom_w: 0
+  };
+
+  // 自动剪枝：拿适应度函数逐个试，把基因设为“关”；
+  // 关掉后适应度涨了 = 这个基因在带偏预测、让预测变错，直接删（设为关值）。
+  // 只删“关掉就涨”的（严格大于），不删“关掉不变”的（中性的留给定期检查脚本用全量回测定）。
+  // 返回 { genome: 剪完的基因组（有害基因已设为关值）, deleted: [删掉的基因 key], baseFitness }。
+  // 注意：这里只做“软删”（基因组里的值设为关），真正从基因表里拿掉（改 genome.js）
+  // 由 lanyu-backtest/prune-genes.js 做（它能改文件、能跑全量回测验证）。
+  LY.autoPrune = function (genome, fitnessFn, opts) {
+    opts = opts || {};
+    if (typeof fitnessFn !== "function") throw new Error("自动剪枝需要适应度函数");
+    var base = LY.clampGenome(genome);
+    var baseFit = fitnessFn(base);
+    var pruned = LY.clampGenome(base);
+    var deleted = [];
+    Object.keys(LY.GENE_OFF).forEach(function (key) {
+      var gd = null;
+      LY.GENES.forEach(function (x) { if (x.key === key) gd = x; });
+      if (!gd) return; // 基因表里已经没有了（删过了）
+      var off = LY.GENE_OFF[key];
+      var origMin = gd.min;
+      if (off < origMin) gd.min = off; // 临时放开下限，让 clamp 能放进关值
+      var variant = LY.clampGenome(base);
+      variant[key] = off;
+      variant = LY.clampGenome(variant);
+      gd.min = origMin; // 恢复
+      var fit = fitnessFn(variant);
+      if (fit > baseFit) {
+        deleted.push(key);
+        pruned[key] = off;
+        pruned = LY.clampGenome(pruned);
+      }
+    });
+    return { genome: pruned, deleted: deleted, baseFitness: baseFit };
+  };
+
   LY.evolve = function (population, fitnessFn, opts) {
     opts = opts || {};
     var rng = opts.rng || Math.random;
@@ -91,8 +136,9 @@
 
   // 自动换策略的完整循环：跑若干代，盯着最好适应度；
   // 连续 stallGens 代不涨 = “策略不行”，自动换策略：
-  //   注入一批策略移植移民（数值留着、策略换掉），精英位全程强制策略多样性。
-  // 返回最好基因组、最好适应度，和每代记录（哪代换了策略、换了几个）。
+  //   先跑自动剪枝（LY.autoPrune）：关掉就涨的基因直接删（设为关值），不用等提醒；
+  //   再注入一批策略移植移民（数值留着、策略换掉），精英位全程强制策略多样性。
+  // 返回最好基因组、最好适应度，和每代记录（哪代换了策略、换了几个、剪了哪几个基因）。
   LY.evolveAuto = function (population, fitnessFn, generations, opts) {
     opts = opts || {};
     var rng = opts.rng || Math.random;
@@ -102,8 +148,22 @@
     var pop = population.map(function (g) { return LY.clampGenome(g); });
     var best = null, bestFitness = -Infinity, stall = 0;
     var history = [];
+    var prunedKeys = [];
     for (var gen = 0; gen < generations; gen++) {
       var nImm = (stall >= stallGens) ? immigrantCount : 0;
+      var prunedThisGen = [];
+      if (nImm > 0 && best) {
+        // 停滞时先剪枝：有害基因直接删，再换策略。
+        var pr = LY.autoPrune(best, fitnessFn, opts);
+        if (pr.deleted.length > 0) {
+          prunedThisGen = pr.deleted;
+          prunedKeys = prunedKeys.concat(pr.deleted);
+          best = pr.genome;
+          bestFitness = pr.baseFitness;
+          // 剪完的基因组进种群（替换一个队尾孩子），让剪枝结果留下来。
+          pop[pop.length - 1] = LY.clampGenome(best);
+        }
+      }
       var res = LY.evolve(pop, fitnessFn, {
         rng: rng, elite: opts.elite, tournamentSize: opts.tournamentSize,
         mutationRate: opts.mutationRate, strategyDiversity: true,
@@ -117,8 +177,8 @@
         stall++;
       }
       if (nImm > 0) { swapped = nImm; stall = 0; }
-      history.push({ gen: gen, bestFitness: res.bestFitness, stall: stall, swapped: swapped });
+      history.push({ gen: gen, bestFitness: res.bestFitness, stall: stall, swapped: swapped, pruned: prunedThisGen });
     }
-    return { population: pop, best: best, bestFitness: bestFitness, history: history };
+    return { population: pop, best: best, bestFitness: bestFitness, history: history, pruned: prunedKeys };
   };
 })(typeof window !== "undefined" ? window : globalThis);

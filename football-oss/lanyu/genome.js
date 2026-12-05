@@ -25,7 +25,6 @@
     { key: "w_match0", min: 0.1, max: 1.0, default: 0.1 },
     { key: "w_mom0", min: 0.0, max: 1.0, default: 0.04953059983106986 },
     { key: "w_sample_min", min: 3, max: 10, int: true, default: 9 },
-    { key: "w_contrast_w", min: 0.0, max: 1.0, default: 0 },
     { key: "w_mom_w", min: 0.0, max: 1.0, default: 0.3691468501535017 },
     // 映射温度
     { key: "map_temp", min: 0.05, max: 0.5, default: 0.42203919892192787 },
