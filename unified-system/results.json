@@ -1,6 +1,6 @@
 {
  "version": "v1-football",
- "generated_at": "2026-12-06 10:11:50 CST",
+ "generated_at": "2026-12-06 14:09:35 CST",
  "model": "蓝鱼 v14（ml-model.json，权重进基因组一起进化），下限主25/平20/客25",
  "data": {
   "total": 2360,
@@ -275,11 +275,7 @@
     "reason": "综合 2 个信号（lr+rl）按信心加权，看主胜",
     "confidence": 0.49
    },
-   "llm": {
-    "value": 0.0,
-    "reason": "大模型：双方连胜势头均为0且无赔率，主场略优但难分胜负。",
-    "confidence": 0.55
-   }
+   "llm": null
   }
  ],
  "test_picks": [
