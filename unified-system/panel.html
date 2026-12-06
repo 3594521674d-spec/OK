@@ -26,11 +26,11 @@
 <script>
 fetch('./parlays.json').then(r => r.json()).then(d => {
   document.getElementById('meta').textContent =
-    '12月6日11:00 至 12月10日11:00 · 五大联赛 · ' + d.meta.generated_at;
+    '12月6日11:00 至 12月10日11:00 · 五大联赛 + 欧冠 · ' + d.meta.generated_at;
   function rows(list) {
     return list.map(m =>
       '<div class="match"><span class="t">' + m.date.slice(5) + ' ' + m.time + '</span>' +
-      '<span class="m">' + m.home + ' vs ' + m.away + '</span>' +
+      '<span class="m">' + (m.league === '欧冠' ? '【欧冠】' : '') + m.home + ' vs ' + m.away + '</span>' +
       '<span class="s">买' + m.pick_zh + '</span></div>').join('');
   }
   document.getElementById('p1').innerHTML = rows(d.parlay1);
