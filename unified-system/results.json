@@ -1,6 +1,6 @@
 {
  "version": "v1-football",
- "generated_at": "2026-12-06 08:10:46 CST",
+ "generated_at": "2026-12-06 08:25:15 CST",
  "model": "蓝鱼 v14（ml-model.json），下限主25/平20/客25",
  "data": {
   "total": 2438,
@@ -326,7 +326,7 @@
    },
    "llm": {
     "value": 0.58,
-    "reason": "大模型：热刺主场实力占优，富勒姆客战乏力，主队略占上风。",
+    "reason": "大模型：热刺主场战力更强，富勒姆客战乏力，主队略占上风。",
     "confidence": 0.58
    }
   }
