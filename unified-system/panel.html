@@ -21,8 +21,7 @@
 <body>
 <h1>统一系统 · 足球版</h1>
 <div class="sub" id="meta"></div>
-<div class="card"><h2>串一</h2><div id="p1"></div></div>
-<div class="card"><h2>串二</h2><div id="p2"></div></div>
+<div class="card"><h2>六串一</h2><div id="p1"></div></div>
 <script>
 fetch('./parlays.json').then(r => r.json()).then(d => {
   document.getElementById('meta').textContent =
@@ -34,7 +33,6 @@ fetch('./parlays.json').then(r => r.json()).then(d => {
       '<span class="s">买' + m.pick_zh + '</span></div>').join('');
   }
   document.getElementById('p1').innerHTML = rows(d.parlay1);
-  document.getElementById('p2').innerHTML = rows(d.parlay2);
 }).catch(e => {
   document.getElementById('meta').textContent = 'parlays.json 没读到：' + e;
 });

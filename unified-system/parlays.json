@@ -4,16 +4,17 @@
   "window_end": "2026-12-08T00:00:00+08:00",
   "model": "lanyu-ml-v14",
   "genome": {
-   "C_rawD": 34.9224,
+   "C_rawD": 35.0,
    "gap": 0.0205,
    "floor_H": 0.2498,
-   "floor_D": 0.2185,
-   "floor_A": 0.2813,
-   "elo_mult": 1.3826
+   "floor_D": 0.1649,
+   "floor_A": 0.2187,
+   "elo_mult": 1.4624
   },
   "candidates": 13,
-  "c25_pass_in_picks": 6,
-  "generated_at": "2026-12-06 08:46:06 CST"
+  "parlays": 1,
+  "c25_pass_in_picks": 5,
+  "generated_at": "2026-12-06 08:48:01 CST"
  },
  "parlay1": [
   {
@@ -24,20 +25,8 @@
    "away": "亚特兰大",
    "pick": "A",
    "pick_zh": "客胜",
-   "conf_pct": 53.2,
+   "conf_pct": 55.0,
    "rawD": 18.7,
-   "c25_pass": true
-  },
-  {
-   "date": "2026-12-06",
-   "time": "22:00",
-   "league": "法甲",
-   "home": "特鲁瓦",
-   "away": "里昂",
-   "pick": "A",
-   "pick_zh": "客胜",
-   "conf_pct": 50.5,
-   "rawD": 24.1,
    "c25_pass": true
   },
   {
@@ -48,7 +37,7 @@
    "away": "乌迪内斯",
    "pick": "H",
    "pick_zh": "主胜",
-   "conf_pct": 50.0,
+   "conf_pct": 55.0,
    "rawD": 17.4,
    "c25_pass": true
   },
@@ -60,7 +49,7 @@
    "away": "帕尔马",
    "pick": "H",
    "pick_zh": "主胜",
-   "conf_pct": 50.0,
+   "conf_pct": 55.0,
    "rawD": 17.7,
    "c25_pass": true
   },
@@ -72,7 +61,7 @@
    "away": "皇家贝蒂斯",
    "pick": "H",
    "pick_zh": "主胜",
-   "conf_pct": 50.0,
+   "conf_pct": 54.6,
    "rawD": 20.5,
    "c25_pass": true
   },
@@ -84,23 +73,9 @@
    "away": "都灵",
    "pick": "H",
    "pick_zh": "主胜",
-   "conf_pct": 47.5,
+   "conf_pct": 48.1,
    "rawD": 24.8,
    "c25_pass": true
-  }
- ],
- "parlay2": [
-  {
-   "date": "2026-12-06",
-   "time": "22:30",
-   "league": "德甲",
-   "home": "沙尔克04",
-   "away": "多特蒙德",
-   "pick": "A",
-   "pick_zh": "客胜",
-   "conf_pct": 46.2,
-   "rawD": 30.8,
-   "c25_pass": false
   },
   {
    "date": "2026-12-07",
@@ -110,9 +85,22 @@
    "away": "尼斯",
    "pick": "H",
    "pick_zh": "主胜",
-   "conf_pct": 45.7,
+   "conf_pct": 47.7,
    "rawD": 28.1,
    "c25_pass": false
+  }
+ ],
+ "parlay2": [],
+ "dropped": [
+  {
+   "date": "2026-12-06",
+   "time": "22:00",
+   "league": "法甲",
+   "home": "特鲁瓦",
+   "away": "里昂",
+   "pick_zh": "客胜",
+   "conf_pct": 47.2,
+   "reason": "信心最低"
   },
   {
    "date": "2026-12-06",
@@ -120,11 +108,19 @@
    "league": "英超",
    "home": "纽卡斯尔联",
    "away": "桑德兰",
-   "pick": "H",
    "pick_zh": "主胜",
-   "conf_pct": 44.9,
-   "rawD": 29,
-   "c25_pass": false
+   "conf_pct": 46.7,
+   "reason": "信心最低"
+  },
+  {
+   "date": "2026-12-06",
+   "time": "22:30",
+   "league": "德甲",
+   "home": "沙尔克04",
+   "away": "多特蒙德",
+   "pick_zh": "客胜",
+   "conf_pct": 45.2,
+   "reason": "信心最低"
   },
   {
    "date": "2026-12-07",
@@ -132,11 +128,9 @@
    "league": "德甲",
    "home": "埃尔沃斯贝格",
    "away": "斯图加特",
-   "pick": "A",
    "pick_zh": "客胜",
-   "conf_pct": 43.1,
-   "rawD": 27.8,
-   "c25_pass": false
+   "conf_pct": 41.2,
+   "reason": "信心最低"
   },
   {
    "date": "2026-12-06",
@@ -144,26 +138,10 @@
    "league": "西甲",
    "home": "奥萨苏纳",
    "away": "埃尔切",
-   "pick": "H",
    "pick_zh": "主胜",
-   "conf_pct": 42.9,
-   "rawD": 27,
-   "c25_pass": false
+   "conf_pct": 41.1,
+   "reason": "信心最低"
   },
-  {
-   "date": "2026-12-06",
-   "time": "22:00",
-   "league": "英超",
-   "home": "埃弗顿",
-   "away": "富勒姆",
-   "pick": "A",
-   "pick_zh": "客胜",
-   "conf_pct": 38.8,
-   "rawD": 26.2,
-   "c25_pass": false
-  }
- ],
- "dropped": [
   {
    "date": "2026-12-07",
    "time": "00:30",
@@ -171,8 +149,18 @@
    "home": "托特纳姆热刺",
    "away": "阿森纳",
    "pick_zh": "平局",
-   "conf_pct": 39.4,
+   "conf_pct": 41.0,
    "reason": "平局pick"
+  },
+  {
+   "date": "2026-12-06",
+   "time": "22:00",
+   "league": "英超",
+   "home": "埃弗顿",
+   "away": "富勒姆",
+   "pick_zh": "客胜",
+   "conf_pct": 38.3,
+   "reason": "信心最低"
   }
  ]
 }
