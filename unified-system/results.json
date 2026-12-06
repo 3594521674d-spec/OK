@@ -1,6 +1,6 @@
 {
  "version": "v1-football",
- "generated_at": "2026-12-06 15:05:57 CST",
+ "generated_at": "2026-12-06 16:20:39 CST",
  "model": "蓝鱼 v14（ml-model.json，权重进基因组一起进化），下限主25/平20/客25",
  "data": {
   "total": 2360,
