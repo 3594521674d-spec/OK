@@ -1,7 +1,7 @@
 {
  "version": "v1-football",
- "generated_at": "2026-12-06 18:13:37 CST",
- "model": "蓝鱼 v14（ml-model.json，权重进基因组一起进化），下限主25/平20/客25",
+ "generated_at": "2026-12-06 19:25:51 CST",
+ "model": "蓝鱼 v14（ml-model.json，权重进基因组一起进化），进化目标 Brier（概率离赛果多近，越小越好），平局规则排在 C 前面先判，下限基因由进化自己定",
  "data": {
   "total": 2360,
   "train": 2183,
@@ -38,12 +38,14 @@
    "x_gaH2_diff": 0.0
   },
   "train": {
-   "selected": 936,
-   "correct": 563
+   "selected": 982,
+   "correct": 579,
+   "brier": 0.20214
   },
   "test": {
-   "selected": 89,
-   "correct": 58
+   "selected": 91,
+   "correct": 58,
+   "brier": 0.19232
   },
   "paper": {
    "bankroll": 103.38,
@@ -52,6 +54,8 @@
    "profit": 3.38
   },
   "blocked": {
+   "gap 0.024 < 0.050，咬得太紧跳过": 1,
+   "gap 0.005 < 0.050，咬得太紧跳过": 1,
    "rawD 25.0 >= C 25.0，C 池外跳过": 2,
    "一天已下满 10 场": 11
   }
@@ -60,100 +64,111 @@
   "pop_size": 20,
   "generations": 10,
   "best_genome": {
-   "C_rawD": 45.8496,
-   "gap": 0.0,
-   "floor_H": 0.2038,
-   "floor_D": 0.1584,
-   "floor_A": 0.3128,
-   "elo_mult": 1.9761,
-   "w_elo_diff_c": 0.5631,
-   "w_elo_chg_diff": 0.5639,
-   "w_pi_gd": 0.7548,
-   "w_att_diff": 1.36,
-   "w_def_diff": 0.6081,
-   "w_xg_att_diff": 0.9404,
-   "w_g_att_diff": 0.5211,
-   "w_xgps_diff": 0.7728,
-   "w_sp_diff": 0.7891,
-   "w_bc_diff": 1.204,
-   "w_simH_pts_diff": 0.8071,
-   "w_simH_gd_diff": 0.5815,
-   "w_intercept": 1.4355,
-   "x_adj_xg_diff": 0.0,
-   "x_home_adv_diff": 0.0,
-   "x_elo_conf_diff": 0.0,
-   "x_dyn_dc_gap": 0.0,
-   "x_common_gd_diff": 0.0,
-   "x_commonHA_pts_diff": 0.0,
-   "x_commonHA_gd_diff": 0.0,
-   "x_gaH2_diff": 0.0
+   "C_rawD": 56.7353,
+   "gap": 0.0204,
+   "floor_H": 0.2288,
+   "floor_D": 0.1197,
+   "floor_A": 0.15,
+   "elo_mult": 1.0122,
+   "w_elo_diff_c": 1.4419,
+   "w_elo_chg_diff": 1.412,
+   "w_pi_gd": 0.5,
+   "w_att_diff": 1.2529,
+   "w_def_diff": 1.435,
+   "w_xg_att_diff": 0.6528,
+   "w_g_att_diff": 1.2625,
+   "w_xgps_diff": 1.3249,
+   "w_sp_diff": 1.2786,
+   "w_bc_diff": 1.0,
+   "w_simH_pts_diff": 1.0262,
+   "w_simH_gd_diff": 1.0,
+   "w_intercept": 1.0,
+   "x_adj_xg_diff": -0.013,
+   "x_home_adv_diff": 0.2096,
+   "x_elo_conf_diff": -0.3504,
+   "x_dyn_dc_gap": 0.3514,
+   "x_common_gd_diff": -0.011,
+   "x_commonHA_pts_diff": 0.0127,
+   "x_commonHA_gd_diff": 0.0332,
+   "x_gaH2_diff": -0.0344
   },
   "history": [
-   1158,
-   1158,
-   1158,
-   1158,
-   1158,
-   1158,
-   1158,
-   1158,
-   1158,
-   1158
+   -0.19518,
+   -0.19518,
+   -0.19497,
+   -0.19497,
+   -0.19497,
+   -0.19497,
+   -0.19497,
+   -0.19495,
+   -0.19495,
+   -0.19488
   ],
-  "best_fitness_train": 1158,
+  "best_fitness_train": -0.19488,
+  "best_brier_train": 0.19488,
+  "train": {
+   "selected": 2105,
+   "correct": 1114,
+   "brier": 0.19488,
+   "draw_rule_pred": 42,
+   "draw_rule_correct_draws": 12
+  },
   "test": {
-   "selected": 177,
-   "correct": 102
+   "selected": 175,
+   "correct": 104,
+   "brier": 0.18577,
+   "draw_rule_pred": 0,
+   "draw_rule_correct_draws": 0
   },
   "kernel": {
-   "train_correct": 1158,
-   "test_correct": 102,
-   "holdout_gap": 1056,
-   "shuffle_correct": 845,
+   "train_correct": 1114,
+   "test_correct": 104,
+   "holdout_gap": 1010,
+   "shuffle_correct": 753,
    "pass_": true,
-   "train_rate": 0.5305,
-   "test_rate": 0.5763,
-   "rate_gap": -0.0458,
-   "n_train_selected": 2183,
-   "n_test_selected": 177,
-   "shuffle_rate": 0.3871,
+   "train_rate": 0.5292,
+   "test_rate": 0.5943,
+   "rate_gap": -0.0651,
+   "n_train_selected": 2105,
+   "n_test_selected": 175,
+   "shuffle_rate": 0.3577,
    "pass_reason": "通过",
-   "rps_train": 0.4272,
-   "rps_test": 0.4091,
-   "logloss_train": 1.0252,
-   "logloss_test": 0.9801,
+   "rps_train": 0.4014,
+   "rps_test": 0.3866,
+   "logloss_train": 0.9831,
+   "logloss_test": 0.9493,
    "walk_forward": [
     {
      "fold": 1,
      "date_from": "2025-08-15",
      "date_to": "2025-12-14",
      "n": 727,
-     "selected": 727,
-     "correct": 386
+     "selected": 695,
+     "correct": 372
     },
     {
      "fold": 2,
      "date_from": "2025-12-14",
      "date_to": "2026-04-12",
      "n": 728,
-     "selected": 728,
-     "correct": 389
+     "selected": 707,
+     "correct": 374
     },
     {
      "fold": 3,
      "date_from": "2026-04-12",
      "date_to": "2026-10-31",
      "n": 728,
-     "selected": 728,
-     "correct": 383
+     "selected": 703,
+     "correct": 368
     }
    ]
   },
   "paper": {
-   "bankroll": 103.5,
-   "bets": 106,
-   "wins": 62,
-   "profit": 3.5
+   "bankroll": 111.71,
+   "bets": 104,
+   "wins": 64,
+   "profit": 11.71
   },
   "blocked": {
    "一天已下满 10 场": 71
@@ -289,19 +304,20 @@
    "actual": "H",
    "score": "3-1",
    "raw": [
-    0.488,
-    0.209,
-    0.303
+    0.644,
+    0.187,
+    0.169
    ],
    "shaped": [
-    0.489,
-    0.198,
-    0.313
+    0.646,
+    0.187,
+    0.167
    ],
-   "rawD": 20.9,
-   "gap": 0.177,
+   "rawD": 18.7,
+   "gap": 0.46,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -321,19 +337,20 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.449,
-    0.232,
-    0.319
+    0.46,
+    0.29,
+    0.25
    ],
    "shaped": [
-    0.466,
-    0.221,
-    0.313
+    0.461,
+    0.29,
+    0.249
    ],
-   "rawD": 23.2,
-   "gap": 0.153,
+   "rawD": 29.0,
+   "gap": 0.171,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -353,22 +370,23 @@
    "actual": "H",
    "score": "2-0",
    "raw": [
-    0.353,
-    0.27,
-    0.377
+    0.378,
+    0.302,
+    0.32
    ],
    "shaped": [
-    0.342,
-    0.27,
-    0.389
+    0.378,
+    0.302,
+    0.32
    ],
-   "rawD": 27.0,
-   "gap": 0.047,
+   "rawD": 30.2,
+   "gap": 0.059,
    "selected": true,
    "reason": "选中",
-   "pick": "A",
-   "pick_zh": "客胜",
-   "correct": false,
+   "draw_rule": false,
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
    "odds": {
     "home": 2.21,
     "draw": 3.27,
@@ -385,19 +403,20 @@
    "actual": "H",
    "score": "2-0",
    "raw": [
-    0.579,
-    0.139,
-    0.282
+    0.596,
+    0.143,
+    0.26
    ],
    "shaped": [
-    0.529,
-    0.158,
-    0.313
+    0.598,
+    0.143,
+    0.258
    ],
-   "rawD": 13.9,
-   "gap": 0.216,
+   "rawD": 14.3,
+   "gap": 0.34,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -417,19 +436,20 @@
    "actual": "H",
    "score": "2-1",
    "raw": [
-    0.79,
-    0.083,
-    0.127
+    0.847,
+    0.081,
+    0.072
    ],
    "shaped": [
-    0.529,
-    0.158,
-    0.313
+    0.73,
+    0.12,
+    0.15
    ],
-   "rawD": 8.3,
-   "gap": 0.216,
+   "rawD": 8.1,
+   "gap": 0.58,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -449,19 +469,20 @@
    "actual": "H",
    "score": "1-0",
    "raw": [
-    0.817,
-    0.091,
-    0.091
+    0.89,
+    0.074,
+    0.035
    ],
    "shaped": [
-    0.529,
-    0.158,
-    0.313
+    0.73,
+    0.12,
+    0.15
    ],
-   "rawD": 9.1,
-   "gap": 0.216,
+   "rawD": 7.4,
+   "gap": 0.58,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -481,22 +502,23 @@
    "actual": "A",
    "score": "1-2",
    "raw": [
-    0.417,
-    0.192,
-    0.39
+    0.259,
+    0.206,
+    0.535
    ],
    "shaped": [
-    0.43,
-    0.192,
-    0.377
+    0.257,
+    0.206,
+    0.537
    ],
-   "rawD": 19.2,
-   "gap": 0.053,
+   "rawD": 20.6,
+   "gap": 0.28,
    "selected": true,
    "reason": "选中",
-   "pick": "H",
-   "pick_zh": "主胜",
-   "correct": false,
+   "draw_rule": false,
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
    "odds": {
     "home": 3.11,
     "draw": 2.98,
@@ -513,22 +535,23 @@
    "actual": "H",
    "score": "3-1",
    "raw": [
-    0.429,
-    0.236,
-    0.335
+    0.328,
+    0.263,
+    0.409
    ],
    "shaped": [
-    0.456,
-    0.231,
-    0.313
+    0.327,
+    0.263,
+    0.41
    ],
-   "rawD": 23.6,
-   "gap": 0.143,
+   "rawD": 26.3,
+   "gap": 0.083,
    "selected": true,
    "reason": "选中",
-   "pick": "H",
-   "pick_zh": "主胜",
-   "correct": true,
+   "draw_rule": false,
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
    "odds": {
     "home": 2.47,
     "draw": 3.49,
@@ -545,19 +568,20 @@
    "actual": "H",
    "score": "5-1",
    "raw": [
-    0.437,
-    0.246,
-    0.317
+    0.561,
+    0.225,
+    0.214
    ],
    "shaped": [
-    0.453,
-    0.234,
-    0.313
+    0.563,
+    0.225,
+    0.212
    ],
-   "rawD": 24.6,
-   "gap": 0.14,
+   "rawD": 22.5,
+   "gap": 0.338,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -577,19 +601,20 @@
    "actual": "H",
    "score": "2-0",
    "raw": [
-    0.662,
-    0.195,
-    0.142
+    0.743,
+    0.2,
+    0.056
    ],
    "shaped": [
-    0.509,
-    0.178,
-    0.313
+    0.663,
+    0.187,
+    0.15
    ],
-   "rawD": 19.5,
-   "gap": 0.196,
+   "rawD": 20.0,
+   "gap": 0.475,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -609,22 +634,23 @@
    "actual": "H",
    "score": "2-0",
    "raw": [
-    0.34,
-    0.294,
-    0.365
+    0.382,
+    0.33,
+    0.287
    ],
    "shaped": [
-    0.328,
-    0.294,
-    0.377
+    0.383,
+    0.33,
+    0.287
    ],
-   "rawD": 29.4,
-   "gap": 0.049,
+   "rawD": 33.0,
+   "gap": 0.053,
    "selected": true,
    "reason": "选中",
-   "pick": "A",
-   "pick_zh": "客胜",
-   "correct": false,
+   "draw_rule": false,
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
    "odds": {
     "home": 1.91,
     "draw": 3.92,
@@ -641,19 +667,20 @@
    "actual": "A",
    "score": "0-1",
    "raw": [
-    0.272,
-    0.306,
-    0.422
+    0.221,
+    0.311,
+    0.468
    ],
    "shaped": [
-    0.205,
-    0.306,
-    0.489
+    0.229,
+    0.308,
+    0.464
    ],
-   "rawD": 30.6,
-   "gap": 0.183,
+   "rawD": 31.1,
+   "gap": 0.156,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -673,19 +700,20 @@
    "actual": "A",
    "score": "0-1",
    "raw": [
-    0.477,
-    0.215,
-    0.308
+    0.505,
+    0.241,
+    0.254
    ],
    "shaped": [
-    0.483,
-    0.204,
-    0.313
+    0.507,
+    0.241,
+    0.252
    ],
-   "rawD": 21.5,
-   "gap": 0.171,
+   "rawD": 24.1,
+   "gap": 0.254,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -705,19 +733,20 @@
    "actual": "A",
    "score": "0-3",
    "raw": [
-    0.254,
-    0.208,
-    0.538
+    0.133,
+    0.189,
+    0.678
    ],
    "shaped": [
-    0.204,
-    0.201,
-    0.595
+    0.229,
+    0.178,
+    0.593
    ],
-   "rawD": 20.8,
-   "gap": 0.392,
+   "rawD": 18.9,
+   "gap": 0.365,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -737,19 +766,20 @@
    "actual": "H",
    "score": "2-1",
    "raw": [
-    0.384,
-    0.305,
-    0.311
+    0.477,
+    0.332,
+    0.191
    ],
    "shaped": [
-    0.397,
-    0.29,
-    0.313
+    0.478,
+    0.332,
+    0.19
    ],
-   "rawD": 30.5,
-   "gap": 0.084,
+   "rawD": 33.2,
+   "gap": 0.146,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -769,22 +799,23 @@
    "actual": "H",
    "score": "3-1",
    "raw": [
-    0.372,
-    0.254,
-    0.374
+    0.379,
+    0.284,
+    0.337
    ],
    "shaped": [
-    0.371,
-    0.254,
-    0.375
+    0.38,
+    0.284,
+    0.337
    ],
-   "rawD": 25.4,
-   "gap": 0.004,
+   "rawD": 28.4,
+   "gap": 0.043,
    "selected": true,
    "reason": "选中",
-   "pick": "A",
-   "pick_zh": "客胜",
-   "correct": false,
+   "draw_rule": false,
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
    "odds": {
     "home": 3.17,
     "draw": 2.97,
@@ -801,19 +832,20 @@
    "actual": "A",
    "score": "0-3",
    "raw": [
-    0.698,
-    0.119,
-    0.182
+    0.746,
+    0.126,
+    0.128
    ],
    "shaped": [
-    0.529,
-    0.158,
-    0.313
+    0.724,
+    0.126,
+    0.15
    ],
-   "rawD": 11.9,
-   "gap": 0.216,
+   "rawD": 12.6,
+   "gap": 0.574,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -833,22 +865,23 @@
    "actual": "A",
    "score": "2-4",
    "raw": [
-    0.445,
-    0.186,
-    0.369
+    0.284,
+    0.209,
+    0.507
    ],
    "shaped": [
-    0.481,
-    0.186,
-    0.332
+    0.283,
+    0.209,
+    0.508
    ],
-   "rawD": 18.6,
-   "gap": 0.149,
+   "rawD": 20.9,
+   "gap": 0.226,
    "selected": true,
    "reason": "选中",
-   "pick": "H",
-   "pick_zh": "主胜",
-   "correct": false,
+   "draw_rule": false,
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
    "odds": {
     "home": 2.79,
     "draw": 3.63,
@@ -865,19 +898,20 @@
    "actual": "A",
    "score": "0-2",
    "raw": [
-    0.533,
-    0.229,
-    0.238
+    0.505,
+    0.276,
+    0.219
    ],
    "shaped": [
-    0.483,
-    0.204,
-    0.313
+    0.507,
+    0.276,
+    0.218
    ],
-   "rawD": 22.9,
-   "gap": 0.171,
+   "rawD": 27.6,
+   "gap": 0.231,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -897,19 +931,20 @@
    "actual": "A",
    "score": "0-1",
    "raw": [
-    0.376,
-    0.353,
-    0.271
+    0.426,
+    0.346,
+    0.228
    ],
    "shaped": [
-    0.377,
-    0.311,
-    0.313
+    0.427,
+    0.346,
+    0.227
    ],
-   "rawD": 35.3,
-   "gap": 0.064,
+   "rawD": 34.6,
+   "gap": 0.081,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -929,19 +964,20 @@
    "actual": "H",
    "score": "2-1",
    "raw": [
-    0.495,
-    0.222,
-    0.283
+    0.567,
+    0.234,
+    0.199
    ],
    "shaped": [
-    0.482,
-    0.205,
-    0.313
+    0.569,
+    0.234,
+    0.197
    ],
-   "rawD": 22.2,
-   "gap": 0.169,
+   "rawD": 23.4,
+   "gap": 0.336,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -961,19 +997,20 @@
    "actual": "H",
    "score": "3-1",
    "raw": [
-    0.471,
-    0.228,
-    0.302
+    0.482,
+    0.267,
+    0.251
    ],
    "shaped": [
-    0.474,
-    0.213,
-    0.313
+    0.484,
+    0.267,
+    0.25
    ],
-   "rawD": 22.8,
-   "gap": 0.161,
+   "rawD": 26.7,
+   "gap": 0.217,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -993,22 +1030,23 @@
    "actual": "H",
    "score": "2-1",
    "raw": [
-    0.418,
-    0.271,
-    0.311
+    0.267,
+    0.357,
+    0.376
    ],
    "shaped": [
-    0.432,
-    0.256,
-    0.313
+    0.266,
+    0.357,
+    0.377
    ],
-   "rawD": 27.1,
-   "gap": 0.119,
-   "selected": true,
-   "reason": "选中",
-   "pick": "H",
-   "pick_zh": "主胜",
-   "correct": true,
+   "rawD": 35.7,
+   "gap": 0.02,
+   "selected": false,
+   "reason": "gap太小",
+   "draw_rule": false,
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
    "odds": {
     "home": 2.26,
     "draw": 3.35,
@@ -1025,19 +1063,20 @@
    "actual": "H",
    "score": "3-1",
    "raw": [
-    0.55,
-    0.202,
-    0.248
+    0.439,
+    0.27,
+    0.291
    ],
    "shaped": [
-    0.501,
-    0.187,
-    0.313
+    0.44,
+    0.27,
+    0.29
    ],
-   "rawD": 20.2,
-   "gap": 0.188,
+   "rawD": 27.0,
+   "gap": 0.15,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -1057,19 +1096,20 @@
    "actual": "H",
    "score": "3-1",
    "raw": [
-    0.468,
-    0.239,
-    0.293
+    0.473,
+    0.262,
+    0.265
    ],
    "shaped": [
-    0.466,
-    0.221,
-    0.313
+    0.474,
+    0.262,
+    0.264
    ],
-   "rawD": 23.9,
-   "gap": 0.154,
+   "rawD": 26.2,
+   "gap": 0.21,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -1089,19 +1129,20 @@
    "actual": "D",
    "score": "0-0",
    "raw": [
-    0.467,
-    0.21,
-    0.323
+    0.415,
+    0.231,
+    0.355
    ],
    "shaped": [
-    0.484,
-    0.203,
-    0.313
+    0.415,
+    0.231,
+    0.354
    ],
-   "rawD": 21.0,
-   "gap": 0.172,
+   "rawD": 23.1,
+   "gap": 0.061,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -1121,19 +1162,20 @@
    "actual": "H",
    "score": "2-1",
    "raw": [
-    0.572,
-    0.172,
-    0.256
+    0.725,
+    0.132,
+    0.143
    ],
    "shaped": [
-    0.52,
-    0.167,
-    0.313
+    0.718,
+    0.132,
+    0.15
    ],
-   "rawD": 17.2,
-   "gap": 0.207,
+   "rawD": 13.2,
+   "gap": 0.568,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -1153,19 +1195,20 @@
    "actual": "H",
    "score": "5-2",
    "raw": [
-    0.611,
-    0.217,
-    0.172
+    0.779,
+    0.169,
+    0.053
    ],
    "shaped": [
-    0.496,
-    0.191,
-    0.313
+    0.689,
+    0.161,
+    0.15
    ],
-   "rawD": 21.7,
-   "gap": 0.183,
+   "rawD": 16.9,
+   "gap": 0.529,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -1185,19 +1228,20 @@
    "actual": "H",
    "score": "1-0",
    "raw": [
-    0.538,
-    0.177,
-    0.285
+    0.666,
+    0.156,
+    0.178
    ],
    "shaped": [
-    0.515,
-    0.172,
-    0.313
+    0.668,
+    0.156,
+    0.176
    ],
-   "rawD": 17.7,
-   "gap": 0.203,
+   "rawD": 15.6,
+   "gap": 0.493,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -1217,19 +1261,20 @@
    "actual": "D",
    "score": "2-2",
    "raw": [
-    0.456,
-    0.207,
-    0.337
+    0.434,
+    0.234,
+    0.332
    ],
    "shaped": [
-    0.484,
-    0.203,
-    0.313
+    0.434,
+    0.234,
+    0.332
    ],
-   "rawD": 20.7,
-   "gap": 0.172,
+   "rawD": 23.4,
+   "gap": 0.103,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -1249,19 +1294,20 @@
    "actual": "A",
    "score": "1-2",
    "raw": [
-    0.198,
-    0.204,
-    0.598
+    0.063,
+    0.192,
+    0.744
    ],
    "shaped": [
-    0.204,
-    0.191,
-    0.605
+    0.229,
+    0.174,
+    0.597
    ],
-   "rawD": 20.4,
-   "gap": 0.401,
+   "rawD": 19.2,
+   "gap": 0.368,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -1281,19 +1327,20 @@
    "actual": "H",
    "score": "1-0",
    "raw": [
-    0.185,
-    0.308,
-    0.507
+    0.182,
+    0.36,
+    0.458
    ],
    "shaped": [
-    0.204,
-    0.267,
-    0.529
+    0.229,
+    0.339,
+    0.432
    ],
-   "rawD": 30.8,
-   "gap": 0.262,
+   "rawD": 36.0,
+   "gap": 0.094,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -1313,19 +1360,20 @@
    "actual": "A",
    "score": "1-2",
    "raw": [
-    0.194,
-    0.21,
-    0.595
+    0.107,
+    0.195,
+    0.699
    ],
    "shaped": [
-    0.204,
-    0.196,
-    0.6
+    0.229,
+    0.18,
+    0.592
    ],
-   "rawD": 21.0,
-   "gap": 0.397,
+   "rawD": 19.5,
+   "gap": 0.363,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -1345,19 +1393,20 @@
    "actual": "H",
    "score": "3-0",
    "raw": [
-    0.846,
-    0.09,
-    0.065
+    0.929,
+    0.059,
+    0.012
    ],
    "shaped": [
-    0.529,
-    0.158,
-    0.313
+    0.73,
+    0.12,
+    0.15
    ],
-   "rawD": 9.0,
-   "gap": 0.216,
+   "rawD": 5.9,
+   "gap": 0.58,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -1377,19 +1426,20 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.546,
-    0.195,
-    0.259
+    0.573,
+    0.234,
+    0.193
    ],
    "shaped": [
-    0.504,
-    0.183,
-    0.313
+    0.575,
+    0.234,
+    0.191
    ],
-   "rawD": 19.5,
-   "gap": 0.191,
+   "rawD": 23.4,
+   "gap": 0.34,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -1409,19 +1459,20 @@
    "actual": "H",
    "score": "1-0",
    "raw": [
-    0.574,
-    0.242,
-    0.184
+    0.624,
+    0.29,
+    0.086
    ],
    "shaped": [
-    0.481,
-    0.206,
-    0.313
+    0.58,
+    0.27,
+    0.15
    ],
-   "rawD": 24.2,
-   "gap": 0.168,
+   "rawD": 29.0,
+   "gap": 0.31,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -1441,19 +1492,20 @@
    "actual": "A",
    "score": "0-1",
    "raw": [
-    0.268,
-    0.23,
-    0.502
+    0.183,
+    0.192,
+    0.625
    ],
    "shaped": [
-    0.204,
-    0.224,
-    0.572
+    0.229,
+    0.185,
+    0.586
    ],
-   "rawD": 23.0,
-   "gap": 0.348,
+   "rawD": 19.2,
+   "gap": 0.357,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -1473,19 +1525,20 @@
    "actual": "H",
    "score": "1-0",
    "raw": [
-    0.328,
-    0.311,
-    0.362
+    0.337,
+    0.281,
+    0.382
    ],
    "shaped": [
-    0.311,
-    0.311,
-    0.378
+    0.337,
+    0.281,
+    0.382
    ],
-   "rawD": 31.1,
-   "gap": 0.066,
+   "rawD": 28.1,
+   "gap": 0.045,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -1505,19 +1558,20 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.514,
-    0.217,
-    0.269
+    0.467,
+    0.266,
+    0.266
    ],
    "shaped": [
-    0.488,
-    0.199,
-    0.313
+    0.469,
+    0.266,
+    0.265
    ],
-   "rawD": 21.7,
-   "gap": 0.175,
+   "rawD": 26.6,
+   "gap": 0.202,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -1537,19 +1591,20 @@
    "actual": "H",
    "score": "3-1",
    "raw": [
-    0.271,
-    0.216,
-    0.513
+    0.262,
+    0.242,
+    0.495
    ],
    "shaped": [
-    0.204,
-    0.211,
-    0.585
+    0.261,
+    0.242,
+    0.497
    ],
-   "rawD": 21.6,
-   "gap": 0.374,
+   "rawD": 24.2,
+   "gap": 0.235,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -1569,19 +1624,20 @@
    "actual": "H",
    "score": "1-0",
    "raw": [
-    0.683,
-    0.158,
-    0.159
+    0.776,
+    0.145,
+    0.079
    ],
    "shaped": [
-    0.529,
-    0.158,
-    0.313
+    0.708,
+    0.142,
+    0.15
    ],
-   "rawD": 15.8,
-   "gap": 0.216,
+   "rawD": 14.5,
+   "gap": 0.558,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -1601,21 +1657,22 @@
    "actual": "D",
    "score": "0-0",
    "raw": [
-    0.384,
-    0.231,
+    0.359,
+    0.256,
     0.384
    ],
    "shaped": [
-    0.385,
-    0.231,
-    0.384
+    0.359,
+    0.256,
+    0.385
    ],
-   "rawD": 23.1,
-   "gap": 0.001,
+   "rawD": 25.6,
+   "gap": 0.025,
    "selected": true,
    "reason": "选中",
-   "pick": "H",
-   "pick_zh": "主胜",
+   "draw_rule": false,
+   "pick": "A",
+   "pick_zh": "客胜",
    "correct": false,
    "odds": {
     "home": 2.33,
@@ -1633,21 +1690,22 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.385,
-    0.239,
-    0.376
+    0.302,
+    0.261,
+    0.437
    ],
    "shaped": [
-    0.389,
-    0.239,
-    0.372
+    0.302,
+    0.261,
+    0.438
    ],
-   "rawD": 23.9,
-   "gap": 0.017,
+   "rawD": 26.1,
+   "gap": 0.136,
    "selected": true,
    "reason": "选中",
-   "pick": "H",
-   "pick_zh": "主胜",
+   "draw_rule": false,
+   "pick": "A",
+   "pick_zh": "客胜",
    "correct": false,
    "odds": {
     "home": 3.66,
@@ -1665,19 +1723,20 @@
    "actual": "A",
    "score": "0-3",
    "raw": [
-    0.135,
-    0.247,
-    0.618
+    0.061,
+    0.209,
+    0.73
    ],
    "shaped": [
-    0.204,
-    0.217,
-    0.58
+    0.229,
+    0.186,
+    0.585
    ],
-   "rawD": 24.7,
-   "gap": 0.363,
+   "rawD": 20.9,
+   "gap": 0.356,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -1697,19 +1756,20 @@
    "actual": "A",
    "score": "1-2",
    "raw": [
-    0.381,
-    0.269,
-    0.351
+    0.404,
+    0.298,
+    0.297
    ],
    "shaped": [
-    0.395,
-    0.269,
-    0.336
+    0.405,
+    0.298,
+    0.297
    ],
-   "rawD": 26.9,
-   "gap": 0.059,
+   "rawD": 29.8,
+   "gap": 0.106,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -1725,19 +1785,20 @@
    "actual": "H",
    "score": "2-0",
    "raw": [
-    0.544,
-    0.213,
-    0.243
+    0.735,
+    0.159,
+    0.106
    ],
    "shaped": [
-    0.494,
-    0.194,
-    0.313
+    0.694,
+    0.156,
+    0.15
    ],
-   "rawD": 21.3,
-   "gap": 0.181,
+   "rawD": 15.9,
+   "gap": 0.539,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -1757,19 +1818,20 @@
    "actual": "H",
    "score": "2-1",
    "raw": [
-    0.539,
-    0.249,
-    0.212
+    0.454,
+    0.31,
+    0.236
    ],
    "shaped": [
-    0.474,
-    0.214,
-    0.313
+    0.455,
+    0.31,
+    0.235
    ],
-   "rawD": 24.9,
-   "gap": 0.161,
+   "rawD": 31.0,
+   "gap": 0.145,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -1789,19 +1851,20 @@
    "actual": "A",
    "score": "1-2",
    "raw": [
-    0.362,
-    0.259,
-    0.379
+    0.163,
+    0.311,
+    0.526
    ],
    "shaped": [
-    0.354,
-    0.259,
-    0.387
+    0.229,
+    0.288,
+    0.483
    ],
-   "rawD": 25.9,
-   "gap": 0.033,
+   "rawD": 31.1,
+   "gap": 0.194,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -1821,19 +1884,20 @@
    "actual": "D",
    "score": "2-2",
    "raw": [
-    0.225,
-    0.156,
-    0.619
+    0.101,
+    0.133,
+    0.765
    ],
    "shaped": [
-    0.204,
-    0.158,
-    0.638
+    0.229,
+    0.131,
+    0.641
    ],
-   "rawD": 15.6,
-   "gap": 0.434,
+   "rawD": 13.3,
+   "gap": 0.412,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -1853,19 +1917,20 @@
    "actual": "H",
    "score": "2-0",
    "raw": [
-    0.593,
-    0.154,
-    0.253
+    0.589,
+    0.18,
+    0.231
    ],
    "shaped": [
-    0.529,
-    0.158,
-    0.313
+    0.591,
+    0.18,
+    0.229
    ],
-   "rawD": 15.4,
-   "gap": 0.216,
+   "rawD": 18.0,
+   "gap": 0.362,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -1885,19 +1950,20 @@
    "actual": "A",
    "score": "1-2",
    "raw": [
-    0.205,
-    0.236,
-    0.559
+    0.113,
+    0.223,
+    0.664
    ],
    "shaped": [
-    0.204,
-    0.216,
-    0.58
+    0.229,
+    0.203,
+    0.568
    ],
-   "rawD": 23.6,
-   "gap": 0.364,
+   "rawD": 22.3,
+   "gap": 0.339,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -1917,19 +1983,20 @@
    "actual": "A",
    "score": "0-1",
    "raw": [
-    0.288,
-    0.215,
-    0.496
+    0.085,
+    0.172,
+    0.744
    ],
    "shaped": [
-    0.204,
-    0.215,
-    0.581
+    0.229,
+    0.16,
+    0.611
    ],
-   "rawD": 21.5,
-   "gap": 0.367,
+   "rawD": 17.2,
+   "gap": 0.382,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -1949,19 +2016,20 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.418,
-    0.256,
-    0.326
+    0.385,
+    0.295,
+    0.32
    ],
    "shaped": [
-    0.44,
-    0.248,
-    0.313
+    0.385,
+    0.295,
+    0.319
    ],
-   "rawD": 25.6,
-   "gap": 0.127,
+   "rawD": 29.5,
+   "gap": 0.066,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -1981,19 +2049,20 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.348,
-    0.213,
-    0.438
+    0.187,
+    0.18,
+    0.634
    ],
    "shaped": [
-    0.305,
-    0.213,
-    0.481
+    0.229,
+    0.175,
+    0.596
    ],
-   "rawD": 21.3,
-   "gap": 0.176,
+   "rawD": 18.0,
+   "gap": 0.367,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -2013,19 +2082,20 @@
    "actual": "A",
    "score": "0-2",
    "raw": [
-    0.262,
-    0.224,
-    0.514
+    0.144,
+    0.159,
+    0.697
    ],
    "shaped": [
-    0.204,
-    0.216,
-    0.58
+    0.229,
+    0.153,
+    0.618
    ],
-   "rawD": 22.4,
-   "gap": 0.363,
+   "rawD": 15.9,
+   "gap": 0.389,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -2045,19 +2115,20 @@
    "actual": "H",
    "score": "2-0",
    "raw": [
-    0.315,
-    0.247,
-    0.438
+    0.236,
+    0.259,
+    0.506
    ],
    "shaped": [
-    0.258,
-    0.247,
-    0.495
+    0.234,
+    0.259,
+    0.507
    ],
-   "rawD": 24.7,
-   "gap": 0.238,
+   "rawD": 25.9,
+   "gap": 0.249,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -2077,19 +2148,20 @@
    "actual": "A",
    "score": "0-2",
    "raw": [
-    0.325,
-    0.225,
-    0.45
+    0.2,
+    0.156,
+    0.645
    ],
    "shaped": [
-    0.266,
-    0.225,
-    0.508
+    0.229,
+    0.154,
+    0.618
    ],
-   "rawD": 22.5,
-   "gap": 0.242,
+   "rawD": 15.6,
+   "gap": 0.389,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -2109,19 +2181,20 @@
    "actual": "A",
    "score": "1-2",
    "raw": [
-    0.567,
-    0.198,
-    0.234
+    0.632,
+    0.19,
+    0.178
    ],
    "shaped": [
-    0.504,
-    0.183,
-    0.313
+    0.634,
+    0.19,
+    0.176
    ],
-   "rawD": 19.8,
-   "gap": 0.191,
+   "rawD": 19.0,
+   "gap": 0.444,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -2141,19 +2214,20 @@
    "actual": "A",
    "score": "1-2",
    "raw": [
-    0.242,
-    0.26,
-    0.499
+    0.157,
+    0.217,
+    0.626
    ],
    "shaped": [
-    0.204,
-    0.244,
-    0.552
+    0.229,
+    0.205,
+    0.566
    ],
-   "rawD": 26.0,
-   "gap": 0.308,
+   "rawD": 21.7,
+   "gap": 0.338,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -2169,19 +2243,20 @@
    "actual": "H",
    "score": "2-0",
    "raw": [
-    0.512,
-    0.286,
-    0.203
+    0.583,
+    0.282,
+    0.136
    ],
    "shaped": [
-    0.452,
-    0.235,
-    0.313
+    0.574,
+    0.276,
+    0.15
    ],
-   "rawD": 28.6,
-   "gap": 0.139,
+   "rawD": 28.2,
+   "gap": 0.297,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -2201,19 +2276,20 @@
    "actual": "D",
    "score": "4-4",
    "raw": [
-    0.437,
-    0.257,
-    0.306
+    0.45,
+    0.232,
+    0.318
    ],
    "shaped": [
-    0.447,
-    0.24,
-    0.313
+    0.451,
+    0.232,
+    0.317
    ],
-   "rawD": 25.7,
+   "rawD": 23.2,
    "gap": 0.134,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -2233,19 +2309,20 @@
    "actual": "A",
    "score": "1-2",
    "raw": [
-    0.25,
-    0.359,
-    0.391
+    0.093,
+    0.263,
+    0.645
    ],
    "shaped": [
-    0.204,
-    0.349,
-    0.447
+    0.229,
+    0.232,
+    0.539
    ],
-   "rawD": 35.9,
-   "gap": 0.098,
+   "rawD": 26.3,
+   "gap": 0.307,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -2265,19 +2342,20 @@
    "actual": "H",
    "score": "1-0",
    "raw": [
-    0.484,
-    0.208,
-    0.308
+    0.583,
+    0.187,
+    0.23
    ],
    "shaped": [
-    0.489,
-    0.198,
-    0.313
+    0.584,
+    0.187,
+    0.228
    ],
-   "rawD": 20.8,
-   "gap": 0.176,
+   "rawD": 18.7,
+   "gap": 0.356,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -2297,19 +2375,20 @@
    "actual": "A",
    "score": "1-3",
    "raw": [
-    0.224,
-    0.31,
-    0.465
+    0.102,
+    0.245,
+    0.654
    ],
    "shaped": [
-    0.204,
-    0.283,
-    0.513
+    0.229,
+    0.219,
+    0.552
    ],
-   "rawD": 31.0,
-   "gap": 0.231,
+   "rawD": 24.5,
+   "gap": 0.323,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -2329,19 +2408,20 @@
    "actual": "A",
    "score": "1-2",
    "raw": [
-    0.23,
+    0.164,
     0.215,
-    0.555
+    0.622
    ],
    "shaped": [
-    0.204,
+    0.229,
     0.203,
-    0.593
+    0.568
    ],
    "rawD": 21.5,
-   "gap": 0.389,
+   "gap": 0.339,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -2361,19 +2441,20 @@
    "actual": "H",
    "score": "1-0",
    "raw": [
-    0.452,
-    0.214,
-    0.334
+    0.401,
+    0.242,
+    0.357
    ],
    "shaped": [
-    0.478,
-    0.209,
-    0.313
+    0.401,
+    0.242,
+    0.357
    ],
-   "rawD": 21.4,
-   "gap": 0.165,
+   "rawD": 24.2,
+   "gap": 0.044,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -2393,19 +2474,20 @@
    "actual": "A",
    "score": "0-2",
    "raw": [
-    0.339,
-    0.255,
-    0.405
+    0.324,
+    0.291,
+    0.385
    ],
    "shaped": [
-    0.307,
-    0.255,
-    0.437
+    0.324,
+    0.291,
+    0.385
    ],
-   "rawD": 25.5,
-   "gap": 0.13,
+   "rawD": 29.1,
+   "gap": 0.062,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -2425,19 +2507,20 @@
    "actual": "D",
    "score": "0-0",
    "raw": [
-    0.404,
-    0.267,
-    0.329
+    0.421,
+    0.291,
+    0.288
    ],
    "shaped": [
-    0.427,
-    0.26,
-    0.313
+    0.422,
+    0.291,
+    0.287
    ],
-   "rawD": 26.7,
-   "gap": 0.114,
+   "rawD": 29.1,
+   "gap": 0.131,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -2457,19 +2540,20 @@
    "actual": "H",
    "score": "2-0",
    "raw": [
-    0.571,
-    0.222,
-    0.207
+    0.61,
+    0.229,
+    0.161
    ],
    "shaped": [
-    0.491,
-    0.196,
-    0.313
+    0.612,
+    0.229,
+    0.159
    ],
-   "rawD": 22.2,
-   "gap": 0.178,
+   "rawD": 22.9,
+   "gap": 0.383,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -2489,19 +2573,20 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.739,
-    0.17,
-    0.091
+    0.864,
+    0.105,
+    0.032
    ],
    "shaped": [
-    0.523,
-    0.165,
-    0.313
+    0.73,
+    0.12,
+    0.15
    ],
-   "rawD": 17.0,
-   "gap": 0.21,
+   "rawD": 10.5,
+   "gap": 0.58,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -2521,19 +2606,20 @@
    "actual": "H",
    "score": "3-1",
    "raw": [
-    0.535,
-    0.239,
-    0.225
+    0.539,
+    0.297,
+    0.164
    ],
    "shaped": [
-    0.478,
-    0.209,
-    0.313
+    0.541,
+    0.297,
+    0.163
    ],
-   "rawD": 23.9,
-   "gap": 0.166,
+   "rawD": 29.7,
+   "gap": 0.244,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -2553,19 +2639,20 @@
    "actual": "A",
    "score": "0-1",
    "raw": [
-    0.486,
-    0.249,
-    0.265
+    0.528,
+    0.262,
+    0.21
    ],
    "shaped": [
-    0.465,
-    0.222,
-    0.313
+    0.53,
+    0.262,
+    0.208
    ],
-   "rawD": 24.9,
-   "gap": 0.152,
+   "rawD": 26.2,
+   "gap": 0.267,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -2585,19 +2672,20 @@
    "actual": "A",
    "score": "0-1",
    "raw": [
-    0.275,
-    0.252,
-    0.473
+    0.171,
+    0.321,
+    0.508
    ],
    "shaped": [
-    0.204,
-    0.248,
-    0.548
+    0.229,
+    0.299,
+    0.472
    ],
-   "rawD": 25.2,
-   "gap": 0.299,
+   "rawD": 32.1,
+   "gap": 0.172,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -2617,22 +2705,23 @@
    "actual": "H",
    "score": "1-0",
    "raw": [
-    0.385,
-    0.213,
-    0.402
+    0.433,
+    0.251,
+    0.316
    ],
    "shaped": [
-    0.376,
-    0.213,
-    0.411
+    0.434,
+    0.251,
+    0.315
    ],
-   "rawD": 21.3,
-   "gap": 0.035,
+   "rawD": 25.1,
+   "gap": 0.119,
    "selected": true,
    "reason": "选中",
-   "pick": "A",
-   "pick_zh": "客胜",
-   "correct": false,
+   "draw_rule": false,
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": true,
    "odds": {
     "home": 2.37,
     "draw": 3.98,
@@ -2649,19 +2738,20 @@
    "actual": "A",
    "score": "0-1",
    "raw": [
-    0.405,
-    0.187,
-    0.408
+    0.361,
+    0.208,
+    0.43
    ],
    "shaped": [
-    0.404,
-    0.187,
-    0.41
+    0.361,
+    0.208,
+    0.431
    ],
-   "rawD": 18.7,
-   "gap": 0.006,
+   "rawD": 20.8,
+   "gap": 0.07,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -2681,19 +2771,20 @@
    "actual": "H",
    "score": "4-0",
    "raw": [
-    0.533,
-    0.188,
-    0.279
+    0.655,
+    0.16,
+    0.185
    ],
    "shaped": [
-    0.508,
-    0.179,
-    0.313
+    0.657,
+    0.16,
+    0.183
    ],
-   "rawD": 18.8,
-   "gap": 0.195,
+   "rawD": 16.0,
+   "gap": 0.474,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -2713,19 +2804,20 @@
    "actual": "D",
    "score": "0-0",
    "raw": [
-    0.352,
-    0.22,
-    0.428
+    0.273,
+    0.259,
+    0.468
    ],
    "shaped": [
-    0.316,
-    0.22,
-    0.464
+    0.271,
+    0.259,
+    0.469
    ],
-   "rawD": 22.0,
-   "gap": 0.149,
+   "rawD": 25.9,
+   "gap": 0.198,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -2745,19 +2837,20 @@
    "actual": "A",
    "score": "1-5",
    "raw": [
-    0.251,
-    0.188,
-    0.56
+    0.125,
+    0.197,
+    0.677
    ],
    "shaped": [
-    0.204,
-    0.183,
-    0.613
+    0.229,
+    0.184,
+    0.587
    ],
-   "rawD": 18.8,
-   "gap": 0.409,
+   "rawD": 19.7,
+   "gap": 0.359,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -2777,19 +2870,20 @@
    "actual": "A",
    "score": "1-5",
    "raw": [
-    0.058,
-    0.202,
-    0.74
+    0.023,
+    0.15,
+    0.827
    ],
    "shaped": [
-    0.204,
-    0.185,
-    0.611
+    0.229,
+    0.141,
+    0.63
    ],
-   "rawD": 20.2,
-   "gap": 0.407,
+   "rawD": 15.0,
+   "gap": 0.401,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -2809,19 +2903,20 @@
    "actual": "H",
    "score": "3-0",
    "raw": [
-    0.793,
-    0.096,
-    0.111
+    0.856,
+    0.09,
+    0.054
    ],
    "shaped": [
-    0.529,
-    0.158,
-    0.313
+    0.73,
+    0.12,
+    0.15
    ],
-   "rawD": 9.6,
-   "gap": 0.216,
+   "rawD": 9.0,
+   "gap": 0.58,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -2841,19 +2936,20 @@
    "actual": "H",
    "score": "2-0",
    "raw": [
-    0.773,
-    0.119,
-    0.108
+    0.853,
+    0.102,
+    0.045
    ],
    "shaped": [
-    0.529,
-    0.158,
-    0.313
+    0.73,
+    0.12,
+    0.15
    ],
-   "rawD": 11.9,
-   "gap": 0.216,
+   "rawD": 10.2,
+   "gap": 0.58,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -2873,19 +2969,20 @@
    "actual": "H",
    "score": "1-0",
    "raw": [
-    0.669,
-    0.162,
-    0.169
+    0.761,
+    0.151,
+    0.088
    ],
    "shaped": [
-    0.527,
-    0.16,
-    0.313
+    0.702,
+    0.148,
+    0.15
    ],
-   "rawD": 16.2,
-   "gap": 0.214,
+   "rawD": 15.1,
+   "gap": 0.552,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -2905,19 +3002,20 @@
    "actual": "A",
    "score": "2-3",
    "raw": [
-    0.197,
-    0.242,
-    0.561
+    0.082,
+    0.191,
+    0.727
    ],
    "shaped": [
-    0.204,
-    0.22,
-    0.577
+    0.229,
+    0.175,
+    0.596
    ],
-   "rawD": 24.2,
-   "gap": 0.357,
+   "rawD": 19.1,
+   "gap": 0.367,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -2937,19 +3035,20 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.565,
-    0.238,
-    0.197
+    0.718,
+    0.217,
+    0.064
    ],
    "shaped": [
-    0.482,
-    0.205,
-    0.313
+    0.647,
+    0.203,
+    0.15
    ],
-   "rawD": 23.8,
-   "gap": 0.169,
+   "rawD": 21.7,
+   "gap": 0.445,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -2969,22 +3068,23 @@
    "actual": "A",
    "score": "0-1",
    "raw": [
-    0.368,
-    0.255,
-    0.377
+    0.414,
+    0.239,
+    0.347
    ],
    "shaped": [
-    0.363,
-    0.255,
-    0.382
+    0.414,
+    0.239,
+    0.347
    ],
-   "rawD": 25.5,
-   "gap": 0.019,
+   "rawD": 23.9,
+   "gap": 0.067,
    "selected": true,
    "reason": "选中",
-   "pick": "A",
-   "pick_zh": "客胜",
-   "correct": true,
+   "draw_rule": false,
+   "pick": "H",
+   "pick_zh": "主胜",
+   "correct": false,
    "odds": {
     "home": 2.21,
     "draw": 3.52,
@@ -3001,19 +3101,20 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.475,
-    0.247,
-    0.279
+    0.503,
+    0.261,
+    0.237
    ],
    "shaped": [
-    0.464,
-    0.223,
-    0.313
+    0.504,
+    0.261,
+    0.235
    ],
-   "rawD": 24.7,
-   "gap": 0.151,
+   "rawD": 26.1,
+   "gap": 0.243,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -3033,19 +3134,20 @@
    "actual": "A",
    "score": "0-1",
    "raw": [
-    0.481,
-    0.242,
-    0.277
+    0.495,
+    0.298,
+    0.207
    ],
    "shaped": [
-    0.468,
-    0.219,
-    0.313
+    0.497,
+    0.298,
+    0.205
    ],
-   "rawD": 24.2,
-   "gap": 0.155,
+   "rawD": 29.8,
+   "gap": 0.199,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -3061,19 +3163,20 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.56,
-    0.217,
-    0.223
+    0.521,
+    0.2,
+    0.279
    ],
    "shaped": [
-    0.493,
-    0.195,
-    0.313
+    0.522,
+    0.2,
+    0.278
    ],
-   "rawD": 21.7,
-   "gap": 0.18,
+   "rawD": 20.0,
+   "gap": 0.244,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -3093,19 +3196,20 @@
    "actual": "D",
    "score": "2-2",
    "raw": [
-    0.188,
-    0.348,
-    0.464
+    0.124,
+    0.324,
+    0.551
    ],
    "shaped": [
-    0.204,
-    0.3,
-    0.496
+    0.229,
+    0.289,
+    0.483
    ],
-   "rawD": 34.8,
-   "gap": 0.196,
+   "rawD": 32.4,
+   "gap": 0.194,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -3125,19 +3229,20 @@
    "actual": "H",
    "score": "2-0",
    "raw": [
-    0.521,
-    0.214,
-    0.265
+    0.658,
+    0.223,
+    0.119
    ],
    "shaped": [
-    0.491,
-    0.197,
-    0.313
+    0.633,
+    0.217,
+    0.15
    ],
-   "rawD": 21.4,
-   "gap": 0.178,
+   "rawD": 22.3,
+   "gap": 0.417,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -3157,19 +3262,20 @@
    "actual": "H",
    "score": "2-0",
    "raw": [
-    0.532,
-    0.24,
-    0.228
+    0.489,
+    0.272,
+    0.24
    ],
    "shaped": [
-    0.478,
-    0.21,
-    0.313
+    0.49,
+    0.272,
+    0.238
    ],
-   "rawD": 24.0,
-   "gap": 0.165,
+   "rawD": 27.2,
+   "gap": 0.219,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -3189,19 +3295,20 @@
    "actual": "A",
    "score": "1-4",
    "raw": [
-    0.274,
-    0.344,
-    0.382
+    0.232,
+    0.329,
+    0.439
    ],
    "shaped": [
-    0.224,
-    0.344,
-    0.432
+    0.231,
+    0.329,
+    0.44
    ],
-   "rawD": 34.4,
-   "gap": 0.089,
+   "rawD": 32.9,
+   "gap": 0.111,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -3221,19 +3328,20 @@
    "actual": "H",
    "score": "3-2",
    "raw": [
-    0.533,
-    0.224,
-    0.243
+    0.494,
+    0.254,
+    0.252
    ],
    "shaped": [
-    0.486,
-    0.201,
-    0.313
+    0.495,
+    0.254,
+    0.251
    ],
-   "rawD": 22.4,
-   "gap": 0.174,
+   "rawD": 25.4,
+   "gap": 0.241,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -3253,19 +3361,20 @@
    "actual": "D",
    "score": "0-0",
    "raw": [
-    0.491,
-    0.263,
-    0.246
+    0.607,
+    0.241,
+    0.152
    ],
    "shaped": [
-    0.459,
-    0.228,
-    0.313
+    0.609,
+    0.241,
+    0.15
    ],
-   "rawD": 26.3,
-   "gap": 0.146,
+   "rawD": 24.1,
+   "gap": 0.368,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -3285,19 +3394,20 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.317,
-    0.287,
-    0.396
+    0.223,
+    0.314,
+    0.463
    ],
    "shaped": [
-    0.279,
-    0.287,
-    0.434
+    0.229,
+    0.311,
+    0.46
    ],
-   "rawD": 28.7,
-   "gap": 0.148,
+   "rawD": 31.4,
+   "gap": 0.149,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -3317,19 +3427,20 @@
    "actual": "A",
    "score": "0-1",
    "raw": [
-    0.5,
-    0.244,
-    0.255
+    0.445,
+    0.289,
+    0.265
    ],
    "shaped": [
-    0.471,
-    0.217,
-    0.313
+    0.446,
+    0.289,
+    0.264
    ],
-   "rawD": 24.4,
-   "gap": 0.158,
+   "rawD": 28.9,
+   "gap": 0.157,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -3349,19 +3460,20 @@
    "actual": "H",
    "score": "2-1",
    "raw": [
-    0.717,
-    0.151,
-    0.132
+    0.791,
+    0.129,
+    0.08
    ],
    "shaped": [
-    0.529,
-    0.158,
-    0.313
+    0.722,
+    0.128,
+    0.15
    ],
-   "rawD": 15.1,
-   "gap": 0.216,
+   "rawD": 12.9,
+   "gap": 0.572,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -3381,19 +3493,20 @@
    "actual": "H",
    "score": "3-1",
    "raw": [
-    0.445,
-    0.229,
-    0.326
+    0.433,
+    0.255,
+    0.312
    ],
    "shaped": [
-    0.466,
-    0.221,
-    0.313
+    0.433,
+    0.255,
+    0.311
    ],
-   "rawD": 22.9,
-   "gap": 0.154,
+   "rawD": 25.5,
+   "gap": 0.122,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -3413,22 +3526,23 @@
    "actual": "H",
    "score": "3-1",
    "raw": [
-    0.416,
-    0.202,
-    0.382
+    0.305,
+    0.223,
+    0.472
    ],
    "shaped": [
-    0.432,
-    0.202,
-    0.366
+    0.304,
+    0.223,
+    0.473
    ],
-   "rawD": 20.2,
-   "gap": 0.066,
+   "rawD": 22.3,
+   "gap": 0.169,
    "selected": true,
    "reason": "选中",
-   "pick": "H",
-   "pick_zh": "主胜",
-   "correct": true,
+   "draw_rule": false,
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
    "odds": {
     "home": 2.6,
     "draw": 3.88,
@@ -3445,19 +3559,20 @@
    "actual": "H",
    "score": "4-0",
    "raw": [
-    0.508,
-    0.235,
-    0.257
+    0.563,
+    0.258,
+    0.178
    ],
    "shaped": [
-    0.477,
-    0.21,
-    0.313
+    0.565,
+    0.258,
+    0.176
    ],
-   "rawD": 23.5,
-   "gap": 0.164,
+   "rawD": 25.8,
+   "gap": 0.307,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -3477,19 +3592,20 @@
    "actual": "H",
    "score": "5-1",
    "raw": [
-    0.399,
-    0.254,
-    0.347
+    0.531,
+    0.275,
+    0.194
    ],
    "shaped": [
-    0.424,
-    0.254,
-    0.322
+    0.533,
+    0.275,
+    0.192
    ],
-   "rawD": 25.4,
-   "gap": 0.102,
+   "rawD": 27.5,
+   "gap": 0.258,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -3509,19 +3625,20 @@
    "actual": "D",
    "score": "4-4",
    "raw": [
-    0.155,
-    0.218,
-    0.627
+    0.067,
+    0.187,
+    0.746
    ],
    "shaped": [
-    0.204,
-    0.198,
-    0.598
+    0.229,
+    0.17,
+    0.601
    ],
-   "rawD": 21.8,
-   "gap": 0.394,
+   "rawD": 18.7,
+   "gap": 0.372,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -3541,19 +3658,20 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.662,
-    0.164,
-    0.174
+    0.639,
+    0.213,
+    0.148
    ],
    "shaped": [
-    0.526,
-    0.161,
-    0.313
+    0.638,
+    0.212,
+    0.15
    ],
-   "rawD": 16.4,
-   "gap": 0.213,
+   "rawD": 21.3,
+   "gap": 0.426,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -3573,19 +3691,20 @@
    "actual": "H",
    "score": "4-0",
    "raw": [
-    0.71,
-    0.149,
-    0.141
+    0.843,
+    0.112,
+    0.045
    ],
    "shaped": [
-    0.529,
-    0.158,
-    0.313
+    0.73,
+    0.12,
+    0.15
    ],
-   "rawD": 14.9,
-   "gap": 0.216,
+   "rawD": 11.2,
+   "gap": 0.58,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -3605,19 +3724,20 @@
    "actual": "A",
    "score": "0-2",
    "raw": [
-    0.313,
-    0.178,
-    0.509
+    0.192,
+    0.168,
+    0.64
    ],
    "shaped": [
-    0.228,
-    0.178,
-    0.595
+    0.229,
+    0.164,
+    0.607
    ],
-   "rawD": 17.8,
-   "gap": 0.367,
+   "rawD": 16.8,
+   "gap": 0.378,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -3637,19 +3757,20 @@
    "actual": "H",
    "score": "4-0",
    "raw": [
-    0.681,
-    0.188,
-    0.131
+    0.705,
+    0.229,
+    0.066
    ],
    "shaped": [
-    0.513,
-    0.174,
-    0.313
+    0.637,
+    0.213,
+    0.15
    ],
-   "rawD": 18.8,
-   "gap": 0.2,
+   "rawD": 22.9,
+   "gap": 0.424,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -3669,19 +3790,20 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.579,
-    0.192,
-    0.229
+    0.53,
+    0.239,
+    0.232
    ],
    "shaped": [
-    0.508,
-    0.179,
-    0.313
+    0.531,
+    0.239,
+    0.23
    ],
-   "rawD": 19.2,
-   "gap": 0.196,
+   "rawD": 23.9,
+   "gap": 0.293,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -3701,19 +3823,20 @@
    "actual": "A",
    "score": "2-3",
    "raw": [
-    0.499,
-    0.279,
-    0.222
+    0.638,
+    0.284,
+    0.079
    ],
    "shaped": [
-    0.453,
-    0.234,
-    0.313
+    0.587,
+    0.263,
+    0.15
    ],
-   "rawD": 27.9,
-   "gap": 0.14,
+   "rawD": 28.4,
+   "gap": 0.324,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -3733,19 +3856,20 @@
    "actual": "H",
    "score": "4-0",
    "raw": [
-    0.458,
-    0.28,
-    0.262
+    0.516,
+    0.31,
+    0.173
    ],
    "shaped": [
-    0.443,
-    0.244,
-    0.313
+    0.518,
+    0.31,
+    0.172
    ],
-   "rawD": 28.0,
-   "gap": 0.13,
+   "rawD": 31.0,
+   "gap": 0.208,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -3765,19 +3889,20 @@
    "actual": "H",
    "score": "2-0",
    "raw": [
-    0.224,
-    0.298,
-    0.478
+    0.146,
+    0.276,
+    0.578
    ],
    "shaped": [
-    0.204,
-    0.272,
-    0.525
+    0.229,
+    0.254,
+    0.517
    ],
-   "rawD": 29.8,
-   "gap": 0.253,
+   "rawD": 27.6,
+   "gap": 0.264,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -3797,19 +3922,20 @@
    "actual": "H",
    "score": "3-2",
    "raw": [
-    0.749,
-    0.136,
-    0.114
+    0.817,
+    0.12,
+    0.063
    ],
    "shaped": [
-    0.529,
-    0.158,
-    0.313
+    0.73,
+    0.12,
+    0.15
    ],
-   "rawD": 13.6,
-   "gap": 0.216,
+   "rawD": 12.0,
+   "gap": 0.58,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -3829,19 +3955,20 @@
    "actual": "H",
    "score": "1-0",
    "raw": [
-    0.487,
-    0.232,
-    0.281
+    0.503,
+    0.257,
+    0.24
    ],
    "shaped": [
-    0.475,
-    0.212,
-    0.313
+    0.504,
+    0.257,
+    0.239
    ],
-   "rawD": 23.2,
-   "gap": 0.162,
+   "rawD": 25.7,
+   "gap": 0.248,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -3857,22 +3984,23 @@
    "actual": "H",
    "score": "3-2",
    "raw": [
-    0.396,
-    0.238,
-    0.365
+    0.358,
+    0.252,
+    0.39
    ],
    "shaped": [
-    0.412,
-    0.238,
-    0.35
+    0.358,
+    0.252,
+    0.39
    ],
-   "rawD": 23.8,
-   "gap": 0.061,
+   "rawD": 25.2,
+   "gap": 0.032,
    "selected": true,
    "reason": "选中",
-   "pick": "H",
-   "pick_zh": "主胜",
-   "correct": true,
+   "draw_rule": false,
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": false,
    "odds": {
     "home": 3.15,
     "draw": 4.05,
@@ -3889,19 +4017,20 @@
    "actual": "A",
    "score": "0-3",
    "raw": [
-    0.245,
-    0.262,
-    0.494
+    0.156,
+    0.268,
+    0.576
    ],
    "shaped": [
-    0.204,
-    0.246,
-    0.55
+    0.229,
+    0.249,
+    0.522
    ],
-   "rawD": 26.2,
-   "gap": 0.303,
+   "rawD": 26.8,
+   "gap": 0.273,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -3921,19 +4050,20 @@
    "actual": "H",
    "score": "3-0",
    "raw": [
-    0.382,
-    0.232,
-    0.386
+    0.159,
+    0.23,
+    0.611
    ],
    "shaped": [
-    0.38,
-    0.232,
-    0.388
+    0.229,
+    0.216,
+    0.555
    ],
-   "rawD": 23.2,
-   "gap": 0.007,
+   "rawD": 23.0,
+   "gap": 0.326,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -3953,19 +4083,20 @@
    "actual": "H",
    "score": "4-0",
    "raw": [
-    0.389,
-    0.332,
-    0.278
+    0.44,
+    0.318,
+    0.242
    ],
    "shaped": [
-    0.391,
-    0.296,
-    0.313
+    0.441,
+    0.318,
+    0.241
    ],
-   "rawD": 33.2,
-   "gap": 0.078,
+   "rawD": 31.8,
+   "gap": 0.123,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -3985,19 +4116,20 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.48,
-    0.207,
-    0.312
+    0.514,
+    0.217,
+    0.269
    ],
    "shaped": [
-    0.489,
-    0.198,
-    0.313
+    0.516,
+    0.217,
+    0.267
    ],
-   "rawD": 20.7,
-   "gap": 0.176,
+   "rawD": 21.7,
+   "gap": 0.248,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -4017,19 +4149,20 @@
    "actual": "D",
    "score": "3-3",
    "raw": [
-    0.533,
-    0.223,
-    0.244
+    0.631,
+    0.218,
+    0.151
    ],
    "shaped": [
-    0.487,
-    0.2,
-    0.313
+    0.632,
+    0.218,
+    0.15
    ],
-   "rawD": 22.3,
-   "gap": 0.174,
+   "rawD": 21.8,
+   "gap": 0.414,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -4049,19 +4182,20 @@
    "actual": "D",
    "score": "0-0",
    "raw": [
-    0.186,
-    0.243,
-    0.571
+    0.063,
+    0.2,
+    0.736
    ],
    "shaped": [
-    0.204,
-    0.219,
-    0.577
+    0.229,
+    0.18,
+    0.591
    ],
-   "rawD": 24.3,
-   "gap": 0.358,
+   "rawD": 20.0,
+   "gap": 0.362,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -4081,19 +4215,20 @@
    "actual": "H",
    "score": "1-0",
    "raw": [
-    0.322,
-    0.251,
-    0.427
+    0.294,
+    0.275,
+    0.431
    ],
    "shaped": [
-    0.273,
-    0.251,
-    0.476
+    0.293,
+    0.275,
+    0.432
    ],
-   "rawD": 25.1,
-   "gap": 0.203,
+   "rawD": 27.5,
+   "gap": 0.139,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -4113,19 +4248,20 @@
    "actual": "H",
    "score": "3-2",
    "raw": [
-    0.473,
-    0.218,
-    0.31
+    0.391,
+    0.26,
+    0.349
    ],
    "shaped": [
-    0.481,
-    0.206,
-    0.313
+    0.391,
+    0.26,
+    0.349
    ],
-   "rawD": 21.8,
-   "gap": 0.168,
+   "rawD": 26.0,
+   "gap": 0.042,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -4145,19 +4281,20 @@
    "actual": "A",
    "score": "1-3",
    "raw": [
-    0.431,
-    0.25,
-    0.319
+    0.528,
+    0.275,
+    0.197
    ],
    "shaped": [
-    0.449,
-    0.238,
-    0.313
+    0.53,
+    0.275,
+    0.196
    ],
-   "rawD": 25.0,
-   "gap": 0.136,
+   "rawD": 27.5,
+   "gap": 0.255,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -4177,19 +4314,20 @@
    "actual": "H",
    "score": "8-1",
    "raw": [
-    0.447,
-    0.227,
-    0.327
+    0.393,
+    0.262,
+    0.346
    ],
    "shaped": [
-    0.468,
-    0.219,
-    0.313
+    0.393,
+    0.262,
+    0.346
    ],
-   "rawD": 22.7,
-   "gap": 0.156,
+   "rawD": 26.2,
+   "gap": 0.047,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -4209,19 +4347,20 @@
    "actual": "D",
    "score": "2-2",
    "raw": [
-    0.531,
-    0.192,
-    0.277
+    0.678,
+    0.168,
+    0.154
    ],
    "shaped": [
-    0.505,
-    0.182,
-    0.313
+    0.681,
+    0.168,
+    0.151
    ],
-   "rawD": 19.2,
-   "gap": 0.192,
+   "rawD": 16.8,
+   "gap": 0.512,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -4241,19 +4380,20 @@
    "actual": "D",
    "score": "0-0",
    "raw": [
-    0.156,
-    0.173,
-    0.67
+    0.062,
+    0.188,
+    0.75
    ],
    "shaped": [
-    0.204,
-    0.168,
-    0.628
+    0.229,
+    0.171,
+    0.6
    ],
-   "rawD": 17.3,
-   "gap": 0.424,
+   "rawD": 18.8,
+   "gap": 0.372,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -4273,19 +4413,20 @@
    "actual": "H",
    "score": "5-0",
    "raw": [
-    0.429,
-    0.233,
-    0.337
+    0.428,
+    0.278,
+    0.294
    ],
    "shaped": [
-    0.458,
-    0.229,
-    0.313
+    0.429,
+    0.278,
+    0.293
    ],
-   "rawD": 23.3,
-   "gap": 0.145,
+   "rawD": 27.8,
+   "gap": 0.136,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -4305,19 +4446,20 @@
    "actual": "H",
    "score": "2-1",
    "raw": [
-    0.508,
-    0.214,
-    0.278
+    0.643,
+    0.187,
+    0.17
    ],
    "shaped": [
-    0.489,
-    0.198,
-    0.313
+    0.645,
+    0.187,
+    0.168
    ],
-   "rawD": 21.4,
-   "gap": 0.176,
+   "rawD": 18.7,
+   "gap": 0.459,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -4337,19 +4479,20 @@
    "actual": "H",
    "score": "4-0",
    "raw": [
-    0.827,
-    0.087,
-    0.086
+    0.873,
+    0.079,
+    0.048
    ],
    "shaped": [
-    0.529,
-    0.158,
-    0.313
+    0.73,
+    0.12,
+    0.15
    ],
-   "rawD": 8.7,
-   "gap": 0.216,
+   "rawD": 7.9,
+   "gap": 0.58,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -4369,19 +4512,20 @@
    "actual": "H",
    "score": "3-0",
    "raw": [
-    0.777,
-    0.095,
-    0.127
+    0.782,
+    0.107,
+    0.112
    ],
    "shaped": [
-    0.529,
-    0.158,
-    0.313
+    0.73,
+    0.12,
+    0.15
    ],
-   "rawD": 9.5,
-   "gap": 0.216,
+   "rawD": 10.7,
+   "gap": 0.58,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -4401,19 +4545,20 @@
    "actual": "A",
    "score": "1-2",
    "raw": [
-    0.57,
-    0.262,
-    0.169
+    0.675,
+    0.24,
+    0.085
    ],
    "shaped": [
-    0.471,
-    0.217,
-    0.313
+    0.624,
+    0.226,
+    0.15
    ],
-   "rawD": 26.2,
-   "gap": 0.158,
+   "rawD": 24.0,
+   "gap": 0.399,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -4433,19 +4578,20 @@
    "actual": "H",
    "score": "2-1",
    "raw": [
-    0.27,
-    0.225,
-    0.505
+    0.127,
+    0.171,
+    0.701
    ],
    "shaped": [
-    0.204,
-    0.22,
-    0.576
+    0.229,
+    0.162,
+    0.609
    ],
-   "rawD": 22.5,
-   "gap": 0.357,
+   "rawD": 17.1,
+   "gap": 0.38,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -4461,22 +4607,23 @@
    "actual": "A",
    "score": "1-3",
    "raw": [
-    0.395,
-    0.216,
-    0.389
+    0.214,
+    0.184,
+    0.603
    ],
    "shaped": [
-    0.399,
-    0.216,
-    0.385
+    0.229,
+    0.181,
+    0.59
    ],
-   "rawD": 21.6,
-   "gap": 0.013,
+   "rawD": 18.4,
+   "gap": 0.361,
    "selected": true,
    "reason": "选中",
-   "pick": "H",
-   "pick_zh": "主胜",
-   "correct": false,
+   "draw_rule": false,
+   "pick": "A",
+   "pick_zh": "客胜",
+   "correct": true,
    "odds": {
     "home": 3.1,
     "draw": 3.51,
@@ -4493,19 +4640,20 @@
    "actual": "H",
    "score": "4-1",
    "raw": [
-    0.314,
-    0.265,
-    0.421
+    0.329,
+    0.301,
+    0.37
    ],
    "shaped": [
-    0.265,
-    0.265,
-    0.47
+    0.329,
+    0.301,
+    0.37
    ],
-   "rawD": 26.5,
-   "gap": 0.205,
+   "rawD": 30.1,
+   "gap": 0.042,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -4525,19 +4673,20 @@
    "actual": "H",
    "score": "2-0",
    "raw": [
-    0.557,
-    0.227,
-    0.216
+    0.669,
+    0.234,
+    0.097
    ],
    "shaped": [
-    0.487,
-    0.2,
-    0.313
+    0.627,
+    0.223,
+    0.15
    ],
-   "rawD": 22.7,
-   "gap": 0.174,
+   "rawD": 23.4,
+   "gap": 0.405,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -4557,19 +4706,20 @@
    "actual": "A",
    "score": "2-5",
    "raw": [
-    0.13,
-    0.216,
-    0.653
+    0.037,
+    0.114,
+    0.848
    ],
    "shaped": [
-    0.204,
-    0.196,
-    0.6
+    0.229,
+    0.12,
+    0.652
    ],
-   "rawD": 21.6,
-   "gap": 0.396,
+   "rawD": 11.4,
+   "gap": 0.423,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -4589,19 +4739,20 @@
    "actual": "H",
    "score": "3-0",
    "raw": [
-    0.522,
-    0.205,
-    0.273
+    0.658,
+    0.198,
+    0.144
    ],
    "shaped": [
-    0.496,
-    0.191,
-    0.313
+    0.654,
+    0.196,
+    0.15
    ],
-   "rawD": 20.5,
-   "gap": 0.183,
+   "rawD": 19.8,
+   "gap": 0.457,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -4621,19 +4772,20 @@
    "actual": "A",
    "score": "0-4",
    "raw": [
-    0.343,
-    0.292,
-    0.365
+    0.313,
+    0.271,
+    0.416
    ],
    "shaped": [
-    0.332,
-    0.292,
-    0.375
+    0.312,
+    0.271,
+    0.416
    ],
-   "rawD": 29.2,
-   "gap": 0.043,
+   "rawD": 27.1,
+   "gap": 0.104,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -4653,19 +4805,20 @@
    "actual": "D",
    "score": "2-2",
    "raw": [
-    0.333,
-    0.306,
-    0.361
+    0.129,
+    0.249,
+    0.622
    ],
    "shaped": [
-    0.319,
-    0.306,
-    0.375
+    0.229,
+    0.227,
+    0.544
    ],
-   "rawD": 30.6,
-   "gap": 0.056,
+   "rawD": 24.9,
+   "gap": 0.315,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -4685,19 +4838,20 @@
    "actual": "A",
    "score": "2-3",
    "raw": [
-    0.23,
-    0.275,
-    0.494
+    0.14,
+    0.301,
+    0.559
    ],
    "shaped": [
-    0.204,
-    0.254,
-    0.542
+    0.229,
+    0.273,
+    0.498
    ],
-   "rawD": 27.5,
-   "gap": 0.288,
+   "rawD": 30.1,
+   "gap": 0.224,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -4717,19 +4871,20 @@
    "actual": "A",
    "score": "1-2",
    "raw": [
-    0.694,
-    0.163,
-    0.144
+    0.806,
+    0.127,
+    0.067
    ],
    "shaped": [
-    0.526,
-    0.161,
-    0.313
+    0.724,
+    0.126,
+    0.15
    ],
-   "rawD": 16.3,
-   "gap": 0.214,
+   "rawD": 12.7,
+   "gap": 0.574,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -4749,19 +4904,20 @@
    "actual": "A",
    "score": "0-1",
    "raw": [
-    0.566,
-    0.176,
-    0.258
+    0.625,
+    0.177,
+    0.198
    ],
    "shaped": [
-    0.517,
-    0.17,
-    0.313
+    0.627,
+    0.177,
+    0.196
    ],
-   "rawD": 17.6,
-   "gap": 0.204,
+   "rawD": 17.7,
+   "gap": 0.431,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -4781,19 +4937,20 @@
    "actual": "A",
    "score": "3-4",
    "raw": [
-    0.319,
-    0.244,
-    0.437
+    0.23,
+    0.258,
+    0.512
    ],
    "shaped": [
-    0.264,
-    0.244,
-    0.492
+    0.229,
+    0.258,
+    0.513
    ],
-   "rawD": 24.4,
-   "gap": 0.229,
+   "rawD": 25.8,
+   "gap": 0.256,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -4809,19 +4966,20 @@
    "actual": "A",
    "score": "1-2",
    "raw": [
-    0.497,
-    0.179,
-    0.323
+    0.525,
+    0.184,
+    0.291
    ],
    "shaped": [
-    0.511,
-    0.176,
-    0.313
+    0.526,
+    0.184,
+    0.29
    ],
-   "rawD": 17.9,
-   "gap": 0.199,
+   "rawD": 18.4,
+   "gap": 0.236,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -4841,19 +4999,20 @@
    "actual": "D",
    "score": "2-2",
    "raw": [
-    0.327,
-    0.188,
-    0.485
+    0.293,
+    0.214,
+    0.493
    ],
    "shaped": [
-    0.255,
-    0.188,
-    0.557
+    0.292,
+    0.214,
+    0.494
    ],
-   "rawD": 18.8,
-   "gap": 0.302,
+   "rawD": 21.4,
+   "gap": 0.203,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -4873,19 +5032,20 @@
    "actual": "A",
    "score": "0-4",
    "raw": [
-    0.515,
-    0.174,
-    0.311
+    0.569,
+    0.168,
+    0.263
    ],
    "shaped": [
-    0.517,
-    0.171,
-    0.313
+    0.57,
+    0.168,
+    0.261
    ],
-   "rawD": 17.4,
-   "gap": 0.204,
+   "rawD": 16.8,
+   "gap": 0.309,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -4905,19 +5065,20 @@
    "actual": "H",
    "score": "1-0",
    "raw": [
-    0.308,
-    0.248,
-    0.445
+    0.242,
+    0.267,
+    0.49
    ],
    "shaped": [
-    0.245,
-    0.248,
-    0.507
+    0.241,
+    0.267,
+    0.492
    ],
-   "rawD": 24.8,
-   "gap": 0.259,
+   "rawD": 26.7,
+   "gap": 0.224,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -4938,18 +5099,19 @@
    "score": "3-0",
    "raw": [
     0.482,
-    0.186,
-    0.331
+    0.207,
+    0.311
    ],
    "shaped": [
-    0.504,
-    0.183,
-    0.313
+    0.483,
+    0.207,
+    0.31
    ],
-   "rawD": 18.6,
-   "gap": 0.192,
+   "rawD": 20.7,
+   "gap": 0.173,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -4969,19 +5131,20 @@
    "actual": "H",
    "score": "4-0",
    "raw": [
-    0.851,
-    0.079,
-    0.07
+    0.937,
+    0.049,
+    0.015
    ],
    "shaped": [
-    0.529,
-    0.158,
-    0.313
+    0.73,
+    0.12,
+    0.15
    ],
-   "rawD": 7.9,
-   "gap": 0.216,
+   "rawD": 4.9,
+   "gap": 0.58,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -5001,19 +5164,20 @@
    "actual": "D",
    "score": "0-0",
    "raw": [
-    0.132,
-    0.156,
-    0.712
+    0.051,
+    0.106,
+    0.842
    ],
    "shaped": [
-    0.204,
-    0.158,
-    0.638
+    0.229,
+    0.12,
+    0.652
    ],
-   "rawD": 15.6,
-   "gap": 0.434,
+   "rawD": 10.6,
+   "gap": 0.423,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -5033,19 +5197,20 @@
    "actual": "H",
    "score": "3-2",
    "raw": [
-    0.451,
-    0.233,
-    0.316
+    0.42,
+    0.272,
+    0.309
    ],
    "shaped": [
-    0.466,
-    0.221,
-    0.313
+    0.42,
+    0.272,
+    0.308
    ],
-   "rawD": 23.3,
-   "gap": 0.153,
+   "rawD": 27.2,
+   "gap": 0.112,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -5065,19 +5230,20 @@
    "actual": "A",
    "score": "0-2",
    "raw": [
-    0.323,
-    0.213,
-    0.464
+    0.178,
+    0.169,
+    0.652
    ],
    "shaped": [
-    0.259,
-    0.213,
-    0.528
+    0.229,
+    0.164,
+    0.607
    ],
-   "rawD": 21.3,
-   "gap": 0.269,
+   "rawD": 16.9,
+   "gap": 0.378,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -5097,19 +5263,20 @@
    "actual": "A",
    "score": "1-3",
    "raw": [
-    0.499,
-    0.241,
-    0.26
+    0.488,
+    0.29,
+    0.222
    ],
    "shaped": [
-    0.472,
-    0.215,
-    0.313
+    0.49,
+    0.29,
+    0.22
    ],
-   "rawD": 24.1,
-   "gap": 0.159,
+   "rawD": 29.0,
+   "gap": 0.2,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -5129,19 +5296,20 @@
    "actual": "A",
    "score": "0-1",
    "raw": [
-    0.577,
-    0.23,
-    0.193
+    0.661,
+    0.217,
+    0.122
    ],
    "shaped": [
-    0.487,
-    0.2,
-    0.313
+    0.639,
+    0.211,
+    0.15
    ],
-   "rawD": 23.0,
-   "gap": 0.174,
+   "rawD": 21.7,
+   "gap": 0.428,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -5161,19 +5329,20 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.273,
-    0.319,
-    0.407
+    0.156,
+    0.3,
+    0.545
    ],
    "shaped": [
-    0.213,
-    0.319,
-    0.468
+    0.229,
+    0.276,
+    0.495
    ],
-   "rawD": 31.9,
-   "gap": 0.148,
+   "rawD": 30.0,
+   "gap": 0.219,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -5193,19 +5362,20 @@
    "actual": "A",
    "score": "1-2",
    "raw": [
-    0.286,
-    0.315,
-    0.399
+    0.272,
+    0.321,
+    0.407
    ],
    "shaped": [
-    0.233,
-    0.315,
-    0.452
+    0.271,
+    0.321,
+    0.408
    ],
-   "rawD": 31.5,
-   "gap": 0.137,
+   "rawD": 32.1,
+   "gap": 0.087,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -5225,19 +5395,20 @@
    "actual": "A",
    "score": "0-2",
    "raw": [
-    0.296,
-    0.288,
-    0.415
+    0.263,
+    0.278,
+    0.459
    ],
    "shaped": [
-    0.242,
-    0.288,
-    0.47
+    0.262,
+    0.278,
+    0.46
    ],
-   "rawD": 28.8,
+   "rawD": 27.8,
    "gap": 0.182,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -5257,19 +5428,20 @@
    "actual": "A",
    "score": "2-3",
    "raw": [
-    0.3,
-    0.26,
-    0.44
+    0.188,
+    0.236,
+    0.576
    ],
    "shaped": [
-    0.236,
-    0.26,
-    0.504
+    0.229,
+    0.227,
+    0.544
    ],
-   "rawD": 26.0,
-   "gap": 0.243,
+   "rawD": 23.6,
+   "gap": 0.315,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -5289,19 +5461,20 @@
    "actual": "D",
    "score": "2-2",
    "raw": [
-    0.438,
-    0.269,
-    0.294
+    0.616,
+    0.261,
+    0.123
    ],
    "shaped": [
-    0.441,
-    0.246,
-    0.313
+    0.597,
+    0.253,
+    0.15
    ],
-   "rawD": 26.9,
-   "gap": 0.128,
+   "rawD": 26.1,
+   "gap": 0.344,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -5321,19 +5494,20 @@
    "actual": "A",
    "score": "2-4",
    "raw": [
-    0.486,
-    0.199,
-    0.315
+    0.516,
+    0.216,
+    0.268
    ],
    "shaped": [
-    0.496,
-    0.191,
-    0.313
+    0.518,
+    0.216,
+    0.267
    ],
-   "rawD": 19.9,
-   "gap": 0.183,
+   "rawD": 21.6,
+   "gap": 0.251,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -5353,19 +5527,20 @@
    "actual": "A",
    "score": "1-2",
    "raw": [
-    0.338,
-    0.256,
-    0.406
+    0.251,
+    0.286,
+    0.464
    ],
    "shaped": [
-    0.306,
-    0.256,
-    0.438
+    0.25,
+    0.286,
+    0.465
    ],
-   "rawD": 25.6,
-   "gap": 0.132,
+   "rawD": 28.6,
+   "gap": 0.179,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -5385,19 +5560,20 @@
    "actual": "A",
    "score": "1-5",
    "raw": [
-    0.122,
-    0.231,
-    0.647
+    0.048,
+    0.182,
+    0.77
    ],
    "shaped": [
-    0.204,
-    0.205,
-    0.591
+    0.229,
+    0.165,
+    0.606
    ],
-   "rawD": 23.1,
-   "gap": 0.386,
+   "rawD": 18.2,
+   "gap": 0.377,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -5417,19 +5593,20 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.434,
-    0.211,
-    0.355
+    0.436,
+    0.222,
+    0.342
    ],
    "shaped": [
-    0.472,
-    0.211,
-    0.317
+    0.437,
+    0.222,
+    0.341
    ],
-   "rawD": 21.1,
-   "gap": 0.156,
+   "rawD": 22.2,
+   "gap": 0.096,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -5449,19 +5626,20 @@
    "actual": "A",
    "score": "0-1",
    "raw": [
-    0.14,
-    0.254,
-    0.606
+    0.064,
+    0.211,
+    0.725
    ],
    "shaped": [
-    0.204,
-    0.222,
-    0.574
+    0.229,
+    0.188,
+    0.583
    ],
-   "rawD": 25.4,
-   "gap": 0.353,
+   "rawD": 21.1,
+   "gap": 0.354,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -5481,19 +5659,20 @@
    "actual": "A",
    "score": "1-2",
    "raw": [
-    0.204,
-    0.219,
-    0.577
+    0.084,
+    0.173,
+    0.742
    ],
    "shaped": [
-    0.204,
-    0.203,
-    0.593
+    0.229,
+    0.161,
+    0.61
    ],
-   "rawD": 21.9,
-   "gap": 0.389,
+   "rawD": 17.3,
+   "gap": 0.381,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -5513,19 +5692,20 @@
    "actual": "D",
    "score": "0-0",
    "raw": [
-    0.464,
-    0.252,
-    0.284
+    0.448,
+    0.287,
+    0.265
    ],
    "shaped": [
-    0.459,
-    0.229,
-    0.313
+    0.45,
+    0.287,
+    0.264
    ],
-   "rawD": 25.2,
-   "gap": 0.146,
+   "rawD": 28.7,
+   "gap": 0.163,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -5545,19 +5725,20 @@
    "actual": "H",
    "score": "2-0",
    "raw": [
-    0.396,
-    0.288,
-    0.316
+    0.479,
+    0.29,
+    0.231
    ],
    "shaped": [
-    0.412,
-    0.275,
-    0.313
+    0.48,
+    0.29,
+    0.23
    ],
-   "rawD": 28.8,
-   "gap": 0.099,
+   "rawD": 29.0,
+   "gap": 0.19,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -5577,21 +5758,22 @@
    "actual": "D",
    "score": "0-0",
    "raw": [
-    0.409,
-    0.256,
-    0.335
+    0.335,
+    0.297,
+    0.369
    ],
    "shaped": [
-    0.435,
-    0.252,
-    0.313
+    0.334,
+    0.297,
+    0.369
    ],
-   "rawD": 25.6,
-   "gap": 0.122,
+   "rawD": 29.7,
+   "gap": 0.035,
    "selected": true,
    "reason": "选中",
-   "pick": "H",
-   "pick_zh": "主胜",
+   "draw_rule": false,
+   "pick": "A",
+   "pick_zh": "客胜",
    "correct": false,
    "odds": {
     "home": 2.16,
@@ -5609,19 +5791,20 @@
    "actual": "H",
    "score": "2-1",
    "raw": [
-    0.489,
-    0.276,
-    0.236
+    0.608,
+    0.243,
+    0.149
    ],
    "shaped": [
-    0.452,
-    0.235,
-    0.313
+    0.608,
+    0.242,
+    0.15
    ],
-   "rawD": 27.6,
-   "gap": 0.14,
+   "rawD": 24.3,
+   "gap": 0.365,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -5641,19 +5824,20 @@
    "actual": "H",
    "score": "2-1",
    "raw": [
-    0.626,
-    0.224,
-    0.15
+    0.717,
+    0.203,
+    0.079
    ],
    "shaped": [
-    0.493,
-    0.194,
-    0.313
+    0.657,
+    0.193,
+    0.15
    ],
-   "rawD": 22.4,
-   "gap": 0.18,
+   "rawD": 20.3,
+   "gap": 0.465,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -5673,22 +5857,23 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.231,
-    0.406,
-    0.362
+    0.196,
+    0.434,
+    0.37
    ],
    "shaped": [
-    0.204,
-    0.385,
-    0.411
+    0.229,
+    0.414,
+    0.357
    ],
-   "rawD": 40.6,
-   "gap": 0.026,
+   "rawD": 43.4,
+   "gap": 0.056,
    "selected": true,
    "reason": "选中",
-   "pick": "A",
-   "pick_zh": "客胜",
-   "correct": false,
+   "draw_rule": false,
+   "pick": "D",
+   "pick_zh": "平局",
+   "correct": true,
    "odds": {
     "home": 3.75,
     "draw": 3.6,
@@ -5705,22 +5890,23 @@
    "actual": "H",
    "score": "2-0",
    "raw": [
-    0.473,
-    0.276,
-    0.251
+    0.38,
+    0.245,
+    0.374
    ],
    "shaped": [
-    0.449,
-    0.239,
-    0.313
+    0.38,
+    0.245,
+    0.374
    ],
-   "rawD": 27.6,
-   "gap": 0.136,
-   "selected": true,
-   "reason": "选中",
-   "pick": "H",
-   "pick_zh": "主胜",
-   "correct": true,
+   "rawD": 24.5,
+   "gap": 0.006,
+   "selected": false,
+   "reason": "gap太小",
+   "draw_rule": false,
+   "pick": null,
+   "pick_zh": null,
+   "correct": false,
    "odds": {
     "home": 1.66,
     "draw": 4.13,
@@ -5737,19 +5923,20 @@
    "actual": "H",
    "score": "2-1",
    "raw": [
-    0.425,
-    0.29,
-    0.285
+    0.459,
+    0.349,
+    0.192
    ],
    "shaped": [
-    0.426,
-    0.261,
-    0.313
+    0.461,
+    0.349,
+    0.19
    ],
-   "rawD": 29.0,
-   "gap": 0.113,
+   "rawD": 34.9,
+   "gap": 0.112,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -5769,19 +5956,20 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.387,
-    0.322,
-    0.291
+    0.364,
+    0.332,
+    0.304
    ],
    "shaped": [
-    0.393,
-    0.294,
-    0.313
+    0.365,
+    0.332,
+    0.303
    ],
-   "rawD": 32.2,
-   "gap": 0.08,
+   "rawD": 33.2,
+   "gap": 0.033,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -5801,19 +5989,20 @@
    "actual": "H",
    "score": "2-1",
    "raw": [
-    0.473,
-    0.284,
-    0.243
+    0.527,
+    0.279,
+    0.194
    ],
    "shaped": [
-    0.445,
-    0.242,
-    0.313
+    0.528,
+    0.279,
+    0.193
    ],
-   "rawD": 28.4,
-   "gap": 0.132,
+   "rawD": 27.9,
+   "gap": 0.25,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -5833,19 +6022,20 @@
    "actual": "H",
    "score": "2-1",
    "raw": [
-    0.638,
-    0.212,
-    0.151
+    0.725,
+    0.195,
+    0.08
    ],
    "shaped": [
-    0.5,
-    0.187,
-    0.313
+    0.665,
+    0.185,
+    0.15
    ],
-   "rawD": 21.2,
-   "gap": 0.187,
+   "rawD": 19.5,
+   "gap": 0.479,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -5865,19 +6055,20 @@
    "actual": "A",
    "score": "0-4",
    "raw": [
-    0.243,
-    0.21,
-    0.547
+    0.108,
+    0.196,
+    0.696
    ],
    "shaped": [
-    0.204,
-    0.201,
-    0.595
+    0.229,
+    0.181,
+    0.59
    ],
-   "rawD": 21.0,
-   "gap": 0.391,
+   "rawD": 19.6,
+   "gap": 0.361,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -5897,19 +6088,20 @@
    "actual": "D",
    "score": "1-1",
    "raw": [
-    0.49,
-    0.248,
-    0.261
+    0.477,
+    0.291,
+    0.232
    ],
    "shaped": [
-    0.466,
-    0.221,
-    0.313
+    0.478,
+    0.291,
+    0.231
    ],
-   "rawD": 24.8,
-   "gap": 0.154,
+   "rawD": 29.1,
+   "gap": 0.187,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -5940,6 +6132,7 @@
    "gap": 0.172,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -5972,6 +6165,7 @@
    "gap": 0.098,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -6004,6 +6198,7 @@
    "gap": 0.012,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -6036,6 +6231,7 @@
    "gap": 0.285,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -6068,6 +6264,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -6100,6 +6297,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -6132,6 +6330,7 @@
    "gap": 0.022,
    "selected": false,
    "reason": "gap太小",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -6164,6 +6363,7 @@
    "gap": 0.054,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -6196,6 +6396,7 @@
    "gap": 0.137,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -6228,6 +6429,7 @@
    "gap": 0.29,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -6258,10 +6460,11 @@
    ],
    "rawD": 31.9,
    "gap": 0.024,
-   "selected": false,
-   "reason": "C池外(rawD>=C)",
-   "pick": null,
-   "pick_zh": null,
+   "selected": true,
+   "reason": "平局规则(三个数咬得紧)",
+   "draw_rule": true,
+   "pick": "D",
+   "pick_zh": "平局",
    "correct": false,
    "odds": {
     "home": 1.91,
@@ -6292,6 +6495,7 @@
    "gap": 0.125,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -6324,6 +6528,7 @@
    "gap": 0.104,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -6356,6 +6561,7 @@
    "gap": 0.294,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -6386,10 +6592,11 @@
    ],
    "rawD": 34.4,
    "gap": 0.005,
-   "selected": false,
-   "reason": "C池外(rawD>=C)",
-   "pick": null,
-   "pick_zh": null,
+   "selected": true,
+   "reason": "平局规则(三个数咬得紧)",
+   "draw_rule": true,
+   "pick": "D",
+   "pick_zh": "平局",
    "correct": false,
    "odds": {
     "home": 2,
@@ -6420,6 +6627,7 @@
    "gap": 0.016,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -6452,6 +6660,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -6484,6 +6693,7 @@
    "gap": 0.058,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -6516,6 +6726,7 @@
    "gap": 0.217,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -6548,6 +6759,7 @@
    "gap": 0.015,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -6580,6 +6792,7 @@
    "gap": 0.232,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -6612,6 +6825,7 @@
    "gap": 0.147,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -6644,6 +6858,7 @@
    "gap": 0.051,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -6676,6 +6891,7 @@
    "gap": 0.21,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -6708,6 +6924,7 @@
    "gap": 0.175,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -6740,6 +6957,7 @@
    "gap": 0.102,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -6772,6 +6990,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -6804,6 +7023,7 @@
    "gap": 0.275,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -6836,6 +7056,7 @@
    "gap": 0.261,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -6868,6 +7089,7 @@
    "gap": 0.091,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -6900,6 +7122,7 @@
    "gap": 0.27,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -6932,6 +7155,7 @@
    "gap": 0.162,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -6964,6 +7188,7 @@
    "gap": 0.284,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -6996,6 +7221,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -7028,6 +7254,7 @@
    "gap": 0.261,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -7060,6 +7287,7 @@
    "gap": 0.26,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -7092,6 +7320,7 @@
    "gap": 0.283,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -7124,6 +7353,7 @@
    "gap": 0.077,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -7156,6 +7386,7 @@
    "gap": 0.251,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -7188,6 +7419,7 @@
    "gap": 0.253,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -7220,6 +7452,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -7252,6 +7485,7 @@
    "gap": 0.075,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -7284,6 +7518,7 @@
    "gap": 0.052,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -7316,6 +7551,7 @@
    "gap": 0.28,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -7348,6 +7584,7 @@
    "gap": 0.012,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -7376,6 +7613,7 @@
    "gap": 0.29,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -7408,6 +7646,7 @@
    "gap": 0.212,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -7440,6 +7679,7 @@
    "gap": 0.058,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -7472,6 +7712,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -7504,6 +7745,7 @@
    "gap": 0.292,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -7536,6 +7778,7 @@
    "gap": 0.268,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -7568,6 +7811,7 @@
    "gap": 0.231,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -7600,6 +7844,7 @@
    "gap": 0.068,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -7632,6 +7877,7 @@
    "gap": 0.231,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -7664,6 +7910,7 @@
    "gap": 0.296,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -7696,6 +7943,7 @@
    "gap": 0.221,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -7728,6 +7976,7 @@
    "gap": 0.23,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -7760,6 +8009,7 @@
    "gap": 0.285,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -7792,6 +8042,7 @@
    "gap": 0.247,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -7820,6 +8071,7 @@
    "gap": 0.206,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -7852,6 +8104,7 @@
    "gap": 0.082,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -7884,6 +8137,7 @@
    "gap": 0.075,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -7916,6 +8170,7 @@
    "gap": 0.26,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -7948,6 +8203,7 @@
    "gap": 0.179,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -7980,6 +8236,7 @@
    "gap": 0.291,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -8012,6 +8269,7 @@
    "gap": 0.062,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -8044,6 +8302,7 @@
    "gap": 0.149,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -8076,6 +8335,7 @@
    "gap": 0.084,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -8108,6 +8368,7 @@
    "gap": 0.263,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -8140,6 +8401,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -8172,6 +8434,7 @@
    "gap": 0.208,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -8204,6 +8467,7 @@
    "gap": 0.174,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -8236,6 +8500,7 @@
    "gap": 0.164,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -8268,6 +8533,7 @@
    "gap": 0.088,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -8300,6 +8566,7 @@
    "gap": 0.071,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -8332,6 +8599,7 @@
    "gap": 0.251,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -8364,6 +8632,7 @@
    "gap": 0.155,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -8396,6 +8665,7 @@
    "gap": 0.281,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -8428,6 +8698,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -8460,6 +8731,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -8492,6 +8764,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -8524,6 +8797,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -8556,6 +8830,7 @@
    "gap": 0.277,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -8588,6 +8863,7 @@
    "gap": 0.245,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -8620,6 +8896,7 @@
    "gap": 0.034,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -8652,6 +8929,7 @@
    "gap": 0.228,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -8684,6 +8962,7 @@
    "gap": 0.154,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -8712,6 +8991,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -8744,6 +9024,7 @@
    "gap": 0.129,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -8776,6 +9057,7 @@
    "gap": 0.245,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -8808,6 +9090,7 @@
    "gap": 0.256,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -8840,6 +9123,7 @@
    "gap": 0.028,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -8872,6 +9156,7 @@
    "gap": 0.266,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -8904,6 +9189,7 @@
    "gap": 0.228,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -8936,6 +9222,7 @@
    "gap": 0.106,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -8968,6 +9255,7 @@
    "gap": 0.176,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -9000,6 +9288,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -9032,6 +9321,7 @@
    "gap": 0.061,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -9064,6 +9354,7 @@
    "gap": 0.03,
    "selected": false,
    "reason": "gap太小",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -9096,6 +9387,7 @@
    "gap": 0.21,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -9128,6 +9420,7 @@
    "gap": 0.092,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -9160,6 +9453,7 @@
    "gap": 0.289,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -9192,6 +9486,7 @@
    "gap": 0.293,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -9224,6 +9519,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -9256,6 +9552,7 @@
    "gap": 0.254,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -9288,6 +9585,7 @@
    "gap": 0.293,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -9320,6 +9618,7 @@
    "gap": 0.242,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -9352,6 +9651,7 @@
    "gap": 0.188,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -9384,6 +9684,7 @@
    "gap": 0.143,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -9416,6 +9717,7 @@
    "gap": 0.154,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -9448,6 +9750,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -9480,6 +9783,7 @@
    "gap": 0.165,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -9508,6 +9812,7 @@
    "gap": 0.036,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -9540,6 +9845,7 @@
    "gap": 0.231,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -9572,6 +9878,7 @@
    "gap": 0.005,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -9604,6 +9911,7 @@
    "gap": 0.058,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -9636,6 +9944,7 @@
    "gap": 0.127,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -9668,6 +9977,7 @@
    "gap": 0.261,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -9700,6 +10010,7 @@
    "gap": 0.263,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -9732,6 +10043,7 @@
    "gap": 0.197,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -9764,6 +10076,7 @@
    "gap": 0.157,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -9796,6 +10109,7 @@
    "gap": 0.119,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -9828,6 +10142,7 @@
    "gap": 0.088,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -9860,6 +10175,7 @@
    "gap": 0.271,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -9892,6 +10208,7 @@
    "gap": 0.294,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -9924,6 +10241,7 @@
    "gap": 0.033,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -9956,6 +10274,7 @@
    "gap": 0.234,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -9988,6 +10307,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -10020,6 +10340,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -10052,6 +10373,7 @@
    "gap": 0.254,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -10084,6 +10406,7 @@
    "gap": 0.287,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -10112,6 +10435,7 @@
    "gap": 0.167,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -10144,6 +10468,7 @@
    "gap": 0.108,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -10176,6 +10501,7 @@
    "gap": 0.272,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -10208,6 +10534,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -10240,6 +10567,7 @@
    "gap": 0.268,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -10272,6 +10600,7 @@
    "gap": 0.117,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -10304,6 +10633,7 @@
    "gap": 0.079,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -10336,6 +10666,7 @@
    "gap": 0.205,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -10368,6 +10699,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -10400,6 +10732,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -10432,6 +10765,7 @@
    "gap": 0.19,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -10460,6 +10794,7 @@
    "gap": 0.171,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -10492,6 +10827,7 @@
    "gap": 0.243,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -10524,6 +10860,7 @@
    "gap": 0.185,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -10556,6 +10893,7 @@
    "gap": 0.135,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -10588,6 +10926,7 @@
    "gap": 0.186,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -10620,6 +10959,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -10652,6 +10992,7 @@
    "gap": 0.3,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": false,
@@ -10684,6 +11025,7 @@
    "gap": 0.061,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -10716,6 +11058,7 @@
    "gap": 0.295,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -10748,6 +11091,7 @@
    "gap": 0.201,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -10780,6 +11124,7 @@
    "gap": 0.281,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -10812,6 +11157,7 @@
    "gap": 0.075,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -10844,6 +11190,7 @@
    "gap": 0.078,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -10876,6 +11223,7 @@
    "gap": 0.148,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -10908,6 +11256,7 @@
    "gap": 0.238,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -10940,6 +11289,7 @@
    "gap": 0.134,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -10972,6 +11322,7 @@
    "gap": 0.136,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -11004,6 +11355,7 @@
    "gap": 0.123,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -11036,6 +11388,7 @@
    "gap": 0.293,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -11068,6 +11421,7 @@
    "gap": 0.061,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": false,
@@ -11100,6 +11454,7 @@
    "gap": 0.267,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -11132,6 +11487,7 @@
    "gap": 0.278,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -11164,6 +11520,7 @@
    "gap": 0.144,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -11196,6 +11553,7 @@
    "gap": 0.047,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -11228,6 +11586,7 @@
    "gap": 0.033,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -11260,6 +11619,7 @@
    "gap": 0.229,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -11292,6 +11652,7 @@
    "gap": 0.292,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -11324,6 +11685,7 @@
    "gap": 0.032,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -11356,6 +11718,7 @@
    "gap": 0.217,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -11388,6 +11751,7 @@
    "gap": 0.071,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -11420,6 +11784,7 @@
    "gap": 0.056,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -11452,6 +11817,7 @@
    "gap": 0.184,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
@@ -11484,6 +11850,7 @@
    "gap": 0.273,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
    "correct": true,
@@ -11516,6 +11883,7 @@
    "gap": 0.286,
    "selected": true,
    "reason": "选中",
+   "draw_rule": false,
    "pick": "A",
    "pick_zh": "客胜",
    "correct": true,
@@ -11548,6 +11916,7 @@
    "gap": 0.202,
    "selected": false,
    "reason": "C池外(rawD>=C)",
+   "draw_rule": false,
    "pick": null,
    "pick_zh": null,
    "correct": false,
