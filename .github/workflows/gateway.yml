@@ -1,0 +1,66 @@
+# 网关工作流：把这个文件的内容建到 `.github/workflows/gateway.yml`。
+# （GitHub App 不能直接推 workflow 文件，需在网页上建这一个文件、把内容贴进去。）
+# 触发：手动，或推 gateway/** 时自动跑。
+# 做：安装依赖 → 构建 → 起网关（文件存储，不连阿里云）→ 调 buddy/deepseek-v4.1-flash 回一句话。
+# 需要先在仓库 Settings → Secrets and variables → Actions 里加：
+#   GATEWAY_CREDENTIAL_KEY（原来 FC 的 CREDENTIAL_KEY）
+#   GATEWAY_API_KEY（原来 FC 的 API_KEY，与上面是同一个值）
+
+name: 网关（free-llm-router）
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gateway/**'
+
+jobs:
+  run-gateway:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 安装依赖并构建
+        working-directory: gateway
+        run: |
+          npm ci
+          bash scripts/build.sh
+
+      - name: 检查 secrets
+        run: |
+          if [ -z "${{ secrets.GATEWAY_CREDENTIAL_KEY }}" ] || [ -z "${{ secrets.GATEWAY_API_KEY }}" ]; then
+            echo "缺少 secrets：请在仓库 Settings → Secrets and variables → Actions 里加 GATEWAY_CREDENTIAL_KEY 和 GATEWAY_API_KEY"
+            exit 1
+          fi
+
+      - name: 启动网关并调通模型
+        working-directory: gateway
+        env:
+          CREDENTIAL_KEY: ${{ secrets.GATEWAY_CREDENTIAL_KEY }}
+          API_KEY: ${{ secrets.GATEWAY_API_KEY }}
+          FC_STORE: file
+          FC_STORE_FILE: ./data/store.json
+          PORT: 19001
+        run: |
+          node dist/server.mjs > /tmp/gateway.log 2>&1 &
+          echo $! > /tmp/gateway.pid
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:19001/v1/models -H "Authorization: Bearer $API_KEY" > /dev/null; then break; fi
+            sleep 2
+          done
+          echo "--- /v1/models ---"
+          curl -sf http://127.0.0.1:19001/v1/models -H "Authorization: Bearer $API_KEY" | head -c 400
+          echo
+          echo "--- /v1/chat/completions buddy/deepseek-v4.1-flash ---"
+          RESP=$(curl -s --max-time 120 http://127.0.0.1:19001/v1/chat/completions \
+            -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" \
+            -d '{"model":"buddy/deepseek-v4.1-flash","messages":[{"role":"user","content":"你好，回一个字"}],"max_tokens":20}')
+          echo "$RESP" | head -c 1000
+          echo
+          echo "$RESP" | grep -q '"content"' || (echo "模型没有回话"; echo "--- gateway.log ---"; cat /tmp/gateway.log; exit 1)
+          echo "网关调通：buddy/deepseek-v4.1-flash 回话了"
+          kill "$(cat /tmp/gateway.pid)" || true
