@@ -1,0 +1,823 @@
+{
+ "before": {
+  "phase": "before",
+  "snapshot_generated_at": "2026-12-08 05:54:52 CST",
+  "snapshot_shipped_seed": 123,
+  "genome_best": [
+   0.3297,
+   0.2406,
+   0.2719,
+   1.4233,
+   1.0,
+   0.6223,
+   0.5,
+   1.4376,
+   0.7627,
+   1.0829,
+   0.8793,
+   1.0,
+   1.0,
+   1.0,
+   1.0272,
+   -0.0148,
+   0.243,
+   -0.2183,
+   0.3196,
+   0.0323,
+   0.0093,
+   0.0221,
+   -0.0391,
+   0.08,
+   0.0,
+   0.25,
+   1.0,
+   0.0,
+   1.0,
+   1.5,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "genome_default": [
+   0.25,
+   0.2,
+   0.25,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.1,
+   0.0,
+   0.25,
+   1.0,
+   0.0,
+   1.0,
+   1.5,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "genome_best_market_genes_26_31": [
+   1.0,
+   0.0,
+   1.0,
+   1.5,
+   1.0
+  ],
+  "inputs": {
+   "test_177": {
+    "n": 177,
+    "dates": "2026-11-01~2026-12-03",
+    "sha256": "2ec54b513e2b4358"
+   },
+   "selection_417": {
+    "n": 417,
+    "dates": "2025-01-01~2025-03-07",
+    "sha256": "db5f4279dea94846"
+   },
+   "oos_517": {
+    "n": 517,
+    "dates": "2025-03-08~2025-05-25",
+    "sha256": "8a4a347a8720e7ef"
+   },
+   "pool_934": {
+    "n": 934,
+    "dates": "2025-01-01~2025-05-25",
+    "sha256": "643d4f2087edeb92"
+   }
+  },
+  "wdl": {
+   "best": {
+    "test_177": {
+     "n": 177,
+     "n_selected": 177,
+     "correct": 107,
+     "wrong": 70,
+     "flip_errors": 30,
+     "flip_H_to_A": 18,
+     "flip_A_to_H": 12,
+     "draw_errors": 40
+    },
+    "selection_417": {
+     "n": 417,
+     "n_selected": 417,
+     "correct": 205,
+     "wrong": 212,
+     "flip_errors": 70,
+     "flip_H_to_A": 59,
+     "flip_A_to_H": 11,
+     "draw_errors": 142
+    },
+    "oos_517": {
+     "n": 517,
+     "n_selected": 517,
+     "correct": 254,
+     "wrong": 263,
+     "flip_errors": 91,
+     "flip_H_to_A": 78,
+     "flip_A_to_H": 13,
+     "draw_errors": 172
+    },
+    "pool_934": {
+     "n": 934,
+     "n_selected": 934,
+     "correct": 459,
+     "wrong": 475,
+     "flip_errors": 161,
+     "flip_H_to_A": 137,
+     "flip_A_to_H": 24,
+     "draw_errors": 314
+    },
+    "pool_crosscheck_sum_eq_total": true
+   },
+   "default": {
+    "test_177": {
+     "n": 177,
+     "n_selected": 177,
+     "correct": 106,
+     "wrong": 71,
+     "flip_errors": 27,
+     "flip_H_to_A": 14,
+     "flip_A_to_H": 13,
+     "draw_errors": 44
+    },
+    "selection_417": {
+     "n": 417,
+     "n_selected": 417,
+     "correct": 210,
+     "wrong": 207,
+     "flip_errors": 84,
+     "flip_H_to_A": 57,
+     "flip_A_to_H": 27,
+     "draw_errors": 123
+    },
+    "oos_517": {
+     "n": 517,
+     "n_selected": 517,
+     "correct": 271,
+     "wrong": 246,
+     "flip_errors": 98,
+     "flip_H_to_A": 71,
+     "flip_A_to_H": 27,
+     "draw_errors": 148
+    },
+    "pool_934": {
+     "n": 934,
+     "n_selected": 934,
+     "correct": 481,
+     "wrong": 453,
+     "flip_errors": 182,
+     "flip_H_to_A": 128,
+     "flip_A_to_H": 54,
+     "draw_errors": 271
+    },
+    "pool_crosscheck_sum_eq_total": true
+   }
+  },
+  "full_predict": {
+   "removed_keys_present": [
+    "score_correct",
+    "ou_correct",
+    "corners_exact",
+    "corners_ou_correct",
+    "handicap_correct"
+   ],
+   "removed_keys_gone": [],
+   "kept": {
+    "n": 177,
+    "redcards_bucket_correct": 149,
+    "redcards_exact": 149,
+    "redcards_ou_correct": 149
+   },
+   "n": 177,
+   "has_removed_flag": false,
+   "removed_flag": null
+  },
+  "market_pick": {
+   "n": 177,
+   "correct": 114,
+   "per_market": {
+    "胜平负": {
+     "n": 40,
+     "correct": 26
+    },
+    "大小球": {
+     "n": 56,
+     "correct": 37
+    },
+    "角球": {
+     "n": 65,
+     "correct": 39
+    },
+    "让球": {
+     "n": 13,
+     "correct": 10
+    },
+    "红牌": {
+     "n": 3,
+     "correct": 2
+    }
+   },
+   "markets_picked": [
+    "大小球",
+    "红牌",
+    "胜平负",
+    "角球",
+    "让球"
+   ]
+  },
+  "pick_for_upcoming_probe": [
+   {
+    "idx": 2183,
+    "market": "大小球",
+    "side": "大"
+   },
+   {
+    "idx": 2184,
+    "market": "大小球",
+    "side": "大"
+   }
+  ],
+  "lam_audit": {
+   "full_predict.py": {
+    "lam_h_lam_a": 30,
+    "bare_lam_scale_tilt": 8,
+    "gene_names_g_lam": 0
+   },
+   "market_pick.py": {
+    "lam_h_lam_a": 6,
+    "bare_lam_scale_tilt": 8,
+    "gene_names_g_lam": 0
+   },
+   "evolve.py": {
+    "lam_h_lam_a": 30,
+    "bare_lam_scale_tilt": 0,
+    "gene_names_g_lam": 2
+   },
+   "upcoming_feats.py": {
+    "lam_h_lam_a": 8,
+    "bare_lam_scale_tilt": 0,
+    "gene_names_g_lam": 0
+   },
+   "lanyu_wrap.py": {
+    "lam_h_lam_a": 0,
+    "bare_lam_scale_tilt": 0,
+    "gene_names_g_lam": 0
+   },
+   "pick-parlays.py": {
+    "lam_h_lam_a": 0,
+    "bare_lam_scale_tilt": 0,
+    "gene_names_g_lam": 0
+   },
+   "run.py": {
+    "lam_h_lam_a": 0,
+    "bare_lam_scale_tilt": 0,
+    "gene_names_g_lam": 0
+   },
+   "loop.py": {
+    "lam_h_lam_a": 0,
+    "bare_lam_scale_tilt": 0,
+    "gene_names_g_lam": 0
+   },
+   "work/full_predict_build.py": {
+    "lam_h_lam_a": 8,
+    "bare_lam_scale_tilt": 0,
+    "gene_names_g_lam": 0
+   }
+  },
+  "seconds": 7.2
+ },
+ "task": "郝爷 2026-12-08 05:51 令：进球期望值 lam 没用，删掉。只做离线、本地，不推 GitHub。",
+ "after": {
+  "phase": "after",
+  "snapshot_generated_at": "2026-12-08 05:54:52 CST",
+  "snapshot_shipped_seed": 123,
+  "genome_best": [
+   0.3297,
+   0.2406,
+   0.2719,
+   1.4233,
+   1.0,
+   0.6223,
+   0.5,
+   1.4376,
+   0.7627,
+   1.0829,
+   0.8793,
+   1.0,
+   1.0,
+   1.0,
+   1.0272,
+   -0.0148,
+   0.243,
+   -0.2183,
+   0.3196,
+   0.0323,
+   0.0093,
+   0.0221,
+   -0.0391,
+   0.08,
+   0.0,
+   0.25,
+   1.0,
+   0.0,
+   1.0,
+   1.5,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "genome_default": [
+   0.25,
+   0.2,
+   0.25,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.1,
+   0.0,
+   0.25,
+   1.0,
+   0.0,
+   1.0,
+   1.5,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "genome_best_market_genes_26_31": [
+   1.0,
+   0.0,
+   1.0,
+   1.5,
+   1.0
+  ],
+  "inputs": {
+   "test_177": {
+    "n": 177,
+    "dates": "2026-11-01~2026-12-03",
+    "sha256": "2ec54b513e2b4358"
+   },
+   "selection_417": {
+    "n": 417,
+    "dates": "2025-01-01~2025-03-07",
+    "sha256": "db5f4279dea94846"
+   },
+   "oos_517": {
+    "n": 517,
+    "dates": "2025-03-08~2025-05-25",
+    "sha256": "8a4a347a8720e7ef"
+   },
+   "pool_934": {
+    "n": 934,
+    "dates": "2025-01-01~2025-05-25",
+    "sha256": "643d4f2087edeb92"
+   }
+  },
+  "wdl": {
+   "best": {
+    "test_177": {
+     "n": 177,
+     "n_selected": 177,
+     "correct": 107,
+     "wrong": 70,
+     "flip_errors": 30,
+     "flip_H_to_A": 18,
+     "flip_A_to_H": 12,
+     "draw_errors": 40
+    },
+    "selection_417": {
+     "n": 417,
+     "n_selected": 417,
+     "correct": 205,
+     "wrong": 212,
+     "flip_errors": 70,
+     "flip_H_to_A": 59,
+     "flip_A_to_H": 11,
+     "draw_errors": 142
+    },
+    "oos_517": {
+     "n": 517,
+     "n_selected": 517,
+     "correct": 254,
+     "wrong": 263,
+     "flip_errors": 91,
+     "flip_H_to_A": 78,
+     "flip_A_to_H": 13,
+     "draw_errors": 172
+    },
+    "pool_934": {
+     "n": 934,
+     "n_selected": 934,
+     "correct": 459,
+     "wrong": 475,
+     "flip_errors": 161,
+     "flip_H_to_A": 137,
+     "flip_A_to_H": 24,
+     "draw_errors": 314
+    },
+    "pool_crosscheck_sum_eq_total": true
+   },
+   "default": {
+    "test_177": {
+     "n": 177,
+     "n_selected": 177,
+     "correct": 106,
+     "wrong": 71,
+     "flip_errors": 27,
+     "flip_H_to_A": 14,
+     "flip_A_to_H": 13,
+     "draw_errors": 44
+    },
+    "selection_417": {
+     "n": 417,
+     "n_selected": 417,
+     "correct": 210,
+     "wrong": 207,
+     "flip_errors": 84,
+     "flip_H_to_A": 57,
+     "flip_A_to_H": 27,
+     "draw_errors": 123
+    },
+    "oos_517": {
+     "n": 517,
+     "n_selected": 517,
+     "correct": 271,
+     "wrong": 246,
+     "flip_errors": 98,
+     "flip_H_to_A": 71,
+     "flip_A_to_H": 27,
+     "draw_errors": 148
+    },
+    "pool_934": {
+     "n": 934,
+     "n_selected": 934,
+     "correct": 481,
+     "wrong": 453,
+     "flip_errors": 182,
+     "flip_H_to_A": 128,
+     "flip_A_to_H": 54,
+     "draw_errors": 271
+    },
+    "pool_crosscheck_sum_eq_total": true
+   }
+  },
+  "full_predict": {
+   "removed_keys_present": [],
+   "removed_keys_gone": [
+    "score_correct",
+    "ou_correct",
+    "corners_exact",
+    "corners_ou_correct",
+    "handicap_correct"
+   ],
+   "kept": {
+    "n": 177,
+    "redcards_bucket_correct": 149,
+    "redcards_exact": 149,
+    "redcards_ou_correct": 149
+   },
+   "n": 177,
+   "has_removed_flag": true,
+   "removed_flag": [
+    "score",
+    "ou",
+    "corners",
+    "corners_ou",
+    "handicap"
+   ]
+  },
+  "market_pick": {
+   "n": 177,
+   "correct": 111,
+   "per_market": {
+    "胜平负": {
+     "n": 151,
+     "correct": 89
+    },
+    "大小球": {
+     "n": 0,
+     "correct": 0
+    },
+    "角球": {
+     "n": 0,
+     "correct": 0
+    },
+    "让球": {
+     "n": 0,
+     "correct": 0
+    },
+    "红牌": {
+     "n": 26,
+     "correct": 22
+    }
+   },
+   "markets_picked": [
+    "红牌",
+    "胜平负"
+   ]
+  },
+  "pick_for_upcoming_probe": [
+   {
+    "idx": 2183,
+    "market": "胜平负",
+    "side": "主胜"
+   },
+   {
+    "idx": 2184,
+    "market": "胜平负",
+    "side": "平局"
+   }
+  ],
+  "lam_audit": {
+   "full_predict.py": {
+    "lam_h_lam_a": 0,
+    "bare_lam_scale_tilt": 0,
+    "gene_names_g_lam": 0
+   },
+   "market_pick.py": {
+    "lam_h_lam_a": 0,
+    "bare_lam_scale_tilt": 0,
+    "gene_names_g_lam": 0
+   },
+   "evolve.py": {
+    "lam_h_lam_a": 0,
+    "bare_lam_scale_tilt": 0,
+    "gene_names_g_lam": 2
+   },
+   "upcoming_feats.py": {
+    "lam_h_lam_a": 0,
+    "bare_lam_scale_tilt": 0,
+    "gene_names_g_lam": 0
+   },
+   "lanyu_wrap.py": {
+    "lam_h_lam_a": 0,
+    "bare_lam_scale_tilt": 0,
+    "gene_names_g_lam": 0
+   },
+   "pick-parlays.py": {
+    "lam_h_lam_a": 0,
+    "bare_lam_scale_tilt": 0,
+    "gene_names_g_lam": 0
+   },
+   "run.py": {
+    "lam_h_lam_a": 0,
+    "bare_lam_scale_tilt": 0,
+    "gene_names_g_lam": 0
+   },
+   "loop.py": {
+    "lam_h_lam_a": 0,
+    "bare_lam_scale_tilt": 0,
+    "gene_names_g_lam": 0
+   },
+   "work/full_predict_build.py": {
+    "lam_h_lam_a": 0,
+    "bare_lam_scale_tilt": 0,
+    "gene_names_g_lam": 0
+   }
+  },
+  "seconds": 6.5
+ },
+ "compare": {
+  "wdl": {
+   "best": {
+    "test_177": {
+     "correct_before": 107,
+     "correct_after": 107,
+     "identical": true,
+     "flip_before": 30,
+     "flip_after": 30,
+     "draw_before": 40,
+     "draw_after": 40
+    },
+    "selection_417": {
+     "correct_before": 205,
+     "correct_after": 205,
+     "identical": true,
+     "flip_before": 70,
+     "flip_after": 70,
+     "draw_before": 142,
+     "draw_after": 142
+    },
+    "oos_517": {
+     "correct_before": 254,
+     "correct_after": 254,
+     "identical": true,
+     "flip_before": 91,
+     "flip_after": 91,
+     "draw_before": 172,
+     "draw_after": 172
+    },
+    "pool_934": {
+     "correct_before": 459,
+     "correct_after": 459,
+     "identical": true,
+     "flip_before": 161,
+     "flip_after": 161,
+     "draw_before": 314,
+     "draw_after": 314
+    }
+   },
+   "default": {
+    "test_177": {
+     "correct_before": 106,
+     "correct_after": 106,
+     "identical": true,
+     "flip_before": 27,
+     "flip_after": 27,
+     "draw_before": 44,
+     "draw_after": 44
+    },
+    "selection_417": {
+     "correct_before": 210,
+     "correct_after": 210,
+     "identical": true,
+     "flip_before": 84,
+     "flip_after": 84,
+     "draw_before": 123,
+     "draw_after": 123
+    },
+    "oos_517": {
+     "correct_before": 271,
+     "correct_after": 271,
+     "identical": true,
+     "flip_before": 98,
+     "flip_after": 98,
+     "draw_before": 148,
+     "draw_after": 148
+    },
+    "pool_934": {
+     "correct_before": 481,
+     "correct_after": 481,
+     "identical": true,
+     "flip_before": 182,
+     "flip_after": 182,
+     "draw_before": 271,
+     "draw_after": 271
+    }
+   }
+  },
+  "wdl_all_identical": true,
+  "inputs_identical": true,
+  "full_predict_removed_gone_after": true,
+  "market_pick_only_wdl_redcard_after": true,
+  "lam_h_lam_a_zero_in_live_after": true
+ },
+ "files_changed": [
+  "full_predict.py",
+  "market_pick.py",
+  "evolve.py",
+  "upcoming_feats.py",
+  "pick-parlays.py（只改了pick_rule文案和模块说明）",
+  "work/full_predict_build.py",
+  "full-predict-features.json（清掉2360场的进球期望值，4720个键）"
+ ],
+ "backup": "work/backup-pre-lam-delete-20261208/（改前6个文件 + full-predict-features.json 全量备份）",
+ "files_unchanged": [
+  "基因组布局/取值范围/默认值（下标26/27/28/29死位占位，只进基因组不进预测）",
+  "fitness（三折CV对场数）",
+  "进化代码（GeneticAlgorithm/fast_eval/pick_for_case）",
+  "loop.py",
+  "run.py",
+  "results.json",
+  "lanyu_wrap.py",
+  "data_bridge.py",
+  "ratings.py/multiwindow.py（见dc注）"
+ ],
+ "anchor_note": "简报锚定数：测试最好107场、默认106场，新池子最好473场、默认481场。本次冻结快照（results.json generated_at 2026-12-08 05:54:52 CST，shipped seed 123）实测：测试最好107场、默认106场对得上；新池子默认481场对得上，最好是459场（选择集205场+纯样本外254场），不是473场——473场是更早一轮跑器基因组的数，跑器05:54那轮换了最好基因组。前后对照用的都是同一组冻结基因组，所以胜平负不变的结论不受影响。",
+ "baseline_market_before": {
+  "source": "冻结快照results.json full_predict/market_pick（05:54:52 CST那轮，最好基因组）",
+  "full_predict_test_177": {
+   "n": 177,
+   "score_correct": 18,
+   "ou_correct": 96,
+   "corners_exact": 20,
+   "corners_ou_correct": 93,
+   "handicap_correct": 120,
+   "redcards_bucket_correct": 149,
+   "redcards_exact": 149,
+   "redcards_ou_correct": 149
+  },
+  "market_pick_test_177": {
+   "n": 177,
+   "correct": 114,
+   "per_market": {
+    "胜平负": {
+     "n": 40,
+     "correct": 26
+    },
+    "大小球": {
+     "n": 56,
+     "correct": 37
+    },
+    "角球": {
+     "n": 65,
+     "correct": 39
+    },
+    "让球": {
+     "n": 13,
+     "correct": 10
+    },
+    "红牌": {
+     "n": 3,
+     "correct": 2
+    }
+   }
+  }
+ },
+ "after_market": {
+  "market_pick_test_177": {
+   "n": 177,
+   "correct": 111,
+   "per_market": {
+    "胜平负": {
+     "n": 151,
+     "correct": 89
+    },
+    "大小球": {
+     "n": 0,
+     "correct": 0
+    },
+    "角球": {
+     "n": 0,
+     "correct": 0
+    },
+    "让球": {
+     "n": 0,
+     "correct": 0
+    },
+    "红牌": {
+     "n": 26,
+     "correct": 22
+    }
+   }
+  },
+  "full_predict_test_177_redcard_only": {
+   "n": 177,
+   "redcards_bucket_correct": 149,
+   "redcards_exact": 149,
+   "redcards_ou_correct": 149
+  }
+ },
+ "runner_impact": {
+  "run_py_4b": "下一轮15分钟跑器：full_predict.evaluate返回红牌层dict，run.py读score_correct报KeyError，被4b的try/except接住，打印全预测跑失败（跳过），results.json里full_predict写空dict，主链路继续跑。",
+  "run_py_4c": "挑玩法那步正常跑，只写胜平负+红牌的数。",
+  "loop_py": "正在跑的loop.py进程（pid 14874）是启动时加载的旧代码，不受影响；重启后才吃新代码。attach_market/load_feats/base_rates等名字都留着，loop.py启动时的玩法挂载还能跑（只挂角球率/红牌率/实际数）。",
+  "pick_parlays": "能跑，只推胜平负和红牌；pick_rule文案已改。"
+ },
+ "vectorized_vs_percase_1field": {
+  "field": "idx 945，2026-01-18 赫塔费主场打瓦伦西亚",
+  "cause": "fast_eval向量版不走对赛胜平负覆盖（pick_for_case注释里写明的旧口子），向量版判主胜、逐场版判客胜（覆盖），导致训练集上向量版与逐场版挑法差1场（胜平负1929场对1928场、红牌254场对255场），总对场数都是1247场。删lam之前就有（覆盖表05:41进的，fast_eval从来不走它），不是本次改动引进的；胜平负层按令不动，这次没修。",
+  "test_set": "测试集向量版与逐场版完全一致。"
+ },
+ "dc_lam_note": "ratings.py里Dixon-Coles那套期望进球（lambdas/matrix_probs）还在，只以dyn_dc_gap一个特征进胜平负（冻结快照最好基因组系数0.3196）。它跟删掉的这套不是同一个东西：不同源（进攻/防守评分算的，不是full-predict-features.json）、不走lam_scale/lam_tilt、不进进球数层。胜平负层按令不动，这次没碰；要不要动得另定。",
+ "haoye_standard_impact": "郝爷标准（方向对 + round(进球期望)每队与实际进球差<=2）里进球数那半现在全场都算不了了：以前只有2025-05-10瓦伦西亚主场3-0那场没进球期望，现在2360场都没有。方向那半不受影响。work/test_haoye_standard.py、work/test_haoye_same_season.py、work/test_matchup_wdl_override.py、work/test_h2h_goal_rule.py等郝爷标准脚本因此跑不通（历史记录）。",
+ "broken_work_scripts": "21个work/历史脚本引用了已删的名字或进球期望字段，跑不通了，都是历史记录，不重跑：work/diag_away.py、work/diag_away_hist.py、work/diag_full_predict.py、work/test_apriori.py、work/test_blend.py、work/test_blend_half.py、work/test_full_predict_fixes.py、work/test_h2h_goal_rule.py、work/test_handicap_corners.py、work/test_haoye_same_season.py、work/test_haoye_standard.py、work/test_matchup_goal_override.py（05:48已记为历史）、work/test_matchup_wdl_override.py（胜平负覆盖验证脚本，进球数部分已死）、work/test_odds.py、work/test_operator.py、work/test_poisson.py、work/test_proc.py、work/test_rank2.py、work/test_round7b.py、work/test_skip_strong_vs_strong.py、work/tune_full_predict.py。另：work/offline_market_train_test.py第1步（向量版对逐场版）训练集有上述1场覆盖口子差，测试集一致；第3步GA玩法训练已作废（MARKET_LAMBDA=0）。",
+ "redcard_note": "红牌层一字没动：测试红牌分档149场、精确数149场、大小盘149场，删前删后一样；训练2183场红牌分档1825场，等于永远猜0红牌的基线（红牌预测基本就是猜0）。",
+ "genes_dead": "下标26进球期望倍数、27进球期望倾斜、28角球率修正、29让球盘口、31/32/33把握偏置（大小球/角球/让球）现在是死位：位置、范围、默认值全留着，只为基因组布局不动；_lock_dead_and_market本来就把26..35锁在默认值。下标30红牌率修正、偏置下标0（胜平负）和4（红牌）还在用。"
+}

@@ -1,0 +1,1314 @@
+{
+ "task": "评估池换成只留 2025 年以后的 934 场，并算出两件事都做完后的新数（换池子 + 红牌基因 24 号位置 0.0）；只报场数，全是离线实测，线上什么都不动，不推 GitHub，不写 model_inbox.json",
+ "model": "ml-model.json v15-global",
+ "genomes": "最好 seed 123：锚定 work/bounds_sweep_snapshot.json 的 \"best123\"（snapshot_at 2026-12-08 02:19:51 CST，results_generated_at 02:13:03 CST），36 个数、[24]=1.0；默认基因组：evolve.DEFAULT_GENOME 把 [24] 改回 1.0。锚定原因：15 分钟跑器 05:14:40（CST）刚重写了 results.json，新最好基因组测试只有 107 场、选择集 531 场，不再是简报那组；另：红牌 worker 已把锁推进线上 evolve.py（REDCARD_DEFAULT=0.0，genome_from_dict 与 GeneticAlgorithm._lock_dead_and_market 都把 [24] 强制按回 0.0），results.json 字典里的 x_redcard_diff 也被改成 0.0；旧值 1.0 的出处是快照 best123 与 work/redcard_remove_result.json baseline_genome_redcard_coef=1.0",
+ "genome_best123": [
+  0.3297,
+  0.2581,
+  0.2718,
+  1.4889,
+  1.0,
+  0.5153,
+  0.9984,
+  1.0375,
+  0.6461,
+  1.1559,
+  1.4158,
+  1.2761,
+  0.8893,
+  0.6265,
+  1.4749,
+  0.06,
+  0.243,
+  -0.2183,
+  0.3196,
+  -0.0202,
+  -0.0242,
+  0.0221,
+  -0.0391,
+  0.0851,
+  1.0,
+  0.25,
+  1.0,
+  0.0,
+  1.0,
+  1.5,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "method": "线上 evaluate_genome（raw -> Elo 倍率 -> 下限整形 -> draw_aware 平局规则 -> 取最大）；新池子 934 场 = 选择集 417 场 + 纯样本外 517 场逐场相加，并直接跑全池交叉核对；红牌去掉只动胜负测算，基因组列表直接赋值 0.0，不走 genome_from_dict（那会按 GENOME_BOUNDS 把 0.0 钳到 0.5）",
+ "pool_definition": {
+  "cutoff": "2025-01-01",
+  "n": 934,
+  "dates": "2025-01-01~2025-05-25",
+  "selection_417_dates": "2025-01-01~2025-03-07",
+  "oos_517_dates": "2025-03-08~2025-05-25",
+  "dropped_pre_2025": 666,
+  "dropped_note": "666 场全在旧选择集里（2024-09-14~2024-12-31），纯样本外 517 场本来就全在 2025 年以后",
+  "equals_load_history_eval_pool_934": true,
+  "resplit_934_still_417_plus_517": true,
+  "definition_file": "work/eval_pool_2025plus.json"
+ },
+ "step1_pool_only_redcard_1.0": {
+  "best": {
+   "test_177": {
+    "n": 177,
+    "n_selected": 177,
+    "correct": 109,
+    "wrong": 68,
+    "flip_errors": 30,
+    "flip_H_to_A": 10,
+    "flip_A_to_H": 20,
+    "draw_errors": 38,
+    "confusion": {
+     "actual_H_pred_H": 65,
+     "actual_H_pred_D": 3,
+     "actual_H_pred_A": 10,
+     "actual_D_pred_H": 22,
+     "actual_D_pred_D": 4,
+     "actual_D_pred_A": 13,
+     "actual_A_pred_H": 20,
+     "actual_A_pred_D": 0,
+     "actual_A_pred_A": 40
+    },
+    "actual_totals": {
+     "H": 78,
+     "D": 39,
+     "A": 60
+    }
+   },
+   "selection_417": {
+    "n": 417,
+    "n_selected": 417,
+    "correct": 215,
+    "wrong": 202,
+    "flip_errors": 88,
+    "flip_H_to_A": 22,
+    "flip_A_to_H": 66,
+    "draw_errors": 114,
+    "confusion": {
+     "actual_H_pred_H": 138,
+     "actual_H_pred_D": 10,
+     "actual_H_pred_A": 22,
+     "actual_D_pred_H": 62,
+     "actual_D_pred_D": 16,
+     "actual_D_pred_A": 26,
+     "actual_A_pred_H": 66,
+     "actual_A_pred_D": 16,
+     "actual_A_pred_A": 61
+    },
+    "actual_totals": {
+     "H": 170,
+     "D": 104,
+     "A": 143
+    }
+   },
+   "oos_517": {
+    "n": 517,
+    "n_selected": 517,
+    "correct": 259,
+    "wrong": 258,
+    "flip_errors": 112,
+    "flip_H_to_A": 24,
+    "flip_A_to_H": 88,
+    "draw_errors": 146,
+    "confusion": {
+     "actual_H_pred_H": 174,
+     "actual_H_pred_D": 14,
+     "actual_H_pred_A": 24,
+     "actual_D_pred_H": 76,
+     "actual_D_pred_D": 15,
+     "actual_D_pred_A": 31,
+     "actual_A_pred_H": 88,
+     "actual_A_pred_D": 25,
+     "actual_A_pred_A": 70
+    },
+    "actual_totals": {
+     "H": 212,
+     "D": 122,
+     "A": 183
+    }
+   },
+   "pool_934_direct": {
+    "n": 934,
+    "n_selected": 934,
+    "correct": 474,
+    "wrong": 460,
+    "flip_errors": 200,
+    "flip_H_to_A": 46,
+    "flip_A_to_H": 154,
+    "draw_errors": 260,
+    "confusion": {
+     "actual_H_pred_H": 312,
+     "actual_H_pred_D": 24,
+     "actual_H_pred_A": 46,
+     "actual_D_pred_H": 138,
+     "actual_D_pred_D": 31,
+     "actual_D_pred_A": 57,
+     "actual_A_pred_H": 154,
+     "actual_A_pred_D": 41,
+     "actual_A_pred_A": 131
+    },
+    "actual_totals": {
+     "H": 382,
+     "D": 226,
+     "A": 326
+    }
+   },
+   "pool_934": {
+    "n": 934,
+    "n_selected": 934,
+    "correct": 474,
+    "wrong": 460,
+    "flip_errors": 200,
+    "flip_H_to_A": 46,
+    "flip_A_to_H": 154,
+    "draw_errors": 260,
+    "confusion": {
+     "actual_H_pred_H": 312,
+     "actual_H_pred_D": 24,
+     "actual_H_pred_A": 46,
+     "actual_D_pred_H": 138,
+     "actual_D_pred_D": 31,
+     "actual_D_pred_A": 57,
+     "actual_A_pred_H": 154,
+     "actual_A_pred_D": 41,
+     "actual_A_pred_A": 131
+    },
+    "actual_totals": {
+     "H": 382,
+     "D": 226,
+     "A": 326
+    }
+   },
+   "pool_934_sum_matches_direct": true,
+   "old_pool_1600": {
+    "test_177": {
+     "n": 177,
+     "n_selected": 177,
+     "correct": 109,
+     "wrong": 68,
+     "flip_errors": 30,
+     "flip_H_to_A": 10,
+     "flip_A_to_H": 20,
+     "draw_errors": 38,
+     "confusion": {
+      "actual_H_pred_H": 65,
+      "actual_H_pred_D": 3,
+      "actual_H_pred_A": 10,
+      "actual_D_pred_H": 22,
+      "actual_D_pred_D": 4,
+      "actual_D_pred_A": 13,
+      "actual_A_pred_H": 20,
+      "actual_A_pred_D": 0,
+      "actual_A_pred_A": 40
+     },
+     "actual_totals": {
+      "H": 78,
+      "D": 39,
+      "A": 60
+     }
+    },
+    "selection_1083": {
+     "n": 1083,
+     "n_selected": 1083,
+     "correct": 546,
+     "wrong": 537,
+     "flip_errors": 221,
+     "flip_H_to_A": 55,
+     "flip_A_to_H": 166,
+     "draw_errors": 316,
+     "confusion": {
+      "actual_H_pred_H": 377,
+      "actual_H_pred_D": 29,
+      "actual_H_pred_A": 55,
+      "actual_D_pred_H": 176,
+      "actual_D_pred_D": 29,
+      "actual_D_pred_A": 67,
+      "actual_A_pred_H": 166,
+      "actual_A_pred_D": 44,
+      "actual_A_pred_A": 140
+     },
+     "actual_totals": {
+      "H": 461,
+      "D": 272,
+      "A": 350
+     }
+    },
+    "oos_517": {
+     "n": 517,
+     "n_selected": 517,
+     "correct": 259,
+     "wrong": 258,
+     "flip_errors": 112,
+     "flip_H_to_A": 24,
+     "flip_A_to_H": 88,
+     "draw_errors": 146,
+     "confusion": {
+      "actual_H_pred_H": 174,
+      "actual_H_pred_D": 14,
+      "actual_H_pred_A": 24,
+      "actual_D_pred_H": 76,
+      "actual_D_pred_D": 15,
+      "actual_D_pred_A": 31,
+      "actual_A_pred_H": 88,
+      "actual_A_pred_D": 25,
+      "actual_A_pred_A": 70
+     },
+     "actual_totals": {
+      "H": 212,
+      "D": 122,
+      "A": 183
+     }
+    },
+    "full_1600_direct": {
+     "n": 1600,
+     "n_selected": 1600,
+     "correct": 805,
+     "wrong": 795,
+     "flip_errors": 333,
+     "flip_H_to_A": 79,
+     "flip_A_to_H": 254,
+     "draw_errors": 462,
+     "confusion": {
+      "actual_H_pred_H": 551,
+      "actual_H_pred_D": 43,
+      "actual_H_pred_A": 79,
+      "actual_D_pred_H": 252,
+      "actual_D_pred_D": 44,
+      "actual_D_pred_A": 98,
+      "actual_A_pred_H": 254,
+      "actual_A_pred_D": 69,
+      "actual_A_pred_A": 210
+     },
+     "actual_totals": {
+      "H": 673,
+      "D": 394,
+      "A": 533
+     }
+    },
+    "full_1600": {
+     "n": 1600,
+     "n_selected": 1600,
+     "correct": 805,
+     "wrong": 795,
+     "flip_errors": 333,
+     "flip_H_to_A": 79,
+     "flip_A_to_H": 254,
+     "draw_errors": 462,
+     "confusion": {
+      "actual_H_pred_H": 551,
+      "actual_H_pred_D": 43,
+      "actual_H_pred_A": 79,
+      "actual_D_pred_H": 252,
+      "actual_D_pred_D": 44,
+      "actual_D_pred_A": 98,
+      "actual_A_pred_H": 254,
+      "actual_A_pred_D": 69,
+      "actual_A_pred_A": 210
+     },
+     "actual_totals": {
+      "H": 673,
+      "D": 394,
+      "A": 533
+     }
+    },
+    "full_1600_sum_matches_direct": true
+   }
+  },
+  "default": {
+   "test_177": {
+    "n": 177,
+    "n_selected": 177,
+    "correct": 107,
+    "wrong": 70,
+    "flip_errors": 27,
+    "flip_H_to_A": 12,
+    "flip_A_to_H": 15,
+    "draw_errors": 43,
+    "confusion": {
+     "actual_H_pred_H": 62,
+     "actual_H_pred_D": 4,
+     "actual_H_pred_A": 12,
+     "actual_D_pred_H": 21,
+     "actual_D_pred_D": 4,
+     "actual_D_pred_A": 14,
+     "actual_A_pred_H": 15,
+     "actual_A_pred_D": 4,
+     "actual_A_pred_A": 41
+    },
+    "actual_totals": {
+     "H": 78,
+     "D": 39,
+     "A": 60
+    }
+   },
+   "selection_417": {
+    "n": 417,
+    "n_selected": 417,
+    "correct": 208,
+    "wrong": 209,
+    "flip_errors": 81,
+    "flip_H_to_A": 28,
+    "flip_A_to_H": 53,
+    "draw_errors": 128,
+    "confusion": {
+     "actual_H_pred_H": 133,
+     "actual_H_pred_D": 9,
+     "actual_H_pred_A": 28,
+     "actual_D_pred_H": 59,
+     "actual_D_pred_D": 7,
+     "actual_D_pred_A": 38,
+     "actual_A_pred_H": 53,
+     "actual_A_pred_D": 22,
+     "actual_A_pred_A": 68
+    },
+    "actual_totals": {
+     "H": 170,
+     "D": 104,
+     "A": 143
+    }
+   },
+   "oos_517": {
+    "n": 517,
+    "n_selected": 517,
+    "correct": 269,
+    "wrong": 248,
+    "flip_errors": 102,
+    "flip_H_to_A": 30,
+    "flip_A_to_H": 72,
+    "draw_errors": 146,
+    "confusion": {
+     "actual_H_pred_H": 168,
+     "actual_H_pred_D": 14,
+     "actual_H_pred_A": 30,
+     "actual_D_pred_H": 66,
+     "actual_D_pred_D": 16,
+     "actual_D_pred_A": 40,
+     "actual_A_pred_H": 72,
+     "actual_A_pred_D": 26,
+     "actual_A_pred_A": 85
+    },
+    "actual_totals": {
+     "H": 212,
+     "D": 122,
+     "A": 183
+    }
+   },
+   "pool_934_direct": {
+    "n": 934,
+    "n_selected": 934,
+    "correct": 477,
+    "wrong": 457,
+    "flip_errors": 183,
+    "flip_H_to_A": 58,
+    "flip_A_to_H": 125,
+    "draw_errors": 274,
+    "confusion": {
+     "actual_H_pred_H": 301,
+     "actual_H_pred_D": 23,
+     "actual_H_pred_A": 58,
+     "actual_D_pred_H": 125,
+     "actual_D_pred_D": 23,
+     "actual_D_pred_A": 78,
+     "actual_A_pred_H": 125,
+     "actual_A_pred_D": 48,
+     "actual_A_pred_A": 153
+    },
+    "actual_totals": {
+     "H": 382,
+     "D": 226,
+     "A": 326
+    }
+   },
+   "pool_934": {
+    "n": 934,
+    "n_selected": 934,
+    "correct": 477,
+    "wrong": 457,
+    "flip_errors": 183,
+    "flip_H_to_A": 58,
+    "flip_A_to_H": 125,
+    "draw_errors": 274,
+    "confusion": {
+     "actual_H_pred_H": 301,
+     "actual_H_pred_D": 23,
+     "actual_H_pred_A": 58,
+     "actual_D_pred_H": 125,
+     "actual_D_pred_D": 23,
+     "actual_D_pred_A": 78,
+     "actual_A_pred_H": 125,
+     "actual_A_pred_D": 48,
+     "actual_A_pred_A": 153
+    },
+    "actual_totals": {
+     "H": 382,
+     "D": 226,
+     "A": 326
+    }
+   },
+   "pool_934_sum_matches_direct": true,
+   "old_pool_1600": {
+    "test_177": {
+     "n": 177,
+     "n_selected": 177,
+     "correct": 107,
+     "wrong": 70,
+     "flip_errors": 27,
+     "flip_H_to_A": 12,
+     "flip_A_to_H": 15,
+     "draw_errors": 43,
+     "confusion": {
+      "actual_H_pred_H": 62,
+      "actual_H_pred_D": 4,
+      "actual_H_pred_A": 12,
+      "actual_D_pred_H": 21,
+      "actual_D_pred_D": 4,
+      "actual_D_pred_A": 14,
+      "actual_A_pred_H": 15,
+      "actual_A_pred_D": 4,
+      "actual_A_pred_A": 41
+     },
+     "actual_totals": {
+      "H": 78,
+      "D": 39,
+      "A": 60
+     }
+    },
+    "selection_1083": {
+     "n": 1083,
+     "n_selected": 1083,
+     "correct": 551,
+     "wrong": 532,
+     "flip_errors": 198,
+     "flip_H_to_A": 70,
+     "flip_A_to_H": 128,
+     "draw_errors": 334,
+     "confusion": {
+      "actual_H_pred_H": 353,
+      "actual_H_pred_D": 38,
+      "actual_H_pred_A": 70,
+      "actual_D_pred_H": 157,
+      "actual_D_pred_D": 32,
+      "actual_D_pred_A": 83,
+      "actual_A_pred_H": 128,
+      "actual_A_pred_D": 56,
+      "actual_A_pred_A": 166
+     },
+     "actual_totals": {
+      "H": 461,
+      "D": 272,
+      "A": 350
+     }
+    },
+    "oos_517": {
+     "n": 517,
+     "n_selected": 517,
+     "correct": 269,
+     "wrong": 248,
+     "flip_errors": 102,
+     "flip_H_to_A": 30,
+     "flip_A_to_H": 72,
+     "draw_errors": 146,
+     "confusion": {
+      "actual_H_pred_H": 168,
+      "actual_H_pred_D": 14,
+      "actual_H_pred_A": 30,
+      "actual_D_pred_H": 66,
+      "actual_D_pred_D": 16,
+      "actual_D_pred_A": 40,
+      "actual_A_pred_H": 72,
+      "actual_A_pred_D": 26,
+      "actual_A_pred_A": 85
+     },
+     "actual_totals": {
+      "H": 212,
+      "D": 122,
+      "A": 183
+     }
+    },
+    "full_1600_direct": {
+     "n": 1600,
+     "n_selected": 1600,
+     "correct": 820,
+     "wrong": 780,
+     "flip_errors": 300,
+     "flip_H_to_A": 100,
+     "flip_A_to_H": 200,
+     "draw_errors": 480,
+     "confusion": {
+      "actual_H_pred_H": 521,
+      "actual_H_pred_D": 52,
+      "actual_H_pred_A": 100,
+      "actual_D_pred_H": 223,
+      "actual_D_pred_D": 48,
+      "actual_D_pred_A": 123,
+      "actual_A_pred_H": 200,
+      "actual_A_pred_D": 82,
+      "actual_A_pred_A": 251
+     },
+     "actual_totals": {
+      "H": 673,
+      "D": 394,
+      "A": 533
+     }
+    },
+    "full_1600": {
+     "n": 1600,
+     "n_selected": 1600,
+     "correct": 820,
+     "wrong": 780,
+     "flip_errors": 300,
+     "flip_H_to_A": 100,
+     "flip_A_to_H": 200,
+     "draw_errors": 480,
+     "confusion": {
+      "actual_H_pred_H": 521,
+      "actual_H_pred_D": 52,
+      "actual_H_pred_A": 100,
+      "actual_D_pred_H": 223,
+      "actual_D_pred_D": 48,
+      "actual_D_pred_A": 123,
+      "actual_A_pred_H": 200,
+      "actual_A_pred_D": 82,
+      "actual_A_pred_A": 251
+     },
+     "actual_totals": {
+      "H": 673,
+      "D": 394,
+      "A": 533
+     }
+    },
+    "full_1600_sum_matches_direct": true
+   }
+  }
+ },
+ "step1_match_prior_2025plus_result": {
+  "best": true,
+  "default": true
+ },
+ "step1_expected_prior": {
+  "best": {
+   "pool_correct": 474,
+   "pool_flip": 200,
+   "pool_draw": 260,
+   "sel_correct": 215,
+   "sel_flip": 88,
+   "sel_draw": 114
+  },
+  "default": {
+   "pool_correct": 477,
+   "pool_flip": 183,
+   "pool_draw": 274,
+   "sel_correct": 208,
+   "sel_flip": 81,
+   "sel_draw": 128
+  }
+ },
+ "step2_pool_plus_redcard_0.0": {
+  "best": {
+   "test_177": {
+    "n": 177,
+    "n_selected": 177,
+    "correct": 106,
+    "wrong": 71,
+    "flip_errors": 30,
+    "flip_H_to_A": 11,
+    "flip_A_to_H": 19,
+    "draw_errors": 41,
+    "confusion": {
+     "actual_H_pred_H": 65,
+     "actual_H_pred_D": 2,
+     "actual_H_pred_A": 11,
+     "actual_D_pred_H": 23,
+     "actual_D_pred_D": 2,
+     "actual_D_pred_A": 14,
+     "actual_A_pred_H": 19,
+     "actual_A_pred_D": 2,
+     "actual_A_pred_A": 39
+    },
+    "actual_totals": {
+     "H": 78,
+     "D": 39,
+     "A": 60
+    }
+   },
+   "selection_417": {
+    "n": 417,
+    "n_selected": 417,
+    "correct": 208,
+    "wrong": 209,
+    "flip_errors": 87,
+    "flip_H_to_A": 23,
+    "flip_A_to_H": 64,
+    "draw_errors": 122,
+    "confusion": {
+     "actual_H_pred_H": 139,
+     "actual_H_pred_D": 8,
+     "actual_H_pred_A": 23,
+     "actual_D_pred_H": 66,
+     "actual_D_pred_D": 12,
+     "actual_D_pred_A": 26,
+     "actual_A_pred_H": 64,
+     "actual_A_pred_D": 22,
+     "actual_A_pred_A": 57
+    },
+    "actual_totals": {
+     "H": 170,
+     "D": 104,
+     "A": 143
+    }
+   },
+   "oos_517": {
+    "n": 517,
+    "n_selected": 517,
+    "correct": 265,
+    "wrong": 252,
+    "flip_errors": 112,
+    "flip_H_to_A": 23,
+    "flip_A_to_H": 89,
+    "draw_errors": 140,
+    "confusion": {
+     "actual_H_pred_H": 178,
+     "actual_H_pred_D": 11,
+     "actual_H_pred_A": 23,
+     "actual_D_pred_H": 79,
+     "actual_D_pred_D": 16,
+     "actual_D_pred_A": 27,
+     "actual_A_pred_H": 89,
+     "actual_A_pred_D": 23,
+     "actual_A_pred_A": 71
+    },
+    "actual_totals": {
+     "H": 212,
+     "D": 122,
+     "A": 183
+    }
+   },
+   "pool_934_direct": {
+    "n": 934,
+    "n_selected": 934,
+    "correct": 473,
+    "wrong": 461,
+    "flip_errors": 199,
+    "flip_H_to_A": 46,
+    "flip_A_to_H": 153,
+    "draw_errors": 262,
+    "confusion": {
+     "actual_H_pred_H": 317,
+     "actual_H_pred_D": 19,
+     "actual_H_pred_A": 46,
+     "actual_D_pred_H": 145,
+     "actual_D_pred_D": 28,
+     "actual_D_pred_A": 53,
+     "actual_A_pred_H": 153,
+     "actual_A_pred_D": 45,
+     "actual_A_pred_A": 128
+    },
+    "actual_totals": {
+     "H": 382,
+     "D": 226,
+     "A": 326
+    }
+   },
+   "pool_934": {
+    "n": 934,
+    "n_selected": 934,
+    "correct": 473,
+    "wrong": 461,
+    "flip_errors": 199,
+    "flip_H_to_A": 46,
+    "flip_A_to_H": 153,
+    "draw_errors": 262,
+    "confusion": {
+     "actual_H_pred_H": 317,
+     "actual_H_pred_D": 19,
+     "actual_H_pred_A": 46,
+     "actual_D_pred_H": 145,
+     "actual_D_pred_D": 28,
+     "actual_D_pred_A": 53,
+     "actual_A_pred_H": 153,
+     "actual_A_pred_D": 45,
+     "actual_A_pred_A": 128
+    },
+    "actual_totals": {
+     "H": 382,
+     "D": 226,
+     "A": 326
+    }
+   },
+   "pool_934_sum_matches_direct": true
+  },
+  "default": {
+   "test_177": {
+    "n": 177,
+    "n_selected": 177,
+    "correct": 106,
+    "wrong": 71,
+    "flip_errors": 27,
+    "flip_H_to_A": 13,
+    "flip_A_to_H": 14,
+    "draw_errors": 44,
+    "confusion": {
+     "actual_H_pred_H": 62,
+     "actual_H_pred_D": 3,
+     "actual_H_pred_A": 13,
+     "actual_D_pred_H": 22,
+     "actual_D_pred_D": 2,
+     "actual_D_pred_A": 15,
+     "actual_A_pred_H": 14,
+     "actual_A_pred_D": 4,
+     "actual_A_pred_A": 42
+    },
+    "actual_totals": {
+     "H": 78,
+     "D": 39,
+     "A": 60
+    }
+   },
+   "selection_417": {
+    "n": 417,
+    "n_selected": 417,
+    "correct": 210,
+    "wrong": 207,
+    "flip_errors": 84,
+    "flip_H_to_A": 27,
+    "flip_A_to_H": 57,
+    "draw_errors": 123,
+    "confusion": {
+     "actual_H_pred_H": 133,
+     "actual_H_pred_D": 10,
+     "actual_H_pred_A": 27,
+     "actual_D_pred_H": 64,
+     "actual_D_pred_D": 8,
+     "actual_D_pred_A": 32,
+     "actual_A_pred_H": 57,
+     "actual_A_pred_D": 17,
+     "actual_A_pred_A": 69
+    },
+    "actual_totals": {
+     "H": 170,
+     "D": 104,
+     "A": 143
+    }
+   },
+   "oos_517": {
+    "n": 517,
+    "n_selected": 517,
+    "correct": 271,
+    "wrong": 246,
+    "flip_errors": 98,
+    "flip_H_to_A": 27,
+    "flip_A_to_H": 71,
+    "draw_errors": 148,
+    "confusion": {
+     "actual_H_pred_H": 167,
+     "actual_H_pred_D": 18,
+     "actual_H_pred_A": 27,
+     "actual_D_pred_H": 70,
+     "actual_D_pred_D": 19,
+     "actual_D_pred_A": 33,
+     "actual_A_pred_H": 71,
+     "actual_A_pred_D": 27,
+     "actual_A_pred_A": 85
+    },
+    "actual_totals": {
+     "H": 212,
+     "D": 122,
+     "A": 183
+    }
+   },
+   "pool_934_direct": {
+    "n": 934,
+    "n_selected": 934,
+    "correct": 481,
+    "wrong": 453,
+    "flip_errors": 182,
+    "flip_H_to_A": 54,
+    "flip_A_to_H": 128,
+    "draw_errors": 271,
+    "confusion": {
+     "actual_H_pred_H": 300,
+     "actual_H_pred_D": 28,
+     "actual_H_pred_A": 54,
+     "actual_D_pred_H": 134,
+     "actual_D_pred_D": 27,
+     "actual_D_pred_A": 65,
+     "actual_A_pred_H": 128,
+     "actual_A_pred_D": 44,
+     "actual_A_pred_A": 154
+    },
+    "actual_totals": {
+     "H": 382,
+     "D": 226,
+     "A": 326
+    }
+   },
+   "pool_934": {
+    "n": 934,
+    "n_selected": 934,
+    "correct": 481,
+    "wrong": 453,
+    "flip_errors": 182,
+    "flip_H_to_A": 54,
+    "flip_A_to_H": 128,
+    "draw_errors": 271,
+    "confusion": {
+     "actual_H_pred_H": 300,
+     "actual_H_pred_D": 28,
+     "actual_H_pred_A": 54,
+     "actual_D_pred_H": 134,
+     "actual_D_pred_D": 27,
+     "actual_D_pred_A": 65,
+     "actual_A_pred_H": 128,
+     "actual_A_pred_D": 44,
+     "actual_A_pred_A": 154
+    },
+    "actual_totals": {
+     "H": 382,
+     "D": 226,
+     "A": 326
+    }
+   },
+   "pool_934_sum_matches_direct": true
+  }
+ },
+ "step2_old_pool_redcard0_crosscheck": {
+  "test_match": true,
+  "full_1600_match": true,
+  "oos_match": true,
+  "selection_1083_match": true,
+  "old_pool_detail": {
+   "test_177": {
+    "n": 177,
+    "n_selected": 177,
+    "correct": 106,
+    "wrong": 71,
+    "flip_errors": 30,
+    "flip_H_to_A": 11,
+    "flip_A_to_H": 19,
+    "draw_errors": 41,
+    "confusion": {
+     "actual_H_pred_H": 65,
+     "actual_H_pred_D": 2,
+     "actual_H_pred_A": 11,
+     "actual_D_pred_H": 23,
+     "actual_D_pred_D": 2,
+     "actual_D_pred_A": 14,
+     "actual_A_pred_H": 19,
+     "actual_A_pred_D": 2,
+     "actual_A_pred_A": 39
+    },
+    "actual_totals": {
+     "H": 78,
+     "D": 39,
+     "A": 60
+    }
+   },
+   "selection_1083": {
+    "n": 1083,
+    "n_selected": 1083,
+    "correct": 549,
+    "wrong": 534,
+    "flip_errors": 213,
+    "flip_H_to_A": 51,
+    "flip_A_to_H": 162,
+    "draw_errors": 321,
+    "confusion": {
+     "actual_H_pred_H": 381,
+     "actual_H_pred_D": 29,
+     "actual_H_pred_A": 51,
+     "actual_D_pred_H": 178,
+     "actual_D_pred_D": 33,
+     "actual_D_pred_A": 61,
+     "actual_A_pred_H": 162,
+     "actual_A_pred_D": 53,
+     "actual_A_pred_A": 135
+    },
+    "actual_totals": {
+     "H": 461,
+     "D": 272,
+     "A": 350
+    }
+   },
+   "oos_517": {
+    "n": 517,
+    "n_selected": 517,
+    "correct": 265,
+    "wrong": 252,
+    "flip_errors": 112,
+    "flip_H_to_A": 23,
+    "flip_A_to_H": 89,
+    "draw_errors": 140,
+    "confusion": {
+     "actual_H_pred_H": 178,
+     "actual_H_pred_D": 11,
+     "actual_H_pred_A": 23,
+     "actual_D_pred_H": 79,
+     "actual_D_pred_D": 16,
+     "actual_D_pred_A": 27,
+     "actual_A_pred_H": 89,
+     "actual_A_pred_D": 23,
+     "actual_A_pred_A": 71
+    },
+    "actual_totals": {
+     "H": 212,
+     "D": 122,
+     "A": 183
+    }
+   },
+   "full_1600_direct": {
+    "n": 1600,
+    "n_selected": 1600,
+    "correct": 814,
+    "wrong": 786,
+    "flip_errors": 325,
+    "flip_H_to_A": 74,
+    "flip_A_to_H": 251,
+    "draw_errors": 461,
+    "confusion": {
+     "actual_H_pred_H": 559,
+     "actual_H_pred_D": 40,
+     "actual_H_pred_A": 74,
+     "actual_D_pred_H": 257,
+     "actual_D_pred_D": 49,
+     "actual_D_pred_A": 88,
+     "actual_A_pred_H": 251,
+     "actual_A_pred_D": 76,
+     "actual_A_pred_A": 206
+    },
+    "actual_totals": {
+     "H": 673,
+     "D": 394,
+     "A": 533
+    }
+   },
+   "full_1600": {
+    "n": 1600,
+    "n_selected": 1600,
+    "correct": 814,
+    "wrong": 786,
+    "flip_errors": 325,
+    "flip_H_to_A": 74,
+    "flip_A_to_H": 251,
+    "draw_errors": 461,
+    "confusion": {
+     "actual_H_pred_H": 559,
+     "actual_H_pred_D": 40,
+     "actual_H_pred_A": 74,
+     "actual_D_pred_H": 257,
+     "actual_D_pred_D": 49,
+     "actual_D_pred_A": 88,
+     "actual_A_pred_H": 251,
+     "actual_A_pred_D": 76,
+     "actual_A_pred_A": 206
+    },
+    "actual_totals": {
+     "H": 673,
+     "D": 394,
+     "A": 533
+    }
+   },
+   "full_1600_sum_matches_direct": true
+  }
+ },
+ "appendix_live_results_json_now": {
+  "note": "2026-12-08 05:14:40 CST 跑器重写 results.json 后的新最好基因组（仍是 seed 123 出品，测试 107 场、选择集 531 场）；只作对照，不进主数——跑器每 15 分钟重写，下次跑又会变；current_best_redcard_1.0_restored 是把加载到的基因组 [24] 改回 1.0，current_best_redcard_0.0_as_loaded 是加载到的原样",
+  "results_generated_at": "2026-12-08 05:14:40 CST",
+  "shipped_seed": 123,
+  "evals": {
+   "current_best_redcard_1.0_restored": {
+    "test_177": {
+     "n": 177,
+     "n_selected": 177,
+     "correct": 109,
+     "wrong": 68,
+     "flip_errors": 29,
+     "flip_H_to_A": 10,
+     "flip_A_to_H": 19,
+     "draw_errors": 39,
+     "confusion": {
+      "actual_H_pred_H": 64,
+      "actual_H_pred_D": 4,
+      "actual_H_pred_A": 10,
+      "actual_D_pred_H": 21,
+      "actual_D_pred_D": 5,
+      "actual_D_pred_A": 13,
+      "actual_A_pred_H": 19,
+      "actual_A_pred_D": 1,
+      "actual_A_pred_A": 40
+     },
+     "actual_totals": {
+      "H": 78,
+      "D": 39,
+      "A": 60
+     }
+    },
+    "selection_417": {
+     "n": 417,
+     "n_selected": 417,
+     "correct": 209,
+     "wrong": 208,
+     "flip_errors": 68,
+     "flip_H_to_A": 14,
+     "flip_A_to_H": 54,
+     "draw_errors": 140,
+     "confusion": {
+      "actual_H_pred_H": 134,
+      "actual_H_pred_D": 22,
+      "actual_H_pred_A": 14,
+      "actual_D_pred_H": 60,
+      "actual_D_pred_D": 24,
+      "actual_D_pred_A": 20,
+      "actual_A_pred_H": 54,
+      "actual_A_pred_D": 38,
+      "actual_A_pred_A": 51
+     },
+     "actual_totals": {
+      "H": 170,
+      "D": 104,
+      "A": 143
+     }
+    },
+    "oos_517": {
+     "n": 517,
+     "n_selected": 517,
+     "correct": 247,
+     "wrong": 270,
+     "flip_errors": 93,
+     "flip_H_to_A": 15,
+     "flip_A_to_H": 78,
+     "draw_errors": 177,
+     "confusion": {
+      "actual_H_pred_H": 170,
+      "actual_H_pred_D": 27,
+      "actual_H_pred_A": 15,
+      "actual_D_pred_H": 71,
+      "actual_D_pred_D": 21,
+      "actual_D_pred_A": 30,
+      "actual_A_pred_H": 78,
+      "actual_A_pred_D": 49,
+      "actual_A_pred_A": 56
+     },
+     "actual_totals": {
+      "H": 212,
+      "D": 122,
+      "A": 183
+     }
+    },
+    "pool_934_direct": {
+     "n": 934,
+     "n_selected": 934,
+     "correct": 456,
+     "wrong": 478,
+     "flip_errors": 161,
+     "flip_H_to_A": 29,
+     "flip_A_to_H": 132,
+     "draw_errors": 317,
+     "confusion": {
+      "actual_H_pred_H": 304,
+      "actual_H_pred_D": 49,
+      "actual_H_pred_A": 29,
+      "actual_D_pred_H": 131,
+      "actual_D_pred_D": 45,
+      "actual_D_pred_A": 50,
+      "actual_A_pred_H": 132,
+      "actual_A_pred_D": 87,
+      "actual_A_pred_A": 107
+     },
+     "actual_totals": {
+      "H": 382,
+      "D": 226,
+      "A": 326
+     }
+    },
+    "pool_934": {
+     "n": 934,
+     "n_selected": 934,
+     "correct": 456,
+     "wrong": 478,
+     "flip_errors": 161,
+     "flip_H_to_A": 29,
+     "flip_A_to_H": 132,
+     "draw_errors": 317,
+     "confusion": {
+      "actual_H_pred_H": 304,
+      "actual_H_pred_D": 49,
+      "actual_H_pred_A": 29,
+      "actual_D_pred_H": 131,
+      "actual_D_pred_D": 45,
+      "actual_D_pred_A": 50,
+      "actual_A_pred_H": 132,
+      "actual_A_pred_D": 87,
+      "actual_A_pred_A": 107
+     },
+     "actual_totals": {
+      "H": 382,
+      "D": 226,
+      "A": 326
+     }
+    },
+    "pool_934_sum_matches_direct": true
+   },
+   "current_best_redcard_0.0_as_loaded": {
+    "test_177": {
+     "n": 177,
+     "n_selected": 177,
+     "correct": 107,
+     "wrong": 70,
+     "flip_errors": 30,
+     "flip_H_to_A": 12,
+     "flip_A_to_H": 18,
+     "draw_errors": 40,
+     "confusion": {
+      "actual_H_pred_H": 63,
+      "actual_H_pred_D": 3,
+      "actual_H_pred_A": 12,
+      "actual_D_pred_H": 21,
+      "actual_D_pred_D": 5,
+      "actual_D_pred_A": 13,
+      "actual_A_pred_H": 18,
+      "actual_A_pred_D": 3,
+      "actual_A_pred_A": 39
+     },
+     "actual_totals": {
+      "H": 78,
+      "D": 39,
+      "A": 60
+     }
+    },
+    "selection_417": {
+     "n": 417,
+     "n_selected": 417,
+     "correct": 205,
+     "wrong": 212,
+     "flip_errors": 70,
+     "flip_H_to_A": 11,
+     "flip_A_to_H": 59,
+     "draw_errors": 142,
+     "confusion": {
+      "actual_H_pred_H": 137,
+      "actual_H_pred_D": 22,
+      "actual_H_pred_A": 11,
+      "actual_D_pred_H": 65,
+      "actual_D_pred_D": 21,
+      "actual_D_pred_A": 18,
+      "actual_A_pred_H": 59,
+      "actual_A_pred_D": 37,
+      "actual_A_pred_A": 47
+     },
+     "actual_totals": {
+      "H": 170,
+      "D": 104,
+      "A": 143
+     }
+    },
+    "oos_517": {
+     "n": 517,
+     "n_selected": 517,
+     "correct": 254,
+     "wrong": 263,
+     "flip_errors": 91,
+     "flip_H_to_A": 13,
+     "flip_A_to_H": 78,
+     "draw_errors": 172,
+     "confusion": {
+      "actual_H_pred_H": 171,
+      "actual_H_pred_D": 28,
+      "actual_H_pred_A": 13,
+      "actual_D_pred_H": 76,
+      "actual_D_pred_D": 26,
+      "actual_D_pred_A": 20,
+      "actual_A_pred_H": 78,
+      "actual_A_pred_D": 48,
+      "actual_A_pred_A": 57
+     },
+     "actual_totals": {
+      "H": 212,
+      "D": 122,
+      "A": 183
+     }
+    },
+    "pool_934_direct": {
+     "n": 934,
+     "n_selected": 934,
+     "correct": 459,
+     "wrong": 475,
+     "flip_errors": 161,
+     "flip_H_to_A": 24,
+     "flip_A_to_H": 137,
+     "draw_errors": 314,
+     "confusion": {
+      "actual_H_pred_H": 308,
+      "actual_H_pred_D": 50,
+      "actual_H_pred_A": 24,
+      "actual_D_pred_H": 141,
+      "actual_D_pred_D": 47,
+      "actual_D_pred_A": 38,
+      "actual_A_pred_H": 137,
+      "actual_A_pred_D": 85,
+      "actual_A_pred_A": 104
+     },
+     "actual_totals": {
+      "H": 382,
+      "D": 226,
+      "A": 326
+     }
+    },
+    "pool_934": {
+     "n": 934,
+     "n_selected": 934,
+     "correct": 459,
+     "wrong": 475,
+     "flip_errors": 161,
+     "flip_H_to_A": 24,
+     "flip_A_to_H": 137,
+     "draw_errors": 314,
+     "confusion": {
+      "actual_H_pred_H": 308,
+      "actual_H_pred_D": 50,
+      "actual_H_pred_A": 24,
+      "actual_D_pred_H": 141,
+      "actual_D_pred_D": 47,
+      "actual_D_pred_A": 38,
+      "actual_A_pred_H": 137,
+      "actual_A_pred_D": 85,
+      "actual_A_pred_A": 104
+     },
+     "actual_totals": {
+      "H": 382,
+      "D": 226,
+      "A": 326
+     }
+    },
+    "pool_934_sum_matches_direct": true
+   }
+  }
+ },
+ "runner_change": {
+  "note": "只改一处调用即可，不用动 data_bridge.py——实测已证：load_history_eval_pool(934) 与 date>=2025-01-01 的 934 场是同一集合；934 场池子按 n_oos=500 再切一次仍是选择集 417 + 纯样本外 517、边界日仍是 2025-03-08",
+  "file": "run.py",
+  "function": "main（15 分钟跑器入口）",
+  "line": 172,
+  "old_code": "        pool, oos = load_oos_test_set(n_oos=500, pool_n=1600)",
+  "new_code": "        pool, oos = load_oos_test_set(n_oos=500, pool_n=934)",
+  "comment_lines_to_update": {
+   "run.py:159": "旧：# 2b. P0 评估池先加载（2026-12-08）：历史最近 1600 场\n新：# 2b. P0 评估池先加载（2026-12-08，2026-12-08 改：只留 2025 年以后 934 场）：历史最近 934 场",
+   "run.py:160": "旧：# （2024-09-14~2025-05-25），两个连续 800 场块互相排 Spearman 0.876，口径稳定；177 场测试集太小，只作对照。\n新：# （2025-01-01~2025-05-25），即 1600 场旧池子去掉 2025 年以前的 666 场；177 场测试集太小，只作对照。"
+  },
+  "no_change_needed": [
+   "data_bridge.py:429 load_history_eval_pool(n=1600)：默认值不用改，run.py 显式传 pool_n=934 即可；其他离线脚本仍可传 1600 跑旧池子对照",
+   "data_bridge.py:457 split_eval_pool / 492 load_oos_test_set：切分逻辑不用改，934 场再切一次仍是 417 + 517、边界日 2025-03-08",
+   "run.py 其余用到 pool / oos 的地方（2c 选择集报数、2d 纯样本外、eval_pool['n'] / dates）：全是 len(pool) / pool[0]['date'] 现算，改 pool_n 后自动变成 934 场口径，不用另改",
+   "loop.py：常驻循环不加载评估池，不用改"
+  ],
+  "follow_up_not_runner": [
+   "commander.py:41 TARGET_POOL_N = 1600（75% 目标的分母，1600 场对 1200 场）：不是跑器代码，改不改由主聊定；若跟进，934 场 75% 对应 701 场（934*0.75=700.5，向上取整），本任务没动它"
+  ],
+  "verify_after_change": "改后跑一次 run.py，看日志里“评估池切分：选择集 417 场（2025-01-01~2025-03-07），纯样本外评估集 517 场（2025-03-08~2025-05-25）”再上线"
+ }
+}

@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-07 21:10:00 CST",
- "baseline_test_correct": 107,
+ "updated": "2026-12-08 06:09:43 CST",
+ "baseline_test_correct": 106,
  "n_test": 177,
  "dropped_features": [],
  "candidates": {
@@ -360,12 +360,12 @@
    "kind": "feature",
    "source": "report1",
    "desc": "report1推理：贝叶斯动态攻防主客胜概率差",
-   "status": "kept",
+   "status": "dropped",
    "train_correct": 1157,
    "test_correct": 107,
    "baseline_test_correct": 106,
-   "note": "覆盖 1.0，RPS 0.3764，logloss 0.9294",
-   "updated": "2026-12-06 09:49:33 CST"
+   "note": "2026-12-08 郝爷令删 Dixon-Coles 期望进球：只以该特征进胜平负，最好基因组系数 0.3196；删后基因位 [18] 变死位、锁 0.0，基因组保持 36 个数。覆盖 1.0，RPS 0.3764，logloss 0.9294。",
+   "updated": "2026-12-08 06:10:00 CST"
   },
   "nb_gap": {
    "kind": "feature",

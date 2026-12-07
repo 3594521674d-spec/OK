@@ -1,0 +1,478 @@
+{
+ "task": "郝爷 2026-12-08 06:02 令：ratings.py 里 Dixon-Coles 期望进球删掉，胜平负层随之重算。只做离线、本地，不推 GitHub。",
+ "before": {
+  "phase": "before",
+  "snapshot_generated_at": "2026-12-08 05:54:52 CST",
+  "snapshot_shipped_seed": 123,
+  "genome_best": [
+   0.3297,
+   0.2406,
+   0.2719,
+   1.4233,
+   1.0,
+   0.6223,
+   0.5,
+   1.4376,
+   0.7627,
+   1.0829,
+   0.8793,
+   1.0,
+   1.0,
+   1.0,
+   1.0272,
+   -0.0148,
+   0.243,
+   -0.2183,
+   0.3196,
+   0.0323,
+   0.0093,
+   0.0221,
+   -0.0391,
+   0.08,
+   0.0,
+   0.25,
+   1.0,
+   0.0,
+   1.0,
+   1.5,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "genome_default": [
+   0.25,
+   0.2,
+   0.25,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.1,
+   0.0,
+   0.25,
+   1.0,
+   0.0,
+   1.0,
+   1.5,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "inputs": {
+   "test_177": {
+    "n": 177,
+    "dates": "2026-11-01~2026-12-03",
+    "sha256": "e14f617c4a9ed03d"
+   },
+   "selection_417": {
+    "n": 417,
+    "dates": "2025-01-01~2025-03-07",
+    "sha256": "ead6448531b786ca"
+   },
+   "oos_517": {
+    "n": 517,
+    "dates": "2025-03-08~2025-05-25",
+    "sha256": "1670a558eda910a4"
+   },
+   "pool_934": {
+    "n": 934,
+    "dates": "2025-01-01~2025-05-25",
+    "sha256": "7b57f88c0eb61651"
+   }
+  },
+  "wdl": {
+   "best": {
+    "test_177": {
+     "n": 177,
+     "n_selected": 177,
+     "correct": 107,
+     "flip_errors": 30,
+     "draw_errors": 40
+    },
+    "selection_417": {
+     "n": 417,
+     "n_selected": 417,
+     "correct": 205,
+     "flip_errors": 70,
+     "draw_errors": 142
+    },
+    "oos_517": {
+     "n": 517,
+     "n_selected": 517,
+     "correct": 254,
+     "flip_errors": 91,
+     "draw_errors": 172
+    },
+    "pool_934": {
+     "n": 934,
+     "n_selected": 934,
+     "correct": 459,
+     "flip_errors": 161,
+     "draw_errors": 314
+    }
+   },
+   "default": {
+    "test_177": {
+     "n": 177,
+     "n_selected": 177,
+     "correct": 106,
+     "flip_errors": 27,
+     "draw_errors": 44
+    },
+    "selection_417": {
+     "n": 417,
+     "n_selected": 417,
+     "correct": 210,
+     "flip_errors": 84,
+     "draw_errors": 123
+    },
+    "oos_517": {
+     "n": 517,
+     "n_selected": 517,
+     "correct": 271,
+     "flip_errors": 98,
+     "draw_errors": 148
+    },
+    "pool_934": {
+     "n": 934,
+     "n_selected": 934,
+     "correct": 481,
+     "flip_errors": 182,
+     "draw_errors": 271
+    }
+   }
+  }
+ },
+ "after": {
+  "phase": "after",
+  "snapshot_generated_at": "2026-12-08 05:54:52 CST",
+  "snapshot_shipped_seed": 123,
+  "genome_best": [
+   0.3297,
+   0.2406,
+   0.2719,
+   1.4233,
+   1.0,
+   0.6223,
+   0.5,
+   1.4376,
+   0.7627,
+   1.0829,
+   0.8793,
+   1.0,
+   1.0,
+   1.0,
+   1.0272,
+   -0.0148,
+   0.243,
+   -0.2183,
+   0.3196,
+   0.0323,
+   0.0093,
+   0.0221,
+   -0.0391,
+   0.08,
+   0.0,
+   0.25,
+   1.0,
+   0.0,
+   1.0,
+   1.5,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "genome_default": [
+   0.25,
+   0.2,
+   0.25,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.1,
+   0.0,
+   0.25,
+   1.0,
+   0.0,
+   1.0,
+   1.5,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "inputs": {
+   "test_177": {
+    "n": 177,
+    "dates": "2026-11-01~2026-12-03",
+    "sha256": "e14f617c4a9ed03d"
+   },
+   "selection_417": {
+    "n": 417,
+    "dates": "2025-01-01~2025-03-07",
+    "sha256": "ead6448531b786ca"
+   },
+   "oos_517": {
+    "n": 517,
+    "dates": "2025-03-08~2025-05-25",
+    "sha256": "1670a558eda910a4"
+   },
+   "pool_934": {
+    "n": 934,
+    "dates": "2025-01-01~2025-05-25",
+    "sha256": "7b57f88c0eb61651"
+   }
+  },
+  "wdl": {
+   "best": {
+    "test_177": {
+     "n": 177,
+     "n_selected": 177,
+     "correct": 105,
+     "flip_errors": 27,
+     "draw_errors": 45
+    },
+    "selection_417": {
+     "n": 417,
+     "n_selected": 417,
+     "correct": 205,
+     "flip_errors": 70,
+     "draw_errors": 142
+    },
+    "oos_517": {
+     "n": 517,
+     "n_selected": 517,
+     "correct": 254,
+     "flip_errors": 91,
+     "draw_errors": 172
+    },
+    "pool_934": {
+     "n": 934,
+     "n_selected": 934,
+     "correct": 459,
+     "flip_errors": 161,
+     "draw_errors": 314
+    }
+   },
+   "default": {
+    "test_177": {
+     "n": 177,
+     "n_selected": 177,
+     "correct": 106,
+     "flip_errors": 27,
+     "draw_errors": 44
+    },
+    "selection_417": {
+     "n": 417,
+     "n_selected": 417,
+     "correct": 210,
+     "flip_errors": 84,
+     "draw_errors": 123
+    },
+    "oos_517": {
+     "n": 517,
+     "n_selected": 517,
+     "correct": 271,
+     "flip_errors": 98,
+     "draw_errors": 148
+    },
+    "pool_934": {
+     "n": 934,
+     "n_selected": 934,
+     "correct": 481,
+     "flip_errors": 182,
+     "draw_errors": 271
+    }
+   }
+  }
+ },
+ "compare": {
+  "best": {
+   "test_177": {
+    "correct_before": 107,
+    "correct_after": 105,
+    "correct_delta": -2,
+    "flip_before": 30,
+    "flip_after": 27,
+    "flip_delta": -3,
+    "draw_before": 40,
+    "draw_after": 45,
+    "draw_delta": 5,
+    "identical": false
+   },
+   "selection_417": {
+    "correct_before": 205,
+    "correct_after": 205,
+    "correct_delta": 0,
+    "flip_before": 70,
+    "flip_after": 70,
+    "flip_delta": 0,
+    "draw_before": 142,
+    "draw_after": 142,
+    "draw_delta": 0,
+    "identical": true
+   },
+   "oos_517": {
+    "correct_before": 254,
+    "correct_after": 254,
+    "correct_delta": 0,
+    "flip_before": 91,
+    "flip_after": 91,
+    "flip_delta": 0,
+    "draw_before": 172,
+    "draw_after": 172,
+    "draw_delta": 0,
+    "identical": true
+   },
+   "pool_934": {
+    "correct_before": 459,
+    "correct_after": 459,
+    "correct_delta": 0,
+    "flip_before": 161,
+    "flip_after": 161,
+    "flip_delta": 0,
+    "draw_before": 314,
+    "draw_after": 314,
+    "draw_delta": 0,
+    "identical": true
+   }
+  },
+  "default": {
+   "test_177": {
+    "correct_before": 106,
+    "correct_after": 106,
+    "correct_delta": 0,
+    "flip_before": 27,
+    "flip_after": 27,
+    "flip_delta": 0,
+    "draw_before": 44,
+    "draw_after": 44,
+    "draw_delta": 0,
+    "identical": true
+   },
+   "selection_417": {
+    "correct_before": 210,
+    "correct_after": 210,
+    "correct_delta": 0,
+    "flip_before": 84,
+    "flip_after": 84,
+    "flip_delta": 0,
+    "draw_before": 123,
+    "draw_after": 123,
+    "draw_delta": 0,
+    "identical": true
+   },
+   "oos_517": {
+    "correct_before": 271,
+    "correct_after": 271,
+    "correct_delta": 0,
+    "flip_before": 98,
+    "flip_after": 98,
+    "flip_delta": 0,
+    "draw_before": 148,
+    "draw_after": 148,
+    "draw_delta": 0,
+    "identical": true
+   },
+   "pool_934": {
+    "correct_before": 481,
+    "correct_after": 481,
+    "correct_delta": 0,
+    "flip_before": 182,
+    "flip_after": 182,
+    "flip_delta": 0,
+    "draw_before": 271,
+    "draw_after": 271,
+    "draw_delta": 0,
+    "identical": true
+   }
+  }
+ },
+ "inputs_identical": true,
+ "checks": {
+  "genome_len_36": true,
+  "gene18_name": "x_dyn_dc_gap",
+  "dyn_dc_gap_in_test": 0,
+  "dyn_dc_gap_in_sel": 0,
+  "dyn_dc_gap_in_oos": 0,
+  "clamp_locks_gene18": true,
+  "genome_from_dict_locks_gene18": true,
+  "scalar_vs_vector_diff_n": 0,
+  "scalar_vs_vector_diff_cases": [],
+  "ratings_dc_leftovers": [],
+  "data_bridge_dyn_dc_gap_der_left": false
+ },
+ "files_changed": [
+  "ratings.py",
+  "data_bridge.py",
+  "evolve.py",
+  "research_registry.json",
+  "multiwindow.py",
+  "research_loop.py"
+ ],
+ "files_unchanged": [
+  "results.json",
+  "run.py",
+  "loop.py",
+  "lanyu_wrap.py",
+  "full_predict.py",
+  "ratings-cache.json",
+  "ratings-cache-part1/2/3.json",
+  "history-train-cases.json"
+ ],
+ "backup": "work/backup-pre-dc-delete-20261208/",
+ "notes": [
+  "对照用的基因组是冻结快照（2026-12-08 05:54:52 CST，shipped seed 123，取自 work/lam_remove_result.json），删前删后同一组；live 的 results.json 在删后已被 15 分钟跑器重写（06:09:44 CST，shipped seed 42），不是本任务改的，本任务没碰 results.json、run.py、loop.py。",
+  "删后测试最好 107→105（少 2 场）：翻转错 30→27（少 3 场），平局错 40→45（多 5 场）；净变化是 3 场翻转错被修掉、但 5 场新判成平局错。总对场掉了 2 场，特征本身在测试集上是正贡献（+2 场），删掉是郝爷的令，不是数变好了。",
+  "默认基因组测试 106 场不变（它下标 18 本来就是 0.0）；池子 934 场全部口径不变——历史场预建的 dyn_dc_gap 值是 live 均值，标准化后为 0，本来就不起作用，删不删池子数都一样（删前已验证：删前快照里池子数与 live 均值口径一致）。",
+  "ratings-cache.json / ratings-cache-part1~3.json 没动：里面还留着旧的 DC 键（dyn_dc_probs/dc_probs 等），是死的缓存数据，live 管线不再读它们（注册表 dropped + data_bridge 派生表已删）；下次 ratings.py 重建缓存时自然消失，不用手动清。",
+  "research_loop.py 里 dyn_dc_gap 的候选定义和派生表留着没动：跟其他已删特征（dc_ph_gap、dc_pd、nb_gap、skel_gap、dc_att_diff、dc_tot）同一处理——研究层目录里留着，注册表 status=dropped 管着，不会再被留用、不会进胜平负。",
+  "multiwindow.py / research_loop.py 里拿泊松矩阵当通用工具的两处（BayesWDFM自家 lam、xG 当 lam）各挪了一份本地小函数过去，逐数验过与删掉的 ratings.matrix_probs 一致；multiwindow 的 cons_count 仍读缓存里的旧 dc_probs/dyn_dc_probs（三模型共识，研究用），不受影响。",
+  "lanyu_wrap.py 不用改：dyn_dc_gap 从来不在它的 FEATURES 列表里（那是 9 个核心特征），研究特征走 extra_feats dict；full_predict.py 的对赛胜平负覆盖（赫塔费—瓦伦西亚）没动。",
+  "标量路径（pick_for_case，带对赛覆盖）与向量路径（fast_eval）在测试 177 场上删后逐场一致，差 0 场。"
+ ]
+}

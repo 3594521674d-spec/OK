@@ -12,29 +12,40 @@
     [2] 下限客           0.15-0.35
     [3] Elo 系数倍率     0.5-2.5 ：放大/缩小主客胜负的对数赔率差，1.0 = 不动
   逻辑 11 个（v14 模型的权重进基因组一起进化，偏离训练值上下一半以内）：
-    [4..13] 10 个因子权重倍率 0.5-1.5：乘在 coef 的每一列上，默认 1.0 = 不动
+    [4] 删掉的 elo_diff_c 位：不起作用（信号已从管线里拿掉，没东西可乘）
+    [5..13] 9 个因子权重倍率 0.5-1.5：乘在 coef 的每一列上，默认 1.0 = 不动
     [14] 截距倍率        0.5-1.5：整条 intercept 一起缩放（含主队优势），默认 1.0
   研究层 8 个（2026-12-07 删 xG 后 12 因子变 10；研究层留下的新特征）：
     [15..22] 新特征系数 -1.5~1.5：动主客对数赔率差，默认 0.0 = 不起作用
   首发阵容 1 个（2026-12-07 接进）：
     [23] 缺主力系数     -1.5~1.5：动主客对数赔率差，默认 0.25（探针扫过最好值）
     特征值 = 客队缺的主力数 - 主队缺的主力数（原始数差，不标准化）
-  红牌率 1 个（2026-12-07 接进）：
-    [24] 红牌率系数     0.5~1.5：动主客对数赔率差，默认 1.0（离线扫过最好值）
-    特征值 = 客队红牌率 - 主队红牌率（每队这场之前最近 10 场联赛红牌数/场，
-    原始率差，不标准化；正数利主队，与缺主力同号约定）
+  红牌率 1 个（2026-12-07 接进；2026-12-08 郝爷令从胜平负那层去掉）：
+    [24] 红牌率系数     锁 0.0：不动主客对数赔率差，红牌特征不再进胜平负
+    测算。旧值默认 1.0（离线扫过最好值）、范围 0.5~1.5 已作废，由
+    _lock_dead_and_market 锁死，进化、随机、变异、clamp、读盘全过这把锁。
+    特征值本身（data_bridge 挂的 redcard_diff）还留着，只是不再乘系数；
+    红牌市场预测（full_predict 的红牌数/大小，走 hr_rate+ar_rate 和
+    玩法基因 [30] g_redcard_scale）还在，它本来就不读这个系数。
+    进球期望值已删（2026-12-08 05:51 郝爷令），见下面玩法基因的注。
   球员身价 1 个（2026-12-07 接进）：
     [25] 球员身价系数   0.0~1.5：动主客对数赔率差，默认 0.25（离线扫过最好值）
     特征值 = ln(主队首发 11 人身价和) - ln(客队首发 11 人身价和）
   玩法 5 个（2026-12-07 郝爷令：大小球/角球/让球/红牌也要进基因训，
     别只用公式算）：
-    [26] 进球期望倍数   0.6~1.4：lam_h、lam_a 同时乘，管比分和大小球，默认 1.0
-    [27] 进球期望倾斜   -0.4~0.4：lam_h 乘 (1+tilt)，lam_a 乘 (1-tilt)，默认 0.0
-    [28] 角球率修正     0.6~1.4：总角球期望乘，管角球大小盘，默认 1.0
-    [29] 让球盘口       0.5~2.5：强队让几球，穿 = 强队净胜球 > line，默认 1.5
-    [30] 红牌率修正     0.4~2.5：总红牌期望乘，管红牌大小盘，默认 1.0
-    玩法基因不动胜平负三数（胜平负是 pick_for_case 的事，lam 只进
-    full_predict 的柏松层）。
+    [26] 进球期望倍数   0.6~1.4：已删（2026-12-08 05:51 郝爷令删进球期望
+    值）：原来是主客进球期望同时乘，管比分和大小球，默认 1.0。
+    现在没有进球期望可乘，这一位是死位，只占位、不进任何预测。
+    [27] 进球期望倾斜   -0.4~0.4：已删，同上：原来是主队进球期望乘
+    (1+tilt)，客队乘 (1-tilt)，默认 0.0。现在是死位，只占位。
+    [28] 角球率修正     0.6~1.4：已删（同上，角球大小盘随进球数层删掉）：
+    原来是总角球期望乘，管角球大小盘，默认 1.0。现在是死位，只占位。
+    [29] 让球盘口       0.5~2.5：已删（同上，让球靠柏松比分分布，已删）：
+    原来是强队让几球，穿 = 强队净胜球 > line，默认 1.5。现在是死位，只占位。
+    [30] 红牌率修正     0.4~2.5：还在用：总红牌期望乘，管红牌大小盘，默认 1.0。
+    玩法基因不动胜平负三数（胜平负是 pick_for_case 的事）。
+    死位基因 [26..29] 的位置、范围、默认值全留着，只为基因组布局（36 个数）
+    不动；_lock_dead_and_market 已把 [26..35] 全锁在默认值，主 GA 不动它们。
   把握偏置 5 个（2026-12-07 郝爷骂训练偷懒：挑玩法本身也要训，
     不只调 5 个预测参数）：
     [31..35] 每玩法一个偏置 -0.12~0.12：加在该玩法的把握（概率 - 训练
@@ -63,22 +74,26 @@
     import 不到就用占位打分 [0.5, 0.2, 0.3]，等联调时换真打分。
     Elo 倍率和下限都在本文件里对原数做，不依赖打分函数内部实现。
 
-fitness（2026-12-06 18:29 郝爷改目标：不再按“对了多少场”选；
-2026-12-07 郝爷骂训练偷懒：挑玩法对错是主要目标，跟胜平负并列）：
-    = -(训练集平均 Brier + 选场护栏惩罚) + MARKET_LAMBDA × 玩法技能分
-    Brier = 整形后概率与实际结果（one-hot）的三项平方差平均，再对场平均，
-    算全部场（不只选中的场），越小越好；均匀 1/3 预测是 0.2222。
+fitness（2026-12-08 改法 A + B，模型 20261208-002 定方向，重写）：
+    = 三折时序 CV 对场数均值（单位是场），越大越好。
+    训练段按时间切 3 个连续折（折 1 最老、折 3 最新，不随机切，时序数据
+    随机切会泄漏未来信息），每折各自算对场数、取均值。Brier 只留作诊断
+    （cv_eval 里一起算出来），不作选择依据；旧的 -0.3×Brier_adj +
+    0.6×对场率 - 护栏 + 玩法技能分已拿掉——实测它让进化最好训练 1135 场、
+    测试 103 场（比默认 107 场还差）、评估池 801 场（比默认 775 场好），
+    三个数方向打架，是过拟合到训练分布的签名；同一套适应度换 4 个种子，
+    评估池 802、789、811、770，极差 41 场，噪声比信号大。
+    早停：验证折（最新一段，折 3）上最好对场数连续 3 代不升就停。
+    报数：同一基因组跑 4 种子（GA 种子），报中位数对场数，不报单次。
     玩法技能分 =（挑玩法在训练集上对场数 - 按底数期望对场数）/ 场数，
     只看训练集，不碰测试集。按底数期望对场数 = 每场按它推的那边的训练
     集底数加起来。为什么不用 raw 对场率：永远推红牌“无”训练就对 1825 场、
     让球永远推“不穿 2.5”训练对 1900 场，raw 对场率会被高底数边钻空子；
     技能分里全推高底数边期望也一样高，技能分是 0，白推。只有真凭把握
-    挑中、超过底数的对场才加分。MARKET_LAMBDA=1.0，玩法技能分跟 Brier
-    平起平坐（技能分典型 0.03-0.10，Brier 典型 0.19-0.20），两个目标
-    都进适应度，谁也别把谁带偏。
-    选场护栏（防 Brier 目标下选场塌到只剩几十场，实验教训：Brier 最好基因组
-    C 漂回 25.0、测试只选 91 场）：训练选场 < 1000 或测试选场 < 120 时，
-    每少 1 场扣 0.0005。选场够了就不扣，Brier 自己说了算。
+    挑中、超过底数的对场才加分。MARKET_LAMBDA=0 后主 GA 不再看玩法项，
+    玩法基因另训（不在本轮）。
+    选场护栏已随 Brier 适应度一起拿掉：C、gap 已删，全部场都进池子，
+    选场不会塌到只剩几十场。
     平局规则（2026-12-07 换成 GitHub soccer_prediction 的 draw_aware，只取第二条）：
     整形后三个数前两名差 < 0.08、且 P平局 >= 0.18、且 P平局 >= 0.5×max(P主胜,P客胜)
     就判平局，先判。其余场全进池子、按整形后最大那个买（C、gap 已删，
@@ -109,23 +124,25 @@ if os.path.isdir(_LANYU_DIR) and _LANYU_DIR not in sys.path:
 
 DATA_PATH = os.path.join(_LANYU_DIR, "five-leagues-cases-2season.json")
 
+# 研究层特征基因位（8 个，顺序冻结，2026-12-07 注册表顺序）。
+# 2026-12-08 郝爷令删 dyn_dc_gap（Dixon-Coles 期望进球）：该位是死位，
+# 只为基因组布局（36 个数）占位，类比 FEATURE_NAMES 里的 elo_diff_c；
+# 特征值不再进管线（research_registry 里已标 dropped，data_bridge 不再
+# 加载、历史场加载时也剥掉），基因位由 _lock_dead_and_market 锁在 0.0。
+# 注意：这里不再跟注册表走——注册表只管 data_bridge 加载哪些值；
+# 以后研究层再留新特征，要先把名加进这个冻结列表（再进注册表），
+# 否则新特征有值没基因位，进不了胜平负。
+EXTRA_FEATURE_NAMES = ["adj_xg_diff", "home_adv_diff", "elo_conf_diff",
+                       "dyn_dc_gap", "common_gd_diff", "commonHA_pts_diff",
+                       "commonHA_gd_diff", "gaH2_diff"]
+EXTRA_FEATURES = EXTRA_FEATURE_NAMES
+# 死位：删掉的 dyn_dc_gap 在基因组里的位置（下标 18）
+DYNDC_GENE_INDEX = 15 + EXTRA_FEATURE_NAMES.index("dyn_dc_gap")
+DYNDC_GENE_NAME = "x_dyn_dc_gap"
+
 # 基因取值范围（2026-12-06 解开版：策略 6 个放宽 + 逻辑 13 个）
 # 研究层留下的新特征，每个再加一个基因（系数，-1.5~1.5，默认 0.0 = 不起作用），
-# 基因组长度跟着注册表走；注册表没留下的特征时就是原来的 19 个。
-def _kept_extra_features():
-    """研究层注册表里留下的特征名（按注册表顺序）。"""
-    try:
-        reg_path = os.path.join(_HERE, "research_registry.json")
-        with open(reg_path, encoding="utf-8") as f:
-            reg = json.load(f)
-        return [n for n, e in reg.get("candidates", {}).items()
-                if e.get("kind") == "feature" and e.get("status") == "kept"]
-    except Exception:
-        return []
-
-
-EXTRA_FEATURES = _kept_extra_features()
-
+# 基因组长度跟着 EXTRA_FEATURES（冻结 8 个位）走。
 GENOME_BOUNDS = [
     (0.15, 0.35),   # [0] 下限主：0.20-0.30 -> 0.15-0.35
     (0.10, 0.30),   # [1] 下限平：0.15-0.25 -> 0.10-0.30
@@ -157,6 +174,9 @@ GENOME_BOUNDS = [
     # 压到 0 特征就关了，测试只剩 101 对；0.5 以上测试都在 102 对以上。
     # 红牌是小概率事件（率差标准差 0.14），系数别放太大，不然一两场
     # 极端率差就把模型带偏。系数仍由进化在 [0.5, 1.5] 里调，不是写死的。
+    # 2026-12-08 郝爷令去掉：以上范围和默认值已作废，该位由
+    # _lock_dead_and_market 锁在 0.0（胜平负层不再读红牌特征），
+    # 范围元组留在这里只为占位，clamp 之后锁会把它按回 0.0。
     (0.5, 1.5),
     # [17+len(EXTRA_FEATURES)] 球员身价系数：动主客对数赔率差。
     # 特征是 ln(主队首发 11 人身价和) - ln(客队首发 11 人身价和），
@@ -170,24 +190,21 @@ GENOME_BOUNDS = [
     # 注意：+0.25 的 104 对跟没加身价之前（177 选 104 对）一样，没涨；
     # 身价信息大概率跟 Elo（队伍实力已含球员强弱）重了。数说了算。
     (0.0, 1.5),
-    # [18+len(EXTRA_FEATURES)] 进球期望倍数（大小球/比分基因）：lam_h、
-    # lam_a 同时乘这个数。范围 (0.6, 1.4)、默认 1.0：测试期进球期望偏高、
-    # 大小球猜大太多（测试猜大 135 场、实际大 98 场），倍数 <1 能把期望
-    # 往下压；>1 往上抬。不动胜平负三数。2026-12-07 真训时从 (0.7, 1.3)
-    # 放宽到 (0.6, 1.4)，让基因真动起来。
+    # [18+len(EXTRA_FEATURES)] 进球期望倍数（大小球/比分基因）：
+    # 已删（2026-12-08 05:51 郝爷令删进球期望值）。原来是主客进球期望
+    # 同时乘这个数，范围 (0.6, 1.4)、默认 1.0。范围元组留在这里只为
+    # 基因组布局占位，不再进任何预测。
     (0.6, 1.4),
-    # 进球期望主客倾斜：lam_h 乘 (1+tilt)，lam_a 乘 (1-tilt)。
-    # 范围 (-0.4, 0.4)、默认 0.0：主客进球期望不对称时调。
-    # 2026-12-07 真训时从 (-0.3, 0.3) 放宽到 (-0.4, 0.4)。
+    # 进球期望主客倾斜：已删，同上。原来是主队进球期望乘 (1+tilt)，
+    # 客队乘 (1-tilt)，范围 (-0.4, 0.4)、默认 0.0。只为占位。
     (-0.4, 0.4),
-    # 角球率修正：总角球期望（主队角球率 + 客队角球率）乘这个数。
-    # 范围 (0.6, 1.4)、默认 1.0，管角球大小 9.5 盘。
-    # 2026-12-07 真训时从 (0.7, 1.3) 放宽到 (0.6, 1.4)。
+    # 角球率修正：已删（2026-12-08 05:51 郝爷令，角球大小盘随进球数层
+    # 删掉）。原来是总角球期望乘这个数，范围 (0.6, 1.4)、默认 1.0。
+    # 范围元组留在这里只为基因组布局占位。
     (0.6, 1.4),
-    # 让球盘口参数：强队让几球。范围 (0.5, 2.5)、默认 1.5：
-    # 穿 = 强队净胜球 > line。进球数是整数，line 只有在跨过整数时才改
-    # 判定，实际效果是 1/2/3 球三档（line 0.5-1.0 穿要赢 1 球以上、
-    # 1.0-2.0 穿要赢 2 球以上、2.0-2.5 穿要赢 3 球以上）。
+    # 让球盘口参数：已删（2026-12-08 05:51 郝爷令，让球靠柏松比分分布，
+    # 已删）。原来是强队让几球，范围 (0.5, 2.5)、默认 1.5。
+    # 范围元组留在这里只为基因组布局占位。
     (0.5, 2.5),
     # 红牌率修正：总红牌期望（主队红牌率 + 客队红牌率）乘这个数。
     # 范围 (0.4, 2.5)、默认 1.0，管红牌大小 0.5 盘。
@@ -207,7 +224,8 @@ LINEUP_DEFAULT = 0.10  # 见 GENOME_BOUNDS 里的说明：logit 层实测最优 
 # 红牌率基因在基因组里的位置（缺主力之后，最后一个）
 REDCARD_GENE_INDEX = LINEUP_GENE_INDEX + 1
 REDCARD_GENE_NAME = "x_redcard_diff"
-REDCARD_DEFAULT = 1.0  # 离线扫过最好值；范围 (0.5, 1.5)，见 GENOME_BOUNDS 里的说明
+REDCARD_DEFAULT = 0.0  # 2026-12-08 郝爷令：红牌从胜平负那层去掉，系数锁 0.0
+# （见 _lock_dead_and_market）；旧值 1.0 是离线扫过的最好值，范围 (0.5, 1.5) 已作废
 # 球员身价基因在基因组里的位置（红牌率之后，最后一个）
 VALUE_GENE_INDEX = REDCARD_GENE_INDEX + 1
 VALUE_GENE_NAME = "x_value_diff"
@@ -237,19 +255,24 @@ BIAS_REDCARDS_GENE_INDEX = BIAS_GENE_START + 4
 BIAS_GENE_NAMES = ["g_bias_wdl", "g_bias_ou", "g_bias_corners",
                    "g_bias_handicap", "g_bias_redcards"]
 BIAS_GENE_DEFAULTS = [0.0] * 5
-MARKET_LAMBDA = 1.0  # 玩法适应度权重，见上面说明
-# 玩法适应度权重：fitness = -(训练 Brier + 护栏) + MARKET_LAMBDA × 玩法技能分。
-# 玩法技能分 =（挑玩法训练对场数 - 按底数期望对场数）/ 场数，只看训练集，
-# 不碰测试集。1.0 是让玩法跟胜平负 Brier 平起平坐（技能分典型 0.03-0.10，
-# Brier 典型 0.19-0.20）；上一轮 0.25 时玩法项只有 Brier 的一半量级，
-# 基因几乎没动，郝爷骂训练偷懒。技能分不用 raw 对场率：永远推红牌“无”
-# 训练就对 1825 场、让球永远推“不穿 2.5”训练对 1900 场，raw 对场率
-# 会被高底数边钻空子；技能分里全推高底数边期望也一样高，技能分是 0。
-# 10 个因子名，顺序与 ml-model.json 的 features 一致（2026-12-07 删 xG：
+MARKET_LAMBDA = 0.0  # 玩法适应度权重，见上面说明
+# 玩法适应度权重：fitness = -0.3*Brier_adj + 0.6*对场率 - 护栏
+#   + MARKET_LAMBDA × 玩法技能分（2026-12-08 P1：玩法基因 [26..35]
+#   已从主 GA 拆出，MARKET_LAMBDA 降到 0，主 GA 里玩法项为 0；
+#   玩法基因在主 GA 里锁死在默认值，不参与进化）。
+#   旧值 1.0 时玩法技能分占适应度增益的 88%，GA 优化的是挑玩法、
+#   不是胜平负对场数，这是 105/104/107 钉死的机制之一。
 # 去掉 xg_att_diff、xgps_diff；基因 [6..15] 按此顺序）
+# 2026-12-07 郝爷令删 elo_diff_c：名留在这里，只为基因组布局（36 个数、位置）
+# 不动；真正进模型的特征见 MODEL_FEATURES。w_elo_diff_c（基因 [4]）是死位，
+# 乘不到任何列。
 FEATURE_NAMES = ["elo_diff_c", "elo_chg_diff", "pi_gd", "att_diff", "def_diff",
                  "g_att_diff", "sp_diff", "bc_diff",
                  "simH_pts_diff", "simH_gd_diff"]
+# 真正进模型的特征（9 个）：elo_diff_c 已从管线里拿掉，不进 data_bridge、
+# 不进 lanyu_wrap 的切片、不进 build_matrix 的矩阵。信号是真删了，
+# 不是权重改成 0（权重基因 [4] 还在，但没东西可乘）。
+MODEL_FEATURES = [f for f in FEATURE_NAMES if f != "elo_diff_c"]
 GENOME_NAMES = ["floor_H", "floor_D", "floor_A", "elo_mult",
                 *["w_" + f for f in FEATURE_NAMES], "w_intercept",
                 *["x_" + f for f in EXTRA_FEATURES], LINEUP_GENE_NAME,
@@ -269,9 +292,9 @@ MIN_SELECTED = 20  # 老口径的护栏（已不用，fitness 改 Brier 后由�
 # 它的场一定满足第二条（三个数咬得紧 → 前两名差 < 0.05 < 0.08，且 P平局 >= 0.28）。
 DRAW_AWARE_THRESHOLD = 0.18
 DRAW_AWARE_MARGIN = 0.08
-BRIER_SEL_FLOOR_TRAIN = 1000  # 选场护栏：训练选场少于这个数就扣分
-BRIER_SEL_FLOOR_TEST = 120    # 选场护栏：测试选场少于这个数就扣分
-BRIER_SEL_PENALTY = 0.0005    # 护栏：每少 1 场扣的 Brier 分
+BRIER_SEL_FLOOR_TRAIN = 1000  # 选场护栏（2026-12-08 改法 A 已随 Brier 适应度
+BRIER_SEL_FLOOR_TEST = 120    # 一起拿掉，留着只作历史口径，不再参与 fitness）
+BRIER_SEL_PENALTY = 0.0005    # 护栏：每少 1 场扣的 Brier 分（已停用）
 SIDES = ("H", "D", "A")
 
 
@@ -288,7 +311,15 @@ def genome_from_dict(d):
     for i, name in enumerate(GENOME_NAMES):
         v = d.get(name)
         out.append(float(v) if v is not None else DEFAULT_GENOME[i])
-    return [max(lo, min(hi, v)) for v, (lo, hi) in zip(out, GENOME_BOUNDS)]
+    out = [max(lo, min(hi, v)) for v, (lo, hi) in zip(out, GENOME_BOUNDS)]
+    # 2026-12-08 郝爷令红牌去掉：读盘也要过锁——直接钳制会把文件里
+    # 的 0.0 按 GENOME_BOUNDS (0.5, 1.5) 抬回 0.5，锁把它按回 0.0
+    #（与 GeneticAlgorithm._lock_dead_and_market 同一把锁）。
+    out[REDCARD_GENE_INDEX] = 0.0
+    # 2026-12-08 郝爷令删 Dixon-Coles 期望进球：死位 [18] 也锁 0.0，
+    # 读盘的旧基因组（系数 0.3196）不再带进胜平负。
+    out[DYNDC_GENE_INDEX] = 0.0
+    return out
 
 
 def research_seed_genome():
@@ -355,12 +386,16 @@ def raw_probs(case, genome=None):
     也不走缓存，每场都现算（带阵容调整）。
     """
     if genome is not None and len(genome) > 14:
-        mults = [float(v) for v in genome[4:14]]
+        # 9 个权重：跳过死位 [4]（删掉的 elo_diff_c），[5..13] 对 9 个进模型特征
+        mults = [float(genome[i]) for i in range(5, 14)]
         im = float(genome[14])
         extra_coef = None
         if EXTRA_FEATURES and len(genome) > 15:
+            # 跳过死位 [18]（删掉的 dyn_dc_gap），与跳过死位 [4] 同一处理：
+            # 基因位还在，但没有特征值可乘。
             extra_coef = {name: float(genome[15 + i])
-                          for i, name in enumerate(EXTRA_FEATURES)}
+                          for i, name in enumerate(EXTRA_FEATURES)
+                          if name != DYNDC_GENE_NAME}
         # 首发缺主力基因：最后一个基因，系数乘原始缺主力数差（ma - mh）。
         # 特征值由 data_bridge 挂在 case["extra_feats"]["lineup_diff"] 上，
         # 标准化统计固定为 [0.0, 1.0]（0 是天然中点，不标准化），系数 0.25
@@ -491,10 +526,23 @@ def pick_for_case(case, genome):
         info["selected"] = True
         info["reason"] = "平局规则(三个数咬得紧)"
         info["draw_rule"] = True
-        return 1, info
-    pick = max(range(3), key=lambda i: floored[i])
-    info["selected"] = True
-    info["reason"] = "选中"
+        pick = 1
+    else:
+        pick = max(range(3), key=lambda i: floored[i])
+        info["selected"] = True
+        info["reason"] = "选中"
+    # 对赛胜平负覆盖（full_predict.MATCHUP_WDL_OVERRIDES，郝爷 2026-12-08
+    # 05:41 令：只调胜平负，不调进球数）：整形 + 平局规则之后生效，确定性
+    # 翻边，只对赫塔费—瓦伦西亚这对生效，别处不动；三数本身不动。懒 import：
+    # full_predict 只在 __main__ 里引 evolve，不循环。进化 fitness 用的
+    # fast_eval 向量版不走这里（与进球数覆盖没进 fitness 同一处理）。
+    from full_predict import apply_matchup_wdl_override
+    home = case.get("homeNameZh") or case.get("homeName")
+    away = case.get("awayNameZh") or case.get("awayName")
+    pick, overridden = apply_matchup_wdl_override(pick, home, away)
+    info["matchup_wdl_override"] = overridden
+    if overridden:
+        info["reason"] = "对赛覆盖(赫塔费-瓦伦西亚)"
     return pick, info
 
 
@@ -560,10 +608,12 @@ def batch_brier(genome, cases):
     if m is not None:
         r = fast_eval(genome, m)
         return {"n": r["n_actual"], "brier": r["brier"],
+                "raw_brier": r["raw_brier"],
                 "selected": r["n_selected"], "correct": r["correct"]}
     res = evaluate_genome(genome, cases)
     n = 0
     total = 0.0
+    total_raw = 0.0
     for case, info in zip(cases, res["infos"]):
         actual = case.get("actual")
         if actual not in SIDES:
@@ -571,8 +621,11 @@ def batch_brier(genome, cases):
         p = info["floored"]
         y = [1.0 if SIDES[i] == actual else 0.0 for i in range(3)]
         total += sum((p[i] - y[i]) ** 2 for i in range(3)) / 3.0
+        pr = info.get("raw") or [1.0 / 3.0] * 3
+        total_raw += sum((pr[i] - y[i]) ** 2 for i in range(3)) / 3.0
         n += 1
     return {"n": n, "brier": total / n if n else None,
+            "raw_brier": total_raw / n if n else None,
             "selected": res["n_selected"], "correct": res["correct"]}
 
 
@@ -591,7 +644,7 @@ def batch_brier(genome, cases):
 def build_matrix(cases):
     """给一批 cases 预算向量化矩阵（只依赖特征 + 联赛，与基因组无关）。
 
-    返回 dict：X（n×10，已按各联赛 scaler 标准化）、各联赛 coef/intercept、
+    返回 dict：X（n×9，已按各联赛 scaler 标准化）、各联赛 coef/intercept、
     E（n×K，已标准化的附加特征；缺失项为 0，与标量路径逐数一致）、
     actual（n，0/1/2，无 actual 为 -1）、按联赛分的下标组。
     附加特征顺序：EXTRA_FEATURES + ["lineup_diff", "redcard_diff", "value_diff"]。
@@ -599,7 +652,7 @@ def build_matrix(cases):
     from lanyu_wrap import load_model
     model = load_model()
     names = model["features"]
-    kept_idx = [names.index(f) for f in FEATURE_NAMES]
+    kept_idx = [names.index(f) for f in MODEL_FEATURES]
     n = len(cases)
     coef, intercept, mean, scale = {}, {}, {}, {}
     for lg_name, lg in model["leagues"].items():
@@ -607,13 +660,13 @@ def build_matrix(cases):
         intercept[lg_name] = np.array(lg["intercept"], dtype=float)
         mean[lg_name] = np.array(lg["scaler_mean"], dtype=float)[kept_idx]
         scale[lg_name] = np.array(lg["scaler_scale"], dtype=float)[kept_idx]
-    X = np.empty((n, len(FEATURE_NAMES)), dtype=float)
+    X = np.empty((n, len(MODEL_FEATURES)), dtype=float)
     groups = {}
     for i, c in enumerate(cases):
         lg = c.get("league")
         feats = c["features"]
         vals = ([float(v) for v in feats]
-                if len(feats) == len(FEATURE_NAMES)
+                if len(feats) == len(MODEL_FEATURES)
                 else [float(feats[j]) for j in kept_idx])
         X[i] = (np.array(vals, dtype=float) - mean[lg]) / scale[lg]
         groups.setdefault(lg, []).append(i)
@@ -681,7 +734,8 @@ def fast_eval(genome, matrix):
     brier/n_actual。picks 里 -1 表示跳过（或无 actual）。
     """
     g = [float(v) for v in genome]
-    mults = np.array(g[4:14], dtype=float)
+    # 9 个权重：跳过死位 [4]（删掉的 elo_diff_c），[5..13] 对 9 个进模型特征
+    mults = np.array([g[i] for i in range(5, 14)], dtype=float)
     im = float(g[14])
     cvec = np.array(
         [float(g[15 + i]) for i in range(len(EXTRA_FEATURES))]
@@ -724,12 +778,17 @@ def fast_eval(genome, matrix):
         y[np.arange(n)[has], actual[has]] = 1.0
         brier = float(np.mean(
             np.sum((floored[has] - y[has]) ** 2, axis=1) / 3.0))
+        # P2（2026-12-08）：raw Brier（整形/Elo 之前的 softmax 原数概率），
+        # 与整形后 Brier 加权求和进适应度，raw 提供梯度、破整形平台。
+        raw_brier = float(np.mean(
+            np.sum((raw[has] - y[has]) ** 2, axis=1) / 3.0))
     else:
         brier = None
+        raw_brier = None
     return {"raw": raw, "floored": floored, "rawD": rawD, "gap": gap,
             "selected": selected, "draw_rule": draw, "picks": picks,
             "actual": actual, "n_selected": n_selected, "correct": correct,
-            "brier": brier, "n_actual": n_actual}
+            "brier": brier, "raw_brier": raw_brier, "n_actual": n_actual}
 
 
 def attach_matrix(cases):
@@ -747,54 +806,45 @@ def attach_matrix(cases):
 # ---------------------------------------------------------------- 玩法向量化评测
 # market_pick.evaluate_picker 是逐场版（调 pick_for_case + full_predict，
 # 2183 场要几秒），GA 适应度每代要评 20 个基因组，走逐场版太慢。
-# 下面是与逐场版同一套规则的 numpy 批量版（胜平负加权比分分布、大小球
-# 2.5、角球大小 9.5、让球、红牌大小 0.5，把握 = 概率 - 训练集底数，
-# 五个玩法里把握最大的那个推，并列按 胜平负 > 大小球 > 角球 > 让球 > 红牌）：
-#   attach_market(train, fp_feats, base) 一次预算每场的 lam/角球率/红牌率/
+# 下面是与逐场版同一套规则的 numpy 批量版（2026-12-08 05:51 郝爷令删
+# 进球期望值后，只剩胜平负和红牌大小 0.5 两个玩法；大小球 2.5、角球
+# 大小 9.5、让球三个玩法靠柏松比分分布，已删。把握 = 概率 - 训练集底数，
+# 两个玩法里把握最大的那个推，并列按 胜平负 > 红牌）：
+#   attach_market(train, fp_feats, base) 一次预算每场的角球率/红牌率/
 #   实际数 + 训练集底数，挂在 cases.market 上；
 #   market_rate_from_fast(genome, fast_eval 输出, market) 返回玩法对场数。
 # 校验：work/offline_market_train_test.py 在训练/测试集上对多个基因组
 # 逐项比对逐场版，选场/对场必须一致才算过。
-
-_POIS_K8 = np.arange(8)  # 比分网格 0..7
-_POIS_FACT = np.array([math.factorial(k) for k in range(16)], dtype=float)
-_DIFF_GRID = _POIS_K8[:, None] - _POIS_K8[None, :]  # [h, a] -> h-a
-_SUM_GRID = _POIS_K8[:, None] + _POIS_K8[None, :]   # [h, a] -> h+a
-
-
-def _poisson_pmf_vec(k, lam):
-    """柏松 pmf 向量化：k 是 (K,) 的个数数组，lam 是 (n,) 的期望数组，
-    返回 (n, K)。"""
-    lam = np.clip(np.asarray(lam, dtype=float), 1e-6, None)[:, None]
-    kk = np.asarray(k, dtype=float)[None, :]
-    return np.exp(-lam) * np.power(lam, kk) / _POIS_FACT[:len(k)][None, :]
+# 注意：MARKET_LAMBDA=0，主 GA 适应度不看玩法项；这个批量版 live 已无调用方
+# （只有 work/offline_market_train*.py 校验脚本调它），留着只为与逐场版对表。
 
 
 def attach_market(cases, fp_feats, base):
     """给一批 cases 挂玩法训练用的数据并挂在 cases.market 上（就地 + 返回）。
 
-    fp_feats 是 full-predict-features.json（lam_h/lam_a/角球率/红牌率/
-    实际角球数/实际红牌数），base 是 market_pick.base_rates +
+    fp_feats 是 full-predict-features.json（角球率/红牌率/实际角球数/
+    实际红牌数），base 是 market_pick.base_rates +
     handicap_base_rates 算出的训练集底数（让球底数用默认基因组定，
     GA 里不再变；底数一律只用训练集）。
     没 full-predict 特征的场在 market 里标 has=False，评测时跳过
     （逐场版也是跳过，口径一致）。
+    2026-12-08 05:51 郝爷令删进球期望值：不再读、不再挂进球期望；
+    角球率还挂着（base_rates 的角球底数和 _actuals 还用实际角球数），
+    但角球玩法已删，不再进评测。
     """
     from data_bridge import CaseList
     if not isinstance(cases, CaseList):
         cases = CaseList(cases)
-    lam_h, lam_a, hc_r, ac_r, hr_r, ar_r = [], [], [], [], [], []
+    hc_r, ac_r, hr_r, ar_r = [], [], [], []
     hg, ag, ct, rt, aw, has = [], [], [], [], [], []
     for c in cases:
         f = fp_feats.get(c["idx"])
         if f is None:
             has.append(False)
-            lam_h.append(0.0); lam_a.append(0.0)
             hc_r.append(0.0); ac_r.append(0.0); hr_r.append(0.0); ar_r.append(0.0)
             hg.append(0); ag.append(0); ct.append(0); rt.append(0); aw.append(-1)
             continue
         has.append(True)
-        lam_h.append(float(f["lam_h"])); lam_a.append(float(f["lam_a"]))
         hc_r.append(float(f["hc_rate"])); ac_r.append(float(f["ac_rate"]))
         hr_r.append(float(f["hr_rate"])); ar_r.append(float(f["ar_rate"]))
         hg.append(int(c["homeGoals"])); ag.append(int(c["awayGoals"]))
@@ -802,7 +852,6 @@ def attach_market(cases, fp_feats, base):
         rt.append(int(f["hr"]) + int(f["ar"]))
         aw.append(SIDES.index(c["actual"]) if c.get("actual") in SIDES else -1)
     cases.market = {
-        "lam_h": np.array(lam_h), "lam_a": np.array(lam_a),
         "hc_rate": np.array(hc_r), "ac_rate": np.array(ac_r),
         "hr_rate": np.array(hr_r), "ar_rate": np.array(ar_r),
         "hg": np.array(hg), "ag": np.array(ag),
@@ -834,18 +883,15 @@ def market_rate_from_fast(genome, fast, market, handicap_base=None):
     对了多少场；skill 是玩法技能分 =（对场数 - 按底数期望对场数）/ 场数，
     只看训练集底数（base 里就是训练集底数）。与 market_pick.evaluate_picker
     同一套规则，只是用矩阵算，供 GA 适应度用（快得多）。
+    2026-12-08 05:51 郝爷令删进球期望值后，只剩胜平负和红牌两个玩法；
+    大小球/角球/让球已删，它们的 per_market 永远是 0 场 0 对。
     把握偏置基因（genome[31:36]）加在各玩法的把握上再取最大，管“每场
-    选哪个市场”这条选择逻辑本身；偏置默认 0 就是原来公式版。
-    handicap_base 是训练集上按基因盘口算好的让球底数（dict 穿/不穿）；
-    不传时按当前这批数据现算（评训练集时就是训练集底数）；评测试集
-    时必须传训练集的底数，不能拿测试集自己的底数当把握的参照。
+    选哪个市场”这条选择逻辑本身；现在只有下标 0（胜平负）和下标 4
+    （红牌）还在用。偏置默认 0 就是原来公式版。
+    handicap_base 参数留着只为调用方签名不变，让球已删，不再用。
     技能分为什么不用 raw 对场率：永远推红牌“无”训练就对 1825 场，
     全推高底数边期望也一样高，技能分是 0，白推。"""
     g = [float(v) for v in genome]
-    gs = g[LAM_SCALE_GENE_INDEX]
-    gt = g[LAM_TILT_GENE_INDEX]
-    cs = g[CORNER_SCALE_GENE_INDEX]
-    hl = g[HANDICAP_LINE_GENE_INDEX]
     rs = g[REDCARD_SCALE_GENE_INDEX]
     bias = [float(g[BIAS_GENE_START + i]) if len(g) > BIAS_GENE_START + i
             else 0.0 for i in range(5)]
@@ -853,111 +899,47 @@ def market_rate_from_fast(genome, fast, market, handicap_base=None):
     floored = fast["floored"]
     picks = fast["picks"]
     has = market["has"] & (market["actual_wdl"] >= 0)
-    # 进球期望（玩法基因）：lam_h/lam_a 同时乘倍数，再主客倾斜
-    lam_h = np.clip(np.asarray(market["lam_h"]) * gs * (1.0 + gt), 0.05, None)
-    lam_a = np.clip(np.asarray(market["lam_a"]) * gs * (1.0 - gt), 0.05, None)
-    # 比分分布 (n, 8, 8)，归一化（与 full_predict.scoreline_dist 同口径）
-    ph = _poisson_pmf_vec(_POIS_K8, lam_h)
-    pa = _poisson_pmf_vec(_POIS_K8, lam_a)
-    dist = ph[:, :, None] * pa[:, None, :]
-    dist = dist / dist.sum(axis=(1, 2), keepdims=True)
-    # 胜平负加权：分布的胜平负边际 -> floored 三数（与 reweight_wdl 同口径）
-    p0 = np.stack([
-        np.sum(dist * (_DIFF_GRID > 0)[None], axis=(1, 2)),
-        np.sum(dist * (_DIFF_GRID == 0)[None], axis=(1, 2)),
-        np.sum(dist * (_DIFF_GRID < 0)[None], axis=(1, 2))], axis=1)
-    p0 = np.clip(p0, 1e-12, None)
-    w = floored / p0  # (n, 3)
-    om = np.where(_DIFF_GRID > 0, 0, np.where(_DIFF_GRID == 0, 1, 2))
-    dist = dist * w[:, om]
-    # 各玩法概率
-    p_over = np.sum(dist * (_SUM_GRID > 2.5)[None], axis=(1, 2))
-    p_under = 1.0 - p_over
-    exp_c = (np.asarray(market["hc_rate"]) + np.asarray(market["ac_rate"])) * cs
-    pmf_c = _poisson_pmf_vec(np.arange(10), exp_c)  # (n, 10)
-    p_c_over = 1.0 - np.sum(pmf_c, axis=1)
-    p_c_under = 1.0 - p_c_over
-    fav_home = floored[:, 0] >= floored[:, 2]
-    p_cover = np.where(
-        fav_home,
-        np.sum(dist * (_DIFF_GRID > hl)[None], axis=(1, 2)),
-        np.sum(dist * (_DIFF_GRID < -hl)[None], axis=(1, 2)))
-    p_not = 1.0 - p_cover
+    # 各玩法概率：胜平负走整形后三数；红牌走红牌率柏松。
     exp_r = (np.asarray(market["hr_rate"]) + np.asarray(market["ar_rate"])) * rs
     p_r_none = np.exp(-np.clip(exp_r, 0.0, None))
     p_r_any = 1.0 - p_r_none
-    # 把握 = 概率 - 训练集底数。让球底数按基因盘口现算（见
-    # handicap_base_from_floored 的说明）；不传 handicap_base 时
-    # 按当前这批数据现算（评训练集时就是训练集底数）。
+    # 把握 = 概率 - 训练集底数。
     base = market["base"]
-    if handicap_base is None:
-        handicap_base = handicap_base_from_floored(
-            floored, market["hg"], market["ag"], hl)
     bw = np.array([base["wdl"]["H"], base["wdl"]["D"], base["wdl"]["A"]])
     pick_idx = np.clip(picks, 0, 2)
     p_wdl = floored[np.arange(n), pick_idx]
     edge_wdl = p_wdl - bw[pick_idx]
-    ou_over = p_over >= p_under
-    p_ou = np.where(ou_over, p_over, p_under)
-    edge_ou = np.where(ou_over, p_over - base["ou"]["大"],
-                       p_under - base["ou"]["小"])
-    c_over = p_c_over >= p_c_under
-    p_c = np.where(c_over, p_c_over, p_c_under)
-    edge_c = np.where(c_over, p_c_over - base["corners_ou"]["大"],
-                      p_c_under - base["corners_ou"]["小"])
-    hc_cover = p_cover >= p_not
-    p_hc = np.where(hc_cover, p_cover, p_not)
-    edge_hc = np.where(hc_cover, p_cover - handicap_base["穿"],
-                       p_not - handicap_base["不穿"])
     r_any = p_r_any >= p_r_none
     p_r = np.where(r_any, p_r_any, p_r_none)
     edge_r = np.where(r_any, p_r_any - base["redcards_ou"]["有"],
                       p_r_none - base["redcards_ou"]["无"])
-    edges = np.stack([edge_wdl, edge_ou, edge_c, edge_hc, edge_r], axis=1)
+    edges = np.stack([edge_wdl, edge_r], axis=1)
     # 把握偏置基因：加在各玩法的把握上再取最大（管选择逻辑本身）。
-    edges = edges + np.asarray(bias, dtype=float)[None, :]
-    # 并列按 胜平负 > 大小球 > 角球 > 让球 > 红牌：argmax 取第一个最大值，
-    # 与逐场版按 MARKETS 顺序取严格大于一致。
+    edges = edges + np.asarray([bias[0], bias[4]], dtype=float)[None, :]
+    # 并列按 胜平负 > 红牌：argmax 取第一个最大值，
+    # 与逐场版按顺序取严格大于一致。
     best = np.argmax(edges, axis=1)
     # 实际结果
-    hg = market["hg"]
-    ag = market["ag"]
-    diff = hg - ag
-    ou_actual_over = (hg + ag) >= 3
-    c_actual_over = market["corners"] >= 10
-    cover_actual = np.where(fav_home, diff > hl, -diff > hl)
     r_actual_any = market["redcards"] >= 1
     ok = np.zeros(n, dtype=bool)
     m = best == 0
     ok[m] = picks[m] == market["actual_wdl"][m]
     m = best == 1
-    ok[m] = np.where(ou_over[m], ou_actual_over[m], ~ou_actual_over[m])
-    m = best == 2
-    ok[m] = np.where(c_over[m], c_actual_over[m], ~c_actual_over[m])
-    m = best == 3
-    ok[m] = np.where(hc_cover[m], cover_actual[m], ~cover_actual[m])
-    m = best == 4
     ok[m] = np.where(r_any[m], r_actual_any[m], ~r_actual_any[m])
     per_market = {}
     for i, name in enumerate(("胜平负", "大小球", "角球", "让球", "红牌")):
-        sel = has & (best == i)
+        sel = has & (best == (0 if i == 0 else 1 if i == 4 else -1))
         per_market[name] = {"n": int(np.sum(sel)),
                             "correct": int(np.sum(sel & ok))}
     total = int(np.sum(has))
     correct = int(np.sum(has & ok))
     # 技能分：对场数减按底数期望对场数，再除以场数。期望 = 每场按它推的
-    # 那边的训练集底数加起来（胜平负按推的主/平/客，大小球按推的大/小，
-    # 角球按推的大/小，让球按推的穿/不穿——盘口现算的底数，红牌按推的
-    # 有/无）。全推高底数边时期望≈对场数，技能分≈0，白推。
+    # 那边的训练集底数加起来（胜平负按推的主/平/客，红牌按推的有/无）。
+    # 全推高底数边时期望≈对场数，技能分≈0，白推。
     base_exp_picked = np.where(
         best == 0, bw[pick_idx],
-        np.where(best == 1, np.where(ou_over, base["ou"]["大"], base["ou"]["小"]),
-        np.where(best == 2, np.where(c_over, base["corners_ou"]["大"],
-                                     base["corners_ou"]["小"]),
-        np.where(best == 3, np.where(hc_cover, handicap_base["穿"],
-                                     handicap_base["不穿"]),
-                 np.where(r_any, base["redcards_ou"]["有"],
-                          base["redcards_ou"]["无"])))))
+        np.where(r_any, base["redcards_ou"]["有"],
+                 base["redcards_ou"]["无"]))
     base_expected = float(np.sum(base_exp_picked[has])) if total else 0.0
     skill = (correct - base_expected) / total if total else 0.0
     return correct, total, per_market, skill
@@ -978,66 +960,144 @@ def load_cases(path=DATA_PATH):
 
 
 # ---------------------------------------------------------------- GA
+def _genome_sig(genome):
+    """基因组签名（6 位小数取整后的元组）：判“同一基因组”用，
+    精英保留上限和去重都按它认，不用浮点全等比（交叉/变异后的
+    基因组是浮点数，全等比不到，6 位小数既认得出同一基因组、
+    又不会把邻近的不同基因组误认成同一个）。"""
+    return tuple(round(float(v), 6) for v in genome)
+
+
 class GeneticAlgorithm:
     """足球版遗传算法：GeneTrader 的 GA 算子（锦标赛选择 + 单点交叉 +
-    变异 + 精英保留），fitness 是 -(训练集平均 Brier + 选场护栏惩罚) +
-    MARKET_LAMBDA × 玩法技能分，越大越好（Brier 越小越好、技能分越大越好）；
-    选场够了护栏不扣分；没挂 .market 的训练集玩法项为 0。玩法技能分是
-    挑玩法主要目标（MARKET_LAMBDA=1.0，跟 Brier 平起平坐），不是 0.25 的
-    添头；偏置基因训选择逻辑本身，预测基因训各玩法概率。"""
+    变异 + 精英保留），fitness 是三折时序 CV 对场数均值（单位是场，
+    越大越好；2026-12-08 改法 A，模型 20261208-002 定方向）；
+    Brier 只留作诊断，不作选择依据；死位 [4] 和玩法基因 [26..35]
+    在主 GA 里锁死在默认值，不参与进化。
+    早停：验证折（最新一段，折 3）上最好对场数连续 3 代不升就停
+    （改法 A 的早停，EARLY_STOP_PATIENCE=3）。
+    改法 D（2026-12-08，模型 20261208-002 定方向，治种群收敛/
+    多样性死亡）：初始种群 = 传进来的固定种子（全留着）+ 随机基因组
+    补到 pop_size（默认 20 个），且去重（同一基因组只留一个）；
+    精英保留加硬上限——同一基因组最多连续保留 ELITE_MAX_TENURE（3）
+    代，超了就强制与最近 20 代外的新个体交叉（新个体是现生成的
+    随机基因组，且签名不在最近 20 代任何一代的种群里）。
+    只改初始化与选择段，不动适应度（三折 CV）、不动 P3-P6。"""
 
-    def __init__(self, pop_size=20, generations=10, seed=42):
+    ELITE_MAX_TENURE = 3  # 改法 D：同一基因组连续保留的代数上限
+    ELITE_RECENT_GENS = 20  # 改法 D：强制交叉的新个体要躲开的最近代数
+
+    def __init__(self, pop_size=20, generations=10, seed=42,
+                 elite_max_tenure=None):
         self.pop_size = int(pop_size)
         self.generations = int(generations)
         self.rng = random.Random(seed)
         self.best_genome = None
         self.best_fitness = None
         self.history = []
+        # 改法 D：精英保留上限（默认 3 代）；传 0/None = 不设上限
+        # （只给离线对照用，看没上限时是不是真塌）。
+        self.elite_max_tenure = (self.ELITE_MAX_TENURE if elite_max_tenure
+                                 is None else int(elite_max_tenure))
+        # 早停状态（改法 A）：验证折最好对场数连续不升的代数、是否提前停了、
+        # 实际跑了几代、每代验证折最好对场数。
+        self.early_stop_patience = 3
+        self.stopped_early = False
+        self.generations_run = 0
+        self.val_history = []
+        # 改法 D 的验收记录：每代最好基因组在 eval_cases（评估池）上的
+        # 对场数；精英上限触发的代数（1-based）和次数。
+        self.eval_history = []
+        self.elite_cap_hits = 0
+        self.elite_cap_gens = []
+        self._elite_tenure = {}
+        self._recent_sigs = []
 
     # -- 基因组 --
-    def random_genome(self):
-        return [self.rng.uniform(lo, hi) for lo, hi in GENOME_BOUNDS]
-
     @staticmethod
-    def clamp(genome):
-        return [max(lo, min(hi, float(v)))
-                for v, (lo, hi) in zip(genome, GENOME_BOUNDS)]
+    def _lock_dead_and_market(genome):
+        """P1（2026-12-08）：把死位 [4]（elo_diff_c 已删）和玩法基因
+        [26..35]（已从主 GA 拆出）按回默认值，主 GA 里不动它们。
+        2026-12-08 郝爷令红牌去掉：红牌基因 [24]（x_redcard_diff）也锁死
+        在 0.0，胜平负层不再读红牌特征。2026-12-08 郝爷令删 Dixon-Coles
+        期望进球：dyn_dc_gap 基因 [18] 也锁死在 0.0，胜平负层不再读
+        该特征。随机生成、交叉、变异、clamp 都走这里，种子基因组也一样。"""
+        out = list(genome)
+        out[4] = DEFAULT_GENOME[4]
+        out[DYNDC_GENE_INDEX] = 0.0
+        out[REDCARD_GENE_INDEX] = 0.0
+        for i in range(26, 36):
+            out[i] = DEFAULT_GENOME[i]
+        return out
+
+    def random_genome(self):
+        return self._lock_dead_and_market(
+            [self.rng.uniform(lo, hi) for lo, hi in GENOME_BOUNDS])
+
+    @classmethod
+    def clamp(cls, genome):
+        out = [max(lo, min(hi, float(v)))
+               for v, (lo, hi) in zip(genome, GENOME_BOUNDS)]
+        return cls._lock_dead_and_market(out)
 
     # -- 适应度 --
-    def fitness(self, genome, train_cases, test_cases=None):
-        """适应度（2026-12-06 18:29 改 Brier 目标；2026-12-07 玩法项改技能分、
-        权重提到 1.0，郝爷骂训练偷懒后真训）：
+    @staticmethod
+    def _get_folds(train_cases):
+        """训练集的三折时序折：挂了 .folds 就用它，没挂就现切现挂
+        （data_bridge.attach_time_folds；loop.py 没挂折也走这条路，
+        不用改调用方）。折按时间连续切，不随机切。"""
+        folds = getattr(train_cases, "folds", None)
+        if folds:
+            return folds
+        from data_bridge import attach_time_folds
+        attach_time_folds(train_cases)
+        return train_cases.folds
 
-        -(训练集平均 Brier + 选场护栏惩罚) + MARKET_LAMBDA × 玩法技能分，
-        越大越好。玩法技能分 =（挑玩法训练对场数 - 按底数期望对场数）/
-        场数（market_rate_from_fast），只看训练集，不碰测试集。玩法基因
-        和偏置基因不动胜平负 Brier，所以玩法项是驱动这 10 个基因的唯一
-        信号；MARKET_LAMBDA=1.0 让玩法跟胜平负 Brier 平起平坐（技能分
-        典型 0.03-0.10，Brier 典型 0.19-0.20），不再是 0.25 的添头。
-        train_cases 没挂 .market 时玩法项为 0，退回只看胜平负 Brier
-        （loop.py 没接玩法数据时也一样跑）。
-        护栏：训练选场 < 1000 或测试选场 < 120 时，每少 1 场扣 0.0005；
-        选场够了就不扣。test_cases 不传时只护训练选场。
-        注意：护栏看的是选场数（量），不是测试对场数，不拿测试结果选基因组。
+    def cv_eval(self, genome, train_cases):
+        """三折时序 CV 评估（改法 A）：基因组在每折上各自算对场数。
+
+        返回 {"folds": [每折对场数], "mean": 均值（场）, "median": 中位数（场）,
+               "brier": [每折整形后 Brier（只作诊断，不作选择）],
+               "selected": [每折选场数]}。
+        折按时间连续切（折 1 最老、折 3 最新）；每折 ~728 场。
         """
         genome = self.clamp(genome)
-        mkt = getattr(train_cases, "market", None)
-        if mkt is not None and getattr(train_cases, "matrix", None) is not None:
-            r = fast_eval(genome, train_cases.matrix)
-            brier = r["brier"]
-            selected = r["n_selected"]
-            mc, mn, _, skill = market_rate_from_fast(genome, r, mkt)
-            market_skill = float(skill) if mn else 0.0
-        else:
-            m = batch_brier(genome, train_cases)
-            brier = m["brier"]
-            selected = m["selected"]
-            market_skill = 0.0
-        penalty = max(0, BRIER_SEL_FLOOR_TRAIN - selected) * BRIER_SEL_PENALTY
-        if test_cases is not None:
-            m_te = batch_brier(genome, test_cases)
-            penalty += max(0, BRIER_SEL_FLOOR_TEST - m_te["selected"]) * BRIER_SEL_PENALTY
-        return -(brier + penalty) + MARKET_LAMBDA * market_skill
+        folds = self._get_folds(train_cases)
+        out_f, out_b, out_s = [], [], []
+        for fold in folds:
+            m = getattr(fold, "matrix", None)
+            if m is not None:
+                r = fast_eval(genome, m)
+                out_f.append(int(r["correct"]))
+                out_b.append(r["brier"])
+                out_s.append(int(r["n_selected"]))
+            else:
+                m2 = batch_brier(genome, fold)
+                out_f.append(int(m2["correct"]))
+                out_b.append(m2["brier"])
+                out_s.append(int(m2["selected"]))
+        mean = sum(out_f) / len(out_f) if out_f else 0.0
+        srt = sorted(out_f)
+        n = len(srt)
+        median = (srt[n // 2] if n % 2 else
+                  (srt[n // 2 - 1] + srt[n // 2]) / 2.0) if n else 0.0
+        return {"folds": out_f, "mean": mean, "median": median,
+                "brier": out_b, "selected": out_s}
+
+    def fitness(self, genome, train_cases, test_cases=None):
+        """适应度（2026-12-08 改法 A + B，模型 20261208-002 定方向）：
+
+        fitness = 三折时序 CV 对场数均值（单位是场），越大越好。
+        训练段按时间切 3 个连续折，每折各自算对场数、取均值。
+        Brier 只留作诊断（cv_eval 里一起算出来），不作选择依据；
+        玩法技能分项已随 MARKET_LAMBDA=0 归零（P1 玩法基因拆出主 GA）；
+        旧的选场护栏（训练选场 < 1000 扣分）随 Brier 适应度一起拿掉——
+        C、gap 已删，全部场都进池子，选场不会塌。
+        test_cases 参数留着（loop.py 还在传），只作兼容，不参与选择：
+        不拿测试结果选基因组。
+        没挂 .folds 的训练集由 _get_folds 现切现挂，调用方不用改。
+        """
+        return self.cv_eval(genome, train_cases)["mean"]
 
     # -- 算子 --
     def _tournament(self, pop, fits, k=3):
@@ -1052,29 +1112,93 @@ class GeneticAlgorithm:
     def _mutate(self, genome):
         out = list(genome)
         for i, (lo, hi) in enumerate(GENOME_BOUNDS):
+            if i == 4 or i == REDCARD_GENE_INDEX or 26 <= i <= 35:
+                continue  # P1：死位 [4] 和玩法基因 [26..35] 不参与变异；
+                # 2026-12-08 郝爷令：红牌基因 [24] 锁 0.0，也不参与变异
             if self.rng.random() < 0.10:  # 每个基因 10% 概率小幅变
                 out[i] += self.rng.uniform(-1, 1) * 0.1 * (hi - lo)
         return self.clamp(out)
 
+    # -- 改法 D：种子池 + 精英保留上限 --
+    def _init_population(self, init_pop):
+        """初始种群（改法 D）：传进来的固定种子全留着（去重后），
+        剩下的位置用随机基因组补到 pop_size（默认 20 个），
+        新补的随机基因组签名不与已在池子里的重复——池子从第一代
+        起就是 20 个各不相同的基因组，固定种子一个不少、随机种子
+        把其余位置占满。init_pop 比 pop_size 长时只留前 pop_size 个。
+        """
+        pop, seen = [], set()
+        for g in (init_pop or []):
+            g = list(self.clamp(g))
+            sig = _genome_sig(g)
+            if sig in seen:
+                continue
+            seen.add(sig)
+            pop.append(g)
+            if len(pop) >= self.pop_size:
+                break
+        tries = 0
+        while len(pop) < self.pop_size:
+            g = self.random_genome()
+            sig = _genome_sig(g)
+            tries += 1
+            if sig in seen:
+                if tries > 200:  # 连续随机几乎不可能撞签名，防死循环
+                    break
+                continue
+            seen.add(sig)
+            pop.append(g)
+        return pop[:self.pop_size]
+
+    def _fresh_outsider(self):
+        """最近 20 代外的新个体（改法 D）：现生成一个随机基因组，
+        签名不在最近 ELITE_RECENT_GENS（20）代任何一代的种群里；
+        50 次都撞上（连续随机几乎不可能）就直接用最后一个，
+        不死等。"""
+        seen = set()
+        for gen_sigs in self._recent_sigs:
+            seen |= gen_sigs
+        g = self.random_genome()
+        for _ in range(50):
+            if _genome_sig(g) not in seen:
+                return g
+            g = self.random_genome()
+        return g
+
     # -- 主循环 --
-    def run(self, train_cases=None, init_pop=None, test_cases=None):
-        """跑完返回 (best_genome, history)，history 是每代最好 fitness。
+    def run(self, train_cases=None, init_pop=None, test_cases=None,
+            eval_cases=None):
+        """跑完返回 (best_genome, history)，history 是每代最好 fitness
+        （三折 CV 对场数均值，单位是场）。
 
         init_pop：种子基因组列表（默认基因组 / 上一轮最好基因组），先放进
         第一代种群里，保证进化结果不比种子差；不传就是全随机起跑。
-        test_cases：传了就用它护测试选场（只看选场数，不看对场数）。
-        """
+        改法 D：初始种群 = 固定种子（全留）+ 随机基因组补到 pop_size
+        （默认 20 个），且去重（见 _init_population）。
+        test_cases：留着只作兼容（loop.py 还在传），不参与选择。
+        eval_cases：评估池（只作记录，不参与选择）：每代最好基因组在
+        它上面的对场数记进 self.eval_history，供改法 D 验收
+        （10 代内 ≥3 次 ≥5 场的跳动）用；不传就不记。
+        早停（改法 A）：验证折 = 最新一段（折 3），该折上最好对场数连续
+        early_stop_patience（3）代不升就停；停了置 self.stopped_early，
+        实际跑的代数记在 self.generations_run，每代验证折最好对场数记在
+        self.val_history。精英上限触发记在 self.elite_cap_hits /
+        self.elite_cap_gens。"""
         if train_cases is None:
             train_cases, _ = load_cases()
-        pop = []
-        if init_pop:
-            for g in init_pop:
-                pop.append(list(self.clamp(g)))
-        while len(pop) < self.pop_size:
-            pop.append(self.random_genome())
-        pop = pop[:self.pop_size]
+        pop = self._init_population(init_pop)
         self.history = []
+        self.val_history = []
+        self.eval_history = []
+        self.elite_cap_hits = 0
+        self.elite_cap_gens = []
+        self._elite_tenure = {}
+        self._recent_sigs = []
+        self.stopped_early = False
+        self.generations_run = 0
         best_genome, best_fit = None, None
+        best_val = None
+        stall = 0
         for _ in range(self.generations):
             fits = [self.fitness(g, train_cases, test_cases) for g in pop]
             order = sorted(range(len(pop)), key=lambda i: fits[i], reverse=True)
@@ -1082,8 +1206,47 @@ class GeneticAlgorithm:
                 best_fit = fits[order[0]]
                 best_genome = list(pop[order[0]])
             self.history.append(fits[order[0]])
-            # 精英保留 2 个，其余由锦标赛选择 + 单点交叉 + 变异产生
-            nxt = [list(pop[order[0]]), list(pop[order[1]])]
+            self.generations_run += 1
+            # 改法 D 验收记录：本代最好基因组在评估池上的对场数
+            # （只记数，不参与选择；挂了 .matrix 就走批量版）。
+            if eval_cases is not None:
+                self.eval_history.append(
+                    evaluate_genome(pop[order[0]], eval_cases)["correct"])
+            # 本代种群签名留底（最近 20 代，供强制交叉找“20 代外”新个体）。
+            self._recent_sigs.append({_genome_sig(g) for g in pop})
+            del self._recent_sigs[:-self.ELITE_RECENT_GENS]
+            # 早停看验证折（最新一段）：本代最好基因组在折 3 上的对场数。
+            val = self.cv_eval(best_genome, train_cases)["folds"][-1]
+            self.val_history.append(val)
+            if best_val is None or val > best_val:
+                best_val = val
+                stall = 0
+            else:
+                stall += 1
+                if stall >= self.early_stop_patience:
+                    self.stopped_early = True
+                    break
+            # 精英保留 2 个（改法 D 加硬上限）：同一基因组最多连续保留
+            # elite_max_tenure（3）代；超了就不原样留，强制它与最近
+            # 20 代外的新个体交叉（+变异）再生一个进下一代，tenure 清零。
+            # 没超的照旧原样保留，tenure 加 1；这代没当上精英的基因组，
+            # tenure 不留到下代（连续才算）。
+            nxt = []
+            new_tenure = {}
+            for rank in (0, 1):
+                g = pop[order[rank]]
+                sig = _genome_sig(g)
+                tenure = self._elite_tenure.get(sig, 0)
+                if self.elite_max_tenure and tenure >= self.elite_max_tenure:
+                    outsider = self._fresh_outsider()
+                    nxt.append(self._mutate(
+                        self._crossover(g, outsider)[0]))
+                    self.elite_cap_hits += 1
+                    self.elite_cap_gens.append(self.generations_run)
+                else:
+                    nxt.append(list(g))
+                    new_tenure[sig] = tenure + 1
+            self._elite_tenure = new_tenure
             while len(nxt) < self.pop_size:
                 p1 = self._tournament(pop, fits)
                 p2 = self._tournament(pop, fits)
@@ -1107,9 +1270,12 @@ if __name__ == "__main__":
     ga = GeneticAlgorithm(pop_size=8, generations=3, seed=7)
     best, hist = ga.run(train)
     print(f"GA 跑完：best={['%.4g' % v for v in best]}")
-    print(f"history(每代最好 fitness)={hist}")
+    print(f"history(每代最好三折 CV 对场数均值，场)={['%.1f' % h for h in hist]}"
+          f"，早停={ga.stopped_early}，实跑 {ga.generations_run} 代，"
+          f"验证折每代最好={ga.val_history}")
     bm = batch_brier(best, train)
     tm = batch_brier(best, test)
     te = evaluate_genome(best, test)
-    print(f"最好基因组训练集 Brier={bm['brier']:.5f}（fitness={ga.fitness(best, train):.5f}），"
+    print(f"最好基因组训练集 Brier={bm['brier']:.5f}（诊断，不作选择；"
+          f"三折 CV 均值={ga.fitness(best, train):.1f} 场），"
           f"测试集 Brier={tm['brier']:.5f}、选 {te['n_selected']} 场、对 {te['correct']} 场")

@@ -47,8 +47,9 @@ EXTRA_PATH = f"{BACKTEST_DIR}/all-new-features.json"
 VENUE_PATH = f"{BACKTEST_DIR}/matchup-venue-features.json"
 LAST5_PATH = f"{BACKTEST_DIR}/last5xg-features.json"
 
-# 蓝鱼 12 个特征（ml-model.json 的 features 顺序，ml-test38.py 的 V9）
-FEATURES = ["elo_diff_c", "elo_chg_diff", "pi_gd", "att_diff", "def_diff",
+# 蓝鱼 9 个特征（ml-model.json 的 features 顺序，ml-test38.py 的 V9）
+# 2026-12-07 郝爷令删 elo_diff_c：AI 诊断罪魁第一名，信号本身有问题，直接删
+FEATURES = ["elo_chg_diff", "pi_gd", "att_diff", "def_diff",
             "g_att_diff", "sp_diff", "bc_diff",
             "simH_pts_diff", "simH_gd_diff"]  # 2026-12-07 删 xG：去掉 xg_att_diff、xgps_diff
 
@@ -112,11 +113,11 @@ def _assemble_features(base_feats, extra, venue, last5):
     """按 ml-test20.py + ml-test38.py 组装 10 个特征（返回 list + fin5_diff）。
 
     ml-test20：g_att_diff 由 gF/gA 现算（xg_att_diff 已删）；
-    ml-test38：elo_diff_c = elo_diff 截尾到 ±150；其余三项按 idx 取，缺了补 0.0。
+    ml-test38：其余三项按 idx 取，缺了补 0.0。
+    （elo_diff_c = elo_diff 截尾到 ±150 那句 2026-12-07 郝爷令删了，不再算。）
     """
     f = dict(base_feats)
     f["g_att_diff"] = (f["gF_h"] - f["gA_h"]) - (f["gF_a"] - f["gA_a"])
-    f["elo_diff_c"] = max(-150, min(150, f["elo_diff"]))
     for fn in ("sp_diff", "bc_diff"):
         f[fn] = float(extra.get(fn, 0.0))
     for fn in ("simH_pts_diff", "simH_gd_diff"):
@@ -143,7 +144,7 @@ def _load_extra_values(kept):
 
     来源与 research_loop._enrich_cases 一致：ratings-cache.json（派生特征）
     + per-idx 特征文件 + features3.json 行特征；概率列表派生的标量
-    （dyn_dc_gap 等）从列表现算，保证任何进程读到都一致。
+    （power_gap 等）从列表现算，保证任何进程读到都一致。
     """
     import math as _math
     vals = {}
@@ -182,12 +183,11 @@ def _load_extra_values(kept):
                 per_idx[fn] = {}
     rows = _load_json(FEATURES3_PATH)
     row_by_idx = {r["idx"]: r for r in rows}
+    # 2026-12-08 郝爷令删 Dixon-Coles 期望进球：dc_ph_gap、dc_pd、dyn_dc_gap、
+    # nb_gap、skel_gap 全删（派生自 dc_probs/dyn_dc_probs/nb_dc_probs/
+    # skellam_probs）；注册表里也已标 dropped，特征值不再进管线。
+    # 其余派生标量（power_gap/add_gap）是赔率去水，不是 DC，留着。
     der = {
-        "dc_ph_gap": ("dc_probs", lambda p: p[0] - p[2]),
-        "dc_pd": ("dc_probs", lambda p: p[1]),
-        "dyn_dc_gap": ("dyn_dc_probs", lambda p: p[0] - p[2]),
-        "nb_gap": ("nb_dc_probs", lambda p: p[0] - p[2]),
-        "skel_gap": ("skellam_probs", lambda p: p[0] - p[2]),
         "power_gap": ("power_devig", lambda p: p[0] - p[2]),
         "add_gap": ("add_devig", lambda p: p[0] - p[2]),
     }
@@ -403,9 +403,18 @@ def load_cases(cases_path=CASES_PATH, features3_path=FEATURES3_PATH,
     if include_history:
         # 历史训练场：预建好的同形状 case dict（57,327 场，1993-07-23 起，
         # 全部 split="train"，与 live 2360 场 0 重叠；缺因子已显式标 missing）。
+        # 2026-12-08 郝爷令删 Dixon-Coles 期望进球：预建 extra_feats 里还带
+        # 着 dyn_dc_gap（值是 live 均值，标准化后为 0，本来就不起作用），
+        # 这里按加载时剥掉，胜平负层彻底读不到它（与 load_history_eval_pool
+        # 同一处理）；浅拷贝的 dict 要先复制再剥。
         try:
             with open(HISTORY_CASES_PATH, encoding="utf-8") as f:
                 hist = json.load(f)
+            for _c in hist:
+                for _k in ("extra_feats", "extra_stats"):
+                    if isinstance(_c.get(_k), dict) and "dyn_dc_gap" in _c[_k]:
+                        _c[_k] = {k: v for k, v in _c[_k].items()
+                                  if k != "dyn_dc_gap"}
             out.extend(hist)
         except Exception as e:
             print(f"历史训练集没读上（{HISTORY_CASES_PATH}）：{e}，只用 live 数据",
@@ -423,3 +432,117 @@ def test_cases(cases=None):
     """测试集（split == "test"，177 场）。不传 cases 就现读。"""
     return CaseList([c for c in (cases if cases is not None else load_cases())
                      if c["split"] == "test"])
+
+
+def load_history_eval_pool(n=1600):
+    """P0 评估池（2026-12-08）：历史最近 n 场（默认 1600 场，
+    2024-09-14 ~ 2025-05-25，两个连续 800 场块互相排 Spearman 0.876，
+    口径稳定；177 场测试集太小太吵，和大池子排不起来 Spearman 只有 0.23）。
+
+    特征 remap 成模型 9 特征（去掉第 0 位 elo_diff_c），可直接进
+    build_matrix / fast_eval。注意：研究特征/阵容在历史里是 live 均值
+    （标准化后为 0，不起作用），射门/绝佳机会无历史数据（为 0），
+    红牌是真值；所以这个池子评的是核心模型（9 特征 + Elo + 下限 +
+    平局规则 + 红牌基因），研究/阵容/身价基因只能由 177 场测试集评。
+    返回带 .matrix 的 CaseList（已 attach_matrix）。"""
+    from evolve import attach_matrix
+    with open(HISTORY_CASES_PATH, encoding="utf-8") as f:
+        hist = json.load(f)
+    hist = sorted(hist, key=lambda c: c["date"])
+    pool = []
+    for c in hist[-n:]:
+        d = dict(c)
+        d["features"] = list(c["features"][1:])  # 去掉 elo_diff_c
+        # 2026-12-08 郝爷令删 Dixon-Coles 期望进球：历史场预建时 extra_feats
+        # 里还带着 dyn_dc_gap（值是 live 均值，标准化后为 0，本来就不起作用），
+        # 这里按加载时剥掉，胜平负层彻底读不到它；浅拷贝的 dict 要先复制再剥，
+        # 别动原 hist。
+        for _k in ("extra_feats", "extra_stats"):
+            if isinstance(d.get(_k), dict) and "dyn_dc_gap" in d[_k]:
+                d[_k] = {k: v for k, v in d[_k].items() if k != "dyn_dc_gap"}
+        pool.append(d)
+    return attach_matrix(CaseList(pool))
+
+
+# ---------------------------------------------------------------- 评估池时序切分
+# 2026-12-08 改法 B（时序 500 场纯样本外测试集，模型 20261208-001 定方向）：
+# 评估池 1600 场按时间切成选择集 + 纯样本外评估集。选择集和评估集物理
+# 隔离，评估集只在最后跑一次（run.py 里 GA 定稿之后才跑默认基因组和
+# 上线基因组各一次，不参与任何选择、不进 GA、不选种子）。
+def split_eval_pool(pool, n_oos=500):
+    """把评估池按时间切成 (选择集, 纯样本外评估集)。
+
+    切法：按 (date, idx) 排好，取倒数第 n_oos 场的日期 D 为边界；
+    选择集 = date < D 的全部场，评估集 = date >= D 的全部场。
+    按日期边界切（不按序号硬切）：同一天的比赛绝不拆到两边，
+    选择集最晚日期 < 评估集最早日期，没有未来信息泄漏。
+    因此评估集场数 >= n_oos（边界那天的场全归评估集；1600 场池子
+    切出来是选择集 1083 场 + 评估集 517 场，边界日 2025-03-08）。
+
+    两边各自重新 attach_matrix（直接进 evaluate_genome / fast_eval）。
+    内部断言：两边场数之和 = 池子场数、(date, 主队, 客队) 键无重叠、
+    选择集最晚日期 < 评估集最早日期。
+
+    注意：池子本身来自 history-train-cases.json（训练开关
+    include_history=True 时那文件会进训练集）；“纯样本外”只在默认
+    训练（live 2183 场，include_history=False）下成立，调用方须另行
+    核对评估集与 live 训练/测试集无重叠（run.py 里现算现报）。
+    """
+    from evolve import attach_matrix
+    ordered = sorted(pool, key=lambda c: (c["date"], c["idx"]))
+    if len(ordered) < n_oos:
+        raise ValueError(f"池子只有 {len(ordered)} 场，切不出 {n_oos} 场评估集")
+    cut_date = ordered[-n_oos]["date"]
+    sel = [c for c in ordered if c["date"] < cut_date]
+    oos = [c for c in ordered if c["date"] >= cut_date]
+    assert len(sel) + len(oos) == len(ordered), "切分丢场"
+    assert len(oos) >= n_oos, f"评估集只有 {len(oos)} 场，不到 {n_oos} 场"
+    sel_keys = {(c["date"], c["homeName"], c["awayName"]) for c in sel}
+    oos_keys = {(c["date"], c["homeName"], c["awayName"]) for c in oos}
+    assert not (sel_keys & oos_keys), "选择集和评估集有重叠场次"
+    assert sel[-1]["date"] < oos[0]["date"], "选择集和评估集日期边界没切开"
+    return attach_matrix(CaseList(sel)), attach_matrix(CaseList(oos))
+
+
+def load_oos_test_set(n_oos=500, pool_n=1600):
+    """评估池切出来的纯样本外测试集（改法 B）：返回 (选择集, 评估集)。"""
+    pool = load_history_eval_pool(pool_n)
+    return split_eval_pool(pool, n_oos=n_oos)
+
+
+# ---------------------------------------------------------------- 三折时序切分
+# 2026-12-08 改法 A（三折时序 CV 适应度，模型 20261208-002 定方向）：
+# 训练段按时间切成 3 个连续折（不按随机切——时序数据随机切会把未来
+# 信息泄漏进训练折）。每折各自算对场数，取均值作适应度；Brier 只留作
+# 诊断，不作选择依据。折 1 最老、折 3 最新；折 3（最新一段）同时是
+# GA 早停的验证折。
+N_TIME_FOLDS = 3
+
+
+def split_time_folds(cases, n_folds=N_TIME_FOLDS):
+    """把一批 cases 按时间切成 n_folds 个连续折，返回折列表。
+
+    cases 须已按 (date, idx) 排好（load_cases 出来的就是这个顺序），
+    切分按顺序等分：前面的折多 1 场（2183 场切 3 折是 728/728/727）。
+    每折都是带 .matrix 的 CaseList（直接进 fast_eval）；不改原列表。
+    切分只看顺序，不看 split——调用方只传训练集进来。
+    """
+    from evolve import attach_matrix
+    ordered = sorted(cases, key=lambda c: (c["date"], c["idx"]))
+    n = len(ordered)
+    folds = []
+    for k in range(n_folds):
+        lo = n * k // n_folds
+        hi = n * (k + 1) // n_folds
+        folds.append(attach_matrix(CaseList(ordered[lo:hi])))
+    return folds
+
+
+def attach_time_folds(cases, n_folds=N_TIME_FOLDS):
+    """给一批 cases 挂上时序折（cases.folds），就地 + 返回。
+
+    evolve.GeneticAlgorithm.fitness 优先用 cases.folds 算三折 CV 均值；
+    没挂折的调用方（loop.py）由 fitness 第一次调用时现切现挂，
+    不用改调用方。"""
+    cases.folds = split_time_folds(cases, n_folds)
+    return cases

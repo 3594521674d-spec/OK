@@ -1,0 +1,36 @@
+{
+ "done_at": "2026-12-08 05:28:46 CST",
+ "order": "郝爷 05:25 令：看门狗一测好就直接上线，他这边点同意就行",
+ "built": {
+  "watchdog_script": "loop_watchdog.py",
+  "check_interval": "5 分钟",
+  "stall_threshold_sec": 600,
+  "snapshot_dir": "work/snapshots",
+  "snapshot_keep": 50,
+  "log": "work/watchdog.log",
+  "state": "work/watchdog_state.json",
+  "loop_py_change": "只加 _write_snapshot（每代存一份最好基因组到 work/snapshots/gen_<pid>_<gen>.json + latest.json），存档失败不影响循环；进化逻辑没动"
+ },
+ "dry_run": {
+  "selftest_fake_data": "12 项全过：卡死检测 5 项、快照恢复 4 项、快照写入 3 项",
+  "live_check_healthy": "pid 14288 第 11 代正常，无重启，快照已补",
+  "kill_test": "杀掉 pid 14288 → 看门狗发现进程没了 → 重启新 pid 14874，第 1 代测试 107 场，红牌锁 0.0 已吃到",
+  "snapshot_readback": "gen_14874_000001/000002 读回：代数、pid、测试 107 场、红牌基因 0.0 全对得上",
+  "post_restart_check": "重启后 45 秒再查：活着，第 2 代，无重启"
+ },
+ "live": {
+  "cron_id": "loop-watchdog-5m",
+  "cron_schedule": "interval 5m",
+  "cron_owner": "goal:original-football-quantitative-model",
+  "cron_first_run": "2026-12-08 05:32:10 CST",
+  "cron_enabled": true,
+  "loop_pid": 14874,
+  "loop_gen": 2,
+  "loop_test_correct": 107
+ },
+ "notes": [
+  "watchdog.log 首行是 selftest 的 /tmp 假数据恢复记录，是干跑留下的，不是真故障",
+  "看门狗只在 loop.py 死了/卡住（10 分钟没动静）时才重启；正常无重启就静默",
+  "一小时内重启超 3 次或重启失败才在主聊说一声（写在 cron 任务体里）"
+ ]
+}

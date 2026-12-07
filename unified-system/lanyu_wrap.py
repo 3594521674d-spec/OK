@@ -30,9 +30,9 @@ DEFAULT_MODEL_PATH = os.environ.get(
 
 CLASSES = ["H", "D", "A"]
 
-FEATURES = ["elo_diff_c", "elo_chg_diff", "pi_gd", "att_diff", "def_diff",
+FEATURES = ["elo_chg_diff", "pi_gd", "att_diff", "def_diff",
             "g_att_diff", "sp_diff", "bc_diff",
-            "simH_pts_diff", "simH_gd_diff"]  # 2026-12-07 删 xG：去掉 xg_att_diff、xgps_diff
+            "simH_pts_diff", "simH_gd_diff"]  # 2026-12-07 删 xG：去掉 xg_att_diff、xgps_diff；2026-12-07 删 elo_diff_c：AI 诊断罪魁第一名，信号本身有问题，直接删
 
 DEFAULT_FLOORS = [0.25, 0.20, 0.25]
 
@@ -85,10 +85,10 @@ def score_features(model, league, feats12, h2h_gd=None, fin5_diff=None,
     """给一场打分。
 
     model：load_model() 读出的 dict；league：联赛中文名（英超/西甲/意甲/德甲/法甲）。
-    feats12：10 个特征（2026-12-07 删 xG 后的 kept 顺序；也可传 dict，按特征名取；
+    feats12：9 个特征（2026-12-07 删 xG、删 elo_diff_c 后的 kept 顺序；也可传 dict，按特征名取；
         传 12 个数的旧 list 也兼容，按 kept 下标取）。
     h2h_gd / fin5_diff：已不用（翻转规则去掉后不再翻转）。
-    coef_mult：10 个数，乘在 kept 的 coef 列上（调各因子权重），默认 None = 不动。
+    coef_mult：9 个数，乘在 kept 的 coef 列上（调各因子权重），默认 None = 不动。
     intercept_mult：一个数，整条 intercept 一起缩放（含主队优势），默认 1.0 = 不动。
     extra_feats：研究层留下的新特征，dict {名: 已标准化的值}（训练集均值 0、
         标准差 1）；extra_coef：dict {名: 系数}，每个新特征一个基因，
@@ -100,8 +100,8 @@ def score_features(model, league, feats12, h2h_gd=None, fin5_diff=None,
     """
     lg = model["leagues"][league]
     names = model["features"]
-    # 2026-12-07 删 xG：只留 10 个特征，coef/mean/scale 按 kept 下标切片，
-    # 模型文件不动（还是 12 列），xG 两列直接不进计算。
+    # 2026-12-07 删 xG、删 elo_diff_c：只留 9 个特征，coef/mean/scale 按 kept 下标切片，
+    # 模型文件不动（还是 12 列），xG 两列和 elo_diff_c 列直接不进计算。
     kept_idx = [names.index(f) for f in FEATURES]
     if isinstance(feats12, dict):
         x_raw = [float(feats12[c]) for c in FEATURES]
@@ -159,7 +159,7 @@ def score_case(case, model=None, coef_mult=None, intercept_mult=1.0,
                extra_coef=None):
     """给一场 case dict 打分（供 evolve.py / kernel.py 调用）。
 
-    case 需含 league / features（10 个数，删 xG 后；12 个数的旧 list 也兼容）/ h2h_gd / fin5_diff。
+    case 需含 league / features（9 个数，删 xG、删 elo_diff_c 后；12 个数的旧 list 也兼容）/ h2h_gd / fin5_diff。
     coef_mult / intercept_mult：传了就按基因组调过的 coef/intercept 算 raw；
     不传（默认）就是原模型逐数不变。
     extra_coef：研究层留下的新特征的系数 dict {名: 系数}；case 里的

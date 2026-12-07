@@ -1,0 +1,503 @@
+"""足球版统一系统 · 总调度 (run.py)
+
+主链路跑通一遍，输出 results.json 给面板读：
+  1. 数据层：data_bridge 读 2360 场（训练 2183 / 测试 177）
+  2. 策略层：蓝鱼 v14 模型（lanyu_wrap）+ 默认基因组（下限25/20/25）
+  3. 进化层：GA 跑 10 代，找最好基因组
+  4. 防过拟合：EvaluationKernel 验最好基因组
+  5. 风控 + 模拟盘：测试集上按最好基因组选场、过风控、下模拟注
+  6. 研究层：RD-Agent 思路跑一轮因子验证
+  7. 预测层：LR + RL + LLM 三源示例（LLM 只试 1 场，不通就跳过）
+
+只跑模拟盘，不真下单。不改蓝鱼任何文件。
+用法：python3 run.py
+输出：results.json（同目录）
+"""
+
+import json
+import os
+import sys
+import time
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+
+from data_bridge import (TeamNames, attach_time_folds, load_cases,  # noqa: E402
+                        load_oos_test_set, test_cases, train_cases)
+from evolve import (DEFAULT_GENOME, GENOME_NAMES, GeneticAlgorithm,  # noqa: E402
+                    HANDICAP_LINE_GENE_INDEX, attach_market,
+                    attach_matrix, batch_brier, evaluate_genome,
+                    pick_for_case, research_seed_genome,
+                    using_real_scorer)
+from full_predict import evaluate as full_predict_evaluate  # noqa: E402
+from full_predict import load_feats as full_predict_load_feats  # noqa: E402
+from market_pick import (base_rates, evaluate_picker,  # noqa: E402
+                         handicap_base_rates)
+from kernel import EvaluationKernel  # noqa: E402
+from paper import PaperBankroll  # noqa: E402
+from risk_gate import apply_limits  # noqa: E402
+
+SIDES = ("H", "D", "A")
+SIDE_ZH = {"H": "主胜", "D": "平局", "A": "客胜"}
+
+
+def _pick_records(cases, genome, bankroll=None, stakes=None):
+    """按一个基因组给一批 cases 选场，返回逐场记录（供面板和模拟盘用）。"""
+    out = []
+    for case in cases:
+        pick, info = pick_for_case(case, genome)
+        rec = {
+            "date": case["date"],
+            "league": case["league"],
+            "home": case.get("homeNameZh") or case["homeName"],
+            "away": case.get("awayNameZh") or case["awayName"],
+            "home_en": case["homeName"],
+            "away_en": case["awayName"],
+            "actual": case.get("actual"),
+            "score": f"{case.get('homeGoals')}-{case.get('awayGoals')}",
+            "raw": [round(v, 3) for v in info["raw"]],
+            "shaped": [round(v, 3) for v in info["floored"]],
+            "rawD": round(info["rawD"], 1),
+            "gap": round(info["gap"], 3),
+            "selected": bool(info["selected"]),
+            "reason": info["reason"],
+            "draw_rule": bool(info.get("draw_rule", False)),
+            "pick": SIDES[pick] if pick is not None else None,
+            "pick_zh": SIDE_ZH[SIDES[pick]] if pick is not None else None,
+            "correct": (pick is not None and case.get("actual")
+                        and SIDES[pick] == case["actual"]),
+            "odds": case.get("odds"),
+        }
+        out.append(rec)
+    return out
+
+
+def _run_paper(records, cases_by_key, genome, bankroll0=100):
+    """模拟盘：按基因组选出来的场过风控、下一注。返回账本 + 风控拦单统计。"""
+    pb = PaperBankroll(bankroll=bankroll0)
+    stakes = []
+    blocked = {}
+    for rec, case in zip(records, cases_by_key):
+        if not rec["selected"]:
+            continue
+        pick = {"side": rec["pick"]}
+        ok, reason = apply_limits(pick, case, pb.bankroll, stakes)
+        if not ok:
+            blocked[reason] = blocked.get(reason, 0) + 1
+            continue
+        pb.bet(case, rec["pick"])
+        stakes.append({"match": case})
+    return pb.summary(), blocked
+
+
+def main():
+    t0 = time.time()
+    print(f"打分={'lanyu_wrap 真打分' if using_real_scorer() else '占位打分！！'}")
+    # 训练集：默认只用 live 2183 场（2026-12-07 离线 + live 实测：历史
+    # 59,510 场接进训练后，GA 最好基因组测试 176 选 104 对 -> 147 选 90 对，
+    # 跌了 14 场；根因是 Brier 适应度看不见选场，C/gap 漂走了，概率模型
+    # 本身没变差——同阈值下还是 104 对。历史开关留着（include_history=True
+    # 即接 59,510 场），等适应度护栏修好再开；平时别开，免得 cron 把好
+    # 基因组顶掉。）
+    cases = load_cases()
+    train = train_cases(cases)
+    test = test_cases(cases)
+    train = attach_matrix(train)  # 向量化矩阵，GA 适应度走批量版
+    train = attach_time_folds(train)  # 三折时序折（改法 A）：训练段按时间切 3 折
+    print(f"数据：{len(cases)} 场（训练 {len(train)} / 测试 {len(test)}）"
+          f"；训练三折：{[len(f) for f in train.folds]} 场"
+          f"（{train.folds[0][0]['date']}~{train.folds[-1][-1]['date']}）")
+
+    # 玩法训练数据：全预测特征 + 训练集底数挂到训练集上，供挑玩法 /
+    # 全预测用；主 GA 适应度已改成三折 CV 对场数均值（改法 A），不再看
+    # 玩法项（MARKET_LAMBDA=0）。挂不上不影响主链路。
+    fp_feats = None
+    try:
+        fp_feats = full_predict_load_feats()
+        _mp_base = base_rates(train, fp_feats)
+        _mp_base["handicap"] = handicap_base_rates(
+            train, fp_feats, DEFAULT_GENOME, line=1.5)
+        attach_market(train, fp_feats, _mp_base)
+        print(f"玩法训练数据已挂：{len(fp_feats)} 场特征，底数按训练集算")
+    except Exception as e:
+        print(f"玩法训练数据挂不上（跳过玩法项，主 GA 不看玩法）：{e}")
+
+    # 1. 默认基因组（郝爷规则）
+    tr_base = evaluate_genome(DEFAULT_GENOME, train)
+    te_base = evaluate_genome(DEFAULT_GENOME, test)
+    tr_base_brier = batch_brier(DEFAULT_GENOME, train)
+    te_base_brier = batch_brier(DEFAULT_GENOME, test)
+    print(f"默认基因组：训练选 {tr_base['n_selected']} 场对 {tr_base['correct']} 场，"
+          f"Brier={tr_base_brier['brier']:.5f}；"
+          f"测试选 {te_base['n_selected']} 场对 {te_base['correct']} 场，"
+          f"Brier={te_base_brier['brier']:.5f}")
+
+    # 2. GA 进化 10 代 × 4 种子（改法 A + F，模型 20261208-002 定方向）：
+    # 适应度 = 三折时序 CV 对场数均值（场），Brier 只作诊断；
+    # 验证折（最新一段）连续 3 代不升就早停。
+    # 报数用 4 个种子取中位数，不报单次：单次种子噪声极差 41 场
+    # （评估池 802、789、811、770），比要推进的信号大得多。
+    # 上线（面板/模拟盘）用 CV 均值最高的那一个种子跑出的基因组——
+    # 选它只看 CV，不看测试/评估池；报的数是 4 个种子跑出的最好基因组
+    # 各自在测试/评估池上的对场数取中位数。
+    # 种子：默认基因组 + 研究种子（研究层 LR 折出来的新特征系数），
+    # 保证不比默认差。
+    # 不再把“上一轮最好基因组”放进种子（2026-12-08 实测：上一轮最好是
+    # 旧适应度（Brier + 玩法技能分）训出来的，训练 1155 场、测试 98 场、
+    # 评估池 776 场；把它当种子，GA 第一代就被钉在它那个坏区域，
+    # 跑完测试 98 场、池 777 场，几乎就是旧最好自己的数；只用默认种子
+    # 跑完测试 104 场、池 802 场。默认种子本身就保证进化结果不比默认差，
+    # 不需要上一轮最好来兜底。种子是 105 钉死的机制之一。）
+    init = [list(DEFAULT_GENOME)]
+    try:
+        _seed = research_seed_genome()
+        if _seed != list(DEFAULT_GENOME):
+            init.append(_seed)
+    except Exception:
+        pass
+    # 2b. P0 评估池先加载（2026-12-08）：只留 2025 年以后 934 场：历史最近 934 场
+    # （2025-01-01~2025-05-25），即 1600 场旧池子去掉 2025 年以前的 666 场；
+    # 口径稳定；177 场测试集太小，只作对照。池子评核心模型
+    # （研究/阵容/身价基因在历史里不起作用）。
+    # 改法 B：池子按时间切成选择集（早段）+ 纯样本外评估集（晚段，
+    # 2025-03-08~2025-05-25，517 场）；选择集和评估集物理隔离，
+    # 评估集只在最后（2d）跑一次，不参与任何选择。
+    eval_pool = {}
+    pool = None
+    pool_base = None
+    oos = None
+    oos_overlap = None
+    try:
+        pool, oos = load_oos_test_set(n_oos=500, pool_n=934)
+        pool_base = evaluate_genome(DEFAULT_GENOME, pool)
+        eval_pool = {
+            "n": len(pool),
+            "dates": f"{pool[0]['date']}~{pool[-1]['date']}",
+            "default": {"selected": pool_base["n_selected"],
+                        "correct": pool_base["correct"]},
+        }
+        # 重叠核对（现算现报）：评估集 vs live 训练/测试集。队名先过
+        # 中文归一（live 是英文名、历史多为中文名，直接比会空比对）；
+        # 再加一道日期范围核对（评估集最晚 2025-05-25 < 训练最早
+        # 2025-08-15，日期上就不可能撞上同一场）。
+        _names = TeamNames()
+        _key = lambda c: (c["date"], _names.zh(c["homeName"]),
+                          _names.zh(c["awayName"]))
+        _oos_keys = {_key(c) for c in oos}
+        oos_overlap = {
+            "train": len(_oos_keys & {_key(c) for c in train}),
+            "test": len(_oos_keys & {_key(c) for c in test}),
+            "selection": 0,  # 切分函数内已断言无重叠
+        }
+        print(f"评估池切分：选择集 {len(pool)} 场"
+              f"（{pool[0]['date']}~{pool[-1]['date']}），"
+              f"纯样本外评估集 {len(oos)} 场"
+              f"（{oos[0]['date']}~{oos[-1]['date']}）；"
+              f"评估集与训练集重叠 {oos_overlap['train']} 场、"
+              f"与 177 场测试集重叠 {oos_overlap['test']} 场、"
+              f"与选择集重叠 {oos_overlap['selection']} 场")
+    except Exception as e:
+        print(f"评估池加载失败（跳过池子报数）：{e}")
+    cv_default = GeneticAlgorithm(pop_size=20, generations=10,
+                                  seed=42).cv_eval(DEFAULT_GENOME, train)
+    print(f"默认基因组三折 CV：每折对 {cv_default['folds']} 场，"
+          f"均值 {cv_default['mean']:.1f} 场，"
+          f"中位数 {cv_default['median']:.1f} 场")
+    seed_runs = []
+    for _seed_no in (42, 7, 123, 2026):
+        ga = GeneticAlgorithm(pop_size=20, generations=10, seed=_seed_no)
+        _best, _hist = ga.run(train, init_pop=init, test_cases=test)
+        _cv = ga.cv_eval(_best, train)
+        _te = evaluate_genome(_best, test)
+        _pool_correct = None
+        if pool is not None:
+            _pool_correct = evaluate_genome(_best, pool)["correct"]
+        seed_runs.append({
+            "seed": _seed_no, "genome": list(_best),
+            "history": [round(h, 1) for h in _hist],
+            "cv_folds": _cv["folds"], "cv_mean": round(_cv["mean"], 1),
+            "cv_median": _cv["median"],
+            "test_correct": _te["correct"], "test_selected": _te["n_selected"],
+            "pool_correct": _pool_correct,
+            "generations_run": ga.generations_run,
+            "stopped_early": ga.stopped_early,
+            "val_history": ga.val_history,
+        })
+        print(f"GA 种子 {_seed_no}：跑 {ga.generations_run} 代"
+              f"{'（早停）' if ga.stopped_early else ''}，"
+              f"三折 CV 对 {_cv['folds']} 场、均值 {_cv['mean']:.1f} 场，"
+              f"测试对 {_te['correct']} 场"
+              + (f"，选择集对 {_pool_correct} 场"
+                 if _pool_correct is not None else ""))
+    # 报数取中位数（改法 F）；上线取 CV 均值最高的那个（只看 CV 选）。
+    def _median(xs):
+        xs = sorted(x for x in xs if x is not None)
+        n = len(xs)
+        return (xs[n // 2] if n % 2 else
+                (xs[n // 2 - 1] + xs[n // 2]) / 2.0) if n else None
+    med_cv_mean = _median([r["cv_mean"] for r in seed_runs])
+    med_test = _median([r["test_correct"] for r in seed_runs])
+    med_pool = _median([r["pool_correct"] for r in seed_runs])
+    ship = max(seed_runs, key=lambda r: r["cv_mean"])
+    best = list(ship["genome"])
+    history = ship["history"]
+    print(f"GA 4 种子跑完：CV 均值中位数 {med_cv_mean} 场，"
+          f"测试对场数中位数 {med_test} 场，"
+          f"选择集对场数中位数 {med_pool} 场；"
+          f"上线种子 {ship['seed']}（CV 均值 {ship['cv_mean']} 场）")
+    te_best = evaluate_genome(best, test)
+    tr_best_brier = batch_brier(best, train)
+    te_best_brier = batch_brier(best, test)
+    print(f"上线基因组：三折 CV 对 {ship['cv_folds']} 场、"
+          f"均值 {ship['cv_mean']} 场；测试选 {te_best['n_selected']} 场"
+          f"对 {te_best['correct']} 场（Brier 只作诊断）")
+
+    # 2c. 选择集报数（上线用 CV 均值最高的种子跑出的基因组；报的数是
+    # 4 个种子各自最好基因组在选择集上的对场数取中位数，不报单次）。
+    if pool is not None:
+        pool_best = evaluate_genome(best, pool)
+        eval_pool["best"] = {"selected": pool_best["n_selected"],
+                             "correct": pool_best["correct"]}
+        print(f"选择集（历史 {eval_pool['n']} 场 {eval_pool['dates']}）："
+              f"默认对 {pool_base['correct']} 场，"
+              f"上线基因组对 {pool_best['correct']} 场，"
+              f"4 种子中位数对 {med_pool} 场")
+
+    # 2d. 纯样本外测试集（改法 B）：只在最后跑一次——GA 已定稿、上线
+    # 基因组已选定之后，才跑默认基因组和上线基因组各一次；不参与任何
+    # 选择、不进 GA、不选种子、不看中位数。只报场数。
+    oos_test_500 = {}
+    if oos is not None:
+        oos_base = evaluate_genome(DEFAULT_GENOME, oos)
+        oos_best = evaluate_genome(best, oos)
+        oos_test_500 = {
+            "n": len(oos),
+            "dates": f"{oos[0]['date']}~{oos[-1]['date']}",
+            "selection_n": len(pool) if pool is not None else None,
+            "overlap": oos_overlap,
+            "default": {"selected": oos_base["n_selected"],
+                        "correct": oos_base["correct"]},
+            "best": {"selected": oos_best["n_selected"],
+                     "correct": oos_best["correct"]},
+        }
+        print(f"纯样本外测试集（{len(oos)} 场 {oos_test_500['dates']}）："
+              f"默认对 {oos_base['correct']} 场，"
+              f"上线基因组对 {oos_best['correct']} 场")
+
+    # 3. 防过拟合
+    kernel = EvaluationKernel()
+    k_res = kernel.check(best, train, test)
+    print(f"防过拟合：pass={k_res['pass_']}，{k_res['pass_reason']}，"
+          f"train_rate={k_res['train_rate']} test_rate={k_res['test_rate']} "
+          f"shuffle_rate={k_res['shuffle_rate']}")
+
+    # 4. 模拟盘（测试集，最好基因组；默认基因组对照）
+    test_recs = _pick_records(test, best)
+    train_recs = _pick_records(train, best)
+    test_draw_pred = sum(1 for r in test_recs if r.get("draw_rule"))
+    test_draw_correct = sum(1 for r in test_recs
+                            if r.get("draw_rule") and r["correct"])
+    train_draw_pred = sum(1 for r in train_recs if r.get("draw_rule"))
+    train_draw_correct = sum(1 for r in train_recs
+                             if r.get("draw_rule") and r["correct"])
+    print(f"平局规则：训练触发 {train_draw_pred} 场、猜对平局 {train_draw_correct} 场；"
+          f"测试触发 {test_draw_pred} 场、猜对平局 {test_draw_correct} 场")
+    paper_best, blocked_best = _run_paper(test_recs, test, best)
+    print(f"模拟盘（最好基因组）：{paper_best}，拦单：{blocked_best}")
+    test_recs_base = _pick_records(test, DEFAULT_GENOME)
+    paper_base, blocked_base = _run_paper(test_recs_base, test, DEFAULT_GENOME)
+    print(f"模拟盘（默认基因组）：{paper_base}，拦单：{blocked_base}")
+
+    # 4b. 全预测（比分 / 大小球 / 角球 / 让球 / 红牌，胜平负加权柏松层，
+    # 进球期望窗口 20，玩法基因由 GA 训出来，不再是写死的公式数）
+    full_pred = {}
+    try:
+        if fp_feats is None:
+            fp_feats = full_predict_load_feats()
+        mgenes = best[26:31]
+        # 胜平负整形后三数（test_recs 与 test 同顺序），给全预测加权用
+        wdl_probs = {c["idx"]: r["shaped"]
+                     for c, r in zip(test, test_recs)}
+        full_pred = full_predict_evaluate(test, fp_feats, wdl_probs,
+                                          mgenes=mgenes)
+        fp_detail = full_pred.pop("detail")
+        print(f"全预测（测试 {full_pred['n']} 场，玩法基因"
+              f"{[round(v, 3) for v in mgenes]}）：比分对 "
+              f"{full_pred['score_correct']} 场，"
+              f"大小球对 {full_pred['ou_correct']} 场"
+              f"（大 {full_pred['ou_over']['correct']}/{full_pred['ou_over']['n']}，"
+              f"小 {full_pred['ou_under']['correct']}/{full_pred['ou_under']['n']}），"
+              f"角球个数对 {full_pred['corners_exact']} 场、"
+              f"平均差 {full_pred['corners_mae']} 个，"
+              f"角球大小 9.5 对 {full_pred['corners_ou_correct']} 场，"
+              f"让球强队让 1.5 对 {full_pred['handicap_correct']} 场，"
+              f"红牌分档对 {full_pred['redcards_bucket_correct']} 场、"
+              f"精确数对 {full_pred['redcards_exact']} 场")
+        full_pred["detail"] = fp_detail
+    except Exception as e:
+        print(f"全预测跑失败（跳过）：{e}")
+
+    # 4c. 挑玩法：每场五个玩法（胜平负/大小球/角球/让球/红牌）算把握，
+    # 把握最大的那个推。底数只用训练集算；让球底数按最好基因组的盘口
+    # 在训练集上现算。玩法基因用最好基因组训出来的那 5 个。
+    market_pick = {}
+    try:
+        if fp_feats is None:
+            fp_feats = full_predict_load_feats()
+        mgenes = best[26:31]
+        mp_base = base_rates(train, fp_feats)
+        mp_base["handicap"] = handicap_base_rates(
+            train, fp_feats, best,
+            line=float(best[HANDICAP_LINE_GENE_INDEX]))
+        mp_res = evaluate_picker(test, fp_feats, best, mp_base, mgenes=mgenes)
+        mp_detail = mp_res.pop("detail")
+        market_pick = {"n": mp_res["n"], "correct": mp_res["correct"],
+                       "per_market": mp_res["per_market"]}
+        with open(os.path.join(_HERE, "market-picks.json"), "w",
+                  encoding="utf-8") as f:
+            json.dump(mp_detail, f, ensure_ascii=False)
+        parts = "、".join(
+            f"{m}推{market_pick['per_market'][m]['n']}场"
+            f"对{market_pick['per_market'][m]['correct']}场"
+            for m in ("胜平负", "大小球", "角球", "让球", "红牌"))
+        print(f"挑玩法（测试 {market_pick['n']} 场）：共对 {market_pick['correct']} 场；"
+              f"{parts}")
+    except Exception as e:
+        print(f"挑玩法跑失败（跳过）：{e}")
+
+    # 5. 研究层：跑一轮因子验证
+    research_records = []
+    try:
+        from research_loop import FactorLibrary
+        lib = FactorLibrary()
+        research_records = lib.run(max_rounds=1)
+        kept = [r for r in research_records if r.get("keep")]
+        print(f"研究层：验证 {len(research_records)} 个候选因子，留下 {len(kept)} 个")
+    except Exception as e:
+        print(f"研究层跑失败（跳过）：{e}")
+
+    # 6. 预测层示例：最近 5 场测试集比赛，LR + RL + 合成（本地算，不调模型）。
+    # 2026-12-08 郝爷令：LLM 演示调用拿掉——每轮问模型猜 1 场，白烧积分，
+    # 且不在主思考路上（指挥官、诊断走 call_ai，带马斯克思维）。
+    demo = []
+    try:
+        from predictors import LRPredictor, RLPredictor, blend_signals
+        lr = LRPredictor()
+        rl = RLPredictor(train)
+        print(f"RL 线性策略测试集：{rl.test_correct(test)}/{len(test)} 场")
+        for case in sorted(test, key=lambda c: c["date"])[-5:]:
+            sigs = [lr.predict(case), rl.predict(case)]
+            blended = blend_signals(sigs)
+            demo.append({
+                "date": case["date"], "league": case["league"],
+                "home": case.get("homeNameZh") or case["homeName"],
+                "away": case.get("awayNameZh") or case["awayName"],
+                "actual": case.get("actual"),
+                "score": f"{case.get('homeGoals')}-{case.get('awayGoals')}",
+                "lr": ({"value": round(sigs[0].value, 2), "reason": sigs[0].reason,
+                        "confidence": round(sigs[0].confidence, 2)}
+                       if sigs[0] else None),
+                "rl": ({"value": round(sigs[1].value, 2), "reason": sigs[1].reason,
+                        "confidence": round(sigs[1].confidence, 2)}
+                       if sigs[1] else None),
+                "blended": ({"value": round(blended.value, 2),
+                             "reason": blended.reason,
+                             "confidence": round(blended.confidence, 2)}
+                            if blended else None),
+            })
+    except Exception as e:
+        print(f"预测层示例跑失败（跳过）：{e}")
+
+    results = {
+        "version": "v1-football",
+        "generated_at": time.strftime(
+            "%Y-%m-%d %H:%M:%S",
+            time.localtime(time.time() + 8 * 3600)) + " CST",
+        "model": "蓝鱼 v15-global（ml-model.json 单层全局 LR，权重进基因组一起进化），进化目标"
+                 "三折时序 CV 对场数均值（场，2026-12-08 改法 A + B，"
+                 "模型 20261208-002 定方向；Brier 只作诊断，不作选择；"
+                 "验证折连续 3 代不升就早停；报数 4 种子取中位数），平局规则先判，"
+                 "下限基因由进化自己定；死位 [4] 和玩法基因 [26..35] 锁死在默认",
+        "data": {"total": len(cases), "train": len(train), "test": len(test)},
+        "eval_pool": eval_pool,
+        "oos_test_500": oos_test_500,
+        "default_genome": {
+            "genome": dict(zip(GENOME_NAMES, DEFAULT_GENOME)),
+            "train": {"selected": tr_base["n_selected"], "correct": tr_base["correct"],
+                      "brier": round(tr_base_brier["brier"], 5)},
+            "test": {"selected": te_base["n_selected"], "correct": te_base["correct"],
+                     "brier": round(te_base_brier["brier"], 5)},
+            "paper": paper_base,
+            "blocked": blocked_base,
+        },
+        "evolution": {
+            "pop_size": 20, "generations": 10,
+            "seeds": [42, 7, 123, 2026],
+            "best_genome": dict(zip(GENOME_NAMES,
+                                    [round(v, 4) for v in best])),
+            "history": [round(h, 1) for h in history],
+            "best_fitness_train": ship["cv_mean"],
+            "cv": {"folds": ship["cv_folds"], "mean": ship["cv_mean"],
+                   "median": ship["cv_median"],
+                   "default_folds": cv_default["folds"],
+                   "default_mean": round(cv_default["mean"], 1),
+                   "default_median": cv_default["median"]},
+            "seed_runs": [{
+                "seed": r["seed"],
+                "genome": [round(v, 4) for v in r["genome"]],
+                "history": r["history"],
+                "cv_folds": r["cv_folds"], "cv_mean": r["cv_mean"],
+                "cv_median": r["cv_median"],
+                "test_correct": r["test_correct"],
+                "test_selected": r["test_selected"],
+                "pool_correct": r["pool_correct"],
+                "generations_run": r["generations_run"],
+                "stopped_early": r["stopped_early"],
+                "val_history": r["val_history"],
+            } for r in seed_runs],
+            "median_cv_mean": med_cv_mean,
+            "median_test_correct": med_test,
+            "median_pool_correct": med_pool,
+            "shipped_seed": ship["seed"],
+            "stopped_early": ship["stopped_early"],
+            "generations_run": ship["generations_run"],
+            "best_brier_train": round(tr_best_brier["brier"], 5),
+            "train": {"selected": tr_best_brier["selected"],
+                      "correct": tr_best_brier["correct"],
+                      "brier": round(tr_best_brier["brier"], 5),
+                      "draw_rule_pred": train_draw_pred,
+                      "draw_rule_correct_draws": train_draw_correct},
+            "test": {"selected": te_best["n_selected"], "correct": te_best["correct"],
+                     "brier": round(te_best_brier["brier"], 5),
+                     "draw_rule_pred": test_draw_pred,
+                     "draw_rule_correct_draws": test_draw_correct},
+            "kernel": k_res,
+            "paper": paper_best,
+            "blocked": blocked_best,
+        },
+        "research": research_records,
+        "full_predict": full_pred,
+        "market_pick": market_pick,
+        "predict_demo": demo,
+        "test_picks": test_recs,
+        "test_picks_default": test_recs_base,
+    }
+    out_path = os.path.join(_HERE, "results.json")
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(results, f, ensure_ascii=False, indent=1)
+    print(f"写出 {out_path}，用时 {time.time() - t0:.1f} 秒")
+
+    # 指挥官自检（2026-12-08）：模型自己发现问题、自己上报，不用人下令。
+    # 每轮跑完自动跑；发现卡住/倒退就问模型想改法、写发件箱、主动推给助理。
+    # 指挥失败不拖垮主链路；没指令时模型和助理也能自己聊、自己推进。
+    try:
+        from commander import run_commander
+        run_commander(out_path)
+    except Exception as e:
+        print(f"指挥官跳过（不影响主链路）：{e}")
+    return results
+
+
+if __name__ == "__main__":
+    main()

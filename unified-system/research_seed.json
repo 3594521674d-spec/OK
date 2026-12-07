@@ -1,0 +1,31 @@
+{
+ "features": [
+  "elo_chg_diff",
+  "pi_gd",
+  "att_diff",
+  "def_diff",
+  "g_att_diff",
+  "sp_diff",
+  "bc_diff",
+  "simH_pts_diff",
+  "simH_gd_diff",
+  "adj_xg_diff",
+  "home_adv_diff",
+  "elo_conf_diff",
+  "common_gd_diff",
+  "commonHA_pts_diff",
+  "commonHA_gd_diff",
+  "gaH2_diff"
+ ],
+ "extra_coefs": {
+  "adj_xg_diff": 0.09694730621137504,
+  "home_adv_diff": 0.3732350800427181,
+  "elo_conf_diff": -0.2391571252901918,
+  "common_gd_diff": -0.009572976684546165,
+  "commonHA_pts_diff": -0.002966769028189164,
+  "commonHA_gd_diff": 0.03847219747601657,
+  "gaH2_diff": -0.02940265901455043
+ },
+ "test_correct": 106,
+ "updated": "2026-12-08 06:09:43 CST"
+}

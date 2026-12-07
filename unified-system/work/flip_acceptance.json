@@ -1,0 +1,33 @@
+{
+ "approved_at": "2026-12-08 05:21 CST",
+ "approved_by": "郝爷",
+ "rule": "新基因组验收：测试集 177 场翻转错 20 场以内为目标线；池子翻转错只报数、不卡线",
+ "test_flip_target_line": 20,
+ "pool_flip_report_only": {
+  "line": 280,
+  "pool": "新 934 场池子（2025 年以后）",
+  "note": "池子 280 场以内只报数、不卡线（郝爷 05:21：池子测不测没事儿）。280 是旧 1600 场池子的数；新 934 场池子默认基因组翻转错 182 场，见 baseline"
+ },
+ "baseline": {
+  "default_genome": {
+   "pool_1600_old": {
+    "flip_errors": 300,
+    "test_177_flip_errors": 27
+   },
+   "pool_934_new": {
+    "flip_errors": 182,
+    "test_177_flip_errors": 27
+   }
+  },
+  "best_genome_seed123_snapshot_post_redcard_removal": {
+   "pool_934_new": {
+    "flip_errors": 199
+   },
+   "test_177_flip_errors": 30
+  }
+ },
+ "decision": "两条线不统一成一套，没必要——郝爷要一个对战一个对战地来，这样准确率才能上去",
+ "draw_error_guardrail": "草案里的平局错不高于现在（测试 38、旧池子 462）郝爷 05:21 没点头，不算已批，只记参考",
+ "source": "2026-12-08 04:02 草案（翻转错不高于默认，目标测试 20、池子 280，平局错不高于现在）经郝爷 05:21 改定：测试 20 场以内可以，池子测不测没事儿",
+ "note_counts_only": "只报场数"
+}
