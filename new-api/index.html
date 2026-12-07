@@ -206,7 +206,7 @@
   }
 
   /* ===== 整体布局 ===== */
-  .layout { display: flex; height: 100vh; padding-top: 48px; }
+  .layout { display: flex; height: 100vh; height: 100dvh; padding-top: 48px; }
 
   /* ===== 侧边栏 ===== */
   aside {
@@ -842,7 +842,7 @@
         background: var(--surface); border: 1px solid var(--line);
         border-radius: var(--radius); padding: 14px;
         position: sticky; top: 64px;
-        max-height: calc(100vh - 84px); overflow: auto;
+        max-height: calc(100vh - 84px); max-height: calc(100dvh - 84px); overflow: auto;
         box-shadow: 0 1px 0 var(--edge-hi), 0 12px 28px rgba(0, 0, 0, 0.10), 0 28px 56px rgba(0, 0, 0, 0.07);
       }
 #page-writing .rail h2 {
@@ -887,7 +887,7 @@
 #page-writing .progress { margin-top: 12px; display: none; }
 #page-writing .progress.wb-on { display: block; }
 #page-writing .progress .bar { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
-#page-writing .progress .fill { height: 100%; width: 0%; background: var(--accent); border-radius: 99px; transition: width 0.4s ease; }
+#page-writing .progress .fill { height: 100%; width: 100%; background: var(--accent); border-radius: 99px; transform: scaleX(0); transform-origin: left center; transition: transform 0.4s ease; }
 #page-writing .progress .ptext { font-size: 12.5px; color: var(--ink-2); margin-top: 6px; }
 #page-writing .skilltoggle {
         width: 100%; margin-top: 12px; text-align: left;
@@ -1082,7 +1082,7 @@ body.page-writing #page-title, body.page-writing #page-sub { display: none; }
 #page-writing .ch-skel .skel:last-child { margin-bottom: 0; }
 #page-writing .novel-progress { margin-top: 10px; }
 #page-writing .novel-progress .bar { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
-#page-writing .novel-progress .fill { height: 100%; width: 0%; background: var(--gold); border-radius: 99px; transition: width 0.4s ease; }
+#page-writing .novel-progress .fill { height: 100%; width: 100%; background: var(--gold); border-radius: 99px; transform: scaleX(0); transform-origin: left center; transition: transform 0.4s ease; }
 #page-writing .novel-progress .ptext { font-size: 12.5px; color: var(--ink-2); margin-top: 6px; }
 #page-writing .ch { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 8px; background: var(--surface); overflow: hidden; }
 #page-writing .ch-head {
@@ -3539,7 +3539,7 @@ var box = $('progressBox')
 box.classList.toggle('wb-on',!!on)
 if (on) {
 var T = target()
-$('progressFill').style.width = Math.min(100, Math.round(n / T * 100)) + '%'
+$('progressFill').style.transform = 'scaleX(' + (Math.min(100, Math.round(n / T * 100)) / 100) + ')'
 $('progressText').textContent = '已写 ' + n.toLocaleString('zh-CN') + ' 字 ／ 目标约 ' + T.toLocaleString('zh-CN') + ' 字'
 }
 }
@@ -4203,7 +4203,7 @@ if (!novel.outline.length) el.textContent = '还没有大纲'
 else animBookText(el, done, total)
 }
 var fill = $('novelProgressFill')
-if (fill) fill.style.width = (novel.outline.length ? Math.min(100, Math.round(done / 20 * 100)) : 0) + '%'
+if (fill) fill.style.transform = 'scaleX(' + ((novel.outline.length ? Math.min(100, Math.round(done / 20 * 100)) : 0) / 100) + ')'
 var b = $('btnOutline')
 if (b) { b.textContent = novel.outline.length ? '重新生成大纲' : '生成大纲'; b.disabled = novelGenN !== 0 || novelLock }
 var nb = $('btnNewNovel')
@@ -4221,7 +4221,7 @@ els.stateEl.textContent = st
 els.stateEl.className = 'ch-state' + (st === '写中' ? ' doing' : st === '已写完' ? ' done' : '')
 animCount(els.wcEl, cnt, '字')
 els.titleEl.textContent = novel.outline[n - 1] ? novel.outline[n - 1].title : ''
-els.fillEl.style.width = Math.min(100, Math.round(cnt / CHAPTER_TARGET * 100)) + '%'
+els.fillEl.style.transform = 'scaleX(' + (Math.min(100, Math.round(cnt / CHAPTER_TARGET * 100)) / 100) + ')'
 var base = '已写 ' + cnt.toLocaleString('zh-CN') + ' 字 ／ 目标约 ' + CHAPTER_TARGET.toLocaleString('zh-CN') + ' 字'
 if (cnt >= CHAPTER_DONE && cnt < CHAPTER_TARGET) base += ' · 已达标'
 els.ptextEl.textContent = (chapterMsg[n] ? chapterMsg[n] + ' · ' : '') + base
