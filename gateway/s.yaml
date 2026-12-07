@@ -1,0 +1,107 @@
+# free-llm-router 阿里云 FC 部署配置（Serverless Devs，fc3 组件）。
+#
+# 格式依据：fc3 组件自带的 e2e 例子（devsapp/fc3 的
+# `__tests__/e2e/nodejs/s.yaml` / `__tests__/e2e/custom/go/s.yaml`）
+# 与 `src/interface/trigger.ts`——props 是**扁平**的，没有 service/function
+# 嵌套（FC 3.0 已取消“服务”这一层，函数直接挂在地域下）。
+#
+# 用法（在有 AccessKey 的环境里跑；本机没有 AccessKey，**不要**在这里 deploy）：
+#
+#   1. 配账号（只做一次）：s config add --AccessKeyID <AK> --AccessKeySecret <SK> -a default
+#   2. 配环境变量（每次 deploy 前都要在 shell 里设好，见 .env.example）：
+#        export API_KEY=... CREDENTIAL_KEY=... \
+#               TABLESTORE_ENDPOINT=... TABLESTORE_INSTANCE=... \
+#               TABLESTORE_AK=... TABLESTORE_SK=...
+#   3. 打包：bash scripts/build.sh
+#   4. 校验：s verify -t s.yaml
+#   5. 部署：s deploy -t s.yaml
+#
+# 两个函数（同地域 cn-hangzhou）：
+# - `free-llm-router-gateway`：Web 函数（自定义运行时 Node 20），
+#   `/var/fc/lang/nodejs20/bin/node server.mjs` 起 HTTP 服务器，HTTP 触发器匿名访问；超时 600 秒
+#   （SSE 长流需要，默认 3 秒会断流）。
+#   ⚠️ runtime 必须是 `custom.debian10`（不是 `custom`）：`custom` 是 Debian 9，
+#   内置 Node 10.16.2，server.mjs（esbuild --target=node20）起不来
+#   （SyntaxError: Unexpected token ;，类字段语法）；custom.debian10 内置
+#   Node 20.10.0（/var/fc/lang/nodejs20/bin/node），命令写绝对路径。
+# - `free-llm-router-scheduler`：定时函数（内置 nodejs20 事件函数），
+#   handler `timer.handler`，每 5 分钟触发一次（续期 + QQ 主动说话 +
+#   任务扇出 + watchdog）；超时 900 秒。
+#
+# ⚠️ 定时表达式 `0 */5 * * * *` 与时区无关（每 5 分钟都触发）—— 代码里
+# 用 `Date.now()` 自己算 UTC+8 的小时/分钟（`hourUtc8` / `minuteUtc8`），
+# 所以不需要 `CRON_TZ=Asia/Shanghai`。
+#
+# ⚠️ 密钥一律不写进这个文件：用 `${env(...)}` 从部署时的 shell 环境读。
+# 部署后也可以在 FC 控制台 → 函数 → 环境变量里改，不用重新 deploy。
+edition: 3.0.0
+name: free-llm-router-fc
+access: default
+
+vars:
+  region: cn-hangzhou
+
+resources:
+  gateway:
+    component: fc3
+    props:
+      region: ${vars.region}
+      functionName: free-llm-router-gateway
+      description: free-llm-router Web 函数（自定义运行时 Node 20）：HTTP 入口，SSE 流式
+      runtime: custom.debian10
+      code: ./dist
+      memorySize: 512
+      cpu: 0.5
+      timeout: 600
+      customRuntimeConfig:
+        command:
+          - /var/fc/lang/nodejs20/bin/node
+          - server.mjs
+        port: 9000
+      environmentVariables:
+        API_KEY: ${env(API_KEY)}
+        CREDENTIAL_KEY: ${env(CREDENTIAL_KEY)}
+        TABLESTORE_ENDPOINT: ${env(TABLESTORE_ENDPOINT)}
+        TABLESTORE_INSTANCE: ${env(TABLESTORE_INSTANCE)}
+        TABLESTORE_AK: ${env(TABLESTORE_AK)}
+        TABLESTORE_SK: ${env(TABLESTORE_SK)}
+      triggers:
+        - triggerName: http
+          triggerType: http
+          triggerConfig:
+            authType: anonymous
+            methods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - PATCH
+              - HEAD
+              - OPTIONS
+
+  scheduler:
+    component: fc3
+    props:
+      region: ${vars.region}
+      functionName: free-llm-router-scheduler
+      description: free-llm-router 定时函数（nodejs20）：每 5 分钟跑续期 + QQ 主动说话 + 任务 watchdog
+      runtime: nodejs20
+      handler: timer.handler
+      code: ./dist
+      memorySize: 512
+      cpu: 0.5
+      timeout: 900
+      environmentVariables:
+        API_KEY: ${env(API_KEY)}
+        CREDENTIAL_KEY: ${env(CREDENTIAL_KEY)}
+        TABLESTORE_ENDPOINT: ${env(TABLESTORE_ENDPOINT)}
+        TABLESTORE_INSTANCE: ${env(TABLESTORE_INSTANCE)}
+        TABLESTORE_AK: ${env(TABLESTORE_AK)}
+        TABLESTORE_SK: ${env(TABLESTORE_SK)}
+      triggers:
+        - triggerName: every5min
+          triggerType: timer
+          triggerConfig:
+            cronExpression: '0 */5 * * * *'
+            enable: true
+            payload: ''
