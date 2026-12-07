@@ -39,11 +39,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: 安装依赖
+        run: pip install numpy
       - name: 检查模型和数据文件在不在
         run: |
           cd unified-system
           missing=0
-          for f in ai_model.py evolve.py data_bridge.py lanyu_wrap.py results.json features3.json research_registry.json ratings-cache.json lineup-features.json redcard-features.json player-value-features.json; do
+          for f in ai_model.py evolve.py data_bridge.py lanyu_wrap.py results.json features3.json research_registry.json ratings-cache-part1.json ratings-cache-part2.json ratings-cache-part3.json lineup-features.json redcard-features.json player-value-features.json; do
             if [ ! -f "$f" ]; then echo "缺文件：unified-system/$f"; missing=1; fi
           done
           if [ "$missing" = "1" ]; then echo "模型或数据文件还没进仓库，先把它们推进来再跑这条工作流"; exit 1; fi
