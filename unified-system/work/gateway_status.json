@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "model": "buddy/deepseek-v4.1-flash",
+  "base_url": "https://free-ll-gateway-ilghvenboz.cn-hangzhou.fcapp.run/v1",
+  "reply": "你好"
+}

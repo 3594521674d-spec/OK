@@ -1,0 +1,1054 @@
+{
+  "status": "ok",
+  "generated_at": "2026-12-07 13:30:39",
+  "baseline_test": {
+    "selected": 177,
+    "correct": 106,
+    "n": 177
+  },
+  "targets": {
+    "n_wrong": 71,
+    "n_far_off": 8,
+    "n_total": 79
+  },
+  "allowed_features": [
+    "elo_diff_c",
+    "elo_chg_diff",
+    "pi_gd",
+    "att_diff",
+    "def_diff",
+    "g_att_diff",
+    "sp_diff",
+    "bc_diff",
+    "simH_pts_diff",
+    "simH_gd_diff",
+    "adj_xg_diff",
+    "commonHA_gd_diff",
+    "commonHA_pts_diff",
+    "common_gd_diff",
+    "dyn_dc_gap",
+    "elo_conf_diff",
+    "gaH2_diff",
+    "home_adv_diff",
+    "lineup_diff",
+    "redcard_diff",
+    "value_diff"
+  ],
+  "gateway": {
+    "ok": true,
+    "model": "buddy/deepseek-v4.1-flash",
+    "base_url": "https://free-ll-gateway-ilghvenboz.cn-hangzhou.fcapp.run/v1",
+    "reply": "你好"
+  },
+  "verdicts": [
+    {
+      "idx": 2184,
+      "culprit": "att_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "att_diff",
+        "factor": 0.6
+      },
+      "reason": "主队进攻差为负、整体进攻信号指向客队，但柏林联合的 elo 差与主场优势被抬高主胜概率至 0.404，实际 1-1 平局本应分散胜平分布。"
+    },
+    {
+      "idx": 2190,
+      "culprit": "lineup_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "lineup_diff",
+        "factor": 0.5
+      },
+      "reason": "缺主力差为 -2，本应压主队，却反向把客胜概率推到 0.475，实际主队 3-1 获胜说明该信号把客队捧得过高。"
+    },
+    {
+      "idx": 2195,
+      "culprit": "elo_chg_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_chg_diff",
+        "factor": 0.55
+      },
+      "reason": "实力分变化差 +36.4 和 elo 差 +30.3 把主队实力抬得过高，平局概率被压低到 0.256，实际 0-1 客胜说明主队优势被过度放大。"
+    },
+    {
+      "idx": 2197,
+      "culprit": "elo_diff_c",
+      "effect": "underrated_home",
+      "fix": {
+        "type": "boost",
+        "feature": "elo_diff_c",
+        "factor": 1.4
+      },
+      "reason": "主队 elo 差为 -44.3，客队实力明显偏强，但模型仍把平局概率推到 0.334，低估了主队 adj_xg 差 +0.389 所体现的主队实际优势，实际 2-1 主胜。"
+    },
+    {
+      "idx": 2199,
+      "culprit": "elo_diff_c",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_diff_c",
+        "factor": 0.6
+      },
+      "reason": "elo_diff_c=+106 叠上 dyn_dc_gap=0.43 把亚特兰大捧成必胜，但 lineup_diff=-2 和 value_diff 同向的强势被一起放大，完全盖住了帕尔马客场的对抗值，主胜被推到 0.624。"
+    },
+    {
+      "idx": 2201,
+      "culprit": "adj_xg_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "adj_xg_diff",
+        "factor": 0.55
+      },
+      "reason": "adj_xg_diff=-0.642 本应压低主队，但模型让 elo_diff_c 和 simH 系列的主场项主导，把修正项的方向反着用，洛里昂被高估到 0.435。"
+    },
+    {
+      "idx": 2205,
+      "culprit": "g_att_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "g_att_diff",
+        "factor": 0.6
+      },
+      "reason": "g_att_diff=-1.257（主队净胜球差明显落后）把乌迪内斯捧成更强一方，但adj_xg_diff=+0.535、bc_diff=+2.2、lineup_diff=+2.0都指向主队，模型被净胜球差带偏选了平/客。"
+    },
+    {
+      "idx": 2206,
+      "culprit": "value_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "value_diff",
+        "factor": 0.55
+      },
+      "reason": "value_diff=-0.948（主队首发身价对数比明显低）把斯特拉斯堡捧高到0.441客胜，但adj_xg_diff=+0.866、bc_diff=+2.0、simH_pts_diff小正都利主，身价信号压过了实际场面数据。"
+    },
+    {
+      "idx": 2208,
+      "culprit": "commonHA_gd_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "commonHA_gd_diff",
+        "factor": 0.5
+      },
+      "reason": "commonHA_gd_diff=+1.25、common_gd_diff=+1.0把塞维利亚主胜概率推到0.445，但adj_xg_diff仅+0.025、g_att_diff=-0.347、redcard_diff=-0.2，共同对手样本的优势被过度放大，真实差距撑不起主胜。"
+    },
+    {
+      "idx": 2212,
+      "culprit": "value_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "value_diff",
+        "factor": 0.5
+      },
+      "reason": "value_diff=-1.96（主队身价对数比极低）把法兰克福客胜拉到0.49，但g_att_diff=+3.766、sp_diff=+0.609、simH_pts_diff=+0.6都利主，身价差严重高估了客队、压低了平局与主胜。"
+    },
+    {
+      "idx": 2214,
+      "culprit": "commonHA_gd_diff",
+      "effect": "underrated_home",
+      "fix": {
+        "type": "boost",
+        "feature": "commonHA_gd_diff",
+        "factor": 1.6
+      },
+      "reason": "共同对手主客净胜球差为 +1.5 却几乎没把主队卡利亚里往上抬，模型反而把平局顶到 0.367 选边，实际是主胜，主队被低估。"
+    },
+    {
+      "idx": 2217,
+      "culprit": "lineup_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "lineup_diff",
+        "factor": 0.55
+      },
+      "reason": "缺主力差 +2.0 被当成大幅利好主队，主胜被推到 0.677，实际 1-1 平局，主队被捧高。"
+    },
+    {
+      "idx": 2220,
+      "culprit": "value_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "value_diff",
+        "factor": 0.6
+      },
+      "reason": "首发身价对数比 -0.705 把客队热刺的价值差放大成客胜 0.407 的依据，实际利兹联 1-0 主胜，客队被捧高、主队被压低。"
+    },
+    {
+      "idx": 2221,
+      "culprit": "adj_xg_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "adj_xg_diff",
+        "factor": 0.5
+      },
+      "reason": "修正后预期进球差 +0.731 把富勒姆主胜概率抬到 0.391、平局压到 0.261，实际 1-1 平局，主队被捧高。"
+    },
+    {
+      "idx": 2222,
+      "culprit": "elo_conf_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_conf_diff",
+        "factor": 0.65
+      },
+      "reason": "实力信心差被压到 -138 的极值，把曼城客胜抬到 0.637，忽略了主队射门与控球差为正、下半场进球差为正的反向信号。"
+    },
+    {
+      "idx": 2224,
+      "culprit": "adj_xg_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "adj_xg_diff",
+        "factor": 0.7
+      },
+      "reason": "修正后预期进球差 -0.809 把拉科鲁尼亚一侧推高到 0.401，压过了同档主场积分差与净胜球差为正的主队信号。"
+    },
+    {
+      "idx": 2225,
+      "culprit": "common_gd_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "common_gd_diff",
+        "factor": 0.7
+      },
+      "reason": "共同对手净胜球差 -2.8 把毕尔巴鄂一侧捧到 0.391，但同档主场净胜球差 +0.7 与下半场进球差 +1.15 指向主队被低估。"
+    },
+    {
+      "idx": 2231,
+      "culprit": "lineup_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "lineup_diff",
+        "factor": 0.6
+      },
+      "reason": "缺主力差为 +2.0 明显利主，却被尤文图斯客胜 0.632 的整体倾向盖住，说明阵容优势没被计入边选择。"
+    },
+    {
+      "idx": 2236,
+      "culprit": "value_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "value_diff",
+        "factor": 0.45
+      },
+      "reason": "value_diff=-2.798 的身价对数比被当作接近绝对实力的证据，把客胜拉到 0.698，而实际平局概率远超模型给的 0.125。"
+    },
+    {
+      "idx": 2240,
+      "culprit": "simH_gd_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "simH_gd_diff",
+        "factor": 0.5
+      },
+      "reason": "同档对手主场净胜球差 2.475 叠加 simH_pts_diff 2.025，把朗斯的主胜抬到 0.449，掩盖了 elo_chg_diff=-36.7 这类近期下滑信号，高估了主队。"
+    },
+    {
+      "idx": 2243,
+      "culprit": "g_att_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "g_att_diff",
+        "factor": 0.55
+      },
+      "reason": "进球减失球差 2.438 被当成主队攻防全面占优，把主胜推到 0.415，但 elo_chg_diff=-60.8 与 bc_diff=-1.8 显示优势不成立，平局被系统性压低。"
+    },
+    {
+      "idx": 2245,
+      "culprit": "value_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "value_diff",
+        "factor": 0.55
+      },
+      "reason": "首发身价对数比 -0.939 被模型当成切尔西碾压桑德兰的硬依据，却忽略了 lineup_diff=+2 与 def_diff 微正指向主队阵容更整；该负值把客胜概率抬到 0.572，实际 1-0 主胜"
+    },
+    {
+      "idx": 2250,
+      "culprit": "bc_diff",
+      "effect": "overrated_draw",
+      "fix": {
+        "type": "damp",
+        "feature": "bc_diff",
+        "factor": 0.6
+      },
+      "reason": "控球差 +1.6 让模型认定塞尔塔压着打却只转化出平局 0.302 而主胜 0.399，实际 0-0；该信号把主队控球优势误读为胜势，压低了平局概率，需降低其贡献"
+    },
+    {
+      "idx": 2252,
+      "culprit": "elo_conf_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_conf_diff",
+        "factor": 0.35
+      },
+      "reason": "实力信心差 188.5 与 value_diff=1.85 把拜仁主胜概率抬到 0.699，raw 主胜高达 0.941，而 lineup_diff=-2 已提示拜仁缺主力，信心差被过度放大，导致 1-1 平局被压到 0.125"
+    },
+    {
+      "idx": 2254,
+      "culprit": "lineup_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "lineup_diff",
+        "factor": 0.6
+      },
+      "reason": "lineup_diff=-2 说明主队缺主力更多，模型却仍把主队捧到 0.517，主胜被高估。"
+    },
+    {
+      "idx": 2259,
+      "culprit": "g_att_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "g_att_diff",
+        "factor": 0.55
+      },
+      "reason": "g_att_diff=-13 被当成客队碾压证据，客胜被推到 0.596，忽略了平局信号。"
+    },
+    {
+      "idx": 2266,
+      "culprit": "lineup_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "lineup_diff",
+        "factor": 0.5
+      },
+      "reason": "lineup_diff=3 让模型把主队首发优势放大到 0.699，实际被 1-1 逼平。"
+    },
+    {
+      "idx": 2268,
+      "culprit": "simH_gd_diff",
+      "effect": "overrated_draw",
+      "fix": {
+        "type": "damp",
+        "feature": "simH_gd_diff",
+        "factor": 0.7
+      },
+      "reason": "simH_gd_diff=1.3 把平局概率抬到 0.295 中标，但实际信号更支持主队，平局被高估。"
+    },
+    {
+      "idx": 2269,
+      "culprit": "elo_chg_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_chg_diff",
+        "factor": 0.35
+      },
+      "reason": "39.3 的近况实力涨幅加上 35.9 的实力分差，把里尔捧成 59.4% 主胜，但 adj_xg_diff 为 -0.369、进攻和防守差都是负值，实力涨幅掩盖了主队实际创造机会不如客队的事实。"
+    },
+    {
+      "idx": 2270,
+      "culprit": "elo_diff_c",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_diff_c",
+        "factor": 0.45
+      },
+      "reason": "141 的实力分差把曼城捧到 61.6% 主胜，但 adj_xg_diff 只有 0.125、lineup_diff 为 -1、elo_chg_diff 为 -59，实力存量大而近期增量和实际预期进球都不支持这么大差距。"
+    },
+    {
+      "idx": 2271,
+      "culprit": "elo_diff_c",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_diff_c",
+        "factor": 0.5
+      },
+      "reason": "-150 的实力分差把阿森纳捧到 60.5% 客胜，但 gaH2_diff 为 +0.8、commonHA_pts_diff 为 -1，主队下半场和同档主场数据都指向平局没被计入。"
+    },
+    {
+      "idx": 2274,
+      "culprit": "g_att_diff",
+      "effect": "overrated_draw",
+      "fix": {
+        "type": "damp",
+        "feature": "g_att_diff",
+        "factor": 0.4
+      },
+      "reason": "g_att_diff 为 +1.675，把切尔西的进球减失球差抬成正向，但 lineup_diff 为 -3、elo_chg_diff 为 -15.3，平局被 setup 起来，却忽略了主队缺主力、利兹联实际火力更高。"
+    },
+    {
+      "idx": 2275,
+      "culprit": "value_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "value_diff",
+        "factor": 0.55
+      },
+      "reason": "首发身价对数比为 -0.855（客队身价明显占优），把客胜概率推高到 0.588，但同档对手主客净胜球差 -1.0 和主场优势差 -0.089 表明考文垂主场并不吃亏；被低估的主队实力分差 +48 和下半场进球差 +0.2 被身价权重盖住了。"
+    },
+    {
+      "idx": 2276,
+      "culprit": "home_adv_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "home_adv_diff",
+        "factor": 0.45
+      },
+      "reason": "主场优势差 +0.497 与实力分差 +74.9 叠加，让原始主胜概率冲到 0.781，但修正后预期进球差为 -0.326、射门差仅 +0.179、控球差 +1.4，进攻端数据不支持如此强的主场压制；这场 0-0 平局恰是被放大的主场优势挤掉的。"
+    },
+    {
+      "idx": 2277,
+      "culprit": "elo_diff_c",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_diff_c",
+        "factor": 0.6
+      },
+      "reason": "实力分差 -110.5 与实力信心差 -78 共同把客胜概率推到 0.573，但共同对手主客净胜球差 +0.75、积分差 +1.0 以及下半场进球差 +0.85 都显示塞维利亚实际不落下风，实力分差给客队的倾斜过重。"
+    },
+    {
+      "idx": 2278,
+      "culprit": "adj_xg_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "adj_xg_diff",
+        "factor": 0.5
+      },
+      "reason": "修正后预期进球差 +0.439 是主胜概率贴近平局、触发平局规则的主要推力，但共同对手主客净胜球差 -1.25、积分差 -1.25 和下半场进球差 -0.4 都指向主队被高估，结果 0-1 客胜被压在 0.342。"
+    },
+    {
+      "idx": 2281,
+      "culprit": "lineup_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "lineup_diff",
+        "factor": 0.4
+      },
+      "reason": "lineup_diff=-2 表示主队缺人更多，模型因此把客胜抬到 0.598，但这个差值在 10 个基础信号中与 elo_chg_diff、home_adv_diff 的指向相冲突，过度加权缺阵差把客胜捧高了。"
+    },
+    {
+      "idx": 2284,
+      "culprit": "elo_diff_c",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_diff_c",
+        "factor": 0.5
+      },
+      "reason": "elo_diff_c=-150 且 elo_conf_diff=-125 共同把客胜推到 0.693，但 gaH2_diff=1.2 和 dyn_dc_gap=-0.43 指向比赛更胶着，实力差被当成确定性信号，于是平局被压低。"
+    },
+    {
+      "idx": 2285,
+      "culprit": "elo_chg_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_chg_diff",
+        "factor": 0.55
+      },
+      "reason": "elo_chg_diff=88.6 叠加 pi_gd/sp_diff 让主胜升到 0.601，但 def_diff=-0.367 和 commonHA_gd_diff=-0.4 暗示主队防守与共同对手战绩都不支持一边倒，实力变化差把主胜捧高了。"
+    },
+    {
+      "idx": 2289,
+      "culprit": "bc_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "bc_diff",
+        "factor": 0.5
+      },
+      "reason": "bc_diff=1.3 与 simH_pts_diff/simH_gd_diff 同向推高主胜到 0.435，但 att_diff=-0.4、value_diff=-0.52 显示主队进攻和身价都处下风，控球差被误读为胜势。"
+    },
+    {
+      "idx": 2290,
+      "culprit": "elo_conf_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_conf_diff",
+        "factor": 0.55
+      },
+      "reason": "实力信心差 72.1 把马赛的主胜概率推到 0.697，但 adj_xg_diff 仅 0.013、gaH2_diff 为 -0.6，说明该信心信号与实际预期产出脱节，过热捧高了主队。"
+    },
+    {
+      "idx": 2292,
+      "culprit": "bc_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "bc_diff",
+        "factor": 0.5
+      },
+      "reason": "控球差 -4.4 过度压低赫尔城，而 lineup_diff -2.0 与 simH_pts_diff +0.2 显示主队并非全面劣势，控球信号把客胜边捧得过高。"
+    },
+    {
+      "idx": 2295,
+      "culprit": "adj_xg_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "adj_xg_diff",
+        "factor": 0.6
+      },
+      "reason": "修正预期进球差 -1.194 把皇家社会抬成客胜热门并把主胜压到 0.337，但 lineup_diff +1.0、def_diff +0.4 显示主队有对抗资本，该信号过度倾斜客队。"
+    },
+    {
+      "idx": 2297,
+      "culprit": "elo_chg_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_chg_diff",
+        "factor": 0.5
+      },
+      "reason": "实力变化差 -51.3 把佛罗伦萨客胜概率顶到 0.691，但 elo_diff_c 仅 -18.5、g_att_diff +1.05 反而利主，近期变化信号把客队捧过了头。"
+    },
+    {
+      "idx": 2298,
+      "culprit": "elo_chg_diff",
+      "effect": "overrated_draw",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_chg_diff",
+        "factor": 0.55
+      },
+      "reason": "实力分近期变化差 -21.45 被读成主队状态下滑，把平局概率顶到与主胜持平；但 elo_diff_c +19.64、commonHA_gd_diff 2.33、common_gd_diff 2.0 都指向主队实质占优，状态差信号把主胜压成了平局。"
+    },
+    {
+      "idx": 2299,
+      "culprit": "commonHA_gd_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "commonHA_gd_diff",
+        "factor": 0.45
+      },
+      "reason": "共同对手主客净胜球差 2.33 与 simH_pts_diff 1.1 被放大成主队碾压，主胜拉到 0.537；但 adj_xg_diff -0.417 是负的、sp_diff -0.144、g_att_diff -0.034 都说主队实际进攻不占优，同档对手样本把主胜捧高了。"
+    },
+    {
+      "idx": 2300,
+      "culprit": "lineup_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "lineup_diff",
+        "factor": 0.4
+      },
+      "reason": "缺主力差 +4.0 被当成门兴大残阵，主胜 raw 概率推到 0.842；叠上 elo_diff_c 75.8 与 g_att_diff 12.1 后平局被压到 0.119，但 def_diff -0.367 和 gaH2_diff -0.8 说明主队防守与下半场并不稳，阵容差信号把主胜捧过头了。"
+    },
+    {
+      "idx": 2301,
+      "culprit": "elo_diff_c",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_diff_c",
+        "factor": 0.5
+      },
+      "reason": "实力分差 -110.4 与 g_att_diff -16.35 把博洛尼亚客胜压到 0.654，但 adj_xg_diff 仅 -0.323、common_gd_diff 反而是 +1.0、commonHA_pts_diff 为 0，实力差信号把客胜捧高了、把平局压到 0.170。"
+    },
+    {
+      "idx": 2302,
+      "culprit": "elo_diff_c",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_diff_c",
+        "factor": 0.6
+      },
+      "reason": "客队elo分差-53被当实力压制，掩盖了主队elo_chg_diff转正与同档主场积分/净胜球双正0.3，把弱主队压成平局、客胜被捧高。"
+    },
+    {
+      "idx": 2303,
+      "culprit": "adj_xg_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "adj_xg_diff",
+        "factor": 0.5
+      },
+      "reason": "adj_xg_diff+0.493与lineup_diff+2.0叠成主队利好，却不足以压过客队身价差-0.397和主队下半场进球-0.25，客胜被抬高、主队被压低。"
+    },
+    {
+      "idx": 2304,
+      "culprit": "simH_gd_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "simH_gd_diff",
+        "factor": 0.55
+      },
+      "reason": "同档主场净胜球差+2.4和积分差+1.5把主队抬到0.448，但防守差-0.333、elo近期变化-20.9、缺主力-2.0和身价差-0.769都指向客队，主队被严重高估。"
+    },
+    {
+      "idx": 2306,
+      "culprit": "dyn_dc_gap",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "dyn_dc_gap",
+        "factor": 0.6
+      },
+      "reason": "动态DC差+0.465与elo_diff_c+70把主胜推到0.611，但进攻差-0.033、防守差-0.167、adj_xg_diff-0.244显示平局被压到0.164，实际2-2。"
+    },
+    {
+      "idx": 2307,
+      "culprit": "elo_diff_c",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_diff_c",
+        "factor": 0.82
+      },
+      "reason": "主客实力差-150叠加信心差-177把拜仁客胜抬到0.82，但同档主场净胜球差-1.7、下半场进球差+0.4和缺主力差+1.0都指向汉堡能守住，客胜被高估。"
+    },
+    {
+      "idx": 2313,
+      "culprit": "value_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "value_diff",
+        "factor": 0.75
+      },
+      "reason": "首发身价对数比-2.254把里尔客胜推到0.894，可进攻差+0.033、防守差+0.367、下半场进球差+0.8都偏主队，身价信号单独把客胜捧得过高。"
+    },
+    {
+      "idx": 2319,
+      "culprit": "home_adv_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "home_adv_diff",
+        "factor": 0.7
+      },
+      "reason": "主场优势差+0.495配上同档主场积分差+1.2把曼联主胜抬到0.467，但实力变化差-41.6、射门差-0.782、控球差-3.0全在客队一侧，主胜被主场信号撑虚了。"
+    },
+    {
+      "idx": 2320,
+      "culprit": "gaH2_diff",
+      "effect": "underrated_draw",
+      "fix": {
+        "type": "boost",
+        "feature": "gaH2_diff",
+        "factor": 1.35
+      },
+      "reason": "下半场进球差+0.45和共同对手主客积分差+1.5说明伊普斯维奇后程能追，却被-56的实力分差和-0.695的主场优势差盖住，平局被压到0.232。"
+    },
+    {
+      "idx": 2322,
+      "culprit": "g_att_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "g_att_diff",
+        "factor": 0.55
+      },
+      "reason": "g_att_diff 高达 34.18，是全场最极端的信号，把皇马的主胜概率从 raw 0.872 进一步钉死，但实际进攻差 att_diff 只有 0.333、adj_xg_diff 虽高却未能转化为比分，净胜球差被这个累计型信号放大成虚假统治力"
+    },
+    {
+      "idx": 2323,
+      "culprit": "simH_gd_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "simH_gd_diff",
+        "factor": 0.6
+      },
+      "reason": "同档对手主场净胜球差 2.767 把贝蒂斯主场强度捧得过高，但实际 att_diff 仅 0.133、adj_xg_diff 仅 0.264，进攻端根本撑不起这个主场优势，客队偷分被压到 0.058"
+    },
+    {
+      "idx": 2325,
+      "culprit": "simH_gd_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "simH_gd_diff",
+        "factor": 0.7
+      },
+      "reason": "simH_gd_diff 2.556 与 adj_xg_diff -0.35 直接矛盾，模型采信了同档主场净胜球差而忽略实际预期进球为负、且 lineup_diff -1.0 主队缺人，把多特的主胜从 raw 0.549 捧到 0.502 选边"
+    },
+    {
+      "idx": 2326,
+      "culprit": "elo_diff_c",
+      "effect": "underrated_away",
+      "fix": {
+        "type": "boost",
+        "feature": "elo_diff_c",
+        "factor": 1.35
+      },
+      "reason": "elo_diff_c -48.11 与 elo_conf_diff -32.07 说明莱比锡实力更强，但模型只给客胜 0.427、平局 0.246 被客场折价压得过低，实际打成 2-2 平局，客队实力信号被系统性地压低"
+    },
+    {
+      "idx": 2327,
+      "culprit": "elo_diff_c",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_diff_c",
+        "factor": 0.6
+      },
+      "reason": "实力分差+24把霍芬海姆捧成主胜，但pi_gd仅+0.238、att_diff为负、g_att_diff虚高而无射门/控球支撑，纸面强队被高估。"
+    },
+    {
+      "idx": 2328,
+      "culprit": "adj_xg_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "adj_xg_diff",
+        "factor": 0.55
+      },
+      "reason": "修正预期进球差-1.371把佛罗伦萨客胜概率顶到0.72，但主队防守差为正、射门差略占优，客胜被明显高估。"
+    },
+    {
+      "idx": 2331,
+      "culprit": "elo_diff_c",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_diff_c",
+        "factor": 0.65
+      },
+      "reason": "实力分差-150把那不勒斯压成0.695客胜，但def_diff为正、gaH2_diff为正、共同对手主客积分略利主，平局被压到0.128。"
+    },
+    {
+      "idx": 2334,
+      "culprit": "elo_diff_c",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_diff_c",
+        "factor": 0.7
+      },
+      "reason": "实力分差+29.7把里昂推到主胜0.38并触发平局规则，但value_diff为负、防守差为负，主队实力被高估、客胜被低估。"
+    },
+    {
+      "idx": 2335,
+      "culprit": "g_att_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "g_att_diff",
+        "factor": 0.55
+      },
+      "reason": "g_att_diff 高达 18.3，把布莱顿的进攻端捧得过高，却没覆盖到其防守差值为负且下半场进球差偏负的实际劣势，导致主胜概率被抬到 0.59 的虚高位置。"
+    },
+    {
+      "idx": 2336,
+      "culprit": "value_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "value_diff",
+        "factor": 0.5
+      },
+      "reason": "value_diff 为 -0.787 的极端负值，把利物浦的身价优势放大成客胜 0.685 的接近确定性，却忽略了主队下半场进球差为正这一能拉平比赛的信号。"
+    },
+    {
+      "idx": 2340,
+      "culprit": "elo_chg_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "elo_chg_diff",
+        "factor": 0.6
+      },
+      "reason": "elo_chg_diff 接近 50，被解读为主队状态飙升，从而把阿森纳主胜抬到 0.60，但 att_diff 与 def_diff 同时为负，说明实力分变化与场面数据背离。"
+    },
+    {
+      "idx": 2341,
+      "culprit": "lineup_diff",
+      "effect": "underrated_away",
+      "fix": {
+        "type": "boost",
+        "feature": "lineup_diff",
+        "factor": 1.7
+      },
+      "reason": "lineup_diff 为 -2.0，即主队缺人更多却未压低主胜，反而让皇家社会主胜概率停在 0.548，客队塞维利亚的即战力优势被系统性低估。"
+    },
+    {
+      "idx": 2344,
+      "culprit": "simH_gd_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "simH_gd_diff",
+        "factor": 0.5
+      },
+      "reason": "同档对手主场净胜球差 +1.3 把主队捧高到 0.407，但 adj_xg_diff -0.409 和 att_diff -0.067 显示主队进攻并不占优，主场优势被过度外推成了胜势，实际被奥萨苏纳逼平。"
+    },
+    {
+      "idx": 2347,
+      "culprit": "g_att_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "g_att_diff",
+        "factor": 0.4
+      },
+      "reason": "g_att_diff +7.411 这个异常大的进失球差把主胜概率推到 0.57，但 def_diff -0.233 和 adj_xg_diff 仅 0.611 撑不起这么大的边，结果 0-0 平局被压到 0.233。"
+    },
+    {
+      "idx": 2348,
+      "culprit": "bc_diff",
+      "effect": "underrated_home",
+      "fix": {
+        "type": "boost",
+        "feature": "bc_diff",
+        "factor": 1.6
+      },
+      "reason": "bc_diff -0.7 把主队控球相关差压成负值，模型因此把主胜压到 0.343 并改判平局，但 adj_xg_diff +0.326 和 home_adv_diff +0.244 都指向主队，控球劣势被放大成了错误的平局倾向。"
+    },
+    {
+      "idx": 2349,
+      "culprit": "g_att_diff",
+      "effect": "overrated_draw",
+      "fix": {
+        "type": "damp",
+        "feature": "g_att_diff",
+        "factor": 0.5
+      },
+      "reason": "g_att_diff -6.301 把比赛拉向低进球平局叙事，平局概率被抬到 0.282 并触发 draw_rule，但 elo_chg_diff +49.752 和 bc_diff +1.6 显示主队动能更强，平局被高估。"
+    },
+    {
+      "idx": 2352,
+      "culprit": "value_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "value_diff",
+        "factor": 0.6
+      },
+      "reason": "value_diff 为 -0.549，首发身价对数比明显偏向阿森纳，模型据此把客胜概率抬到 0.508，但 lineup_diff 为 +4（阿森纳缺主力更多）、home_adv_diff 为 -0.612，这些反向信号未充分抵消身价带来的偏置。"
+    },
+    {
+      "idx": 2355,
+      "culprit": "value_diff",
+      "effect": "overrated_away",
+      "fix": {
+        "type": "damp",
+        "feature": "value_diff",
+        "factor": 0.6
+      },
+      "reason": "value_diff 为 -1.058，极大偏向诺丁汉森林，模型把客胜概率推到 0.382 导致选边偏客，但实际 elo_diff_c +42.76、g_att_diff +5.081、commonHA_gd_diff +1.0 都指向主队不弱，身价差被过度加权。"
+    },
+    {
+      "idx": 2359,
+      "culprit": "bc_diff",
+      "effect": "overrated_home",
+      "fix": {
+        "type": "damp",
+        "feature": "bc_diff",
+        "factor": 0.5
+      },
+      "reason": "bc_diff 为 +2.9，控球相关差极度偏向热刺，模型据此把主胜概率抬到 0.444，但 lineup_diff 为 -2（热刺缺主力更多）、home_adv_diff 为 -0.062，控球优势被高估。"
+    }
+  ],
+  "verdict_stats": {
+    "valid": 75,
+    "invalid": 4,
+    "invalid_reasons": [
+      "idx 2198 overrated 必须配 damp",
+      "idx 2202 overrated 必须配 damp",
+      "idx 2235 overrated 必须配 damp",
+      "idx 2248 boost 的 factor 必须在 1 和 2 之间"
+    ]
+  },
+  "culprit_agg": [
+    {
+      "feature": "value_diff",
+      "effect": "overrated_away",
+      "count": 10
+    },
+    {
+      "feature": "elo_diff_c",
+      "effect": "overrated_away",
+      "count": 7
+    },
+    {
+      "feature": "simH_gd_diff",
+      "effect": "overrated_home",
+      "count": 5
+    },
+    {
+      "feature": "elo_chg_diff",
+      "effect": "overrated_home",
+      "count": 4
+    },
+    {
+      "feature": "elo_diff_c",
+      "effect": "overrated_home",
+      "count": 4
+    },
+    {
+      "feature": "adj_xg_diff",
+      "effect": "overrated_home",
+      "count": 4
+    },
+    {
+      "feature": "lineup_diff",
+      "effect": "overrated_home",
+      "count": 4
+    },
+    {
+      "feature": "g_att_diff",
+      "effect": "overrated_home",
+      "count": 4
+    },
+    {
+      "feature": "lineup_diff",
+      "effect": "overrated_away",
+      "count": 3
+    },
+    {
+      "feature": "adj_xg_diff",
+      "effect": "overrated_away",
+      "count": 3
+    },
+    {
+      "feature": "g_att_diff",
+      "effect": "overrated_away",
+      "count": 2
+    },
+    {
+      "feature": "commonHA_gd_diff",
+      "effect": "overrated_home",
+      "count": 2
+    },
+    {
+      "feature": "elo_conf_diff",
+      "effect": "overrated_home",
+      "count": 2
+    },
+    {
+      "feature": "g_att_diff",
+      "effect": "overrated_draw",
+      "count": 2
+    },
+    {
+      "feature": "home_adv_diff",
+      "effect": "overrated_home",
+      "count": 2
+    },
+    {
+      "feature": "bc_diff",
+      "effect": "overrated_home",
+      "count": 2
+    },
+    {
+      "feature": "att_diff",
+      "effect": "overrated_home",
+      "count": 1
+    },
+    {
+      "feature": "elo_diff_c",
+      "effect": "underrated_home",
+      "count": 1
+    },
+    {
+      "feature": "commonHA_gd_diff",
+      "effect": "underrated_home",
+      "count": 1
+    },
+    {
+      "feature": "elo_conf_diff",
+      "effect": "overrated_away",
+      "count": 1
+    },
+    {
+      "feature": "common_gd_diff",
+      "effect": "overrated_away",
+      "count": 1
+    },
+    {
+      "feature": "bc_diff",
+      "effect": "overrated_draw",
+      "count": 1
+    },
+    {
+      "feature": "simH_gd_diff",
+      "effect": "overrated_draw",
+      "count": 1
+    },
+    {
+      "feature": "bc_diff",
+      "effect": "overrated_away",
+      "count": 1
+    },
+    {
+      "feature": "elo_chg_diff",
+      "effect": "overrated_away",
+      "count": 1
+    },
+    {
+      "feature": "elo_chg_diff",
+      "effect": "overrated_draw",
+      "count": 1
+    },
+    {
+      "feature": "dyn_dc_gap",
+      "effect": "overrated_home",
+      "count": 1
+    },
+    {
+      "feature": "gaH2_diff",
+      "effect": "underrated_draw",
+      "count": 1
+    },
+    {
+      "feature": "elo_diff_c",
+      "effect": "underrated_away",
+      "count": 1
+    },
+    {
+      "feature": "lineup_diff",
+      "effect": "underrated_away",
+      "count": 1
+    },
+    {
+      "feature": "bc_diff",
+      "effect": "underrated_home",
+      "count": 1
+    }
+  ],
+  "per_match_fix": {
+    "n_diagnosed_wrong": 57,
+    "flipped": 1
+  },
+  "rule_test": {
+    "rule": {
+      "feature": "value_diff",
+      "effect": "overrated_away",
+      "type": "damp",
+      "factor": 0.55,
+      "support": 10
+    },
+    "touched": 88,
+    "test_before": 106,
+    "test_after": 105
+  },
+  "elapsed_sec": 133.0
+}
