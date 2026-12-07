@@ -1,0 +1,66 @@
+# AI 逐场诊断（足球）— GitHub Actions 工作流
+# 目标仓库路径：.github/workflows/ai-diagnose.yml（3594521674d-spec/OK，main）
+# 本文件是 staging 版，放 unified-system/work/ 里，不直接推；推之前要郝爷点头。
+#
+# 前置条件（缺了跑不起来，工作流第一步会先查，缺文件就明说缺什么）：
+#   仓库 unified-system/ 里除了 panel.html / parlays.json / results.json，
+#   还要有模型代码（ai_model.py、evolve.py、data_bridge.py、lanyu_wrap.py、
+#   kernel.py 等）和数据文件（features3.json、cases、research_registry.json、
+#   ratings-cache.json、lineup-features.json、redcard-features.json、
+#   player-value-features.json 等）。现在仓库里只有前面 3 个文件，
+#   模型和数据都还没进库，所以这条工作流现在还跑不起来——要先把模型和
+#   数据文件推进仓库（推之前郝爷点头），再推这条工作流。
+#
+# 触发：只手动触发（workflow_dispatch），没设定时——郝爷没定几点跑就别定。
+# 密钥：不用配。网关服务端注入真 Key，客户端 Key 留空就能调；
+#   WORKBUDDY_API_KEY 不设就是空串。主密钥绝不进仓库、绝不进工作流。
+# 结果：跑完把 unified-system/work/ai_diagnose_result.json 提交回仓库
+#   （沿用 shipin-tiqu 的写法：git add/commit/push，走 Actions 自带 token）。
+#   网关挂了也写结果文件（status=gateway_down），退出 1，工作流红了
+#   就是网关挂了，不是代码坏了。
+
+name: AI 逐场诊断（足球）
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ai-diagnose
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 检查模型和数据文件在不在
+        run: |
+          cd unified-system
+          missing=0
+          for f in ai_model.py evolve.py data_bridge.py lanyu_wrap.py results.json features3.json research_registry.json ratings-cache.json lineup-features.json redcard-features.json player-value-features.json; do
+            if [ ! -f "$f" ]; then echo "缺文件：unified-system/$f"; missing=1; fi
+          done
+          if [ "$missing" = "1" ]; then echo "模型或数据文件还没进仓库，先把它们推进来再跑这条工作流"; exit 1; fi
+          echo "文件齐了"
+      - name: 先查网关通不通
+        run: |
+          cd unified-system
+          python3 work/gateway_check.py || echo "网关不通，下面诊断会直接记 gateway_down"
+      - name: AI 逐场诊断
+        run: |
+          cd unified-system
+          python3 work/ai_diagnose.py
+      - name: 提交诊断结果回仓库
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add unified-system/work/ai_diagnose_result.json unified-system/work/gateway_status.json
+          git diff --cached --quiet || git commit -m "AI 逐场诊断 $(date -u +%Y%m%d%H%M)"
+          git push
