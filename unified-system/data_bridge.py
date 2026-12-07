@@ -150,14 +150,25 @@ def _load_extra_values(kept):
     if not kept:
         return vals
     kept = set(kept)
-    rc_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                           "ratings-cache.json")
+    _here = os.path.dirname(os.path.abspath(__file__))
     rc = {}
+    rc_path = os.path.join(_here, "ratings-cache.json")
     if os.path.exists(rc_path):
         try:
             rc = json.load(open(rc_path, encoding="utf-8")).get("values", {})
         except Exception:
             rc = {}
+    else:
+        # 仓库里按 idx 分成 3 个 part 文件（单个 7.3MB 推不上去），
+        # 合并后与原文件逐字一致。
+        import glob
+        for part in sorted(glob.glob(
+                os.path.join(_here, "ratings-cache-part*.json"))):
+            try:
+                rc.update(json.load(open(part, encoding="utf-8")).get(
+                    "values", {}))
+            except Exception:
+                pass
     per_idx = {}
     for fn in ("common-opp-features.json", "xpts-features.json",
                "topscorer-features.json", "permatch-features.json",
