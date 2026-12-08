@@ -96,9 +96,9 @@ jobs:
           Your job is to make the model predict better.
           1. Read results.json for the current test score, and look at the code and any notes about wrong predictions.
           2. Find the single biggest weakness you can fix with one focused code change. Prefer real logic improvements: a new signal, a new feature, a new formula, fixing a bug. Do not just tune numbers.
-          3. Make the change. Only modify files inside unified-system/. Do NOT touch panel.html, parlays.json, gateway, or anything outside unified-system/.
+          3. Make the change. Only modify files inside unified-system/. Do NOT touch parlays.json, gateway, or anything outside unified-system/. You MAY update panel.html, but only its status section: read panel-skill.md first and follow it exactly. Never change the parlay picks in the panel.
           4. Verify: run python3 run.py, it must exit 0. Check the test score in results.json, it must not go down. If it fails or the score goes down, revert your change with git checkout -- . and stop.
-          5. If verification passes, leave the change in place. Do not commit, the workflow commits.
+          5. If verification passes, update the panel status section per panel-skill.md (data update time, test score in fields only, what changed, current stage). Leave the change in place. Do not commit, the workflow commits.
           6. Keep the change small and focused: one problem, one fix. Do not rewrite large parts of the system.
           7. GitHub is your tool library. If you hit a bottleneck or the system is missing a capability, search GitHub for existing open-source code or tools that could help. Only take the useful parts, never copy a whole repo. Test what you take in the system with run.py, keep it if the test score does not drop, drop it if it does not help."
 
