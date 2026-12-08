@@ -3,7 +3,7 @@ name: Codex evolve (Codex + 预测系统)
 on:
   workflow_dispatch:
   schedule:
-    - cron: '*/30 * * * *' # Runs every hour
+    - cron: '*/30 * * * *' # Runs every 30minutes
 concurrency:
   group: codex-evolve
   cancel-in-progress: false
