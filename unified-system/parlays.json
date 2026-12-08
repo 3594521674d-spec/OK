@@ -5,8 +5,8 @@
     "window_end": "2026-12-13T23:59:59+08:00",
     "model": "unified-system v15-global",
     "genome": "seed 7 (results_anchor_20261208_0626.json)",
-    "generated_at": "2026-12-08 02:16:24 CST",
-    "note": "3 个串子，12 场，只买胜平负；没有交手历史的 2 场（马拉加—巴塞罗那、帕德博恩—埃尔弗斯贝格）已去掉；时间均为北京时间开球时间"
+    "generated_at": "2026-12-08 02:41:21 CST",
+    "note": "3 个串子，11 场，只买胜负；卡利亚里—威尼斯审计窗口只有 1 场交手已去掉并加进屏蔽表；时间均为北京时间开球时间"
   },
   "parlay1": [
     {
@@ -41,21 +41,6 @@
     },
     {
       "date": "2026-12-12",
-      "time": "22:00",
-      "ko_beijing": "2026-12-12 22:00",
-      "league": "意甲",
-      "home": "卡利亚里",
-      "away": "威尼斯",
-      "market": "胜平负",
-      "side": "主胜",
-      "buy": "胜平负主胜",
-      "pick": "H",
-      "pick_zh": "主胜",
-      "direction_zh": "主胜",
-      "override": false
-    },
-    {
-      "date": "2026-12-12",
       "time": "22:30",
       "ko_beijing": "2026-12-12 22:30",
       "league": "德甲",
@@ -68,9 +53,7 @@
       "pick_zh": "客胜",
       "direction_zh": "客胜",
       "override": false
-    }
-  ],
-  "parlay2": [
+    },
     {
       "date": "2026-12-13",
       "time": "01:30",
@@ -85,7 +68,9 @@
       "pick_zh": "客胜",
       "direction_zh": "客胜",
       "override": false
-    },
+    }
+  ],
+  "parlay2": [
     {
       "date": "2026-12-13",
       "time": "03:45",
@@ -130,9 +115,7 @@
       "pick_zh": "主胜",
       "direction_zh": "主胜",
       "override": false
-    }
-  ],
-  "parlay3": [
+    },
     {
       "date": "2026-12-13",
       "time": "21:00",
@@ -147,7 +130,9 @@
       "pick_zh": "主胜",
       "direction_zh": "主胜",
       "override": true
-    },
+    }
+  ],
+  "parlay3": [
     {
       "date": "2026-12-14",
       "time": "00:30",
