@@ -1,44 +1,44 @@
 {
  "rule": "三串：推荐的三串一共 24 场（八串一/八串二/八串三，各 8 场）",
- "updatedAt": "2026-12-07T10:57:25+08:00",
+ "updatedAt": "2026-12-08T10:59:09+08:00",
  "accs": [
   {
    "name": "八串一",
    "total": 8,
-   "finished": 0,
-   "hit": 0,
-   "miss": 0,
-   "pending": 8,
-   "status": "pending",
-   "note": "8 场已选，赛果还没出"
+   "finished": 8,
+   "hit": 4,
+   "miss": 4,
+   "pending": 0,
+   "status": "done",
+   "note": "8 场全踢完，对 4 场、错 4 场"
   },
   {
    "name": "八串二",
    "total": 8,
-   "finished": 0,
-   "hit": 0,
-   "miss": 0,
-   "pending": 8,
-   "status": "pending",
-   "note": "8 场已选，赛果还没出"
+   "finished": 8,
+   "hit": 1,
+   "miss": 7,
+   "pending": 0,
+   "status": "done",
+   "note": "8 场全踢完，对 1 场、错 7 场"
   },
   {
    "name": "八串三",
    "total": 8,
-   "finished": 0,
-   "hit": 0,
-   "miss": 0,
-   "pending": 8,
-   "status": "pending",
-   "note": "8 场已选，赛果还没出"
+   "finished": 8,
+   "hit": 5,
+   "miss": 3,
+   "pending": 0,
+   "status": "done",
+   "note": "8 场全踢完，对 5 场、错 3 场"
   }
  ],
  "total": {
   "total": 24,
-  "finished": 0,
-  "hit": 0,
-  "miss": 0,
-  "pending": 24
+  "finished": 24,
+  "hit": 10,
+  "miss": 14,
+  "pending": 0
  },
  "_format": "accs=推荐的三串（按串分组）；每串 8 场；每天早上 lanyu-verify-yesterday 跑完后，把三串里 24 场的赛果对一遍，更新每串的 finished/hit/miss/pending 和 status（done=这串 8 场全踢完，pending=还有没踢完的），再重算 total，更新 updatedAt。只报场数，不报百分比。更新后把本文件推到 football-oss/lanyu/lanyu-progress.json。"
 }
