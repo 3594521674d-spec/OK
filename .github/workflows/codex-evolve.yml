@@ -1,0 +1,107 @@
+name: Codex evolve (Codex + 预测系统)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */2 * * *'
+
+jobs:
+  codex-evolve:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build gateway
+        working-directory: gateway
+        run: |
+          npm ci
+          bash scripts/build.sh
+
+      - name: Start gateway
+        working-directory: gateway
+        env:
+          CREDENTIAL_KEY: ${{ secrets.GATEWAY_CREDENTIAL_KEY }}
+          API_KEY: ${{ secrets.GATEWAY_API_KEY }}
+          FC_STORE: file
+          FC_STORE_FILE: ./data/store.json
+          PORT: 9000
+        run: |
+          nohup node dist/server.mjs > /tmp/gateway.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:9000/v1/models -H "Authorization: Bearer $API_KEY" > /dev/null 2>&1; then
+              echo "gateway up after ${i} tries"
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Install codex-relay and Codex CLI
+        run: |
+          pip install codex-relay
+          npm install -g @openai/codex
+          codex --version
+
+      - name: Start codex-relay
+        env:
+          CODEX_RELAY_UPSTREAM: http://127.0.0.1:9000/v1
+          CODEX_RELAY_API_KEY: ${{ secrets.GATEWAY_API_KEY }}
+          CODEX_RELAY_PORT: 4446
+        run: |
+          nohup codex-relay > /tmp/relay.log 2>&1 &
+          sleep 8
+          curl -s http://127.0.0.1:4446/v1/models | head -c 500
+          echo
+
+      - name: Configure Codex
+        run: |
+          mkdir -p ~/.codex
+          cat > ~/.codex/config.toml <<'EOF'
+          model = "buddy/deepseek-v4.1-flash"
+          model_provider = "workbuddy"
+          forced_login_method = "api"
+
+          [model_providers.workbuddy]
+          name = "WorkBuddy"
+          base_url = "http://127.0.0.1:4446/v1"
+          wire_api = "responses"
+          env_key = "GATEWAY_API_KEY"
+          EOF
+
+      - name: Run Codex (improve the prediction system)
+        env:
+          GATEWAY_API_KEY: ${{ secrets.GATEWAY_API_KEY }}
+        timeout-minutes: 50
+        working-directory: unified-system
+        run: |
+          codex exec --sandbox workspace-write "You are the co-owner of this football prediction system (Python, in this unified-system folder). Your job is to make the system predict better.
+
+          1. Read results.json for the current test score, and look at the code and any notes about wrong predictions.
+          2. Find the single biggest weakness you can fix with one focused code change. Prefer real logic improvements (a new signal, a better feature, fixing a bug) over tuning numbers.
+          3. Make the change. Only modify files inside unified-system/. Do NOT touch panel.html, parlays.json, gateway, or anything outside unified-system/.
+          4. Verify: run python3 run.py, it must exit 0. Check the test score in results.json, it must not go down. If it fails or the score goes down, revert your change with git checkout -- . and stop.
+          5. If verification passes, leave the change in place. Do not commit, the workflow commits.
+          6. Keep the change small and focused: one problem, one fix. Do not rewrite large parts of the system."
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "codex-evolve"
+          git config user.email "codex-evolve@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "Codex evolve: improve prediction system"
+            git push
+          fi
