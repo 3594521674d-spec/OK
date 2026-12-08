@@ -1,6 +1,6 @@
 {
  "version": "v1-football",
- "generated_at": "2026-12-08 08:54:13 CST",
+ "generated_at": "2026-12-08 10:38:56 CST",
  "model": "蓝鱼 v15-global（ml-model.json 单层全局 LR，权重进基因组一起进化），进化目标三折时序 CV 对场数均值（场，2026-12-08 改法 A + B，模型 20261208-002 定方向；Brier 只作诊断，不作选择；验证折连续 3 代不升就早停；报数 4 种子取中位数），平局规则先判，下限基因由进化自己定；死位 [4] 和玩法基因 [26..35] 锁死在默认",
  "data": {
   "total": 2408,
@@ -458,7 +458,7 @@
    "correct": 1162,
    "brier": 0.20059,
    "draw_rule_pred": 272,
-   "draw_rule_correct_draws": 121
+   "draw_rule_correct_draws": 129
   },
   "test": {
    "selected": 225,
@@ -491,7 +491,7 @@
      "date_to": "2025-12-14",
      "n": 727,
      "selected": 727,
-     "correct": 419
+     "correct": 425
     },
     {
      "fold": 2,
@@ -499,7 +499,7 @@
      "date_to": "2026-04-12",
      "n": 728,
      "selected": 728,
-     "correct": 406
+     "correct": 415
     },
     {
      "fold": 3,
@@ -507,7 +507,7 @@
      "date_to": "2026-10-31",
      "n": 728,
      "selected": 728,
-     "correct": 394
+     "correct": 404
     }
    ]
   },
@@ -522,35 +522,14 @@
   }
  },
  "research": [],
- "full_predict": {
-  "n": 177,
-  "redcards_bucket_correct": 149,
-  "redcards_exact": 149,
-  "redcards_always0_correct": 149,
-  "redcards_ou_correct": 149,
-  "redcards_ou_any": {
-   "n": 28,
-   "correct": 0
-  },
-  "redcards_ou_none": {
-   "n": 149,
-   "correct": 149
-  },
-  "removed": [
-   "score",
-   "ou",
-   "corners",
-   "corners_ou",
-   "handicap"
-  ]
- },
+ "full_predict": {},
  "market_pick": {
-  "n": 35,
-  "correct": 33,
+  "n": 45,
+  "correct": 43,
   "per_market": {
    "胜平负": {
-    "n": 33,
-    "correct": 31
+    "n": 45,
+    "correct": 43
    },
    "大小球": {
     "n": 0,
@@ -565,8 +544,8 @@
     "correct": 0
    },
    "红牌": {
-    "n": 2,
-    "correct": 2
+    "n": 0,
+    "correct": 0
    }
   }
  },
@@ -776,7 +755,7 @@
    "rawD": 23.3,
    "gap": 0.272,
    "selected": true,
-   "reason": "选中",
+   "reason": "对赛覆盖(赫塔费-瓦伦西亚)",
    "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
@@ -2521,7 +2500,7 @@
    "rawD": 28.0,
    "gap": 0.17,
    "selected": true,
-   "reason": "选中",
+   "reason": "对赛覆盖(赫塔费-瓦伦西亚)",
    "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
@@ -2649,7 +2628,7 @@
    "rawD": 22.0,
    "gap": 0.286,
    "selected": true,
-   "reason": "选中",
+   "reason": "对赛覆盖(赫塔费-瓦伦西亚)",
    "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
@@ -2682,7 +2661,7 @@
    "rawD": 20.1,
    "gap": 0.299,
    "selected": true,
-   "reason": "选中",
+   "reason": "对赛覆盖(赫塔费-瓦伦西亚)",
    "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
@@ -3375,7 +3354,7 @@
    "rawD": 20.3,
    "gap": 0.297,
    "selected": true,
-   "reason": "选中",
+   "reason": "对赛覆盖(赫塔费-瓦伦西亚)",
    "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
@@ -3965,7 +3944,7 @@
    "rawD": 23.2,
    "gap": 0.277,
    "selected": true,
-   "reason": "选中",
+   "reason": "对赛覆盖(赫塔费-瓦伦西亚)",
    "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
@@ -5603,7 +5582,7 @@
    "rawD": 28.2,
    "gap": 0.093,
    "selected": true,
-   "reason": "选中",
+   "reason": "对赛覆盖(赫塔费-瓦伦西亚)",
    "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
@@ -6329,7 +6308,7 @@
    "rawD": 26.9,
    "gap": 0.235,
    "selected": true,
-   "reason": "选中",
+   "reason": "对赛覆盖(赫塔费-瓦伦西亚)",
    "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
@@ -7983,7 +7962,7 @@
    "rawD": 22.9,
    "gap": 0.277,
    "selected": true,
-   "reason": "选中",
+   "reason": "对赛覆盖(赫塔费-瓦伦西亚)",
    "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
@@ -9728,7 +9707,7 @@
    "rawD": 26.9,
    "gap": 0.225,
    "selected": true,
-   "reason": "选中",
+   "reason": "对赛覆盖(赫塔费-瓦伦西亚)",
    "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
@@ -9856,7 +9835,7 @@
    "rawD": 22.3,
    "gap": 0.283,
    "selected": true,
-   "reason": "选中",
+   "reason": "对赛覆盖(赫塔费-瓦伦西亚)",
    "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
@@ -9889,7 +9868,7 @@
    "rawD": 20.6,
    "gap": 0.295,
    "selected": true,
-   "reason": "选中",
+   "reason": "对赛覆盖(赫塔费-瓦伦西亚)",
    "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
@@ -10582,7 +10561,7 @@
    "rawD": 23.0,
    "gap": 0.272,
    "selected": true,
-   "reason": "选中",
+   "reason": "对赛覆盖(赫塔费-瓦伦西亚)",
    "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
@@ -11172,7 +11151,7 @@
    "rawD": 22.7,
    "gap": 0.281,
    "selected": true,
-   "reason": "选中",
+   "reason": "对赛覆盖(赫塔费-瓦伦西亚)",
    "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
@@ -12810,7 +12789,7 @@
    "rawD": 27.5,
    "gap": 0.196,
    "selected": true,
-   "reason": "选中",
+   "reason": "对赛覆盖(赫塔费-瓦伦西亚)",
    "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
@@ -13536,7 +13515,7 @@
    "rawD": 26.0,
    "gap": 0.252,
    "selected": true,
-   "reason": "选中",
+   "reason": "对赛覆盖(赫塔费-瓦伦西亚)",
    "draw_rule": false,
    "pick": "H",
    "pick_zh": "主胜",
