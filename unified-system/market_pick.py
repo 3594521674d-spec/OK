@@ -167,6 +167,61 @@ def _side_to_wdl(side):
     return {"主胜": "H", "平局": "D", "客胜": "A"}[side]
 
 
+DOUBLE_CHANCE_MARKETS = ("胜平负", "双选")
+
+
+def _normalize_wdl(probs):
+    """任意三个数 -> 归一化的 [H, D, A]；和不为正时给均匀。"""
+    p = [max(0.0, float(v)) for v in probs]
+    s = sum(p)
+    return [v / s for v in p] if s > 0 else [1.0 / 3.0] * 3
+
+
+def double_chance_choice(floored, top_k=2):
+    """双选（复式）：挑两个最可能的胜负方向合买，只排除一个。
+
+    floored 是整形后 [H, D, A]。top_k=2 时买概率最大两边，排除最小的
+    那一边；top_k=3 时三边全包（= 不选，仅作对照）。返回
+    (买的边列表按概率从高到低, 排除的边)。
+    2026-12-08 加：模型的平局概率校准好，但几乎不判平局（选边阶段
+    平局总被压掉），平局只能靠复式兜住。串子面板只买胜平负、照旧不动。
+    """
+    order = sorted(range(3), key=lambda i: -floored[i])
+    k = max(1, min(3, int(top_k)))
+    return order[:k], order[k:]
+
+
+def evaluate_double_chance(cases, feats, genome, base, top_k=2, mgenes=None):
+    """测试集口径的复式（双选）报数：每场买 top_k 边，覆盖到就记对。
+
+    与 evaluate_picker 同一批场（有 full-predict 特征的场），
+    返回 {"n", "correct", "covered_single", ...}：covered_single 是同样
+    只买最高边（= 单关口径）的对场数，便于对照复式多兜了几场。
+    不进 GA 适应度、不改任何选择逻辑，只报数。
+    """
+    from evolve import pick_for_case
+    n = correct = single = 0
+    by_pick = {"H": 0, "D": 0, "A": 0}
+    for case in cases:
+        if feats.get(case["idx"]) is None:
+            continue
+        _pick, info = pick_for_case(case, genome)
+        fl = _normalize_wdl(info["floored"])
+        buy, _excluded = double_chance_choice(fl, top_k)
+        act = case.get("actual")
+        if act not in ("H", "D", "A"):
+            continue
+        n += 1
+        ai = ("H", "D", "A").index(act)
+        if ai in buy:
+            correct += 1
+            by_pick[act] += 1
+        if buy and ai == buy[0]:
+            single += 1
+    return {"n": n, "correct": correct, "covered_single": single,
+            "covered_by_actual": by_pick, "top_k": top_k}
+
+
 def evaluate_picker(cases, feats, genome, base, mgenes=None):
     """一批 cases 跑挑玩法（2026-12-08 删 lam 后只剩胜平负和红牌两个玩法，
     大小球/角球/让球的 per_market 永远是 0 场 0 对）。返回每个玩法推了多少场、

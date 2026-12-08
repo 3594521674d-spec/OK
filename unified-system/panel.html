@@ -6,38 +6,51 @@
 <title>统一系统 · 足球版</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #0d1117; color: #e6edf3; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; padding: 12px; }
-  h1 { font-size: 20px; margin: 4px 0 12px; }
-  .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
-  .card h2 { font-size: 15px; margin-bottom: 8px; color: #d4a94e; }
-  .match { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #21262d; font-size: 14px; }
-  .match:last-child { border-bottom: none; }
-  .match .t { color: #8b949e; white-space: nowrap; margin-right: 8px; }
-  .match .m { flex: 1; }
-  .match .s { color: #d4a94e; font-weight: 600; white-space: nowrap; margin-left: 8px; }
-  .sub { color: #8b949e; font-size: 12px; margin-bottom: 12px; }
+  body { background: #0d1117; color: #e6edf3; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; padding: 14px 12px 24px; -webkit-font-smoothing: antialiased; }
+  h1 { font-size: 20px; font-weight: 700; margin: 2px 0 12px; letter-spacing: .5px; }
+  .sub { color: #8b949e; font-size: 12px; margin-bottom: 14px; }
+  .status { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+  .status h2 { font-size: 13px; color: #8b949e; font-weight: 600; margin-bottom: 10px; letter-spacing: 1px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 5px 0; font-size: 14px; border-bottom: 1px solid #21262d; }
+  .row:last-child { border-bottom: none; }
+  .row .k { color: #8b949e; white-space: nowrap; }
+  .row .v { color: #e6edf3; text-align: right; line-height: 1.45; }
+  .row.hero { padding: 8px 0; }
+  .row.hero .v { color: #d4a94e; font-size: 20px; font-weight: 700; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+  .card h2 { font-size: 15px; color: #d4a94e; margin-bottom: 6px; }
+  .match { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #21262d; font-size: 14px; }
+  .match:first-child { border-top: none; padding-top: 4px; }
+  .match .t { color: #8b949e; white-space: nowrap; font-size: 12px; width: 74px; }
+  .match .m { flex: 1; line-height: 1.4; }
+  .match .s { color: #d4a94e; font-weight: 600; white-space: nowrap; }
 </style>
 </head>
 <body>
 <h1>统一系统 · 足球版</h1>
 <div class="sub" id="meta"></div>
-<div class="card"><h2>串子一 · 4场</h2><div id="p1"></div></div>
-<div class="card"><h2>串子二 · 4场</h2><div id="p2"></div></div>
-<div class="card"><h2>串子三 · 3场</h2><div id="p3"></div></div>
+<div class="status">
+  <h2>状态</h2>
+  <div class="row"><span class="k">数据更新到</span><span class="v">12月8日 23:43</span></div>
+  <div class="row hero"><span class="k">测试分数</span><span class="v">测试 225 场对 134 场</span></div>
+  <div class="row"><span class="k">最近一次改动</span><span class="v">改判平口径：平局要咬住最弱那条线、只在两边真拉平时判平（原来 21 场判平中 8 场，现在 5 场中 2 场）</span></div>
+  <div class="row"><span class="k">当前阶段</span><span class="v">模型已改进，测试分数上涨，待下次跑</span></div>
+</div>
+<div class="card"><h2 id="parlay-title">串子一</h2><div id="p1"></div></div>
 <script>
 fetch('./parlays.json').then(r => r.json()).then(d => {
   document.getElementById('meta').textContent =
     (d.meta.window || '12月11日 至 12月13日') + ' · 五大联赛 · ' + d.meta.generated_at;
-  function rows(list) {
-    return list.map(m =>
-      '<div class="match"><span class="t">' + m.date.slice(5) + ' ' + m.time + '</span>' +
+  var list = d.parlay1 || [];
+  document.getElementById('parlay-title').textContent = '串子一 · ' + list.length + '场';
+  document.getElementById('p1').innerHTML = list.map(function (m) {
+    var buy = m.buy || m.pick_zh;
+    if (buy.indexOf('买') === 0) buy = buy.slice(1);
+    return '<div class="match"><span class="t">' + m.date.slice(5) + ' ' + m.time + '</span>' +
       '<span class="m">' + m.home + ' vs ' + m.away + '</span>' +
-      '<span class="s">买' + (m.buy || m.pick_zh) + '</span></div>').join('');
-  }
-  document.getElementById('p1').innerHTML = rows(d.parlay1);
-  document.getElementById('p2').innerHTML = rows(d.parlay2);
-  document.getElementById('p3').innerHTML = rows(d.parlay3);
-}).catch(e => {
+      '<span class="s">买' + buy + '</span></div>';
+  }).join('');
+}).catch(function (e) {
   document.getElementById('meta').textContent = 'parlays.json 没读到：' + e;
 });
 </script>

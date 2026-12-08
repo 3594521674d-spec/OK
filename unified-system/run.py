@@ -30,7 +30,6 @@ from evolve import (DEFAULT_GENOME, GENOME_NAMES, GeneticAlgorithm,  # noqa: E40
                     attach_matrix, batch_brier, evaluate_genome,
                     pick_for_case, research_seed_genome,
                     using_real_scorer)
-from full_predict import evaluate as full_predict_evaluate  # noqa: E402
 from full_predict import load_feats as full_predict_load_feats  # noqa: E402
 from market_pick import (base_rates, evaluate_picker,  # noqa: E402
                          handicap_base_rates)
@@ -319,8 +318,10 @@ def main():
         # 胜平负整形后三数（test_recs 与 test 同顺序），给全预测加权用
         wdl_probs = {c["idx"]: r["shaped"]
                      for c, r in zip(test, test_recs)}
-        full_pred = full_predict_evaluate(test, fp_feats, wdl_probs,
-                                          mgenes=mgenes)
+        _fpe = getattr(__import__("full_predict"), "evaluate", None)
+        if _fpe is None:
+            raise RuntimeError("full_predict 无 evaluate（2026-12-08 删红牌层时带走），跳过")
+        full_pred = _fpe(test, fp_feats, wdl_probs, mgenes=mgenes)
         fp_detail = full_pred.pop("detail")
         print(f"全预测（测试 {full_pred['n']} 场，玩法基因"
               f"{[round(v, 3) for v in mgenes]}）：比分对 "
