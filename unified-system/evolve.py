@@ -124,28 +124,16 @@ if os.path.isdir(_LANYU_DIR) and _LANYU_DIR not in sys.path:
 
 DATA_PATH = os.path.join(_LANYU_DIR, "five-leagues-cases-2season.json")
 
-ODDS_BLEND_W = 0.30
+# 2026-12-09 郝爷令：禁止看赔率，赔率融合整个删掉。ODDS_BLEND_W 已删，
+# blend_odds / market_probs / 平局加成全部拿掉，模型只按球队实力、xG、
+# 状态、首发、身价算，不再读赔率。
 
-# 砍输入维度（2026-12-08 实验，在赔率融合之后做）：这几列上游 LR 的权重
-# 乘 0，模型直接看不到。留空 = 不砍；矩阵版 fast_eval 也读同一个集合。
+# 砍输入维度（2026-12-08 实验）：这几列上游 LR 的权重乘 0，模型直接看不到。
+# 留空 = 不砍；矩阵版 fast_eval 也读同一个集合。赔率融合已删，这里只砍模型自己的特征。
 ABLATE_FEATURES = set()
 
 
-def market_probs(case):
-    """一场的去水市场概率 [H, D, A]（1/赔率按三项归一）；没赔率返回 None。"""
-    odds = case.get("odds")
-    if not isinstance(odds, dict):
-        return None
-    try:
-        ih = 1.0 / float(odds["home"])
-        idr = 1.0 / float(odds["draw"])
-        ia = 1.0 / float(odds["away"])
-    except (TypeError, ValueError, KeyError, ZeroDivisionError):
-        return None
-    s = ih + idr + ia
-    if not (s > 0):
-        return None
-    return [ih / s, idr / s, ia / s]
+# market_probs 已删（2026-12-09 郝爷令：禁止看赔率，模型不读赔率）。
 
 # 研究层特征基因位（8 个，顺序冻结，2026-12-07 注册表顺序）。
 # 2026-12-08 郝爷令删 dyn_dc_gap（Dixon-Coles 期望进球）：该位是死位，
@@ -244,9 +232,8 @@ GENOME_BOUNDS = [
     # [37] 平局阈值（P平局 >= 这个数才判平局）；
     # [38] 平局要满足 P平局 >= 0.5×(1+系数)×max(P主胜,P客胜)；
     # [39] 前两名差 < 这个数才判平局；
-    # [40] 主客赔率接近时的平局加成阈值（P平局 >= 这个数时，把三方
-    #      去水市场概率按 DRAW_MIX_W 混进整形后的三数，主客赔率差在
-    #      [DRAW_MIX_BAND_MIN, DRAW_MIX_BAND_MAX] 倍以内才生效）。
+    # [40] 平局加成阈值（基因位保留、只为基因组布局占位；加成本身混赔率，
+    #      2026-12-09 郝爷令禁止看赔率，已整个删掉，不再生效）。
     # 默认 = 现在线上的行为（开关 1、阈值 0.18、0.5、0.08、加成为关）。
     (0.0, 1.0),
     (0.12, 0.30),
@@ -317,9 +304,8 @@ DRAW_RULE_GENE_NAMES = ["g_draw_rule", "g_draw_thresh", "g_draw_half",
 # 只有开关 [36] 交给进化做二元决策——原来 5 位一起变异，GA 把开关漂到
 # 0.1232 直接把规则关了，等于没进化。
 DRAW_RULE_GENE_DEFAULTS = [1.0, 0.18, 0.2, 0.08, 0.0]
-DRAW_MIX_W = 0.6          # 加成本身混合市场概率的权重（固定，进化调触发阈值）
-DRAW_MIX_BAND_MIN = 1.0   # 主客赔率 / 反向赔率 的倍率区间：近盘（1~2.5 倍）
-DRAW_MIX_BAND_MAX = 2.5
+# DRAW_MIX_W / DRAW_MIX_BAND_MIN / DRAW_MIX_BAND_MAX 已删（2026-12-09
+# 郝爷令：禁止看赔率，平局加成混赔率整个拿掉）。
 # 平局规则“两边平”容差（2026-12-08 收 id）：主客整形后概率差 <= 0.08 才判平
 MARKET_LAMBDA = 0.0  # 玩法适应度权重，见上面说明
 # 玩法适应度权重：fitness = -0.3*Brier_adj + 0.6*对场率 - 护栏
@@ -360,12 +346,9 @@ MIN_SELECTED = 20  # 老口径的护栏（已不用，fitness 改 Brier 后由�
 # 它的场一定满足第二条（三个数咬得紧 → 前两名差 < 0.05 < 0.08，且 P平局 >= 0.28）。
 DRAW_AWARE_THRESHOLD = 0.18
 DRAW_AWARE_MARGIN = 0.08
-# 赔率融合（2026-12-08）：市场去水概率（1/赔率按三项归一）与模型原数概率按
-# 这个权重混合，再做 Elo 倍率 + 下限整形。理由是概率校准：训练集上模型
-# raw 的对数损失 1.0042，市场 0.975 上下，混合后 0.25~0.4 权重处最好
-# （0.30 时 0.9872）；选边对场数也涨（训练 1139→1155，测试持平 128）。
-# 测试集上 0.25~0.3 都跟基线 128 场打平，取 0.3 跟训练最优一致。
-# 没有赔率的场（极少）不加权，原样用模型 raw。
+# 赔率融合已删（2026-12-09 郝爷令：禁止看赔率）。上面这段是 2026-12-08
+# 加融合时的旧理由（市场校准更好、训练 1139→1155），现已作废：模型只按
+# 球队实力、xG、状态、首发、身价算，不再读赔率，不再做任何混合。
 BRIER_SEL_FLOOR_TRAIN = 1000  # 选场护栏（2026-12-08 改法 A 已随 Brier 适应度
 BRIER_SEL_FLOOR_TEST = 120    # 一起拿掉，留着只作历史口径，不再参与 fitness）
 BRIER_SEL_PENALTY = 0.0005    # 护栏：每少 1 场扣的 Brier 分（已停用）
@@ -511,13 +494,12 @@ def raw_probs(case, genome=None):
                     extra_coef=extra_coef)]
             else:
                 p = placeholder_score(case)
-            return blend_odds(case, p)
+            return p
     key = _case_key(case)
     hit = _RAW_PROB_CACHE.get(key)
     if hit is not None:
-        # 缓存的是纯模型概率，赔率融合与缓存无关（融合是纯函数），
-        # 赔率改了也按当前赔率现融合。
-        return blend_odds(case, hit)
+        # 缓存的是纯模型概率（2026-12-09 已去掉赔率融合，直接返回模型概率）。
+        return hit
     if _wrap_score_case is not None:
         p = [float(v) for v in _wrap_score_case(case)]
     else:
@@ -525,39 +507,11 @@ def raw_probs(case, genome=None):
     s = sum(p)
     p = [v / s for v in p] if s > 0 else [1.0 / 3.0] * 3
     _RAW_PROB_CACHE[key] = p
-    return blend_odds(case, p)
+    return p
 
 
-def unblended_raw(case, blended):
-    """反推赔率融合前的纯模型概率（诊断用，只给报数看模型自己选哪边）。
-
-    融合：q = (1-w)p + w*m（m = 去水市场概率）。已知 q 和 m 反解
-    p = (q - w*m) / (1-w)；没赔率（没融合）时就是 q 本身。
-    反解可能出现微小负数（概率整形前），截到 0 再归一。
-    """
-    mk = market_probs(case)
-    if mk is None:
-        return list(blended)
-    w = ODDS_BLEND_W
-    p = [(float(blended[i]) - w * mk[i]) / (1.0 - w) for i in range(3)]
-    p = [max(0.0, v) for v in p]
-    s = sum(p)
-    return [v / s for v in p] if s > 0 else list(blended)
-
-
-def blend_odds(case, p):
-    """模型原数概率 p 与去水市场概率按 ODDS_BLEND_W 混合（2026-12-08）。
-
-    市场概率 = (1/赔率) 三项归一；赔率不合法或没有时原样返回模型 p。
-    返回归一后的 [H, D, A]；与 fast_eval 向量版同一套公式。
-    """
-    mk = market_probs(case)
-    if mk is None:
-        return list(p)
-    w = ODDS_BLEND_W
-    q = [(1.0 - w) * float(p[i]) + w * mk[i] for i in range(3)]
-    s = sum(q)
-    return [v / s for v in q] if s > 0 else list(p)
+# blend_odds 已删（2026-12-09 郝爷令：禁止看赔率，赔率融合整个不要）。
+# raw_probs 直接返回模型自己的概率，不再混市场概率。
 
 
 def clear_prob_cache():
@@ -644,47 +598,7 @@ def draw_genes(genome):
     return (1.0 if g[0] >= 0.5 else 0.0, g[1], g[2], g[3], g[4])
 
 
-def _near_pick_market(case):
-    """去水市场概率 + 是否近盘（主客赔率互相在 2.5 倍以内）。
-
-    近盘时平局是最常被市场低估的一条线（盘口把两边拉平、平局概率
-    沉在 0.2 出头），2026-12-08 用平局加成基因去补这块。没赔率/赔率
-    不合法返回 None，调用方原样不加成。
-    """
-    mk = market_probs(case)
-    if mk is None:
-        return None
-    odds = case["odds"]
-    try:
-        oh = float(odds["home"])
-        oa = float(odds["away"])
-    except (TypeError, ValueError, KeyError):
-        return None
-    if oh <= 0 or oa <= 0:
-        return None
-    ratio = max(oh, oa) / min(oh, oa)
-    return mk, (DRAW_MIX_BAND_MIN <= ratio <= DRAW_MIX_BAND_MAX)
-
-
-def apply_draw_bonus(floored, case, mix_thr):
-    """平局加成（2026-12-08 平局规则基因 [40]）：近盘且 P平局 >= mix_thr
-    时，把三方去水市场概率按 DRAW_MIX_W 混进整形后的三数、再归一。
-    返回 (新三数, 是否加成)。mix_thr <= 0 表示加成关（默认），原样返回。
-    """
-    if not mix_thr or mix_thr <= 0:
-        return list(floored), False
-    if float(floored[1]) < mix_thr:
-        return list(floored), False
-    nm = _near_pick_market(case)
-    if nm is None:
-        return list(floored), False
-    mk, near = nm
-    if not near:
-        return list(floored), False
-    w = DRAW_MIX_W
-    q = [(1.0 - w) * float(floored[i]) + w * mk[i] for i in range(3)]
-    s = sum(q)
-    return ([v / s for v in q] if s > 0 else list(floored)), True
+# apply_draw_bonus 已删（2026-12-09 郝爷令：平局加成混赔率，整个不要）。
 
 
 def pick_for_case(case, genome):
@@ -702,16 +616,16 @@ def pick_for_case(case, genome):
     floored = apply_floors(adj, genome[0:3])
     # 平局规则基因（2026-12-08）：开关/阈值/half/margin/加成阈值从基因组取，
     # 老基因组按默认补齐；参数位在 clamp 里锁死，只有开关变异。
-    # 加成在平局规则之前生效。
-    d_sw, d_thr, d_half, d_margin, d_mix = draw_genes(genome)
-    floored, d_bonus = apply_draw_bonus(floored, case, d_mix)
+    # 加成（平局加成混赔率）2026-12-09 郝爷令整个删掉，不再生效。
+    d_sw, d_thr, d_half, d_margin, _d_mix = draw_genes(genome)
+    d_bonus = False
     rawD = raw[1] * 100.0
     srt = sorted(floored, reverse=True)
     gap = srt[0] - srt[1]
     info = {"raw": raw, "floored": floored, "rawD": rawD, "gap": gap,
             "selected": False, "reason": "", "draw_rule": False,
             "draw_bonus": d_bonus,
-            "model_raw": unblended_raw(case, raw)}
+            "model_raw": list(raw)}
     # 平局规则 draw_aware（第二条）：前两名咬得紧 + 平局概率够高就判平局。
     if d_sw >= 0.5 and draw_aware(floored, d_thr, d_margin, d_half):
         info["selected"] = True
@@ -879,20 +793,8 @@ def build_matrix(cases):
     actual = np.array([
         SIDES.index(c["actual"]) if c.get("actual") in SIDES else -1
         for c in cases], dtype=np.int64)
-    # 去水的市场概率（2026-12-08 赔率融合）：fast_eval 里按 ODDS_BLEND_W
-    # 与模型 raw 混合（与逐场版 blend_odds 同一套公式）。没赔率的行填
-    # 模型 raw 不受影响——用 ones 标记，fast_eval 里单独处理。
-    mk = np.full((n, 3), np.nan)
-    near_draw = np.zeros(n, dtype=bool)  # 近盘（主客赔率互相在 2.5 倍以内）
-    for i, c in enumerate(cases):
-        mp = market_probs(c)
-        if mp is not None:
-            mk[i] = mp
-            nm = _near_pick_market(c)
-            if nm is not None:
-                near_draw[i] = bool(nm[1])
-    return {"X": X, "coef": coef, "intercept": intercept, "market": mk,
-            "near_draw": near_draw,
+    # 2026-12-09 郝爷令：禁止看赔率。市场概率矩阵已删，fast_eval 不再混赔率。
+    return {"X": X, "coef": coef, "intercept": intercept,
             "groups": {lg: np.array(ix, dtype=np.int64)
                        for lg, ix in groups.items()},
             "E": E, "extra_keys": extra_keys, "actual": actual, "n": n}
@@ -959,32 +861,12 @@ def fast_eval(genome, matrix):
     z = logits - logits.max(axis=1, keepdims=True)
     e = np.exp(z)
     raw = e / e.sum(axis=1, keepdims=True)
-    model_raw = raw  # 融合前的纯模型概率（诊断用，fast_eval 返回给批量版）
-    # 赔率融合（2026-12-08）：raw 先与去水后的市场概率按 ODDS_BLEND_W 混合；
-    # 没赔率的行市场概率是 NaN，保持纯模型 raw（与逐场版 blend_odds 一致）。
-    if "market" in M:
-        mk = M["market"]
-        has_mk = ~np.isnan(mk[:, 0])
-        if has_mk.any():
-            mixed = ((1.0 - ODDS_BLEND_W) * raw[has_mk]
-                     + ODDS_BLEND_W * mk[has_mk])
-            mixed = mixed / mixed.sum(axis=1, keepdims=True)
-            raw = raw.copy()
-            raw[has_mk] = mixed
+    model_raw = raw  # 纯模型概率（2026-12-09 已去掉赔率融合，不再混市场概率）
     adjp = _apply_elo_multiplier_vec(raw, g[3])
     floored = _apply_floors_vec(adjp, g[0:3])
     # 平局规则基因（2026-12-08）：开关/阈值/half/margin/加成阈值，与逐场
     # pick_for_case 同一套公式（老基因组 36 个数按默认补齐）。
-    d_sw, d_thr, d_half, d_margin, d_mix = draw_genes(g)
-    if d_mix and d_mix > 0 and "market" in M and "near_draw" in M:
-        nmk = M["market"]
-        elig = (M["near_draw"] & ~np.isnan(nmk[:, 0])
-                & (floored[:, 1] >= d_mix))
-        if elig.any():
-            w = DRAW_MIX_W
-            q = (1.0 - w) * floored[elig] + w * nmk[elig]
-            floored = floored.copy()
-            floored[elig] = q / q.sum(axis=1, keepdims=True)
+    d_sw, d_thr, d_half, d_margin, _d_mix = draw_genes(g)  # _d_mix 是平局加成阈值，加成混赔率已删，不用
     srt = np.sort(floored, axis=1)[:, ::-1]
     gap = srt[:, 0] - srt[:, 1]
     # 平局必须咬住最弱那条线（与逐场 draw_aware 同一套公式，2026-12-08）：

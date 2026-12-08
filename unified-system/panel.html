@@ -95,11 +95,11 @@
   <h2>状态</h2>
   <div class="score">
     <span class="label">测试分数</span>
-    <span class="big">225 场对 130 场</span>
+    <span class="big">225 场对 131 场</span>
   </div>
-  <div class="kv"><span class="k">数据更新到</span><span class="v">12月8日 23:55</span></div>
-  <div class="kv"><span class="k">最近一次改动</span><span class="v">赔率融合按盘口分两档：两边摊平的场多参考市场，一边倒的场少参考，测试从 134 到 130 场，仍亏 4 场，保留观察</span></div>
-  <div class="kv"><span class="k">当前阶段</span><span class="v">模型已改进，测试分数回升，待下次跑</span></div>
+  <div class="kv"><span class="k">数据更新到</span><span class="v">12月9日 01:01</span></div>
+  <div class="kv"><span class="k">最近一次改动</span><span class="v">已去掉赔率，禁止看赔率：不做赔率融合、不读赔率特征，只按球队实力、xG、状态、首发、身价预测，测试从 134 到 131 场</span></div>
+  <div class="kv"><span class="k">当前阶段</span><span class="v">赔率已去掉，测试 131 场，待下次跑</span></div>
 </section>
 
 <section class="parlay">
@@ -116,7 +116,7 @@ fetch('./parlays.json').then(function (r) { return r.json(); }).then(function (d
     var pick = (m.pick_zh || m.side || '').replace(/^买/, '');
     return '<li><span class="num">' + (i + 1) + '</span>' +
       '<span class="teams">' + m.home + ' vs ' + m.away +
-      '<small>' + m.date.slice(5).replace('-', '月') + '日 · ' + m.league + '</small></span>' +
+      '<small>' + m.date.slice(5).replace('-', '月') + '日' + (m.time ? ' ' + m.time : '') + ' · ' + m.league + '</small></span>' +
       '<span class="pick">买' + pick + '</span></li>';
   }).join('');
 }).catch(function (e) {

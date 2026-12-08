@@ -25,7 +25,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 from evolve import (HANDICAP_LINE_GENE_INDEX, apply_elo_multiplier,  # noqa: E402
-                    apply_floors, blend_odds, draw_aware, genome_from_dict)
+                    apply_floors, draw_aware, genome_from_dict)
 from market_pick import (base_rates, edge_pct, handicap_base_rates,  # noqa: E402
                         pick_for_upcoming, train_edge_dist)
 from upcoming_feats import feat_for, load_history, load_zh_map  # noqa: E402
@@ -93,8 +93,8 @@ def score_match(m, genome, base, mgenes, team_map, hist, lg_hist,
     rank 是把握在自家玩法训练分布里的排位（0~1）：不同玩法量尺不一样，
     跨玩法比排位不比原始数，不然串子又全是胜平负。没给分布时 rank=把握。"""
     # 赔率融合（2026-12-08）：与 evolve 训练/评估同一套公式，模型 raw 与
-    # 窗口场赔率去水概率按 ODDS_BLEND_W 混合（窗口有赔率时才融合）。
-    raw = blend_odds(m, [float(v) for v in m["raw"]])
+    # 2026-12-09 郝爷令：禁止看赔率，不做赔率融合，只用模型自己的概率。
+    raw = [float(v) for v in m["raw"]]
     adj = apply_elo_multiplier(raw, genome[3])
     shaped = apply_floors(adj, genome[0:3])
     srt = sorted(shaped, reverse=True)
