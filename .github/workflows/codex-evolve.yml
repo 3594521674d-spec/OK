@@ -1,4 +1,4 @@
-name: Codex evolve (Codex	+ 预测系统)
+name: Codex evolve (Codex + 预测系统)
 
 on:
   workflow_dispatch:
