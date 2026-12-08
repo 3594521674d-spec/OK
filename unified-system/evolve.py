@@ -124,34 +124,7 @@ if os.path.isdir(_LANYU_DIR) and _LANYU_DIR not in sys.path:
 
 DATA_PATH = os.path.join(_LANYU_DIR, "five-leagues-cases-2season.json")
 
-ODDS_BLEND_W = 0.40
-# 赔率融合权重按“市场自己有没有把握”分两档（2026-12-08）：原来一笔
-# 0.30 的融合是单点最优——概率最含糊的场（次高那条线接近三选一）融合
-# 越多分越高；一边倒的场（次高线低、市场自己有把握）多融合反而把模型
-# 自己的信号冲淡。两档只按去水后市场自己的“次高线”切，不看结果、不读
-# 特征：
-#   次高 >= DRAW_MIX_SECOND_HI：摊平型，w = 0.55（历史尾部 500 场：
-#     0.55 的 RPS 0.4162 比 0.30 的 0.4176 好）；
-#   次高 <  DRAW_MIX_SECOND_HI：一边倒型，w = 0.40（历史尾部 500 场：268
-#     场对，比 0.30 的 267 场多 1 场，RPS 0.41733 比 0.41761 好；整段训练
-#     集三折时序 CV 均值 231.0 -> 231.7；训练集对场 1173 -> 1176；250 场
-#     测试窗口 128 -> 130，225 场官方测试集 134 -> 130，是唯一一次在
-#     两个窗口上同向的改动）。
-# 单一 w 只能取一个折中；这两档是把“哪里更该信市场”这件事拆开。
-ODDS_BLEND_W_HI = 0.55
-DRAW_MIX_SECOND_HI = 0.27
-
-
-def odds_blend_weight(mk):
-    """按去水市场概率定赔率融合权重：次高那条线 >= 0.27 用 0.55，否则 0.40。
-
-    只看市场自己的分布（1/赔率归一后的前两名差），不读结果、不读特征，
-    逐场版 blend_odds 与矩阵版 fast_eval 共用这一个函数。
-    """
-    if mk is None:
-        return ODDS_BLEND_W
-    srt = sorted((float(v) for v in mk), reverse=True)
-    return ODDS_BLEND_W_HI if srt[1] >= DRAW_MIX_SECOND_HI else ODDS_BLEND_W
+ODDS_BLEND_W = 0.30
 
 # 砍输入维度（2026-12-08 实验，在赔率融合之后做）：这几列上游 LR 的权重
 # 乘 0，模型直接看不到。留空 = 不砍；矩阵版 fast_eval 也读同一个集合。
@@ -581,7 +554,7 @@ def blend_odds(case, p):
     mk = market_probs(case)
     if mk is None:
         return list(p)
-    w = odds_blend_weight(mk)
+    w = ODDS_BLEND_W
     q = [(1.0 - w) * float(p[i]) + w * mk[i] for i in range(3)]
     s = sum(q)
     return [v / s for v in q] if s > 0 else list(p)
@@ -993,14 +966,8 @@ def fast_eval(genome, matrix):
         mk = M["market"]
         has_mk = ~np.isnan(mk[:, 0])
         if has_mk.any():
-            # 逐场混合权重按市场次高线分两档（与 odds_blend_weight 同一套
-            # 规则）：次高 >= DRAW_MIX_SECOND_HI 用 ODDS_BLEND_W_HI，否则
-            # ODDS_BLEND_W。
-            mk_srt = np.sort(mk[has_mk], axis=1)[:, ::-1]
-            w = np.where(mk_srt[:, 1] >= DRAW_MIX_SECOND_HI,
-                         ODDS_BLEND_W_HI, ODDS_BLEND_W)
-            mixed = ((1.0 - w[:, None]) * raw[has_mk]
-                     + w[:, None] * mk[has_mk])
+            mixed = ((1.0 - ODDS_BLEND_W) * raw[has_mk]
+                     + ODDS_BLEND_W * mk[has_mk])
             mixed = mixed / mixed.sum(axis=1, keepdims=True)
             raw = raw.copy()
             raw[has_mk] = mixed
