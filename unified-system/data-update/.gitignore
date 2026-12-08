@@ -1,0 +1,3 @@
+# data-update/ 里面的 work/ 是运行时 scratch（FD CSV、matches.js、中间文件），
+# 成功跑完后驱动自己清掉；就算没清掉，也不许提交进仓库。
+work/
