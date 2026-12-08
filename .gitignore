@@ -2,3 +2,7 @@
 # 不然 20 分钟的长视频几百 MB，git push 会被 GitHub 拦（>100MB），
 # 整个提交都推不上去（2026-12-02 教训）。
 shipin/results/*.mp4
+__pycache__/
+*.pyc
+gateway/dist/
+gateway/node_modules/
