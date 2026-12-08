@@ -85,10 +85,11 @@ jobs:
         timeout-minutes: 50
         working-directory: unified-system
         run: |
-          codex exec --sandbox workspace-write "You are the co-owner of this football prediction system (Python, in this unified-system folder). Your job is to make the system predict better.
+          codex exec --sandbox workspace-write "You are the co-owner of this football prediction system (Python, in this unified-system folder). The system is a data-rich model: it predicts win/draw/loss from team strength, xG, form, lineups, player values, odds and other data. Direction locks are OFF by design: there is no matchup blocking table and no coverage table forcing directions, do NOT add them back.
 
+          Your job is to make the model predict better.
           1. Read results.json for the current test score, and look at the code and any notes about wrong predictions.
-          2. Find the single biggest weakness you can fix with one focused code change. Prefer real logic improvements (a new signal, a better feature, fixing a bug) over tuning numbers.
+          2. Find the single biggest weakness you can fix with one focused code change. Prefer real logic improvements: a new signal, a new feature, a new formula, fixing a bug. Do not just tune numbers.
           3. Make the change. Only modify files inside unified-system/. Do NOT touch panel.html, parlays.json, gateway, or anything outside unified-system/.
           4. Verify: run python3 run.py, it must exit 0. Check the test score in results.json, it must not go down. If it fails or the score goes down, revert your change with git checkout -- . and stop.
           5. If verification passes, leave the change in place. Do not commit, the workflow commits.
@@ -98,7 +99,9 @@ jobs:
         run: |
           git config user.name "codex-evolve"
           git config user.email "codex-evolve@users.noreply.github.com"
-          git add -A
+          git pull --rebase origin main
+          git add unified-system/
+          git restore --staged unified-system/results.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "no changes"
           else
