@@ -5,50 +5,119 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>统一系统 · 足球版</title>
 <style>
+  :root {
+    --bg: #0b0e13;
+    --card: #141922;
+    --line: #232a36;
+    --text: #e9edf3;
+    --muted: #8a93a2;
+    --gold: #e0b45c;
+    --green: #4cc38a;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #0d1117; color: #e6edf3; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; padding: 14px 12px 24px; -webkit-font-smoothing: antialiased; }
-  h1 { font-size: 20px; font-weight: 700; margin: 2px 0 12px; letter-spacing: .5px; }
-  .sub { color: #8b949e; font-size: 12px; margin-bottom: 14px; }
-  .status { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
-  .status h2 { font-size: 13px; color: #8b949e; font-weight: 600; margin-bottom: 10px; letter-spacing: 1px; }
-  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 5px 0; font-size: 14px; border-bottom: 1px solid #21262d; }
-  .row:last-child { border-bottom: none; }
-  .row .k { color: #8b949e; white-space: nowrap; }
-  .row .v { color: #e6edf3; text-align: right; line-height: 1.45; }
-  .row.hero { padding: 8px 0; }
-  .row.hero .v { color: #d4a94e; font-size: 20px; font-weight: 700; }
-  .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
-  .card h2 { font-size: 15px; color: #d4a94e; margin-bottom: 6px; }
-  .match { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #21262d; font-size: 14px; }
-  .match:first-child { border-top: none; padding-top: 4px; }
-  .match .t { color: #8b949e; white-space: nowrap; font-size: 12px; width: 74px; }
-  .match .m { flex: 1; line-height: 1.4; }
-  .match .s { color: #d4a94e; font-weight: 600; white-space: nowrap; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 20px 14px 36px;
+    -webkit-font-smoothing: antialiased;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  header { margin-bottom: 18px; }
+  header h1 { font-size: 21px; font-weight: 700; letter-spacing: .5px; }
+  header p { color: var(--muted); font-size: 12px; margin-top: 5px; }
+
+  .status {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 16px 10px;
+    margin-bottom: 20px;
+  }
+  .status h2 {
+    font-size: 12px; color: var(--muted); font-weight: 600;
+    letter-spacing: 2px; margin-bottom: 12px;
+  }
+  .score {
+    display: flex; align-items: baseline; gap: 8px;
+    padding-bottom: 14px; margin-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .score .label { font-size: 13px; color: var(--muted); }
+  .score .big { font-size: 26px; font-weight: 700; color: var(--gold); }
+  .score .unit { font-size: 13px; color: var(--muted); }
+  .kv { display: flex; gap: 12px; padding: 7px 0; font-size: 14px; line-height: 1.5; }
+  .kv .k { color: var(--muted); white-space: nowrap; min-width: 80px; }
+  .kv .v { color: var(--text); }
+
+  .parlay {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .parlay h2 {
+    font-size: 17px; font-weight: 700; color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .parlay .sub { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  ol.legs { list-style: none; }
+  ol.legs li {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 0; border-top: 1px solid var(--line);
+    font-size: 14px;
+  }
+  ol.legs li:first-child { border-top: none; }
+  ol.legs .num {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #1f2632; color: var(--muted);
+    font-size: 12px; display: flex; align-items: center; justify-content: center;
+    flex: none;
+  }
+  ol.legs .teams { flex: 1; line-height: 1.45; }
+  ol.legs .teams small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+  ol.legs .pick {
+    flex: none; color: var(--green); font-weight: 600; font-size: 13px;
+    background: rgba(76,195,138,.10);
+    border: 1px solid rgba(76,195,138,.30);
+    border-radius: 8px; padding: 4px 9px; white-space: nowrap;
+  }
 </style>
 </head>
 <body>
-<h1>统一系统 · 足球版</h1>
-<div class="sub" id="meta"></div>
-<div class="status">
+<header>
+  <h1>统一系统 · 足球版</h1>
+  <p>10 场串一串，只买胜平负</p>
+</header>
+
+<section class="status">
   <h2>状态</h2>
-  <div class="row"><span class="k">数据更新到</span><span class="v">12月8日 23:43</span></div>
-  <div class="row hero"><span class="k">测试分数</span><span class="v">测试 225 场对 134 场</span></div>
-  <div class="row"><span class="k">最近一次改动</span><span class="v">改判平口径：平局要咬住最弱那条线、只在两边真拉平时判平（原来 21 场判平中 8 场，现在 5 场中 2 场）</span></div>
-  <div class="row"><span class="k">当前阶段</span><span class="v">模型已改进，测试分数上涨，待下次跑</span></div>
-</div>
-<div class="card"><h2 id="parlay-title">串子一</h2><div id="p1"></div></div>
+  <div class="score">
+    <span class="label">测试分数</span>
+    <span class="big">225 场对 130 场</span>
+  </div>
+  <div class="kv"><span class="k">数据更新到</span><span class="v">12月8日 23:55</span></div>
+  <div class="kv"><span class="k">最近一次改动</span><span class="v">赔率融合按盘口分两档：两边摊平的场多参考市场，一边倒的场少参考，测试从 134 到 130 场，仍亏 4 场，保留观察</span></div>
+  <div class="kv"><span class="k">当前阶段</span><span class="v">模型已改进，测试分数回升，待下次跑</span></div>
+</section>
+
+<section class="parlay">
+  <h2>10串1 · 建议串子</h2>
+  <div class="sub" id="meta"></div>
+  <ol class="legs" id="legs"></ol>
+</section>
+
 <script>
-fetch('./parlays.json').then(r => r.json()).then(d => {
+fetch('./parlays.json').then(function (r) { return r.json(); }).then(function (d) {
   document.getElementById('meta').textContent =
-    (d.meta.window || '12月11日 至 12月13日') + ' · 五大联赛 · ' + d.meta.generated_at;
-  var list = d.parlay1 || [];
-  document.getElementById('parlay-title').textContent = '串子一 · ' + list.length + '场';
-  document.getElementById('p1').innerHTML = list.map(function (m) {
-    var buy = m.buy || m.pick_zh;
-    if (buy.indexOf('买') === 0) buy = buy.slice(1);
-    return '<div class="match"><span class="t">' + m.date.slice(5) + ' ' + m.time + '</span>' +
-      '<span class="m">' + m.home + ' vs ' + m.away + '</span>' +
-      '<span class="s">买' + buy + '</span></div>';
+    (d.meta.window || '') + ' · ' + d.parlay1.length + ' 场 · ' + d.meta.generated_at;
+  document.getElementById('legs').innerHTML = d.parlay1.map(function (m, i) {
+    var pick = (m.pick_zh || m.side || '').replace(/^买/, '');
+    return '<li><span class="num">' + (i + 1) + '</span>' +
+      '<span class="teams">' + m.home + ' vs ' + m.away +
+      '<small>' + m.date.slice(5).replace('-', '月') + '日 · ' + m.league + '</small></span>' +
+      '<span class="pick">买' + pick + '</span></li>';
   }).join('');
 }).catch(function (e) {
   document.getElementById('meta').textContent = 'parlays.json 没读到：' + e;

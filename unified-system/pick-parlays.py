@@ -93,7 +93,8 @@ def score_match(m, genome, base, mgenes, team_map, hist, lg_hist,
     rank 是把握在自家玩法训练分布里的排位（0~1）：不同玩法量尺不一样，
     跨玩法比排位不比原始数，不然串子又全是胜平负。没给分布时 rank=把握。"""
     # 赔率融合（2026-12-08）：与 evolve 训练/评估同一套公式，模型 raw 与
-    # 窗口场赔率去水概率按 ODDS_BLEND_W 混合（窗口有赔率时才融合）。
+    # 窗口场赔率去水概率按 odds_blend_weight 定的档位混合（次高线不同
+    # 权重不同；窗口有赔率时才融合）。
     raw = blend_odds(m, [float(v) for v in m["raw"]])
     adj = apply_elo_multiplier(raw, genome[3])
     shaped = apply_floors(adj, genome[0:3])
