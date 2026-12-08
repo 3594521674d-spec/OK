@@ -100,18 +100,18 @@ jobs:
           4. Verify: run python3 run.py, it must exit 0. Check the test score in results.json, it must not go down. If it fails or the score goes down, revert your change with git checkout -- . and stop.
           5. If verification passes, update the panel status section per panel-skill.md (data update time, test score in fields only, what changed, current stage). Leave the change in place. Do not commit, the workflow commits.
           6. Keep the change small and focused: one problem, one fix. Do not rewrite large parts of the system.
-          7. GitHub is your tool library. If you hit a bottleneck or the system is missing a capability, search GitHub for existing open-source code or tools that could help. Only take the useful parts, never copy a whole repo. Test what you take in the system with run.py, keep it if the test score does not drop, drop it if it does not help."
+          7. GitHub is your tool library. If you hit a bottleneck or the system is missing a capability, search GitHub for existing open-source code or tools that could help. Only take the useful parts, never copy a whole repo. Test what you take in the system with run.py, keep it if the test score does not drop, drop it if it does not help.
+          8. The panel shows ONE parlay of 10 matches (10串1): pick the 10 eligible upcoming matches with the highest model probability for the chosen side and string them into one parlay. Read panel-skill.md for the exact parlay rules. Do not make multiple parlays and do not fix it at 4 matches."
 
       - name: Commit and push if changed
         run: |
           git config user.name "codex-evolve"
           git config user.email "codex-evolve@users.noreply.github.com"
-          git pull --rebase origin main
           git add unified-system/
-          git restore --staged unified-system/results.json 2>/dev/null || true
           if git diff --cached --quiet; then
-            echo "no changes"
+            echo "no changes to commit"
           else
             git commit -m "Codex evolve: improve prediction system"
+            git pull --rebase origin main
             git push
           fi
