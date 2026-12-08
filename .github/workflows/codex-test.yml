@@ -1,0 +1,83 @@
+name: Codex test (WorkBuddy DeepSeek via gateway)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  codex-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build gateway
+        working-directory: gateway
+        run: |
+          npm ci
+          bash scripts/build.sh
+
+      - name: Start gateway
+        working-directory: gateway
+        env:
+          CREDENTIAL_KEY: ${{ secrets.GATEWAY_CREDENTIAL_KEY }}
+          API_KEY: ${{ secrets.GATEWAY_API_KEY }}
+          FC_STORE: file
+          FC_STORE_FILE: ./data/store.json
+          PORT: 9000
+        run: |
+          nohup node dist/server.mjs > /tmp/gateway.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:9000/v1/models -H "Authorization: Bearer $API_KEY" > /dev/null 2>&1; then
+              echo "gateway up after ${i} tries"
+              break
+            fi
+            sleep 2
+          done
+          curl -s http://127.0.0.1:9000/v1/models -H "Authorization: Bearer $API_KEY" | head -c 1000
+          echo
+          tail -20 /tmp/gateway.log
+
+      - name: Install codex-relay and Codex CLI
+        run: |
+          pip install codex-relay
+          npm install -g @openai/codex
+          codex --version
+
+      - name: Start codex-relay
+        env:
+          CODEX_RELAY_UPSTREAM: http://127.0.0.1:9000/v1
+          CODEX_RELAY_API_KEY: ${{ secrets.GATEWAY_API_KEY }}
+          CODEX_RELAY_PORT: 4446
+        run: |
+          nohup codex-relay > /tmp/relay.log 2>&1 &
+          sleep 8
+          cat /tmp/relay.log
+          curl -s http://127.0.0.1:4446/v1/models | head -c 1000
+          echo
+
+      - name: Configure Codex
+        run: |
+          mkdir -p ~/.codex
+          cat > ~/.codex/config.toml <<'EOF'
+          model = "buddy/deepseek-v4.1-flash"
+          model_provider = "workbuddy"
+          forced_login_method = "api"
+
+          [model_providers.workbuddy]
+          name = "WorkBuddy"
+          base_url = "http://127.0.0.1:4446/v1"
+          wire_api = "responses"
+          env_key = "GATEWAY_API_KEY"
+          EOF
+          cat ~/.codex/config.toml
+
+      - name: Run Codex (read-only test)
+        env:
+          GATEWAY_API_KEY: ${{ secrets.GATEWAY_API_KEY }}
+        timeout-minutes: 10
+        run: |
+          codex exec --sandbox read-only "List the top-level files in this repository and in one sentence say what the unified-system folder is for. Do not modify anything."
