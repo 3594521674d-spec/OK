@@ -93,7 +93,9 @@ jobs:
         timeout-minutes: 50
         working-directory: unified-system
         run: |
-          codex exec --sandbox workspace-write "You are the co-owner of this football prediction system (Python, in this unified-system folder). The system is a data-rich model: it predicts win/draw/loss from team strength, xG, form, lineups, player values, odds and other data. Direction locks are OFF by design: there is no matchup blocking table and no coverage table forcing directions, do NOT add them back.
+          codex exec --sandbox workspace-write "You are the co-owner of this football prediction system (Python, in this unified-system folder). The system is a data-rich model: it predicts win/draw/loss from team strength, xG, form, lineups, and player values. Direction locks are OFF by design: there is no matchup blocking table and no coverage table forcing directions, do NOT add them back.
+ 
+          HARD RULE — NO ODDS: never use odds. The model must NOT use odds as a feature and must NOT blend odds into probabilities. Predict only from team strength, xG, form, lineups, and player values. Do NOT add odds back in any form (no odds features, no odds blending, no market-probability mixing).
 
           Your job is to make the model predict better.
           1. Read results.json for the current test score, and look at the code and any notes about wrong predictions.
