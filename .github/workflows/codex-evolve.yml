@@ -6,7 +6,7 @@ on:
     - cron: '*/30 * * * *' # Runs every hour
 concurrency:
   group: codex-evolve
-    cancel-in-progress: false
+  cancel-in-progress: false
 jobs:
   codex-evolve:
     runs-on: ubuntu-latest
