@@ -1,9 +1,9 @@
-name: Codex evolve (Codex + 预测系统)
+name: Codex evolve (CX+ 预测系统)
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 */2 * * *'
+    - cron: '0 * * * *'
 
 jobs:
   codex-evolve:
