@@ -23,6 +23,12 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Update football data
+        working-directory: unified-system/data-update
+        run: |
+          pip install numpy scipy
+          python3 update-data.py
+
       - name: Build gateway
         working-directory: gateway
         run: |
@@ -93,7 +99,8 @@ jobs:
           3. Make the change. Only modify files inside unified-system/. Do NOT touch panel.html, parlays.json, gateway, or anything outside unified-system/.
           4. Verify: run python3 run.py, it must exit 0. Check the test score in results.json, it must not go down. If it fails or the score goes down, revert your change with git checkout -- . and stop.
           5. If verification passes, leave the change in place. Do not commit, the workflow commits.
-          6. Keep the change small and focused: one problem, one fix. Do not rewrite large parts of the system."
+          6. Keep the change small and focused: one problem, one fix. Do not rewrite large parts of the system.
+          7. GitHub is your tool library. If you hit a bottleneck or the system is missing a capability, search GitHub for existing open-source code or tools that could help. Only take the useful parts, never copy a whole repo. Test what you take in the system with run.py, keep it if the test score does not drop, drop it if it does not help."
 
       - name: Commit and push if changed
         run: |
