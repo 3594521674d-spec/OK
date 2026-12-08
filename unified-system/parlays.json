@@ -5,8 +5,8 @@
     "window_end": "2026-12-13T23:59:59+08:00",
     "model": "unified-system v15-global",
     "genome": "seed 7 (results_anchor_20261208_0626.json)",
-    "generated_at": "2026-12-08 02:05:05 CST",
-    "note": "3 个串子，9 场，只买胜平负；时间均为北京时间开球时间"
+    "generated_at": "2026-12-08 10:08:38 CST",
+    "note": "3 个串子，14 场，只买胜平负；红牌那 5 场改按方向买胜负，不是删掉；时间均为北京时间开球时间"
   },
   "parlay1": [
     {
@@ -25,38 +25,6 @@
       "override": false
     },
     {
-      "date": "2026-12-13",
-      "time": "01:30",
-      "ko_beijing": "2026-12-13 01:30",
-      "league": "德甲",
-      "home": "门兴格拉德巴赫",
-      "away": "法兰克福",
-      "market": "胜平负",
-      "side": "客胜",
-      "buy": "胜平负客胜",
-      "pick": "A",
-      "pick_zh": "客胜",
-      "direction_zh": "客胜",
-      "override": false
-    },
-    {
-      "date": "2026-12-13",
-      "time": "21:00",
-      "ko_beijing": "2026-12-13 21:00",
-      "league": "西甲",
-      "home": "马竞",
-      "away": "瓦伦西亚",
-      "market": "胜平负",
-      "side": "主胜",
-      "buy": "胜平负主胜",
-      "pick": "H",
-      "pick_zh": "主胜",
-      "direction_zh": "主胜",
-      "override": true
-    }
-  ],
-  "parlay2": [
-    {
       "date": "2026-12-12",
       "time": "22:30",
       "ko_beijing": "2026-12-12 22:30",
@@ -71,38 +39,6 @@
       "direction_zh": "客胜",
       "override": false
     },
-    {
-      "date": "2026-12-13",
-      "time": "03:45",
-      "ko_beijing": "2026-12-13 03:45",
-      "league": "法甲",
-      "home": "勒阿弗尔",
-      "away": "勒芒",
-      "market": "胜平负",
-      "side": "客胜",
-      "buy": "胜平负客胜",
-      "pick": "A",
-      "pick_zh": "客胜",
-      "direction_zh": "客胜",
-      "override": false
-    },
-    {
-      "date": "2026-12-14",
-      "time": "00:30",
-      "ko_beijing": "2026-12-14 00:30",
-      "league": "德甲",
-      "home": "霍芬海姆",
-      "away": "拜仁慕尼黑",
-      "market": "胜平负",
-      "side": "客胜",
-      "buy": "胜平负客胜",
-      "pick": "A",
-      "pick_zh": "客胜",
-      "direction_zh": "客胜",
-      "override": false
-    }
-  ],
-  "parlay3": [
     {
       "date": "2026-12-13",
       "time": "01:30",
@@ -137,6 +73,68 @@
       "date": "2026-12-14",
       "time": "00:30",
       "ko_beijing": "2026-12-14 00:30",
+      "league": "德甲",
+      "home": "霍芬海姆",
+      "away": "拜仁慕尼黑",
+      "market": "胜平负",
+      "side": "客胜",
+      "buy": "胜平负客胜",
+      "pick": "A",
+      "pick_zh": "客胜",
+      "direction_zh": "客胜",
+      "override": false
+    }
+  ],
+  "parlay2": [
+    {
+      "date": "2026-12-12",
+      "time": "03:30",
+      "ko_beijing": "2026-12-12 03:30",
+      "league": "德甲",
+      "home": "汉堡",
+      "away": "沙尔克04",
+      "market": "胜平负",
+      "side": "主胜",
+      "buy": "胜平负主胜",
+      "pick": "H",
+      "pick_zh": "主胜",
+      "direction_zh": "主胜",
+      "override": false
+    },
+    {
+      "date": "2026-12-12",
+      "time": "22:30",
+      "ko_beijing": "2026-12-12 22:30",
+      "league": "德甲",
+      "home": "帕德博恩",
+      "away": "埃尔弗斯贝格",
+      "market": "胜平负",
+      "side": "主胜",
+      "buy": "胜平负主胜",
+      "pick": "H",
+      "pick_zh": "主胜",
+      "direction_zh": "主胜",
+      "override": false
+    },
+    {
+      "date": "2026-12-13",
+      "time": "03:45",
+      "ko_beijing": "2026-12-13 03:45",
+      "league": "法甲",
+      "home": "勒阿弗尔",
+      "away": "勒芒",
+      "market": "胜平负",
+      "side": "客胜",
+      "buy": "胜平负客胜",
+      "pick": "A",
+      "pick_zh": "客胜",
+      "direction_zh": "客胜",
+      "override": false
+    },
+    {
+      "date": "2026-12-14",
+      "time": "00:30",
+      "ko_beijing": "2026-12-14 00:30",
       "league": "英超",
       "home": "考文垂",
       "away": "阿斯顿维拉",
@@ -147,6 +145,83 @@
       "pick_zh": "客胜",
       "direction_zh": "客胜",
       "override": false
+    },
+    {
+      "date": "2026-12-14",
+      "time": "03:45",
+      "ko_beijing": "2026-12-14 03:45",
+      "league": "意甲",
+      "home": "那不勒斯",
+      "away": "AC米兰",
+      "market": "胜平负",
+      "side": "主胜",
+      "buy": "胜平负主胜",
+      "pick": "H",
+      "pick_zh": "主胜",
+      "direction_zh": "主胜",
+      "override": true
+    }
+  ],
+  "parlay3": [
+    {
+      "date": "2026-12-12",
+      "time": "22:00",
+      "ko_beijing": "2026-12-12 22:00",
+      "league": "意甲",
+      "home": "卡利亚里",
+      "away": "威尼斯",
+      "market": "胜平负",
+      "side": "主胜",
+      "buy": "胜平负主胜",
+      "pick": "H",
+      "pick_zh": "主胜",
+      "direction_zh": "主胜",
+      "override": false
+    },
+    {
+      "date": "2026-12-13",
+      "time": "01:30",
+      "ko_beijing": "2026-12-13 01:30",
+      "league": "德甲",
+      "home": "门兴格拉德巴赫",
+      "away": "法兰克福",
+      "market": "胜平负",
+      "side": "客胜",
+      "buy": "胜平负客胜",
+      "pick": "A",
+      "pick_zh": "客胜",
+      "direction_zh": "客胜",
+      "override": false
+    },
+    {
+      "date": "2026-12-13",
+      "time": "03:45",
+      "ko_beijing": "2026-12-13 03:45",
+      "league": "法甲",
+      "home": "布雷斯特",
+      "away": "特鲁瓦",
+      "market": "胜平负",
+      "side": "主胜",
+      "buy": "胜平负主胜",
+      "pick": "H",
+      "pick_zh": "主胜",
+      "direction_zh": "主胜",
+      "override": false
+    },
+    {
+      "date": "2026-12-13",
+      "time": "21:00",
+      "ko_beijing": "2026-12-13 21:00",
+      "league": "西甲",
+      "home": "马竞",
+      "away": "瓦伦西亚",
+      "market": "胜平负",
+      "side": "主胜",
+      "buy": "胜平负主胜",
+      "pick": "H",
+      "pick_zh": "主胜",
+      "direction_zh": "主胜",
+      "override": true
     }
   ]
 }
