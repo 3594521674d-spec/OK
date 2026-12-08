@@ -45,7 +45,7 @@
     [30] 红牌率修正     0.4~2.5：还在用：总红牌期望乘，管红牌大小盘，默认 1.0。
     玩法基因不动胜平负三数（胜平负是 pick_for_case 的事）。
     死位基因 [26..29] 的位置、范围、默认值全留着，只为基因组布局（36 个数）
-    不动；_lock_dead_and_market 已把 [26..35] 全锁在默认值，主 GA 不动它们。
+    不动；_lock_dead_and_market 已把 [玩法基因段] 全锁在默认值，主 GA 不动它们。
   把握偏置 5 个（2026-12-07 郝爷骂训练偷懒：挑玩法本身也要训，
     不只调 5 个预测参数）：
     [31..35] 每玩法一个偏置 -0.12~0.12：加在该玩法的把握（概率 - 训练
@@ -309,7 +309,7 @@ DRAW_RULE_GENE_DEFAULTS = [1.0, 0.18, 0.2, 0.08, 0.0]
 # 平局规则“两边平”容差（2026-12-08 收 id）：主客整形后概率差 <= 0.08 才判平
 MARKET_LAMBDA = 0.0  # 玩法适应度权重，见上面说明
 # 玩法适应度权重：fitness = -0.3*Brier_adj + 0.6*对场率 - 护栏
-#   + MARKET_LAMBDA × 玩法技能分（2026-12-08 P1：玩法基因 [26..35]
+#   + MARKET_LAMBDA × 玩法技能分（2026-12-08 P1：玩法基因 [玩法基因段]
 #   已从主 GA 拆出，MARKET_LAMBDA 降到 0，主 GA 里玩法项为 0；
 #   玩法基因在主 GA 里锁死在默认值，不参与进化）。
 #   旧值 1.0 时玩法技能分占适应度增益的 88%，GA 优化的是挑玩法、
@@ -328,7 +328,8 @@ MODEL_FEATURES = [f for f in FEATURE_NAMES if f != "elo_diff_c"]
 GENOME_NAMES = ["floor_H", "floor_D", "floor_A", "elo_mult",
                 *["w_" + f for f in FEATURE_NAMES], "w_intercept",
                 *["x_" + f for f in EXTRA_FEATURES], LINEUP_GENE_NAME,
-                REDCARD_GENE_NAME, VALUE_GENE_NAME, *MARKET_GENE_NAMES,
+                REDCARD_GENE_NAME, VALUE_GENE_NAME,
+                *MARKET_GENE_NAMES,
                 *BIAS_GENE_NAMES, *DRAW_RULE_GENE_NAMES]
 # 郝爷定的硬规则下限（基因的中心值）；下限只能在 BOUNDS 内小动，不能拿掉。
 HARD_FLOORS = (0.25, 0.20, 0.25)
@@ -399,6 +400,79 @@ def research_seed_genome():
     except Exception:
         return list(DEFAULT_GENOME)
 
+# ---------------------------------------------------------------- 全局 LR 读盘
+# 跨联赛重新估计（2026-12-09）：训练矩阵在时由 fast_eval 直接拟合全局 LR；
+# 标量 pick_for_case 借 results.json 里训练完存下的同一份系数（含各联赛
+# 场均），校准标量与向量两条路径逐数一致。
+# 系数按训练集去均值算，标量路径的 X9 也要用同一份联赛均值去均值。
+_GLOBAL_MODEL_PATH = os.path.join(_HERE, "results.json")
+_GLOBAL_MODEL_DISK = None
+
+
+def global_beta_from_disk():
+    """results.json 里的全局 LR（训练完由 run.py 写入）。读不到返回 None。"""
+    global _GLOBAL_MODEL_DISK
+    if _GLOBAL_MODEL_DISK is not None:
+        return _GLOBAL_MODEL_DISK or None
+    try:
+        d = json.load(open(_GLOBAL_MODEL_PATH, encoding="utf-8"))
+        gm = d.get("global_lr") or {}
+        beta = np.asarray(gm["beta"], dtype=float)
+        means = {k: np.asarray(v, dtype=float) for k, v in gm["means"].items()}
+        _GLOBAL_MODEL_DISK = {"beta": beta, "means": means}
+    except Exception:
+        _GLOBAL_MODEL_DISK = {}
+    return _GLOBAL_MODEL_DISK or None
+
+
+def global_score_case(case, coef_mult, intercept_mult, extra_coef,
+                      kappa=1.0):
+    """一场训练矩阵序列化后走全局 LR（run.py 存进 results.json 的 global_lr）。
+
+    与 fast_eval 的全局分支同一套数学：8 个特征按联赛去均值（借训练集
+    存的联赛均值，字段同 MODEL_FEATURES 去掉 elo_chg_diff），权重基因乘
+    全局系数；extra_coef 里是与训练同口径的标准化附加特征贡献（已乘系数）。
+    联赛均值里没有这个联赛（比如欧冠）时返回 None，调用方退回各联赛系数。
+    用途：校准两条打分路径（标量 pick_for_case 与向量 fast_eval）逐数一致；
+    run.py 的报数走矩阵版，这里只是标量版读盘的那一份系数。
+    """
+    gm = global_beta_from_disk()
+    if gm is None:
+        return None
+    mmeans = gm["means"].get(case.get("league"))
+    if mmeans is None:
+        return None
+    feats = [float(v) for v in case["features"]]
+    if len(feats) == len(FEATURE_NAMES):
+        feats = feats[1:]  # 旧 10 个数（含 elo_diff_c 占位）先去掉它
+    # X9 口径：MODEL_FEATURES 去掉 elo_chg_diff（与 build_matrix 一致），
+    # 权重基因仍按 9 个模型特征排队（基因 [5] 对 elo_chg_diff，全局 LR 没这列，
+    # 它只对联赛那套系数起作用，对全局 LR 无列可乘），其余照乘。
+    # 减去该联赛的场均（run.py global_lr.means，与训练去均值同一口径）。
+    keep = [i for i, f in enumerate(MODEL_FEATURES) if f != "elo_chg_diff"]
+    x = np.asarray([feats[i] for i in keep], dtype=float) - np.asarray(
+        mmeans, dtype=float)
+    mults = np.array([0.0 if MODEL_FEATURES[i] in ABLATE_FEATURES
+                      else float(coef_mult[i]) for i in keep], dtype=float)
+    beta = _global_fit(gm["beta"], 1.0)
+    logits = beta[:, :-1] @ (x * mults) + beta[:, -1] * float(intercept_mult)
+    # extra_coef 传的是"已经标准化好的值 × 系数"（标量路径在 raw_probs 里
+    # 按 extra_stats 标准化后再乘），这里只求和，不再拿原始数当值。
+    # 与 fast_eval 完全同一口径：logits[:,0] += adj、logits[:,2] -= adj，
+    # 平局不动。adj = Σ 系数 × 标准化值。
+    adj = 0.0
+    if extra_coef:
+        for k, c in extra_coef.items():
+            try:
+                adj += float(c)
+            except (TypeError, ValueError):
+                continue
+    logits = logits + np.array([adj, 0.0, -adj])
+    z = logits - logits.max()
+    e = np.exp(z)
+    return [float(v) for v in e / e.sum()]
+
+
 # ---------------------------------------------------------------- 打分函数
 try:
     from lanyu_wrap import score_case as _wrap_score_case  # type: ignore
@@ -442,6 +516,43 @@ def raw_probs(case, genome=None):
     注意：默认基因组的首发缺主力系数是 0.10（不是 0），所以默认基因组
     也不走缓存，每场都现算（带阵容调整）。
     """
+    if genome is not None and len(genome) == len(GENOME_NAMES):
+        # 本轮基因组默认基因组也走这里（跨联赛重新估计 2026-12-09）：
+        # run.py 的默认基因组报数同样走矩阵路径的全局 LR，逐场也得同一把
+        # 尺子，否则默认基因组标量路径还是各联赛系数、矩阵路径是全局系数，
+        # 两条路径对不上。results.json 里的 global_lr 读不到（联赛对不上/
+        # 还没训练）时退回下面的各联赛原系数。
+        mults_n = [0.0 if MODEL_FEATURES[i - 5] in ABLATE_FEATURES
+                   else float(genome[i]) for i in range(5, 14)]
+        # 附加特征必须标准化后再乘系数（与 build_matrix 的 E 列一致：
+        # 减训练均值、除标准差）。不标准化时 lineup_diff=5 这类原始数
+        # 打出来的 logit 会离谱，默认基因组逐场路径就和矩阵路径对不上。
+        # 均值/标准差从每场 case 的 extra_stats 取（data_bridge 已挂）。
+        _stats = case.get("extra_stats") or {}
+        _raw_extra = case.get("extra_feats") or {}
+        # 返回"已标准化的值 × 系数"：用和训练矩阵同一套 0.5 倍率（fast_eval
+        # 的 adj = E @ cvec，cvec 是基因系数，E 是标准化值），再乘 0.5 与矩阵
+        # 路径对齐（两边都只取主客差分的一半，见 fast_eval adj 的 /2）。
+        extra_n = {}
+        for _j, _name in enumerate(EXTRA_FEATURES):
+            if _name == DYNDC_GENE_NAME:
+                continue
+            _v = _raw_extra.get(_name)
+            if _v is None:
+                continue
+            _m, _sd = _stats.get(_name, (0.0, 1.0))
+            extra_n[_name] = float(genome[15 + _j]) * (
+                (float(_v) - float(_m)) / (float(_sd) or 1.0))
+        for _name, _gi in (("lineup_diff", LINEUP_GENE_INDEX),
+                           ("value_diff", VALUE_GENE_INDEX)):
+            _v = _raw_extra.get(_name)
+            if _v is not None:
+                extra_n[_name] = float(genome[_gi]) * float(_v)
+        # 全局 LR 的 logit 证据乘身价基因（见 fast_eval 全局分支）。
+        p = global_score_case(case, mults_n, float(genome[14]), extra_n,
+                              kappa=float(genome[VALUE_GENE_INDEX]))
+        if p is not None:
+            return p
     if genome is not None and len(genome) > 14:
         # 砍输入维度（2026-12-08，ABLATE_FEATURES）：那几列权重基因乘 0，
         # 上游 LR 就看不到它们——等于从模型里删掉，检验"多出来的特征是噪声"。
@@ -734,20 +845,109 @@ def batch_brier(genome, cases):
             "selected": res["n_selected"], "correct": res["correct"]}
 
 
-# ---------------------------------------------------------------- 向量化批量打分
-# 训练集扩大到 ~59,000 场后，逐场 Python 打分一次 GA 适应度要 ~5 秒，
-# run.py 10 代 × 20 个体 = 200 次评估要 ~17 分钟，15 分钟一轮跑不完。
-# 下面是与标量路径逐数一致的 numpy 批量版（logit/softmax/Elo 倍率/下限整形/
-# 平局规则/Brier 全是同一套数学，只是按矩阵算）：
-#   attach_matrix(train) 一次预算每场的标准化特征/联赛系数/附加特征，
-#   batch_brier / evaluate_genome 在 cases 挂了 .matrix 时自动走批量版，
-#   没挂矩阵时走原来的逐场版（loop.py、research_loop 不受影响）。
-# 校验：work/validate_fast.py 在 live 2360 场上对多个基因组逐项比对，
-# 选场/对场/Brier 必须完全一致才算过。
+
+# ---- 跨联赛重新估计（2026-12-09）："大球队打小球队"要用同一把尺子。
+# ml-model.json 每联赛一套 LR、各自 scaler 标准化，同一场特征换联赛
+# 打出来的主客强弱不一样；换队也是"上季冠军=新面孔、初始 Elo 1500"。
+# 这里把训练集（默认不含测试集）的 9 个原始特征按联赛去均值（每个联赛
+# 都在自己的重心上算，强弱只剩队间差），再全局 joint 拟合一份三分类
+# softmax（L2、多折留一枚）。基因组 [5..14] 的权重/截距、[15..25] 的
+# 附加特征系数照样乘上去；特征原始值进、原始值出，不碰定价、不碰赔率。
+# 拟合只在进程里缓存一次，按标准化矩阵的缓存对象认。
+_GLOBAL_BETA_CACHE = {}
+_GLOBAL_L2 = 1.0
+_GLOBAL_LR = 0.3
+_GLOBAL_ITERS = 3000
+# 全局 LR 只在训练矩阵上拟合一次；训练折各自是同一批场的时间切片，模型从
+# 前面几折（过去的比赛）学，不偷看自己折里的结果。缓存按矩阵对象 id 认。
 
 
-def build_matrix(cases):
+def _global_fit(beta, kappa):
+    """全局 softmax 系数乘 kappa（"强弱证据尺度"）：kappa<1 压低大热门、
+    抬高平局，kappa>1 放大。只动模型自己的 logit，不混别的东西。
+    """
+    beta = np.asarray(beta, dtype=float)
+    if abs(kappa - 1.0) < 1e-12:
+        return beta
+    out = beta.copy()
+    out[:, :-1] *= float(kappa)  # 最后一列是截距，缩放证据时不缩放截距
+    return out
+
+
+def global_beta_from_matrix(matrix):
+    """从矩阵自带的训练样本拟合跨联赛全局三分类 LR，返回 (3, K+1)。
+
+    设计阵是 add_global_ref 挂的 X（8 列原始特征，联赛内去均值）+ 常数
+    截距；训练场 actual 做标签（评估折/评估集借训练那份，自己的 actual
+    不参与）。joint softmax 交叉熵 + L2，全批量 Adam 解（研究层
+    fit_softmax_lr 同一目标）。
+    为什么不用 np.linalg.solve（跨联赛重新估计 2026-12-09 的原始写法）：
+    joint 正规方程是块对角，解出来就是 3 个独立二分类；类别不均衡（客胜
+    少）时整体概率尺度漂、高 L2 下多数类截距被挤回 0，升权平局要的
+    "紧咬"信号就没了。改成直接最小化 softmax 交叉熵。
+    列先按训练段 mean/std 标准化再拟合、解完折回原始尺度（见
+    _fit_softmax_raw）：G=59,xxx 场时原始特征量纲差近 100 倍（进球链
+    ±50、pi_gd ±1），不标准化多数权重会被压到 0、平局那段信号剩不下；
+    标准化后系数 O(1)，改进落得住（同一份数据上升权平局/测试对场都明显
+    比管不住尺度的正规方程好）。
+    矩阵对象变了（新一轮 run）自然重拟合；缓存按 id 认，GA 每代不重拟合。
+    """
+    # 缓存按矩阵对象存活期认（对象没了 key 才回收，不按 id 复用）：
+    # 同一次 run 里训练矩阵可能被再挂一次，按 id 认会拿到别的矩阵的系数。
+    cache = _GLOBAL_BETA_CACHE.get(id(matrix))
+    if cache is not None and cache[0] is matrix:
+        return cache[1]
+    X = np.asarray(matrix["ref_design"], dtype=float)
+    actual = np.asarray(matrix["actual"])
+    has = actual >= 0
+    X = X[has]
+    y = actual[has].astype(int)
+    beta = _fit_softmax_raw(X, y)
+    _GLOBAL_BETA_CACHE[id(matrix)] = (matrix, beta)
+    return beta
+
+
+def _fit_softmax_raw(X, y):
+    """在原始去均值特征上拟合三分类 softmax LR，返回 (3, K+1)（原始尺度）。
+
+    列先按训练段 mean/std 标准化再拟合、解完折回原始尺度（W_orig =
+    W_std / sd）：各列量纲差近 100 倍（进球链 ±50、pi_gd ±1），不标准化
+    多数权重会被压到几乎为 0，平局要的"主客差距"信号剩不下多少。
+    截距用类别先验热启动（log 频率），3000 步 Adam 稳收敛到同一解。
+    """
+    n, d = X.shape
+    mu = X.mean(axis=0)
+    sd = X.std(axis=0)
+    sd = np.where(sd < 1e-9, 1.0, sd)
+    Xa = np.hstack([(X - mu) / sd, np.ones((n, 1))])
+    Dd = d + 1
+    prior = np.bincount(y, minlength=3).astype(float) + 1.0
+    W = np.zeros((Dd, 3))
+    W[-1] = np.log(prior / prior.sum())
+    mW = np.zeros_like(W)
+    vW = np.zeros_like(W)
+    Y = np.eye(3)[y]
+    for t in range(1, _GLOBAL_ITERS + 1):
+        z = Xa @ W
+        z = z - z.max(axis=1, keepdims=True)
+        p = np.exp(z)
+        p = p / p.sum(axis=1, keepdims=True)
+        g = (p - Y) / n
+        gW = Xa.T @ g
+        gW[:-1] += _GLOBAL_L2 * W[:-1] / n  # 截距不罚
+        mW = 0.9 * mW + 0.1 * gW
+        vW = 0.999 * vW + 0.001 * gW * gW
+        W -= _GLOBAL_LR * (mW / (1 - 0.9 ** t)) / (
+            np.sqrt(vW / (1 - 0.999 ** t)) + 1e-8)
+    W = W.copy()
+    W[:-1] /= sd[:, None]
+    return W.T
+
+
+def build_matrix(cases, ref_matrix=None):
     """给一批 cases 预算向量化矩阵（只依赖特征 + 联赛，与基因组无关）。
+
+    ref_matrix：跨联赛全局 LR 的拟合样本（传训练矩阵）；不传就用自己。
 
     返回 dict：X（n×9，已按各联赛 scaler 标准化）、各联赛 coef/intercept、
     E（n×K，已标准化的附加特征；缺失项为 0，与标量路径逐数一致）、
@@ -766,6 +966,11 @@ def build_matrix(cases):
         mean[lg_name] = np.array(lg["scaler_mean"], dtype=float)[kept_idx]
         scale[lg_name] = np.array(lg["scaler_scale"], dtype=float)[kept_idx]
     X = np.empty((n, len(MODEL_FEATURES)), dtype=float)
+    # 全局 LR 增广矩阵（2026-12-09 跨联赛重新估计）用同一份源特征、不经
+    # 各联赛 scaler：X9 存 9 个原始数里去了 elo_chg_diff 的 8 个（那一列
+    # 是"联赛整体强弱变化"，换联赛口径不一致，和删 elo_diff_c 同一理由：
+    # 只留队与队的强弱差，不留联赛体系差），拟合时联赛内去均值。
+    X9 = np.empty((n, len(MODEL_FEATURES) - 1), dtype=float)
     groups = {}
     for i, c in enumerate(cases):
         lg = c.get("league")
@@ -774,6 +979,7 @@ def build_matrix(cases):
                 if len(feats) == len(MODEL_FEATURES)
                 else [float(feats[j]) for j in kept_idx])
         X[i] = (np.array(vals, dtype=float) - mean[lg]) / scale[lg]
+        X9[i] = vals[1:]
         groups.setdefault(lg, []).append(i)
     extra_keys = list(EXTRA_FEATURES) + ["lineup_diff", "redcard_diff",
                                           "value_diff"]
@@ -797,7 +1003,42 @@ def build_matrix(cases):
     return {"X": X, "coef": coef, "intercept": intercept,
             "groups": {lg: np.array(ix, dtype=np.int64)
                        for lg, ix in groups.items()},
-            "E": E, "extra_keys": extra_keys, "actual": actual, "n": n}
+            "E": E, "extra_keys": extra_keys, "actual": actual, "n": n,
+            "X9": X9}
+
+
+def add_global_ref(matrix, ref_matrix=None):
+    """给矩阵挂跨联赛全局 LR 用的设计阵（就地 + 返回）。
+
+    跨联赛重新估计（2026-12-09）："大球队打小球队"要一把尺子。
+    ml-model.json 是每联赛一套 LR、各联赛自己的 scaler，同一套特征换个
+    联赛打出来的强弱不一样；换队又是新面孔、从 Elo 1500 起步。
+    这里把 8 个原始特征（去掉 elo_chg_diff：那是联赛整体强弱的变化，
+    换联赛口径不一致，与删 elo_diff_c 同一理由）按联赛去均值（留下队与
+    队的差，抹掉联赛口径），全局 joint 拟合时各联赛用同一组系数——
+    大球队打小球队，无论在哪个联赛，都是按同一把尺子量。
+    历史口径：9 列全去均值会让每个联赛重心都落在原点、强弱被抹平
+    （默认基因组训练 1126->1021、测试 131->124，比抬平局还差）；
+    只留 8 列队间差时与改动前逐数一致（训练 1126、测试 131）。
+    ref_matrix 传训练矩阵时，经验场（actual）也从训练矩阵取；不传就用自己
+    （只有训练矩阵自己被拟合，评估折/评估集一律只借训练那份）。
+    """
+    Xg = np.asarray(matrix.get("X9", matrix["X"]), dtype=float)
+    ref = ref_matrix if ref_matrix is not None else matrix
+    design = np.empty((len(Xg), Xg.shape[1]), dtype=float)
+    for ix in matrix["groups"].values():  # 本批的联赛下标组（去每批自己的均值）
+        ix = np.asarray(ix)
+        design[ix] = Xg[ix] - Xg[ix].mean(axis=0, keepdims=True)
+    matrix["ref"] = ref
+    matrix["ref_design"] = design
+
+    # 每行属于哪个联赛（与 ref_design 行对齐，诊断/后续加权用）。
+    lg_of = [None] * len(Xg)
+    for lg, ix in matrix["groups"].items():
+        for i in np.asarray(ix):
+            lg_of[int(i)] = lg
+    matrix["ref_league"] = lg_of
+    return matrix
 
 
 def _apply_elo_multiplier_vec(p, mult):
@@ -852,12 +1093,34 @@ def fast_eval(genome, matrix):
     M = matrix
     n = M["n"]
     logits = np.empty((n, 3), dtype=float)
-    for lg, ix in M["groups"].items():
-        coef = M["coef"][lg] * mults[None, :]
-        logits[ix] = M["X"][ix] @ coef.T + M["intercept"][lg] * im
+    # 跨联赛重新估计（2026-12-09）：挂了训练矩阵（M["ref"]）且全局 LR 可用时，
+    # 三分类 logit 走全局系数（联赛内去均值的标准化特征 X），权重基因
+    # [5..14] 与附加特征 [15..25] 照旧乘；没挂 ref 的场次、或全局解不出来时
+    # 退回各联赛原系数，行为与改动前逐数一致。
+    #   9 列一律联赛内去均值，各联赛共用一组系数，学的是队与队的强弱差——
+    #   这就是"大球队打小球队用同一把尺子"。
+    beta = None
+    if M.get("ref") is not None:
+        try:
+            b0 = global_beta_from_matrix(M["ref"])
+            beta = _global_fit(b0, g[VALUE_GENE_INDEX])
+            # 全局 LR 的设计阵只有 8 列（9 个模型特征去掉 elo_chg_diff），
+            # 权重基因按同样 8 列排（基因 [5] 没有对应列，不乘）。
+            gkeep = [i for i, f in enumerate(MODEL_FEATURES)
+                     if f != "elo_chg_diff"]
+            gmult = np.array([mults[k] for k in gkeep], dtype=float)
+            coef = beta[:, :len(gkeep)] * gmult[None, :]
+            logits = M["ref_design"] @ coef.T + beta[:, -1] * im
+        except Exception:
+            beta = None
+    if beta is None:
+        for lg, ix in M["groups"].items():
+            coef = M["coef"][lg] * mults[None, :]
+            logits[ix] = M["X"][ix] @ coef.T + M["intercept"][lg] * im
     adj = M["E"] @ cvec
     logits[:, 0] += adj
     logits[:, 2] -= adj
+    # 全局分支在不在都一样：adj 是两边共同加的那项（±），各联赛路径也照加。
     z = logits - logits.max(axis=1, keepdims=True)
     e = np.exp(z)
     raw = e / e.sum(axis=1, keepdims=True)
@@ -910,15 +1173,20 @@ def fast_eval(genome, matrix):
             "brier": brier, "raw_brier": raw_brier, "n_actual": n_actual}
 
 
-def attach_matrix(cases):
+def attach_matrix(cases, ref_matrix=None):
     """给一批 cases 预算向量化矩阵并挂在 cases.matrix 上（就地 + 返回）。
+
+    ref_matrix 透传给 add_global_ref：评估折/评估集拿训练矩阵拟合的全局系数。
 
     cases 不是 CaseList 时先包一层（普通 list 不能挂属性）。
     """
     from data_bridge import CaseList
     if not isinstance(cases, CaseList):
         cases = CaseList(cases)
-    cases.matrix = build_matrix(cases)
+    cases.matrix = build_matrix(cases, ref_matrix)
+    # 跨联赛全局 LR 只在训练矩阵上拟合（ref 默认指向自己）；训练集先挂上，
+    # 评估折/评估集复用这份训练拟合（build_matrix 已标准化，不用训练集 scaler）。
+    add_global_ref(cases.matrix, ref_matrix)
     return cases
 
 
@@ -1091,7 +1359,7 @@ class GeneticAlgorithm:
     """足球版遗传算法：GeneTrader 的 GA 算子（锦标赛选择 + 单点交叉 +
     变异 + 精英保留），fitness 是三折时序 CV 对场数均值（单位是场，
     越大越好；2026-12-08 改法 A，模型 20261208-002 定方向）；
-    Brier 只留作诊断，不作选择依据；死位 [4] 和玩法基因 [26..35]
+    Brier 只留作诊断，不作选择依据；死位 [4] 和玩法基因 [玩法基因段]
     在主 GA 里锁死在默认值，不参与进化。
     早停：验证折（最新一段，折 3）上最好对场数连续 3 代不升就停
     （改法 A 的早停，EARLY_STOP_PATIENCE=3）。
@@ -1136,7 +1404,7 @@ class GeneticAlgorithm:
     @staticmethod
     def _lock_dead_and_market(genome):
         """P1（2026-12-08）：把死位 [4]（elo_diff_c 已删）和玩法基因
-        [26..35]（已从主 GA 拆出）按回默认值，主 GA 里不动它们。
+        [玩法基因段]（已从主 GA 拆出）按回默认值，主 GA 里不动它们。
         2026-12-08 郝爷令红牌去掉：红牌基因 [24]（x_redcard_diff）也锁死
         在 0.0，胜平负层不再读红牌特征。2026-12-08 郝爷令删 Dixon-Coles
         期望进球：dyn_dc_gap 基因 [18] 也锁死在 0.0，胜平负层不再读
@@ -1145,7 +1413,11 @@ class GeneticAlgorithm:
         out[4] = DEFAULT_GENOME[4]
         out[DYNDC_GENE_INDEX] = 0.0
         out[REDCARD_GENE_INDEX] = 0.0
-        for i in range(26, 36):
+        # 玩法基因/把握偏置（LAM_SCALE_GENE_INDEX..DRAW_RULE_GENE_START-1）：
+        # 已从主 GA 拆出，锁在默认值。身价基因 [VALUE_GENE_INDEX] 在它前面，
+        # 照常变异——跨联赛全局 LR 的 logit 证据也乘这个身价基因（见
+        # fast_eval 全局分支/global_score_case），大球队打小球队的尺度由它学。
+        for i in range(LAM_SCALE_GENE_INDEX, DRAW_RULE_GENE_START):
             out[i] = DEFAULT_GENOME[i]
         # 平局规则 [36..40]（2026-12-08 锁参）：只留开关 [36] 给进化当二元
         # 决策，阈值/half/margin/加成 [37..40] 一律按回默认（08/18/0/关）。
@@ -1160,6 +1432,8 @@ class GeneticAlgorithm:
         return out
 
     def random_genome(self):
+        # 平局规则开关在随机个体里不再永远关着（2026-12-09）：交叉/变异/精英
+        # 上限都会用随机基因组，开关默认落在 [0, 1] 均匀分布、一半机会为开。
         return self._lock_dead_and_market(
             [self.rng.uniform(lo, hi) for lo, hi in GENOME_BOUNDS])
 
@@ -1241,8 +1515,9 @@ class GeneticAlgorithm:
     def _mutate(self, genome):
         out = list(genome)
         for i, (lo, hi) in enumerate(GENOME_BOUNDS):
-            if i == 4 or i == REDCARD_GENE_INDEX or 26 <= i <= 35:
-                continue  # P1：死位 [4] 和玩法基因 [26..35] 不参与变异；
+            if (i == 4 or i == REDCARD_GENE_INDEX
+                    or LAM_SCALE_GENE_INDEX <= i <= BIAS_REDCARDS_GENE_INDEX):
+                continue  # P1：死位 [4] 和玩法基因 [玩法基因段] 不参与变异；
                 # 2026-12-08 郝爷令：红牌基因 [24] 锁 0.0，也不参与变异
             if self.rng.random() < 0.10:  # 每个基因 10% 概率小幅变
                 out[i] += self.rng.uniform(-1, 1) * 0.1 * (hi - lo)

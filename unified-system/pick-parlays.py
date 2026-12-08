@@ -24,7 +24,8 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-from evolve import (HANDICAP_LINE_GENE_INDEX, apply_elo_multiplier,  # noqa: E402
+from evolve import (HANDICAP_LINE_GENE_INDEX, LAM_SCALE_GENE_INDEX,  # noqa: E402
+                    apply_elo_multiplier,
                     apply_floors, draw_aware, genome_from_dict)
 from market_pick import (base_rates, edge_pct, handicap_base_rates,  # noqa: E402
                         pick_for_upcoming, train_edge_dist)
@@ -44,7 +45,7 @@ def _load_genome():
             g = genome_from_dict(bg)
             print(f"用最好基因组（{os.path.basename(path)}）：{len(g)} 个数，"
                   f"下限 {[round(v, 4) for v in g[0:3]]}，Elo 倍率 {g[3]:.4f}，"
-                  f"玩法基因 {[round(v, 4) for v in g[26:31]]}")
+                  f"玩法基因 {[round(v, 4) for v in g[LAM_SCALE_GENE_INDEX:LAM_SCALE_GENE_INDEX + 5]]}")
             return g
         except Exception as e:
             print(f"读 {path} 失败：{e}")
@@ -73,7 +74,7 @@ def _load_base(genome):
           + " ".join(f"{k}{round(v, 3)}" for k, v in base["handicap"].items())
           + "；红牌 "
           + " ".join(f"{k}{round(v, 3)}" for k, v in base["redcards_ou"].items()))
-    mgenes = list(genome[26:31])
+    mgenes = list(genome[LAM_SCALE_GENE_INDEX:LAM_SCALE_GENE_INDEX + 5])
     dist = train_edge_dist(train, feats, genome, base, mgenes=mgenes)
     print("训练集各玩法被挑中时的把握个数："
           + "、".join(f"{m}{len(dist[m])}场" for m in

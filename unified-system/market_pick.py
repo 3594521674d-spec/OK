@@ -127,8 +127,8 @@ def pick_from_wdl(floored, feat, base, mgenes=None, bias=None, home=None, away=N
 def pick_for_match(case, feat, genome, base, mgenes=None):
     """一场挑一个玩法。返回 dict：market/side/p/edge + 各玩法明细。
     mgenes 是 5 个玩法基因（None 时就是原来公式版）。把握偏置基因
-    从 genome[31:36] 取（BIAS_GENE_START 起 5 个），genome 短于 36
-    时偏置按 0 算（老基因组照样跑）。"""
+    从 BIAS_GENE_START 起的 5 位取（跨联赛尺度基因插入后不是写死的 31），
+    genome 短于偏置段末尾时偏置按 0 算（老基因组照样跑）。"""
     from evolve import BIAS_GENE_START, pick_for_case
     wdl_pick, info = pick_for_case(case, genome)
     bias = [float(genome[BIAS_GENE_START + i])
@@ -142,7 +142,7 @@ def pick_for_match(case, feat, genome, base, mgenes=None):
 def pick_for_upcoming(floored, feat, base, mgenes=None, bias=None, home=None, away=None):
     """未来场次挑一个玩法：floored 是窗口 raw 经下限+Elo 整形后的
     胜平负三数。返回同 pick_for_match 的 dict。bias 是 5 个把握偏置
-    基因（None 时按 0 算），调用方从最好基因组 [31:36] 取。
+    基因（None 时按 0 算），调用方从最好基因组的偏置段取。
     home/away 给了才走对赛胜平负覆盖；调用方（pick-parlays.py）目前没传，
     未来场次那条线暂不覆盖（与进球数覆盖那时的同一口子，见
     work/matchup_goal_override_result.json）。"""
@@ -229,7 +229,8 @@ def evaluate_picker(cases, feats, genome, base, mgenes=None):
     / 场数）。
     base 必须含 handicap（调用方在训练集上用 handicap_base_rates 算好），
     底数一律只用训练集，不碰被评的这批。mgenes 是 5 个玩法基因
-    （None 时就是原来公式版）；把握偏置基因从 genome[31:36] 取。
+    （None 时就是原来公式版）；把握偏置基因从基因组里的偏置段取
+    （BIAS_GENE_START 起 5 个，跨联赛强弱尺度基因 [31] 插在前面后不再写死 31）。
     技能分不用 raw 对场率：全推高底数边（红牌“无”）期望也一样高，
     技能分是 0，白推。"""
     hc_line = float(mgenes[3]) if mgenes is not None else 1.5
@@ -349,7 +350,7 @@ if __name__ == "__main__":
     except Exception:
         genome = list(DEFAULT_GENOME)
     base = base_rates(train, feats)
-    from evolve import HANDICAP_LINE_GENE_INDEX
+    from evolve import HANDICAP_LINE_GENE_INDEX, LAM_SCALE_GENE_INDEX
     _line = float(genome[HANDICAP_LINE_GENE_INDEX]) if len(genome) > HANDICAP_LINE_GENE_INDEX else 1.5
     base["handicap"] = handicap_base_rates(train, feats, genome, line=_line)
     print("底数（训练集）：胜平负 " +
@@ -364,13 +365,13 @@ if __name__ == "__main__":
           " ".join(f"{k}{round(v, 3)}" for k, v in base["redcards_ou"].items()))
     for label, subset in (("训练", train), ("测试", test)):
         r = evaluate_picker(subset, feats, genome, base,
-                            mgenes=genome[26:31])
+                            mgenes=genome[LAM_SCALE_GENE_INDEX:LAM_SCALE_GENE_INDEX + 5])
         parts = "、".join(
             f"{m}推{r['per_market'][m]['n']}场对{r['per_market'][m]['correct']}场"
             for m in MARKETS)
         print(f"{label} {r['n']} 场：共对 {r['correct']} 场；{parts}")
     # 测试集逐场推荐写文件
-    r = evaluate_picker(test, feats, genome, base, mgenes=genome[26:31])
+    r = evaluate_picker(test, feats, genome, base, mgenes=genome[LAM_SCALE_GENE_INDEX:LAM_SCALE_GENE_INDEX + 5])
     with open(os.path.join(_HERE, "market-picks.json"), "w", encoding="utf-8") as f:
         json.dump(r["detail"], f, ensure_ascii=False)
     print(f"写了 market-picks.json（{len(r['detail'])} 场）")

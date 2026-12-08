@@ -527,14 +527,26 @@ def split_time_folds(cases, n_folds=N_TIME_FOLDS):
     每折都是带 .matrix 的 CaseList（直接进 fast_eval）；不改原列表。
     切分只看顺序，不看 split——调用方只传训练集进来。
     """
-    from evolve import attach_matrix
+    import evolve
+    attach_matrix = evolve.attach_matrix
     ordered = sorted(cases, key=lambda c: (c["date"], c["idx"]))
+    # 没有现成训练矩阵时，先在这批场上拟合一份全局 LR 给各折共用
+    #（run.py 在切折前没挂矩阵）；有就沿用，训练轮里各折不自己重拟合。
+    if getattr(cases, "matrix", None) is None:
+        cases.matrix = attach_matrix(CaseList(ordered)).matrix
+    # 训练矩阵（即被切的这批场）挂了全局 LR 的 ref 时，各折也用训练那份
+    # 全局系数（cross-league refit 2026-12-09）：折只拿来验证，不自己重拟合。
+    _mat = getattr(cases, "matrix", None)
+    ref = _mat.get("ref") if isinstance(_mat, dict) else None
     n = len(ordered)
     folds = []
     for k in range(n_folds):
         lo = n * k // n_folds
         hi = n * (k + 1) // n_folds
-        folds.append(attach_matrix(CaseList(ordered[lo:hi])))
+        folds.append(attach_matrix(CaseList(ordered[lo:hi]), ref_matrix=ref))
+    if ref is not None:
+        for f in folds:
+            f.matrix["ref"] = ref  # 认住训练那份全局系数（attach 里的 ref 只作拟合样本）
     return folds
 
 

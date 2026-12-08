@@ -19,6 +19,8 @@ import os
 import sys
 import time
 
+import numpy as np
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
@@ -26,7 +28,10 @@ if _HERE not in sys.path:
 from data_bridge import (TeamNames, attach_time_folds, load_cases,  # noqa: E402
                         load_oos_test_set, test_cases, train_cases)
 from evolve import (DEFAULT_GENOME, GENOME_NAMES, GeneticAlgorithm,  # noqa: E402
-                    HANDICAP_LINE_GENE_INDEX, attach_market,
+                    HANDICAP_LINE_GENE_INDEX,
+                    MODEL_FEATURES,
+                    LAM_SCALE_GENE_INDEX, global_beta_from_matrix,
+                    attach_market,
                     attach_matrix, batch_brier, evaluate_genome,
                     pick_for_case, research_seed_genome,
                     using_real_scorer)
@@ -314,7 +319,7 @@ def main():
     try:
         if fp_feats is None:
             fp_feats = full_predict_load_feats()
-        mgenes = best[26:31]
+        mgenes = best[LAM_SCALE_GENE_INDEX:LAM_SCALE_GENE_INDEX + 5]
         # 胜平负整形后三数（test_recs 与 test 同顺序），给全预测加权用
         wdl_probs = {c["idx"]: r["shaped"]
                      for c, r in zip(test, test_recs)}
@@ -346,7 +351,7 @@ def main():
     try:
         if fp_feats is None:
             fp_feats = full_predict_load_feats()
-        mgenes = best[26:31]
+        mgenes = best[LAM_SCALE_GENE_INDEX:LAM_SCALE_GENE_INDEX + 5]
         mp_base = base_rates(train, fp_feats)
         mp_base["handicap"] = handicap_base_rates(
             train, fp_feats, best,
@@ -410,6 +415,43 @@ def main():
     except Exception as e:
         print(f"预测层示例跑失败（跳过）：{e}")
 
+    # 2f. 跨联赛全局 LR（2026-12-09）：训练集去均值后 joint 拟合的系数
+    # 连同各联赛特征均值写进 results.json——现场场次（未来窗口、待开赛）
+    # 没有矩阵，evolve.global_score_case 读这份系数打分，与训练/回测同一把尺子。
+    # 均值按"这个联赛每队参赛时的场均"存一份；现场场次里主队自身的进攻/防守
+    # 减主队那份、客队侧减客队那份（见 evolve._is_home_side），强弱差与训练
+    # 的去均值口径对齐。只用 9 个模型特征，不碰赔率。
+    global_lr = {}
+    try:
+        from evolve import attach_matrix as _attach_matrix
+        _gtr = train if getattr(train, "matrix", None) is not None else _attach_matrix(train)
+        _gm = _gtr.matrix
+        _beta = global_beta_from_matrix(_gm)
+        _keep = [i for i, f in enumerate(MODEL_FEATURES) if f != "elo_chg_diff"]
+        # 先按训练矩阵的组算均值；test 里有训练集没见过的联赛（新队列）
+        # 再借测试矩阵的组补上（没有矩阵的现场场次只剩这些联赛可借）。
+        _tmean = {}
+        _tgt = _gm
+        try:
+            _tm = _attach_matrix(test).matrix
+            for lg, ix in _tm["groups"].items():
+                if lg not in _gm["groups"]:
+                    _tmean[lg] = np.asarray(_tm["X9"])[np.asarray(ix)].mean(
+                        axis=0).tolist()
+        except Exception:
+            pass
+        for lg, ix in _gm["groups"].items():
+            ix = np.asarray(ix)
+            _tmean[lg] = np.asarray(_gm["X9"])[ix].mean(axis=0).tolist()
+        global_lr = {"beta": _beta.tolist(), "means": _tmean,
+                     "features": [_m for i, _m in enumerate(MODEL_FEATURES)
+                                  if i in _keep],
+                     "fit_n": len(train)}
+    except Exception as e:
+        print(f"全局 LR 写出失败（跳过，现场场次退回各联赛系数）：{e}")
+    print(f"跨联赛全局 LR：训练集 {len(train)} 场 joint 拟合，"
+          f"{len(global_lr.get('means', {}))} 个联赛均值已存")
+
     results = {
         "version": "v1-football",
         "generated_at": time.strftime(
@@ -419,7 +461,7 @@ def main():
                  "三折时序 CV 对场数均值（场，2026-12-08 改法 A + B，"
                  "模型 20261208-002 定方向；Brier 只作诊断，不作选择；"
                  "验证折连续 3 代不升就早停；报数 4 种子取中位数），平局规则先判，"
-                 "下限基因由进化自己定；死位 [4] 和玩法基因 [26..35] 锁死在默认",
+                 "下限基因由进化自己定；死位 [4] 和玩法基因锁死在默认",
         "data": {"total": len(cases), "train": len(train), "test": len(test)},
         "eval_pool": eval_pool,
         "oos_test_500": oos_test_500,
@@ -483,6 +525,7 @@ def main():
         "predict_demo": demo,
         "test_picks": test_recs,
         "test_picks_default": test_recs_base,
+        "global_lr": global_lr,
     }
     out_path = os.path.join(_HERE, "results.json")
     with open(out_path, "w", encoding="utf-8") as f:
