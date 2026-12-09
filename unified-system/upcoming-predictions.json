@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-10 02:26:25 CST",
+ "generated_at": "2026-12-10 02:46:38 CST",
  "source_fixtures": "upcoming-fixtures.json",
  "fixture_from": "2026-12-10",
  "genome_src": "results.json/best_genome",
@@ -14,22 +14,22 @@
    "away": "皇家社会",
    "_homeName": "FC Barcelona",
    "_awayName": "Real Sociedad Fútbol",
-   "p_home": 0.8563,
-   "p_draw": 0.1043,
-   "p_away": 0.0394,
+   "p_home": 0.8297,
+   "p_draw": 0.1215,
+   "p_away": 0.0487,
    "p": [
-    0.8563,
-    0.1043,
-    0.0394
+    0.8297,
+    0.1215,
+    0.0487
    ],
    "favored": "主胜",
-   "favored_prob": 0.8563,
-   "draw_gap": 0.752,
+   "favored_prob": 0.8297,
+   "draw_gap": 0.7082,
    "draw_risk": "低",
-   "margin": 0.752,
-   "spread": 0.817,
+   "margin": 0.7082,
+   "spread": 0.781,
    "certainty": "较有把握",
-   "side_prob": 0.8563,
+   "side_prob": 0.8297,
    "evidence": {
     "league": {
      "rate": 0.51,
@@ -42,8 +42,8 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.81,
-     "n": 21
+     "rate": 0.833,
+     "n": 66
     },
     "overall": {
      "rate": 0.553,
@@ -61,22 +61,22 @@
    "away": "巴塞罗那",
    "_homeName": "Malaga",
    "_awayName": "FC Barcelona",
-   "p_home": 0.0576,
-   "p_draw": 0.1554,
-   "p_away": 0.787,
+   "p_home": 0.0646,
+   "p_draw": 0.1566,
+   "p_away": 0.7788,
    "p": [
-    0.0576,
-    0.1554,
-    0.787
+    0.0646,
+    0.1566,
+    0.7788
    ],
    "favored": "客胜",
-   "favored_prob": 0.787,
-   "draw_gap": 0.6316,
+   "favored_prob": 0.7788,
+   "draw_gap": 0.6222,
    "draw_risk": "低",
-   "margin": 0.6316,
-   "spread": 0.7295,
+   "margin": 0.6222,
+   "spread": 0.7142,
    "certainty": "较有把握",
-   "side_prob": 0.787,
+   "side_prob": 0.7788,
    "evidence": {
     "league": {
      "rate": 0.51,
@@ -99,54 +99,7 @@
     "verdict": "ok"
    },
    "recommended": true,
-   "strong": true
-  },
-  {
-   "date": "2026-12-13",
-   "league": "西甲",
-   "home": "皇马",
-   "away": "奥萨苏纳",
-   "_homeName": "Real Madrid",
-   "_awayName": "CA Osasuna",
-   "p_home": 0.7866,
-   "p_draw": 0.1382,
-   "p_away": 0.0752,
-   "p": [
-    0.7866,
-    0.1382,
-    0.0752
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.7866,
-   "draw_gap": 0.6485,
-   "draw_risk": "低",
-   "margin": 0.6485,
-   "spread": 0.7115,
-   "certainty": "较有把握",
-   "side_prob": 0.7866,
-   "evidence": {
-    "league": {
-     "rate": 0.51,
-     "n": 151
-    },
-    "team": {
-     "name": "皇马",
-     "rate": 0.857,
-     "n": 7,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.833,
-     "n": 66
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": true,
-   "strong": true
+   "strong": false
   },
   {
    "date": "2026-12-13",
@@ -155,22 +108,22 @@
    "away": "都灵",
    "_homeName": "FC Internazionale Milano",
    "_awayName": "Torino",
-   "p_home": 0.7681,
-   "p_draw": 0.1419,
-   "p_away": 0.0899,
+   "p_home": 0.757,
+   "p_draw": 0.1503,
+   "p_away": 0.0926,
    "p": [
-    0.7681,
-    0.1419,
-    0.0899
+    0.757,
+    0.1503,
+    0.0926
    ],
    "favored": "主胜",
-   "favored_prob": 0.7681,
-   "draw_gap": 0.6262,
+   "favored_prob": 0.757,
+   "draw_gap": 0.6067,
    "draw_risk": "低",
-   "margin": 0.6262,
-   "spread": 0.6782,
+   "margin": 0.6067,
+   "spread": 0.6644,
    "certainty": "较有把握",
-   "side_prob": 0.7681,
+   "side_prob": 0.757,
    "evidence": {
     "league": {
      "rate": 0.629,
@@ -202,22 +155,22 @@
    "away": "云达不莱梅",
    "_homeName": "FC Bayern München",
    "_awayName": "SV Werder Bremen",
-   "p_home": 0.7617,
-   "p_draw": 0.1519,
-   "p_away": 0.0864,
+   "p_home": 0.7497,
+   "p_draw": 0.1597,
+   "p_away": 0.0907,
    "p": [
-    0.7617,
-    0.1519,
-    0.0864
+    0.7497,
+    0.1597,
+    0.0907
    ],
    "favored": "主胜",
-   "favored_prob": 0.7617,
-   "draw_gap": 0.6098,
+   "favored_prob": 0.7497,
+   "draw_gap": 0.59,
    "draw_risk": "低",
-   "margin": 0.6098,
-   "spread": 0.6753,
+   "margin": 0.59,
+   "spread": 0.659,
    "certainty": "较有把握",
-   "side_prob": 0.7617,
+   "side_prob": 0.7497,
    "evidence": {
     "league": {
      "rate": 0.556,
@@ -230,8 +183,8 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.833,
-     "n": 66
+     "rate": 0.661,
+     "n": 109
     },
     "overall": {
      "rate": 0.553,
@@ -241,102 +194,6 @@
    },
    "recommended": true,
    "strong": false
-  }
- ],
- "all": [
-  {
-   "date": "2026-12-20",
-   "league": "西甲",
-   "home": "巴塞罗那",
-   "away": "皇家社会",
-   "_homeName": "FC Barcelona",
-   "_awayName": "Real Sociedad Fútbol",
-   "p_home": 0.8563,
-   "p_draw": 0.1043,
-   "p_away": 0.0394,
-   "p": [
-    0.8563,
-    0.1043,
-    0.0394
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.8563,
-   "draw_gap": 0.752,
-   "draw_risk": "低",
-   "margin": 0.752,
-   "spread": 0.817,
-   "certainty": "较有把握",
-   "side_prob": 0.8563,
-   "evidence": {
-    "league": {
-     "rate": 0.51,
-     "n": 151
-    },
-    "team": {
-     "name": "巴塞罗那",
-     "rate": 0.889,
-     "n": 9,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.81,
-     "n": 21
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": true,
-   "strong": true
-  },
-  {
-   "date": "2026-12-13",
-   "league": "西甲",
-   "home": "马拉加",
-   "away": "巴塞罗那",
-   "_homeName": "Malaga",
-   "_awayName": "FC Barcelona",
-   "p_home": 0.0576,
-   "p_draw": 0.1554,
-   "p_away": 0.787,
-   "p": [
-    0.0576,
-    0.1554,
-    0.787
-   ],
-   "favored": "客胜",
-   "favored_prob": 0.787,
-   "draw_gap": 0.6316,
-   "draw_risk": "低",
-   "margin": 0.6316,
-   "spread": 0.7295,
-   "certainty": "较有把握",
-   "side_prob": 0.787,
-   "evidence": {
-    "league": {
-     "rate": 0.51,
-     "n": 151
-    },
-    "team": {
-     "name": "巴塞罗那",
-     "rate": 1.0,
-     "n": 7,
-     "kind": "客场"
-    },
-    "band": {
-     "rate": 0.833,
-     "n": 66
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": true,
-   "strong": true
   },
   {
    "date": "2026-12-13",
@@ -345,22 +202,22 @@
    "away": "奥萨苏纳",
    "_homeName": "Real Madrid",
    "_awayName": "CA Osasuna",
-   "p_home": 0.7866,
-   "p_draw": 0.1382,
-   "p_away": 0.0752,
+   "p_home": 0.7494,
+   "p_draw": 0.1604,
+   "p_away": 0.0902,
    "p": [
-    0.7866,
-    0.1382,
-    0.0752
+    0.7494,
+    0.1604,
+    0.0902
    ],
    "favored": "主胜",
-   "favored_prob": 0.7866,
-   "draw_gap": 0.6485,
+   "favored_prob": 0.7494,
+   "draw_gap": 0.589,
    "draw_risk": "低",
-   "margin": 0.6485,
-   "spread": 0.7115,
+   "margin": 0.589,
+   "spread": 0.6593,
    "certainty": "较有把握",
-   "side_prob": 0.7866,
+   "side_prob": 0.7494,
    "evidence": {
     "league": {
      "rate": 0.51,
@@ -373,102 +230,8 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.833,
-     "n": 66
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": true,
-   "strong": true
-  },
-  {
-   "date": "2026-12-13",
-   "league": "意甲",
-   "home": "国际米兰",
-   "away": "都灵",
-   "_homeName": "FC Internazionale Milano",
-   "_awayName": "Torino",
-   "p_home": 0.7681,
-   "p_draw": 0.1419,
-   "p_away": 0.0899,
-   "p": [
-    0.7681,
-    0.1419,
-    0.0899
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.7681,
-   "draw_gap": 0.6262,
-   "draw_risk": "低",
-   "margin": 0.6262,
-   "spread": 0.6782,
-   "certainty": "较有把握",
-   "side_prob": 0.7681,
-   "evidence": {
-    "league": {
-     "rate": 0.629,
-     "n": 140
-    },
-    "team": {
-     "name": "国际米兰",
-     "rate": 1.0,
-     "n": 7,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.833,
-     "n": 66
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": true,
-   "strong": false
-  },
-  {
-   "date": "2026-12-19",
-   "league": "德甲",
-   "home": "拜仁慕尼黑",
-   "away": "云达不莱梅",
-   "_homeName": "FC Bayern München",
-   "_awayName": "SV Werder Bremen",
-   "p_home": 0.7617,
-   "p_draw": 0.1519,
-   "p_away": 0.0864,
-   "p": [
-    0.7617,
-    0.1519,
-    0.0864
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.7617,
-   "draw_gap": 0.6098,
-   "draw_risk": "低",
-   "margin": 0.6098,
-   "spread": 0.6753,
-   "certainty": "较有把握",
-   "side_prob": 0.7617,
-   "evidence": {
-    "league": {
-     "rate": 0.556,
-     "n": 108
-    },
-    "team": {
-     "name": "拜仁慕尼黑",
-     "rate": 0.667,
-     "n": 6,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.833,
-     "n": 66
+     "rate": 0.661,
+     "n": 109
     },
     "overall": {
      "rate": 0.553,
@@ -486,22 +249,22 @@
    "away": "国际米兰",
    "_homeName": "US Lecce",
    "_awayName": "FC Internazionale Milano",
-   "p_home": 0.1207,
-   "p_draw": 0.2108,
-   "p_away": 0.6685,
+   "p_home": 0.1465,
+   "p_draw": 0.2162,
+   "p_away": 0.6373,
    "p": [
-    0.1207,
-    0.2108,
-    0.6685
+    0.1465,
+    0.2162,
+    0.6373
    ],
    "favored": "客胜",
-   "favored_prob": 0.6685,
-   "draw_gap": 0.4578,
+   "favored_prob": 0.6373,
+   "draw_gap": 0.4212,
    "draw_risk": "低",
-   "margin": 0.4578,
-   "spread": 0.5479,
+   "margin": 0.4212,
+   "spread": 0.4909,
    "certainty": "较有把握",
-   "side_prob": 0.6685,
+   "side_prob": 0.6373,
    "evidence": {
     "league": {
      "rate": 0.629,
@@ -514,8 +277,8 @@
      "kind": "客场"
     },
     "band": {
-     "rate": 0.661,
-     "n": 109
+     "rate": 0.541,
+     "n": 133
     },
     "overall": {
      "rate": 0.553,
@@ -533,22 +296,22 @@
    "away": "拜仁慕尼黑",
    "_homeName": "TSG 1899 Hoffenheim",
    "_awayName": "FC Bayern München",
-   "p_home": 0.1498,
-   "p_draw": 0.2092,
-   "p_away": 0.641,
+   "p_home": 0.1718,
+   "p_draw": 0.2152,
+   "p_away": 0.6131,
    "p": [
-    0.1498,
-    0.2092,
-    0.641
+    0.1718,
+    0.2152,
+    0.6131
    ],
    "favored": "客胜",
-   "favored_prob": 0.641,
-   "draw_gap": 0.4318,
+   "favored_prob": 0.6131,
+   "draw_gap": 0.3979,
    "draw_risk": "低",
-   "margin": 0.4318,
-   "spread": 0.4913,
-   "certainty": "较有把握",
-   "side_prob": 0.641,
+   "margin": 0.3979,
+   "spread": 0.4413,
+   "certainty": "略有倾向",
+   "side_prob": 0.6131,
    "evidence": {
     "league": {
      "rate": 0.556,
@@ -574,37 +337,37 @@
    "strong": false
   },
   {
-   "date": "2026-12-12",
-   "league": "德甲",
-   "home": "斯图加特",
-   "away": "柏林联合",
-   "_homeName": "VfB Stuttgart",
-   "_awayName": "1. Union Berlin",
-   "p_home": 0.7157,
-   "p_draw": 0.1723,
-   "p_away": 0.112,
+   "date": "2026-12-19",
+   "league": "英超",
+   "home": "阿森纳",
+   "away": "曼联",
+   "_homeName": "Arsenal",
+   "_awayName": "Manchester United",
+   "p_home": 0.6571,
+   "p_draw": 0.199,
+   "p_away": 0.1439,
    "p": [
-    0.7157,
-    0.1723,
-    0.112
+    0.6571,
+    0.199,
+    0.1439
    ],
    "favored": "主胜",
-   "favored_prob": 0.7157,
-   "draw_gap": 0.5435,
+   "favored_prob": 0.6571,
+   "draw_gap": 0.4581,
    "draw_risk": "低",
-   "margin": 0.5435,
-   "spread": 0.6037,
+   "margin": 0.4581,
+   "spread": 0.5133,
    "certainty": "较有把握",
-   "side_prob": 0.7157,
+   "side_prob": 0.6571,
    "evidence": {
     "league": {
-     "rate": 0.556,
-     "n": 108
+     "rate": 0.5,
+     "n": 140
     },
     "team": {
-     "name": "斯图加特",
-     "rate": 0.5,
-     "n": 4,
+     "name": "阿森纳",
+     "rate": 0.833,
+     "n": 6,
      "kind": "主场"
     },
     "band": {
@@ -619,6 +382,337 @@
    },
    "recommended": false,
    "strong": false
+  }
+ ],
+ "all": [
+  {
+   "date": "2026-12-20",
+   "league": "西甲",
+   "home": "巴塞罗那",
+   "away": "皇家社会",
+   "_homeName": "FC Barcelona",
+   "_awayName": "Real Sociedad Fútbol",
+   "p_home": 0.8297,
+   "p_draw": 0.1215,
+   "p_away": 0.0487,
+   "p": [
+    0.8297,
+    0.1215,
+    0.0487
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.8297,
+   "draw_gap": 0.7082,
+   "draw_risk": "低",
+   "margin": 0.7082,
+   "spread": 0.781,
+   "certainty": "较有把握",
+   "side_prob": 0.8297,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "巴塞罗那",
+     "rate": 0.889,
+     "n": 9,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.833,
+     "n": 66
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": true,
+   "strong": true
+  },
+  {
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "马拉加",
+   "away": "巴塞罗那",
+   "_homeName": "Malaga",
+   "_awayName": "FC Barcelona",
+   "p_home": 0.0646,
+   "p_draw": 0.1566,
+   "p_away": 0.7788,
+   "p": [
+    0.0646,
+    0.1566,
+    0.7788
+   ],
+   "favored": "客胜",
+   "favored_prob": 0.7788,
+   "draw_gap": 0.6222,
+   "draw_risk": "低",
+   "margin": 0.6222,
+   "spread": 0.7142,
+   "certainty": "较有把握",
+   "side_prob": 0.7788,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "巴塞罗那",
+     "rate": 1.0,
+     "n": 7,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.833,
+     "n": 66
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": true,
+   "strong": false
+  },
+  {
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "国际米兰",
+   "away": "都灵",
+   "_homeName": "FC Internazionale Milano",
+   "_awayName": "Torino",
+   "p_home": 0.757,
+   "p_draw": 0.1503,
+   "p_away": 0.0926,
+   "p": [
+    0.757,
+    0.1503,
+    0.0926
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.757,
+   "draw_gap": 0.6067,
+   "draw_risk": "低",
+   "margin": 0.6067,
+   "spread": 0.6644,
+   "certainty": "较有把握",
+   "side_prob": 0.757,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "国际米兰",
+     "rate": 1.0,
+     "n": 7,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.833,
+     "n": 66
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": true,
+   "strong": false
+  },
+  {
+   "date": "2026-12-19",
+   "league": "德甲",
+   "home": "拜仁慕尼黑",
+   "away": "云达不莱梅",
+   "_homeName": "FC Bayern München",
+   "_awayName": "SV Werder Bremen",
+   "p_home": 0.7497,
+   "p_draw": 0.1597,
+   "p_away": 0.0907,
+   "p": [
+    0.7497,
+    0.1597,
+    0.0907
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.7497,
+   "draw_gap": 0.59,
+   "draw_risk": "低",
+   "margin": 0.59,
+   "spread": 0.659,
+   "certainty": "较有把握",
+   "side_prob": 0.7497,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "拜仁慕尼黑",
+     "rate": 0.667,
+     "n": 6,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.661,
+     "n": 109
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": true,
+   "strong": false
+  },
+  {
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "皇马",
+   "away": "奥萨苏纳",
+   "_homeName": "Real Madrid",
+   "_awayName": "CA Osasuna",
+   "p_home": 0.7494,
+   "p_draw": 0.1604,
+   "p_away": 0.0902,
+   "p": [
+    0.7494,
+    0.1604,
+    0.0902
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.7494,
+   "draw_gap": 0.589,
+   "draw_risk": "低",
+   "margin": 0.589,
+   "spread": 0.6593,
+   "certainty": "较有把握",
+   "side_prob": 0.7494,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "皇马",
+     "rate": 0.857,
+     "n": 7,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.661,
+     "n": 109
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": true,
+   "strong": false
+  },
+  {
+   "date": "2026-12-20",
+   "league": "意甲",
+   "home": "莱切",
+   "away": "国际米兰",
+   "_homeName": "US Lecce",
+   "_awayName": "FC Internazionale Milano",
+   "p_home": 0.1465,
+   "p_draw": 0.2162,
+   "p_away": 0.6373,
+   "p": [
+    0.1465,
+    0.2162,
+    0.6373
+   ],
+   "favored": "客胜",
+   "favored_prob": 0.6373,
+   "draw_gap": 0.4212,
+   "draw_risk": "低",
+   "margin": 0.4212,
+   "spread": 0.4909,
+   "certainty": "较有把握",
+   "side_prob": 0.6373,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "国际米兰",
+     "rate": 0.5,
+     "n": 6,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": true,
+   "strong": false
+  },
+  {
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "霍芬海姆",
+   "away": "拜仁慕尼黑",
+   "_homeName": "TSG 1899 Hoffenheim",
+   "_awayName": "FC Bayern München",
+   "p_home": 0.1718,
+   "p_draw": 0.2152,
+   "p_away": 0.6131,
+   "p": [
+    0.1718,
+    0.2152,
+    0.6131
+   ],
+   "favored": "客胜",
+   "favored_prob": 0.6131,
+   "draw_gap": 0.3979,
+   "draw_risk": "低",
+   "margin": 0.3979,
+   "spread": 0.4413,
+   "certainty": "略有倾向",
+   "side_prob": 0.6131,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "拜仁慕尼黑",
+     "rate": 0.5,
+     "n": 6,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": true,
+   "strong": false
   },
   {
    "date": "2026-12-19",
@@ -627,22 +721,22 @@
    "away": "曼联",
    "_homeName": "Arsenal",
    "_awayName": "Manchester United",
-   "p_home": 0.6884,
-   "p_draw": 0.182,
-   "p_away": 0.1296,
+   "p_home": 0.6571,
+   "p_draw": 0.199,
+   "p_away": 0.1439,
    "p": [
-    0.6884,
-    0.182,
-    0.1296
+    0.6571,
+    0.199,
+    0.1439
    ],
    "favored": "主胜",
-   "favored_prob": 0.6884,
-   "draw_gap": 0.5064,
+   "favored_prob": 0.6571,
+   "draw_gap": 0.4581,
    "draw_risk": "低",
-   "margin": 0.5064,
-   "spread": 0.5587,
+   "margin": 0.4581,
+   "spread": 0.5133,
    "certainty": "较有把握",
-   "side_prob": 0.6884,
+   "side_prob": 0.6571,
    "evidence": {
     "league": {
      "rate": 0.5,
@@ -668,28 +762,75 @@
    "strong": false
   },
   {
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "斯图加特",
+   "away": "柏林联合",
+   "_homeName": "VfB Stuttgart",
+   "_awayName": "1. Union Berlin",
+   "p_home": 0.6522,
+   "p_draw": 0.2009,
+   "p_away": 0.1469,
+   "p": [
+    0.6522,
+    0.2009,
+    0.1469
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.6522,
+   "draw_gap": 0.4513,
+   "draw_risk": "低",
+   "margin": 0.4513,
+   "spread": 0.5053,
+   "certainty": "较有把握",
+   "side_prob": 0.6522,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "斯图加特",
+     "rate": 0.5,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.661,
+     "n": 109
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
    "date": "2026-12-13",
    "league": "西甲",
    "home": "马竞",
    "away": "瓦伦西亚",
    "_homeName": "Club Atlético Madrid",
    "_awayName": "Valencia",
-   "p_home": 0.6689,
-   "p_draw": 0.1913,
-   "p_away": 0.1397,
+   "p_home": 0.6308,
+   "p_draw": 0.1956,
+   "p_away": 0.1737,
    "p": [
-    0.6689,
-    0.1913,
-    0.1397
+    0.6308,
+    0.1956,
+    0.1737
    ],
    "favored": "主胜",
-   "favored_prob": 0.6689,
-   "draw_gap": 0.4776,
+   "favored_prob": 0.6308,
+   "draw_gap": 0.4352,
    "draw_risk": "低",
-   "margin": 0.4776,
-   "spread": 0.5292,
+   "margin": 0.4352,
+   "spread": 0.4571,
    "certainty": "较有把握",
-   "side_prob": 0.6689,
+   "side_prob": 0.6308,
    "evidence": {
     "league": {
      "rate": 0.51,
@@ -702,8 +843,55 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.661,
-     "n": 109
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-12",
+   "league": "法甲",
+   "home": "巴黎圣日耳曼",
+   "away": "巴黎FC",
+   "_homeName": "Paris Saint-Germain",
+   "_awayName": "巴黎FC",
+   "p_home": 0.6252,
+   "p_draw": 0.2071,
+   "p_away": 0.1677,
+   "p": [
+    0.6252,
+    0.2071,
+    0.1677
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.6252,
+   "draw_gap": 0.4181,
+   "draw_risk": "低",
+   "margin": 0.4181,
+   "spread": 0.4575,
+   "certainty": "较有把握",
+   "side_prob": 0.6252,
+   "evidence": {
+    "league": {
+     "rate": 0.581,
+     "n": 117
+    },
+    "team": {
+     "name": "巴黎圣日耳曼",
+     "rate": 0.8,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
     },
     "overall": {
      "rate": 0.553,
@@ -721,22 +909,22 @@
    "away": "伊普斯维奇",
    "_homeName": "Brighton & Hove Albion",
    "_awayName": "Ipswich Town",
-   "p_home": 0.665,
-   "p_draw": 0.2002,
-   "p_away": 0.1349,
+   "p_home": 0.6237,
+   "p_draw": 0.2157,
+   "p_away": 0.1606,
    "p": [
-    0.665,
-    0.2002,
-    0.1349
+    0.6237,
+    0.2157,
+    0.1606
    ],
    "favored": "主胜",
-   "favored_prob": 0.665,
-   "draw_gap": 0.4648,
+   "favored_prob": 0.6237,
+   "draw_gap": 0.408,
    "draw_risk": "低",
-   "margin": 0.4648,
-   "spread": 0.5301,
+   "margin": 0.408,
+   "spread": 0.4631,
    "certainty": "较有把握",
-   "side_prob": 0.665,
+   "side_prob": 0.6237,
    "evidence": {
     "league": {
      "rate": 0.5,
@@ -749,8 +937,102 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.661,
-     "n": 109
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "曼城",
+   "away": "切尔西",
+   "_homeName": "Manchester City",
+   "_awayName": "Chelsea",
+   "p_home": 0.6151,
+   "p_draw": 0.1988,
+   "p_away": 0.1861,
+   "p": [
+    0.6151,
+    0.1988,
+    0.1861
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.6151,
+   "draw_gap": 0.4163,
+   "draw_risk": "低",
+   "margin": 0.4163,
+   "spread": 0.429,
+   "certainty": "略有倾向",
+   "side_prob": 0.6151,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "曼城",
+     "rate": 0.714,
+     "n": 7,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-20",
+   "league": "意甲",
+   "home": "罗马",
+   "away": "尤文图斯",
+   "_homeName": "AS Roma",
+   "_awayName": "Juventus",
+   "p_home": 0.613,
+   "p_draw": 0.2055,
+   "p_away": 0.1815,
+   "p": [
+    0.613,
+    0.2055,
+    0.1815
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.613,
+   "draw_gap": 0.4075,
+   "draw_risk": "低",
+   "margin": 0.4075,
+   "spread": 0.4314,
+   "certainty": "略有倾向",
+   "side_prob": 0.613,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "罗马",
+     "rate": 0.857,
+     "n": 7,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
     },
     "overall": {
      "rate": 0.553,
@@ -768,22 +1050,22 @@
    "away": "蒙扎",
    "_homeName": "Juventus",
    "_awayName": "AC Monza",
-   "p_home": 0.66,
-   "p_draw": 0.1834,
-   "p_away": 0.1565,
+   "p_home": 0.6057,
+   "p_draw": 0.2114,
+   "p_away": 0.1829,
    "p": [
-    0.66,
-    0.1834,
-    0.1565
+    0.6057,
+    0.2114,
+    0.1829
    ],
    "favored": "主胜",
-   "favored_prob": 0.66,
-   "draw_gap": 0.4766,
+   "favored_prob": 0.6057,
+   "draw_gap": 0.3944,
    "draw_risk": "低",
-   "margin": 0.4766,
-   "spread": 0.5035,
-   "certainty": "较有把握",
-   "side_prob": 0.66,
+   "margin": 0.3944,
+   "spread": 0.4228,
+   "certainty": "略有倾向",
+   "side_prob": 0.6057,
    "evidence": {
     "league": {
      "rate": 0.629,
@@ -796,8 +1078,102 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.661,
-     "n": 109
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-19",
+   "league": "英超",
+   "home": "曼城",
+   "away": "赫尔城",
+   "_homeName": "Manchester City",
+   "_awayName": "Hull City",
+   "p_home": 0.5958,
+   "p_draw": 0.2063,
+   "p_away": 0.1979,
+   "p": [
+    0.5958,
+    0.2063,
+    0.1979
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.5958,
+   "draw_gap": 0.3895,
+   "draw_risk": "低",
+   "margin": 0.3895,
+   "spread": 0.3979,
+   "certainty": "略有倾向",
+   "side_prob": 0.5958,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "曼城",
+     "rate": 0.714,
+     "n": 7,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "科莫",
+   "away": "博洛尼亚",
+   "_homeName": "Como",
+   "_awayName": "Bologna",
+   "p_home": 0.5947,
+   "p_draw": 0.2108,
+   "p_away": 0.1945,
+   "p": [
+    0.5947,
+    0.2108,
+    0.1945
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.5947,
+   "draw_gap": 0.3839,
+   "draw_risk": "低",
+   "margin": 0.3839,
+   "spread": 0.4003,
+   "certainty": "略有倾向",
+   "side_prob": 0.5947,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "科莫",
+     "rate": 0.833,
+     "n": 6,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
     },
     "overall": {
      "rate": 0.553,
@@ -815,22 +1191,22 @@
    "away": "法兰克福",
    "_homeName": "Bayer 04 Leverkusen",
    "_awayName": "Eintracht Frankfurt",
-   "p_home": 0.6407,
-   "p_draw": 0.1958,
-   "p_away": 0.1636,
+   "p_home": 0.5933,
+   "p_draw": 0.2157,
+   "p_away": 0.1909,
    "p": [
-    0.6407,
-    0.1958,
-    0.1636
+    0.5933,
+    0.2157,
+    0.1909
    ],
    "favored": "主胜",
-   "favored_prob": 0.6407,
-   "draw_gap": 0.4449,
+   "favored_prob": 0.5933,
+   "draw_gap": 0.3776,
    "draw_risk": "低",
-   "margin": 0.4449,
-   "spread": 0.4771,
-   "certainty": "较有把握",
-   "side_prob": 0.6407,
+   "margin": 0.3776,
+   "spread": 0.4024,
+   "certainty": "略有倾向",
+   "side_prob": 0.5933,
    "evidence": {
     "league": {
      "rate": 0.556,
@@ -857,121 +1233,27 @@
   },
   {
    "date": "2026-12-12",
-   "league": "法甲",
-   "home": "巴黎圣日耳曼",
-   "away": "巴黎FC",
-   "_homeName": "Paris Saint-Germain",
-   "_awayName": "巴黎FC",
-   "p_home": 0.6244,
-   "p_draw": 0.1956,
-   "p_away": 0.18,
-   "p": [
-    0.6244,
-    0.1956,
-    0.18
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.6244,
-   "draw_gap": 0.4288,
-   "draw_risk": "低",
-   "margin": 0.4288,
-   "spread": 0.4444,
-   "certainty": "较有把握",
-   "side_prob": 0.6244,
-   "evidence": {
-    "league": {
-     "rate": 0.581,
-     "n": 117
-    },
-    "team": {
-     "name": "巴黎圣日耳曼",
-     "rate": 0.8,
-     "n": 5,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.541,
-     "n": 133
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-12",
-   "league": "英超",
-   "home": "曼城",
-   "away": "切尔西",
-   "_homeName": "Manchester City",
-   "_awayName": "Chelsea",
-   "p_home": 0.615,
-   "p_draw": 0.2009,
-   "p_away": 0.1841,
-   "p": [
-    0.615,
-    0.2009,
-    0.1841
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.615,
-   "draw_gap": 0.4141,
-   "draw_risk": "低",
-   "margin": 0.4141,
-   "spread": 0.4309,
-   "certainty": "略有倾向",
-   "side_prob": 0.615,
-   "evidence": {
-    "league": {
-     "rate": 0.5,
-     "n": 140
-    },
-    "team": {
-     "name": "曼城",
-     "rate": 0.714,
-     "n": 7,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.541,
-     "n": 133
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-12",
    "league": "英超",
    "home": "布莱顿",
    "away": "埃弗顿",
    "_homeName": "Brighton & Hove Albion",
    "_awayName": "Everton",
-   "p_home": 0.609,
-   "p_draw": 0.2195,
-   "p_away": 0.1715,
+   "p_home": 0.5912,
+   "p_draw": 0.2284,
+   "p_away": 0.1804,
    "p": [
-    0.609,
-    0.2195,
-    0.1715
+    0.5912,
+    0.2284,
+    0.1804
    ],
    "favored": "主胜",
-   "favored_prob": 0.609,
-   "draw_gap": 0.3895,
+   "favored_prob": 0.5912,
+   "draw_gap": 0.3628,
    "draw_risk": "低",
-   "margin": 0.3895,
-   "spread": 0.4376,
+   "margin": 0.3628,
+   "spread": 0.4108,
    "certainty": "略有倾向",
-   "side_prob": 0.609,
+   "side_prob": 0.5912,
    "evidence": {
     "league": {
      "rate": 0.5,
@@ -997,75 +1279,28 @@
    "strong": false
   },
   {
-   "date": "2026-12-20",
-   "league": "意甲",
-   "home": "罗马",
-   "away": "尤文图斯",
-   "_homeName": "AS Roma",
-   "_awayName": "Juventus",
-   "p_home": 0.6044,
-   "p_draw": 0.2043,
-   "p_away": 0.1913,
-   "p": [
-    0.6044,
-    0.2043,
-    0.1913
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.6044,
-   "draw_gap": 0.4002,
-   "draw_risk": "低",
-   "margin": 0.4002,
-   "spread": 0.4131,
-   "certainty": "略有倾向",
-   "side_prob": 0.6044,
-   "evidence": {
-    "league": {
-     "rate": 0.629,
-     "n": 140
-    },
-    "team": {
-     "name": "罗马",
-     "rate": 0.857,
-     "n": 7,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.541,
-     "n": 133
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
    "date": "2026-12-12",
    "league": "英超",
    "home": "阿森纳",
    "away": "伯恩茅斯",
    "_homeName": "Arsenal",
    "_awayName": "AFC Bournemouth",
-   "p_home": 0.5997,
-   "p_draw": 0.2111,
-   "p_away": 0.1892,
+   "p_home": 0.5826,
+   "p_draw": 0.2131,
+   "p_away": 0.2043,
    "p": [
-    0.5997,
-    0.2111,
-    0.1892
+    0.5826,
+    0.2131,
+    0.2043
    ],
    "favored": "主胜",
-   "favored_prob": 0.5997,
-   "draw_gap": 0.3886,
+   "favored_prob": 0.5826,
+   "draw_gap": 0.3695,
    "draw_risk": "低",
-   "margin": 0.3886,
-   "spread": 0.4105,
+   "margin": 0.3695,
+   "spread": 0.3783,
    "certainty": "略有倾向",
-   "side_prob": 0.5997,
+   "side_prob": 0.5826,
    "evidence": {
     "league": {
      "rate": 0.5,
@@ -1091,37 +1326,37 @@
    "strong": false
   },
   {
-   "date": "2026-12-19",
-   "league": "英超",
-   "home": "曼城",
-   "away": "赫尔城",
-   "_homeName": "Manchester City",
-   "_awayName": "Hull City",
-   "p_home": 0.5961,
-   "p_draw": 0.2031,
-   "p_away": 0.2008,
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "多特蒙德",
+   "away": "奥格斯堡",
+   "_homeName": "Borussia Dortmund",
+   "_awayName": "FC Augsburg",
+   "p_home": 0.5822,
+   "p_draw": 0.2247,
+   "p_away": 0.1931,
    "p": [
-    0.5961,
-    0.2031,
-    0.2008
+    0.5822,
+    0.2247,
+    0.1931
    ],
    "favored": "主胜",
-   "favored_prob": 0.5961,
-   "draw_gap": 0.3931,
+   "favored_prob": 0.5822,
+   "draw_gap": 0.3575,
    "draw_risk": "低",
-   "margin": 0.3931,
-   "spread": 0.3953,
+   "margin": 0.3575,
+   "spread": 0.3892,
    "certainty": "略有倾向",
-   "side_prob": 0.5961,
+   "side_prob": 0.5822,
    "evidence": {
     "league": {
-     "rate": 0.5,
-     "n": 140
+     "rate": 0.556,
+     "n": 108
     },
     "team": {
-     "name": "曼城",
-     "rate": 0.714,
-     "n": 7,
+     "name": "多特蒙德",
+     "rate": 0.667,
+     "n": 6,
      "kind": "主场"
     },
     "band": {
@@ -1144,22 +1379,22 @@
    "away": "马拉加",
    "_homeName": "Rayo Vallecano Madrid",
    "_awayName": "Malaga",
-   "p_home": 0.5912,
-   "p_draw": 0.2272,
-   "p_away": 0.1817,
+   "p_home": 0.5773,
+   "p_draw": 0.2282,
+   "p_away": 0.1945,
    "p": [
-    0.5912,
-    0.2272,
-    0.1817
+    0.5773,
+    0.2282,
+    0.1945
    ],
    "favored": "主胜",
-   "favored_prob": 0.5912,
-   "draw_gap": 0.364,
+   "favored_prob": 0.5773,
+   "draw_gap": 0.3491,
    "draw_risk": "低",
-   "margin": 0.364,
-   "spread": 0.4095,
+   "margin": 0.3491,
+   "spread": 0.3829,
    "certainty": "略有倾向",
-   "side_prob": 0.5912,
+   "side_prob": 0.5773,
    "evidence": {
     "league": {
      "rate": 0.51,
@@ -1186,215 +1421,27 @@
   },
   {
    "date": "2026-12-13",
-   "league": "意甲",
-   "home": "科莫",
-   "away": "博洛尼亚",
-   "_homeName": "Como",
-   "_awayName": "Bologna",
-   "p_home": 0.5901,
-   "p_draw": 0.2154,
-   "p_away": 0.1945,
-   "p": [
-    0.5901,
-    0.2154,
-    0.1945
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.5901,
-   "draw_gap": 0.3748,
-   "draw_risk": "低",
-   "margin": 0.3748,
-   "spread": 0.3957,
-   "certainty": "略有倾向",
-   "side_prob": 0.5901,
-   "evidence": {
-    "league": {
-     "rate": 0.629,
-     "n": 140
-    },
-    "team": {
-     "name": "科莫",
-     "rate": 0.833,
-     "n": 6,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.541,
-     "n": 133
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-20",
-   "league": "西甲",
-   "home": "拉科鲁尼亚",
-   "away": "皇马",
-   "_homeName": "RC Deportivo La Coruña",
-   "_awayName": "Real Madrid",
-   "p_home": 0.1774,
-   "p_draw": 0.2331,
-   "p_away": 0.5895,
-   "p": [
-    0.1774,
-    0.2331,
-    0.5895
-   ],
-   "favored": "客胜",
-   "favored_prob": 0.5895,
-   "draw_gap": 0.3564,
-   "draw_risk": "低",
-   "margin": 0.3564,
-   "spread": 0.412,
-   "certainty": "略有倾向",
-   "side_prob": 0.5895,
-   "evidence": {
-    "league": {
-     "rate": 0.51,
-     "n": 151
-    },
-    "team": {
-     "name": "皇马",
-     "rate": 0.625,
-     "n": 8,
-     "kind": "客场"
-    },
-    "band": {
-     "rate": 0.541,
-     "n": 133
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-13",
-   "league": "西甲",
-   "home": "贝蒂斯",
-   "away": "桑坦德竞技",
-   "_homeName": "Real Betis",
-   "_awayName": "Real Racing Club Santander",
-   "p_home": 0.5885,
-   "p_draw": 0.2215,
-   "p_away": 0.1901,
-   "p": [
-    0.5885,
-    0.2215,
-    0.1901
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.5885,
-   "draw_gap": 0.367,
-   "draw_risk": "低",
-   "margin": 0.367,
-   "spread": 0.3984,
-   "certainty": "略有倾向",
-   "side_prob": 0.5885,
-   "evidence": {
-    "league": {
-     "rate": 0.51,
-     "n": 151
-    },
-    "team": {
-     "name": "贝蒂斯",
-     "rate": 0.8,
-     "n": 5,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.541,
-     "n": 133
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-19",
-   "league": "英超",
-   "home": "利兹联",
-   "away": "富勒姆",
-   "_homeName": "Leeds United",
-   "_awayName": "Fulham",
-   "p_home": 0.5833,
-   "p_draw": 0.2118,
-   "p_away": 0.2049,
-   "p": [
-    0.5833,
-    0.2118,
-    0.2049
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.5833,
-   "draw_gap": 0.3715,
-   "draw_risk": "低",
-   "margin": 0.3715,
-   "spread": 0.3784,
-   "certainty": "略有倾向",
-   "side_prob": 0.5833,
-   "evidence": {
-    "league": {
-     "rate": 0.5,
-     "n": 140
-    },
-    "team": {
-     "name": "利兹联",
-     "rate": 0.571,
-     "n": 7,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.541,
-     "n": 133
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-13",
    "league": "西甲",
    "home": "比利亚雷亚尔",
    "away": "巴列卡诺",
    "_homeName": "Villarreal",
    "_awayName": "Rayo Vallecano Madrid",
-   "p_home": 0.5694,
-   "p_draw": 0.2226,
-   "p_away": 0.2081,
+   "p_home": 0.5752,
+   "p_draw": 0.2235,
+   "p_away": 0.2013,
    "p": [
-    0.5694,
-    0.2226,
-    0.2081
+    0.5752,
+    0.2235,
+    0.2013
    ],
    "favored": "主胜",
-   "favored_prob": 0.5694,
-   "draw_gap": 0.3468,
+   "favored_prob": 0.5752,
+   "draw_gap": 0.3517,
    "draw_risk": "低",
-   "margin": 0.3468,
-   "spread": 0.3613,
+   "margin": 0.3517,
+   "spread": 0.3738,
    "certainty": "略有倾向",
-   "side_prob": 0.5694,
+   "side_prob": 0.5752,
    "evidence": {
     "league": {
      "rate": 0.51,
@@ -1420,28 +1467,122 @@
    "strong": false
   },
   {
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "贝蒂斯",
+   "away": "桑坦德竞技",
+   "_homeName": "Real Betis",
+   "_awayName": "Real Racing Club Santander",
+   "p_home": 0.5715,
+   "p_draw": 0.2319,
+   "p_away": 0.1967,
+   "p": [
+    0.5715,
+    0.2319,
+    0.1967
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.5715,
+   "draw_gap": 0.3396,
+   "draw_risk": "低",
+   "margin": 0.3396,
+   "spread": 0.3748,
+   "certainty": "略有倾向",
+   "side_prob": 0.5715,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "贝蒂斯",
+     "rate": 0.8,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-20",
+   "league": "西甲",
+   "home": "拉科鲁尼亚",
+   "away": "皇马",
+   "_homeName": "RC Deportivo La Coruña",
+   "_awayName": "Real Madrid",
+   "p_home": 0.2034,
+   "p_draw": 0.2279,
+   "p_away": 0.5687,
+   "p": [
+    0.2034,
+    0.2279,
+    0.5687
+   ],
+   "favored": "客胜",
+   "favored_prob": 0.5687,
+   "draw_gap": 0.3408,
+   "draw_risk": "低",
+   "margin": 0.3408,
+   "spread": 0.3653,
+   "certainty": "略有倾向",
+   "side_prob": 0.5687,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "皇马",
+     "rate": 0.625,
+     "n": 8,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
    "date": "2026-12-19",
    "league": "英超",
    "home": "布伦特福德",
    "away": "纽卡斯尔",
    "_homeName": "Brentford",
    "_awayName": "Newcastle United",
-   "p_home": 0.568,
-   "p_draw": 0.232,
-   "p_away": 0.2,
+   "p_home": 0.5675,
+   "p_draw": 0.2279,
+   "p_away": 0.2047,
    "p": [
-    0.568,
-    0.232,
-    0.2
+    0.5675,
+    0.2279,
+    0.2047
    ],
    "favored": "主胜",
-   "favored_prob": 0.568,
-   "draw_gap": 0.336,
+   "favored_prob": 0.5675,
+   "draw_gap": 0.3396,
    "draw_risk": "低",
-   "margin": 0.336,
-   "spread": 0.368,
+   "margin": 0.3396,
+   "spread": 0.3628,
    "certainty": "略有倾向",
-   "side_prob": 0.568,
+   "side_prob": 0.5675,
    "evidence": {
     "league": {
      "rate": 0.5,
@@ -1467,169 +1608,28 @@
    "strong": false
   },
   {
-   "date": "2026-12-19",
-   "league": "英超",
-   "home": "桑德兰",
-   "away": "水晶宫",
-   "_homeName": "Sunderland",
-   "_awayName": "Crystal Palace",
-   "p_home": 0.5662,
-   "p_draw": 0.2305,
-   "p_away": 0.2033,
-   "p": [
-    0.5662,
-    0.2305,
-    0.2033
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.5662,
-   "draw_gap": 0.3357,
-   "draw_risk": "低",
-   "margin": 0.3357,
-   "spread": 0.363,
-   "certainty": "略有倾向",
-   "side_prob": 0.5662,
-   "evidence": {
-    "league": {
-     "rate": 0.5,
-     "n": 140
-    },
-    "team": {
-     "name": "桑德兰",
-     "rate": null,
-     "n": 1,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.541,
-     "n": 133
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-19",
-   "league": "英超",
-   "home": "伯恩茅斯",
-   "away": "考文垂",
-   "_homeName": "AFC Bournemouth",
-   "_awayName": "Coventry City",
-   "p_home": 0.5624,
-   "p_draw": 0.2168,
-   "p_away": 0.2207,
-   "p": [
-    0.5624,
-    0.2168,
-    0.2207
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.5624,
-   "draw_gap": 0.3456,
-   "draw_risk": "低",
-   "margin": 0.3417,
-   "spread": 0.3456,
-   "certainty": "略有倾向",
-   "side_prob": 0.5624,
-   "evidence": {
-    "league": {
-     "rate": 0.5,
-     "n": 140
-    },
-    "team": {
-     "name": "伯恩茅斯",
-     "rate": 0.375,
-     "n": 8,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.541,
-     "n": 133
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-13",
-   "league": "西甲",
-   "home": "皇家社会",
-   "away": "赫塔费",
-   "_homeName": "Real Sociedad Fútbol",
-   "_awayName": "Getafe",
-   "p_home": 0.5618,
-   "p_draw": 0.2229,
-   "p_away": 0.2153,
-   "p": [
-    0.5618,
-    0.2229,
-    0.2153
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.5618,
-   "draw_gap": 0.3388,
-   "draw_risk": "低",
-   "margin": 0.3388,
-   "spread": 0.3465,
-   "certainty": "略有倾向",
-   "side_prob": 0.5618,
-   "evidence": {
-    "league": {
-     "rate": 0.51,
-     "n": 151
-    },
-    "team": {
-     "name": "皇家社会",
-     "rate": 0.667,
-     "n": 6,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.541,
-     "n": 133
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
    "date": "2026-12-13",
    "league": "意甲",
    "home": "亚特兰大",
    "away": "热那亚",
    "_homeName": "Atalanta BC",
    "_awayName": "Genoa",
-   "p_home": 0.5607,
-   "p_draw": 0.2117,
-   "p_away": 0.2276,
+   "p_home": 0.5663,
+   "p_draw": 0.2085,
+   "p_away": 0.2252,
    "p": [
-    0.5607,
-    0.2117,
-    0.2276
+    0.5663,
+    0.2085,
+    0.2252
    ],
    "favored": "主胜",
-   "favored_prob": 0.5607,
-   "draw_gap": 0.349,
+   "favored_prob": 0.5663,
+   "draw_gap": 0.3578,
    "draw_risk": "低",
-   "margin": 0.3332,
-   "spread": 0.349,
+   "margin": 0.3411,
+   "spread": 0.3578,
    "certainty": "略有倾向",
-   "side_prob": 0.5607,
+   "side_prob": 0.5663,
    "evidence": {
     "league": {
      "rate": 0.629,
@@ -1655,37 +1655,37 @@
    "strong": false
   },
   {
-   "date": "2026-12-12",
-   "league": "德甲",
-   "home": "多特蒙德",
-   "away": "奥格斯堡",
-   "_homeName": "Borussia Dortmund",
-   "_awayName": "FC Augsburg",
-   "p_home": 0.5592,
-   "p_draw": 0.2259,
-   "p_away": 0.2149,
+   "date": "2026-12-19",
+   "league": "英超",
+   "home": "伯恩茅斯",
+   "away": "考文垂",
+   "_homeName": "AFC Bournemouth",
+   "_awayName": "Coventry City",
+   "p_home": 0.5578,
+   "p_draw": 0.2282,
+   "p_away": 0.214,
    "p": [
-    0.5592,
-    0.2259,
-    0.2149
+    0.5578,
+    0.2282,
+    0.214
    ],
    "favored": "主胜",
-   "favored_prob": 0.5592,
-   "draw_gap": 0.3333,
+   "favored_prob": 0.5578,
+   "draw_gap": 0.3296,
    "draw_risk": "低",
-   "margin": 0.3333,
-   "spread": 0.3444,
+   "margin": 0.3296,
+   "spread": 0.3439,
    "certainty": "略有倾向",
-   "side_prob": 0.5592,
+   "side_prob": 0.5578,
    "evidence": {
     "league": {
-     "rate": 0.556,
-     "n": 108
+     "rate": 0.5,
+     "n": 140
     },
     "team": {
-     "name": "多特蒙德",
-     "rate": 0.667,
-     "n": 6,
+     "name": "伯恩茅斯",
+     "rate": 0.375,
+     "n": 8,
      "kind": "主场"
     },
     "band": {
@@ -1696,242 +1696,7 @@
      "rate": 0.553,
      "n": 656
     },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-19",
-   "league": "德甲",
-   "home": "埃尔弗斯贝格",
-   "away": "汉堡",
-   "_homeName": "SV 07 Elversberg",
-   "_awayName": "Hamburger SV",
-   "p_home": 0.5478,
-   "p_draw": 0.2261,
-   "p_away": 0.2261,
-   "p": [
-    0.5478,
-    0.2261,
-    0.2261
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.5478,
-   "draw_gap": 0.3217,
-   "draw_risk": "低",
-   "margin": 0.3217,
-   "spread": 0.3217,
-   "certainty": "略有倾向",
-   "side_prob": 0.5478,
-   "evidence": {
-    "league": {
-     "rate": 0.556,
-     "n": 108
-    },
-    "team": {
-     "name": "埃尔弗斯贝格",
-     "rate": null,
-     "n": null,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.484,
-     "n": 192
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-19",
-   "league": "英超",
-   "home": "利物浦",
-   "away": "热刺",
-   "_homeName": "Liverpool",
-   "_awayName": "Tottenham Hotspur",
-   "p_home": 0.539,
-   "p_draw": 0.2212,
-   "p_away": 0.2397,
-   "p": [
-    0.539,
-    0.2212,
-    0.2397
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.539,
-   "draw_gap": 0.3178,
-   "draw_risk": "低",
-   "margin": 0.2993,
-   "spread": 0.3178,
-   "certainty": "略有倾向",
-   "side_prob": 0.539,
-   "evidence": {
-    "league": {
-     "rate": 0.5,
-     "n": 140
-    },
-    "team": {
-     "name": "利物浦",
-     "rate": 0.5,
-     "n": 4,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.484,
-     "n": 192
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-20",
-   "league": "西甲",
-   "home": "塞维利亚",
-   "away": "桑坦德竞技",
-   "_homeName": "Sevilla",
-   "_awayName": "Real Racing Club Santander",
-   "p_home": 0.5353,
-   "p_draw": 0.2422,
-   "p_away": 0.2225,
-   "p": [
-    0.5353,
-    0.2422,
-    0.2225
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.5353,
-   "draw_gap": 0.2932,
-   "draw_risk": "低",
-   "margin": 0.2932,
-   "spread": 0.3128,
-   "certainty": "略有倾向",
-   "side_prob": 0.5353,
-   "evidence": {
-    "league": {
-     "rate": 0.51,
-     "n": 151
-    },
-    "team": {
-     "name": "塞维利亚",
-     "rate": 0.8,
-     "n": 5,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.484,
-     "n": 192
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-20",
-   "league": "意甲",
-   "home": "都灵",
-   "away": "卡利亚里",
-   "_homeName": "Torino",
-   "_awayName": "Cagliari",
-   "p_home": 0.5247,
-   "p_draw": 0.2416,
-   "p_away": 0.2337,
-   "p": [
-    0.5247,
-    0.2416,
-    0.2337
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.5247,
-   "draw_gap": 0.2831,
-   "draw_risk": "低",
-   "margin": 0.2831,
-   "spread": 0.291,
-   "certainty": "略有倾向",
-   "side_prob": 0.5247,
-   "evidence": {
-    "league": {
-     "rate": 0.629,
-     "n": 140
-    },
-    "team": {
-     "name": "都灵",
-     "rate": 0.5,
-     "n": 4,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.484,
-     "n": 192
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-20",
-   "league": "西甲",
-   "home": "阿拉维斯",
-   "away": "埃尔切",
-   "_homeName": "Deportivo Alavés",
-   "_awayName": "Elche",
-   "p_home": 0.5226,
-   "p_draw": 0.2274,
-   "p_away": 0.25,
-   "p": [
-    0.5226,
-    0.2274,
-    0.25
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.5226,
-   "draw_gap": 0.2952,
-   "draw_risk": "低",
-   "margin": 0.2726,
-   "spread": 0.2952,
-   "certainty": "略有倾向",
-   "side_prob": 0.5226,
-   "evidence": {
-    "league": {
-     "rate": 0.51,
-     "n": 151
-    },
-    "team": {
-     "name": "阿拉维斯",
-     "rate": 0.571,
-     "n": 7,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.484,
-     "n": 192
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
+    "verdict": "weak"
    },
    "recommended": false,
    "strong": false
@@ -1943,22 +1708,22 @@
    "away": "特鲁瓦",
    "_homeName": "Stade Brestois 29",
    "_awayName": "ES Troyes",
-   "p_home": 0.5179,
-   "p_draw": 0.2341,
-   "p_away": 0.248,
+   "p_home": 0.5449,
+   "p_draw": 0.2385,
+   "p_away": 0.2166,
    "p": [
-    0.5179,
-    0.2341,
-    0.248
+    0.5449,
+    0.2385,
+    0.2166
    ],
    "favored": "主胜",
-   "favored_prob": 0.5179,
-   "draw_gap": 0.2838,
+   "favored_prob": 0.5449,
+   "draw_gap": 0.3064,
    "draw_risk": "低",
-   "margin": 0.2699,
-   "spread": 0.2838,
+   "margin": 0.3064,
+   "spread": 0.3284,
    "certainty": "略有倾向",
-   "side_prob": 0.5179,
+   "side_prob": 0.5449,
    "evidence": {
     "league": {
      "rate": 0.581,
@@ -1985,36 +1750,271 @@
   },
   {
    "date": "2026-12-19",
-   "league": "德甲",
-   "home": "奥格斯堡",
-   "away": "帕德博恩",
-   "_homeName": "FC Augsburg",
-   "_awayName": "SC Paderborn 07",
-   "p_home": 0.5175,
-   "p_draw": 0.2306,
-   "p_away": 0.2519,
+   "league": "英超",
+   "home": "利兹联",
+   "away": "富勒姆",
+   "_homeName": "Leeds United",
+   "_awayName": "Fulham",
+   "p_home": 0.5405,
+   "p_draw": 0.2247,
+   "p_away": 0.2348,
    "p": [
-    0.5175,
-    0.2306,
-    0.2519
+    0.5405,
+    0.2247,
+    0.2348
    ],
    "favored": "主胜",
-   "favored_prob": 0.5175,
-   "draw_gap": 0.2869,
+   "favored_prob": 0.5405,
+   "draw_gap": 0.3158,
    "draw_risk": "低",
-   "margin": 0.2656,
-   "spread": 0.2869,
+   "margin": 0.3057,
+   "spread": 0.3158,
    "certainty": "略有倾向",
-   "side_prob": 0.5175,
+   "side_prob": 0.5405,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "利兹联",
+     "rate": 0.571,
+     "n": 7,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-19",
+   "league": "英超",
+   "home": "桑德兰",
+   "away": "水晶宫",
+   "_homeName": "Sunderland",
+   "_awayName": "Crystal Palace",
+   "p_home": 0.5394,
+   "p_draw": 0.2268,
+   "p_away": 0.2338,
+   "p": [
+    0.5394,
+    0.2268,
+    0.2338
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.5394,
+   "draw_gap": 0.3126,
+   "draw_risk": "低",
+   "margin": 0.3056,
+   "spread": 0.3126,
+   "certainty": "略有倾向",
+   "side_prob": 0.5394,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "桑德兰",
+     "rate": null,
+     "n": 1,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-19",
+   "league": "德甲",
+   "home": "埃尔弗斯贝格",
+   "away": "汉堡",
+   "_homeName": "SV 07 Elversberg",
+   "_awayName": "Hamburger SV",
+   "p_home": 0.5325,
+   "p_draw": 0.2246,
+   "p_away": 0.2429,
+   "p": [
+    0.5325,
+    0.2246,
+    0.2429
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.5325,
+   "draw_gap": 0.3079,
+   "draw_risk": "低",
+   "margin": 0.2896,
+   "spread": 0.3079,
+   "certainty": "略有倾向",
+   "side_prob": 0.5325,
    "evidence": {
     "league": {
      "rate": 0.556,
      "n": 108
     },
     "team": {
-     "name": "奥格斯堡",
+     "name": "埃尔弗斯贝格",
+     "rate": null,
+     "n": null,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "皇家社会",
+   "away": "赫塔费",
+   "_homeName": "Real Sociedad Fútbol",
+   "_awayName": "Getafe",
+   "p_home": 0.5245,
+   "p_draw": 0.2313,
+   "p_away": 0.2442,
+   "p": [
+    0.5245,
+    0.2313,
+    0.2442
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.5245,
+   "draw_gap": 0.2932,
+   "draw_risk": "低",
+   "margin": 0.2804,
+   "spread": 0.2932,
+   "certainty": "略有倾向",
+   "side_prob": 0.5245,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "皇家社会",
      "rate": 0.667,
-     "n": 3,
+     "n": 6,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-20",
+   "league": "西甲",
+   "home": "塞维利亚",
+   "away": "桑坦德竞技",
+   "_homeName": "Sevilla",
+   "_awayName": "Real Racing Club Santander",
+   "p_home": 0.5238,
+   "p_draw": 0.2458,
+   "p_away": 0.2304,
+   "p": [
+    0.5238,
+    0.2458,
+    0.2304
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.5238,
+   "draw_gap": 0.278,
+   "draw_risk": "低",
+   "margin": 0.278,
+   "spread": 0.2934,
+   "certainty": "略有倾向",
+   "side_prob": 0.5238,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "塞维利亚",
+     "rate": 0.8,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-20",
+   "league": "西甲",
+   "home": "阿拉维斯",
+   "away": "埃尔切",
+   "_homeName": "Deportivo Alavés",
+   "_awayName": "Elche",
+   "p_home": 0.5222,
+   "p_draw": 0.2249,
+   "p_away": 0.2529,
+   "p": [
+    0.5222,
+    0.2249,
+    0.2529
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.5222,
+   "draw_gap": 0.2974,
+   "draw_risk": "低",
+   "margin": 0.2693,
+   "spread": 0.2974,
+   "certainty": "略有倾向",
+   "side_prob": 0.5222,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "阿拉维斯",
+     "rate": 0.571,
+     "n": 7,
      "kind": "主场"
     },
     "band": {
@@ -2037,22 +2037,22 @@
    "away": "乌迪内斯",
    "_homeName": "Genoa",
    "_awayName": "Udinese",
-   "p_home": 0.5098,
-   "p_draw": 0.2418,
-   "p_away": 0.2484,
+   "p_home": 0.5185,
+   "p_draw": 0.2397,
+   "p_away": 0.2418,
    "p": [
-    0.5098,
-    0.2418,
-    0.2484
+    0.5185,
+    0.2397,
+    0.2418
    ],
    "favored": "主胜",
-   "favored_prob": 0.5098,
-   "draw_gap": 0.268,
+   "favored_prob": 0.5185,
+   "draw_gap": 0.2788,
    "draw_risk": "低",
-   "margin": 0.2614,
-   "spread": 0.268,
+   "margin": 0.2766,
+   "spread": 0.2788,
    "certainty": "略有倾向",
-   "side_prob": 0.5098,
+   "side_prob": 0.5185,
    "evidence": {
     "league": {
      "rate": 0.629,
@@ -2078,404 +2078,28 @@
    "strong": false
   },
   {
-   "date": "2026-12-12",
-   "league": "德甲",
-   "home": "科隆",
-   "away": "莱比锡红牛",
-   "_homeName": "1. Köln",
-   "_awayName": "RB Leipzig",
-   "p_home": 0.2475,
-   "p_draw": 0.2448,
-   "p_away": 0.5077,
-   "p": [
-    0.2475,
-    0.2448,
-    0.5077
-   ],
-   "favored": "客胜",
-   "favored_prob": 0.5077,
-   "draw_gap": 0.2628,
-   "draw_risk": "低",
-   "margin": 0.2602,
-   "spread": 0.2628,
-   "certainty": "略有倾向",
-   "side_prob": 0.5077,
-   "evidence": {
-    "league": {
-     "rate": 0.556,
-     "n": 108
-    },
-    "team": {
-     "name": "莱比锡红牛",
-     "rate": 0.5,
-     "n": 4,
-     "kind": "客场"
-    },
-    "band": {
-     "rate": 0.484,
-     "n": 192
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-20",
-   "league": "意甲",
-   "home": "萨索洛",
-   "away": "帕尔马",
-   "_homeName": "US Sassuolo",
-   "_awayName": "Parma",
-   "p_home": 0.5013,
-   "p_draw": 0.2324,
-   "p_away": 0.2663,
-   "p": [
-    0.5013,
-    0.2324,
-    0.2663
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.5013,
-   "draw_gap": 0.269,
-   "draw_risk": "低",
-   "margin": 0.235,
-   "spread": 0.269,
-   "certainty": "略有倾向",
-   "side_prob": 0.5013,
-   "evidence": {
-    "league": {
-     "rate": 0.629,
-     "n": 140
-    },
-    "team": {
-     "name": "萨索洛",
-     "rate": null,
-     "n": 1,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.484,
-     "n": 192
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
    "date": "2026-12-19",
-   "league": "德甲",
-   "home": "沙尔克04",
-   "away": "门兴格拉德巴赫",
-   "_homeName": "FC Schalke 04",
-   "_awayName": "Borussia Mönchengladbach",
-   "p_home": 0.4997,
-   "p_draw": 0.2559,
-   "p_away": 0.2444,
-   "p": [
-    0.4997,
-    0.2559,
-    0.2444
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.4997,
-   "draw_gap": 0.2438,
-   "draw_risk": "中",
-   "margin": 0.2438,
-   "spread": 0.2553,
-   "certainty": "倾向不明",
-   "side_prob": 0.4997,
-   "evidence": {
-    "league": {
-     "rate": 0.556,
-     "n": 108
-    },
-    "team": {
-     "name": "沙尔克04",
-     "rate": null,
-     "n": 1,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.484,
-     "n": 192
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-12",
-   "league": "法甲",
-   "home": "昂热",
-   "away": "斯特拉斯堡",
-   "_homeName": "Angers SCO",
-   "_awayName": "RC Strasbourg",
-   "p_home": 0.2545,
-   "p_draw": 0.2472,
-   "p_away": 0.4982,
-   "p": [
-    0.2545,
-    0.2472,
-    0.4982
-   ],
-   "favored": "客胜",
-   "favored_prob": 0.4982,
-   "draw_gap": 0.251,
-   "draw_risk": "低",
-   "margin": 0.2437,
-   "spread": 0.251,
-   "certainty": "倾向不明",
-   "side_prob": 0.4982,
-   "evidence": {
-    "league": {
-     "rate": 0.581,
-     "n": 117
-    },
-    "team": {
-     "name": "斯特拉斯堡",
-     "rate": null,
-     "n": 1,
-     "kind": "客场"
-    },
-    "band": {
-     "rate": 0.484,
-     "n": 192
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-19",
-   "league": "德甲",
-   "home": "莱比锡红牛",
-   "away": "多特蒙德",
-   "_homeName": "RB Leipzig",
-   "_awayName": "Borussia Dortmund",
-   "p_home": 0.4896,
-   "p_draw": 0.2295,
-   "p_away": 0.2809,
-   "p": [
-    0.4896,
-    0.2295,
-    0.2809
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.4896,
-   "draw_gap": 0.26,
-   "draw_risk": "低",
-   "margin": 0.2086,
-   "spread": 0.26,
-   "certainty": "倾向不明",
-   "side_prob": 0.4896,
-   "evidence": {
-    "league": {
-     "rate": 0.556,
-     "n": 108
-    },
-    "team": {
-     "name": "莱比锡红牛",
-     "rate": 0.833,
-     "n": 6,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.484,
-     "n": 192
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-20",
-   "league": "西甲",
-   "home": "塞尔塔",
-   "away": "马竞",
-   "_homeName": "Celta Vigo",
-   "_awayName": "Club Atlético Madrid",
-   "p_home": 0.2639,
-   "p_draw": 0.2522,
-   "p_away": 0.484,
-   "p": [
-    0.2639,
-    0.2522,
-    0.484
-   ],
-   "favored": "客胜",
-   "favored_prob": 0.484,
-   "draw_gap": 0.2318,
-   "draw_risk": "中",
-   "margin": 0.2201,
-   "spread": 0.2318,
-   "certainty": "倾向不明",
-   "side_prob": 0.484,
-   "evidence": {
-    "league": {
-     "rate": 0.51,
-     "n": 151
-    },
-    "team": {
-     "name": "马竞",
-     "rate": 0.875,
-     "n": 8,
-     "kind": "客场"
-    },
-    "band": {
-     "rate": 0.484,
-     "n": 192
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-19",
-   "league": "德甲",
-   "home": "弗赖堡",
-   "away": "斯图加特",
-   "_homeName": "SC Freiburg",
-   "_awayName": "VfB Stuttgart",
-   "p_home": 0.4813,
-   "p_draw": 0.2413,
-   "p_away": 0.2774,
-   "p": [
-    0.4813,
-    0.2413,
-    0.2774
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.4813,
-   "draw_gap": 0.24,
-   "draw_risk": "中",
-   "margin": 0.2039,
-   "spread": 0.24,
-   "certainty": "倾向不明",
-   "side_prob": 0.4813,
-   "evidence": {
-    "league": {
-     "rate": 0.556,
-     "n": 108
-    },
-    "team": {
-     "name": "弗赖堡",
-     "rate": 0.8,
-     "n": 5,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.484,
-     "n": 192
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "ok"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-12",
-   "league": "英超",
-   "home": "赫尔城",
-   "away": "热刺",
-   "_homeName": "Hull City",
-   "_awayName": "Tottenham Hotspur",
-   "p_home": 0.4812,
-   "p_draw": 0.24,
-   "p_away": 0.2788,
-   "p": [
-    0.4812,
-    0.24,
-    0.2788
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.4812,
-   "draw_gap": 0.2412,
-   "draw_risk": "中",
-   "margin": 0.2023,
-   "spread": 0.2412,
-   "certainty": "倾向不明",
-   "side_prob": 0.4812,
-   "evidence": {
-    "league": {
-     "rate": 0.5,
-     "n": 140
-    },
-    "team": {
-     "name": "赫尔城",
-     "rate": 0.0,
-     "n": 4,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.484,
-     "n": 192
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-12",
    "league": "英超",
    "home": "利物浦",
-   "away": "利兹联",
+   "away": "热刺",
    "_homeName": "Liverpool",
-   "_awayName": "Leeds United",
-   "p_home": 0.4771,
-   "p_draw": 0.2351,
-   "p_away": 0.2879,
+   "_awayName": "Tottenham Hotspur",
+   "p_home": 0.5176,
+   "p_draw": 0.225,
+   "p_away": 0.2574,
    "p": [
-    0.4771,
-    0.2351,
-    0.2879
+    0.5176,
+    0.225,
+    0.2574
    ],
    "favored": "主胜",
-   "favored_prob": 0.4771,
-   "draw_gap": 0.242,
-   "draw_risk": "中",
-   "margin": 0.1892,
-   "spread": 0.242,
-   "certainty": "倾向不明",
-   "side_prob": 0.4771,
+   "favored_prob": 0.5176,
+   "draw_gap": 0.2926,
+   "draw_risk": "低",
+   "margin": 0.2603,
+   "spread": 0.2926,
+   "certainty": "略有倾向",
+   "side_prob": 0.5176,
    "evidence": {
     "league": {
      "rate": 0.5,
@@ -2507,22 +2131,22 @@
    "away": "科隆",
    "_homeName": "1. FSV Mainz",
    "_awayName": "1. Köln",
-   "p_home": 0.4756,
-   "p_draw": 0.2165,
-   "p_away": 0.3079,
+   "p_home": 0.5059,
+   "p_draw": 0.2162,
+   "p_away": 0.2779,
    "p": [
-    0.4756,
-    0.2165,
-    0.3079
+    0.5059,
+    0.2162,
+    0.2779
    ],
    "favored": "主胜",
-   "favored_prob": 0.4756,
-   "draw_gap": 0.2592,
+   "favored_prob": 0.5059,
+   "draw_gap": 0.2897,
    "draw_risk": "低",
-   "margin": 0.1677,
-   "spread": 0.2592,
-   "certainty": "倾向不明",
-   "side_prob": 0.4756,
+   "margin": 0.228,
+   "spread": 0.2897,
+   "certainty": "略有倾向",
+   "side_prob": 0.5059,
    "evidence": {
     "league": {
      "rate": 0.556,
@@ -2548,38 +2172,367 @@
    "strong": false
   },
   {
-   "date": "2026-12-13",
+   "date": "2026-12-20",
    "league": "意甲",
-   "home": "乌迪内斯",
-   "away": "弗洛西诺内",
-   "_homeName": "Udinese",
-   "_awayName": "Frosinone",
-   "p_home": 0.2775,
-   "p_draw": 0.2504,
-   "p_away": 0.4721,
+   "home": "都灵",
+   "away": "卡利亚里",
+   "_homeName": "Torino",
+   "_awayName": "Cagliari",
+   "p_home": 0.5029,
+   "p_draw": 0.2437,
+   "p_away": 0.2534,
    "p": [
-    0.2775,
-    0.2504,
-    0.4721
+    0.5029,
+    0.2437,
+    0.2534
    ],
-   "favored": "客胜",
-   "favored_prob": 0.4721,
-   "draw_gap": 0.2217,
-   "draw_risk": "中",
-   "margin": 0.1945,
-   "spread": 0.2217,
-   "certainty": "倾向不明",
-   "side_prob": 0.4721,
+   "favored": "主胜",
+   "favored_prob": 0.5029,
+   "draw_gap": 0.2592,
+   "draw_risk": "低",
+   "margin": 0.2496,
+   "spread": 0.2592,
+   "certainty": "略有倾向",
+   "side_prob": 0.5029,
    "evidence": {
     "league": {
      "rate": 0.629,
      "n": 140
     },
     "team": {
-     "name": "弗洛西诺内",
+     "name": "都灵",
+     "rate": 0.5,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-19",
+   "league": "德甲",
+   "home": "弗赖堡",
+   "away": "斯图加特",
+   "_homeName": "SC Freiburg",
+   "_awayName": "VfB Stuttgart",
+   "p_home": 0.5007,
+   "p_draw": 0.2425,
+   "p_away": 0.2568,
+   "p": [
+    0.5007,
+    0.2425,
+    0.2568
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.5007,
+   "draw_gap": 0.2582,
+   "draw_risk": "低",
+   "margin": 0.2439,
+   "spread": 0.2582,
+   "certainty": "略有倾向",
+   "side_prob": 0.5007,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "弗赖堡",
+     "rate": 0.8,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-19",
+   "league": "德甲",
+   "home": "沙尔克04",
+   "away": "门兴格拉德巴赫",
+   "_homeName": "FC Schalke 04",
+   "_awayName": "Borussia Mönchengladbach",
+   "p_home": 0.4948,
+   "p_draw": 0.2412,
+   "p_away": 0.264,
+   "p": [
+    0.4948,
+    0.2412,
+    0.264
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.4948,
+   "draw_gap": 0.2536,
+   "draw_risk": "低",
+   "margin": 0.2308,
+   "spread": 0.2536,
+   "certainty": "倾向不明",
+   "side_prob": 0.4948,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "沙尔克04",
      "rate": null,
-     "n": 2,
-     "kind": "客场"
+     "n": 1,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "赫尔城",
+   "away": "热刺",
+   "_homeName": "Hull City",
+   "_awayName": "Tottenham Hotspur",
+   "p_home": 0.4919,
+   "p_draw": 0.2324,
+   "p_away": 0.2756,
+   "p": [
+    0.4919,
+    0.2324,
+    0.2756
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.4919,
+   "draw_gap": 0.2595,
+   "draw_risk": "低",
+   "margin": 0.2163,
+   "spread": 0.2595,
+   "certainty": "倾向不明",
+   "side_prob": 0.4919,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "赫尔城",
+     "rate": 0.0,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "利物浦",
+   "away": "利兹联",
+   "_homeName": "Liverpool",
+   "_awayName": "Leeds United",
+   "p_home": 0.4865,
+   "p_draw": 0.2366,
+   "p_away": 0.2768,
+   "p": [
+    0.4865,
+    0.2366,
+    0.2768
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.4865,
+   "draw_gap": 0.2499,
+   "draw_risk": "中",
+   "margin": 0.2097,
+   "spread": 0.2499,
+   "certainty": "倾向不明",
+   "side_prob": 0.4865,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "利物浦",
+     "rate": 0.5,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-20",
+   "league": "意甲",
+   "home": "萨索洛",
+   "away": "帕尔马",
+   "_homeName": "US Sassuolo",
+   "_awayName": "Parma",
+   "p_home": 0.485,
+   "p_draw": 0.2349,
+   "p_away": 0.2801,
+   "p": [
+    0.485,
+    0.2349,
+    0.2801
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.485,
+   "draw_gap": 0.2501,
+   "draw_risk": "低",
+   "margin": 0.2049,
+   "spread": 0.2501,
+   "certainty": "倾向不明",
+   "side_prob": 0.485,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "萨索洛",
+     "rate": null,
+     "n": 1,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-19",
+   "league": "德甲",
+   "home": "奥格斯堡",
+   "away": "帕德博恩",
+   "_homeName": "FC Augsburg",
+   "_awayName": "SC Paderborn 07",
+   "p_home": 0.481,
+   "p_draw": 0.2363,
+   "p_away": 0.2827,
+   "p": [
+    0.481,
+    0.2363,
+    0.2827
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.481,
+   "draw_gap": 0.2447,
+   "draw_risk": "中",
+   "margin": 0.1983,
+   "spread": 0.2447,
+   "certainty": "倾向不明",
+   "side_prob": 0.481,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "奥格斯堡",
+     "rate": 0.667,
+     "n": 3,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-19",
+   "league": "德甲",
+   "home": "莱比锡红牛",
+   "away": "多特蒙德",
+   "_homeName": "RB Leipzig",
+   "_awayName": "Borussia Dortmund",
+   "p_home": 0.4728,
+   "p_draw": 0.2427,
+   "p_away": 0.2845,
+   "p": [
+    0.4728,
+    0.2427,
+    0.2845
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.4728,
+   "draw_gap": 0.2302,
+   "draw_risk": "中",
+   "margin": 0.1883,
+   "spread": 0.2302,
+   "certainty": "倾向不明",
+   "side_prob": 0.4728,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "莱比锡红牛",
+     "rate": 0.833,
+     "n": 6,
+     "kind": "主场"
     },
     "band": {
      "rate": 0.484,
@@ -2601,22 +2554,22 @@
    "away": "埃弗顿",
    "_homeName": "Nottingham Forest",
    "_awayName": "Everton",
-   "p_home": 0.463,
-   "p_draw": 0.2528,
-   "p_away": 0.2843,
+   "p_home": 0.4727,
+   "p_draw": 0.2453,
+   "p_away": 0.282,
    "p": [
-    0.463,
-    0.2528,
-    0.2843
+    0.4727,
+    0.2453,
+    0.282
    ],
    "favored": "主胜",
-   "favored_prob": 0.463,
-   "draw_gap": 0.2102,
+   "favored_prob": 0.4727,
+   "draw_gap": 0.2274,
    "draw_risk": "中",
-   "margin": 0.1787,
-   "spread": 0.2102,
+   "margin": 0.1907,
+   "spread": 0.2274,
    "certainty": "倾向不明",
-   "side_prob": 0.463,
+   "side_prob": 0.4727,
    "evidence": {
     "league": {
      "rate": 0.5,
@@ -2649,19 +2602,19 @@
    "_homeName": "US Lecce",
    "_awayName": "US Sassuolo",
    "p_home": 0.4625,
-   "p_draw": 0.2485,
-   "p_away": 0.289,
+   "p_draw": 0.2459,
+   "p_away": 0.2916,
    "p": [
     0.4625,
-    0.2485,
-    0.289
+    0.2459,
+    0.2916
    ],
    "favored": "主胜",
    "favored_prob": 0.4625,
-   "draw_gap": 0.2141,
+   "draw_gap": 0.2166,
    "draw_risk": "中",
-   "margin": 0.1736,
-   "spread": 0.2141,
+   "margin": 0.171,
+   "spread": 0.2166,
    "certainty": "倾向不明",
    "side_prob": 0.4625,
    "evidence": {
@@ -2691,36 +2644,36 @@
   {
    "date": "2026-12-12",
    "league": "德甲",
-   "home": "帕德博恩",
-   "away": "埃尔弗斯贝格",
-   "_homeName": "SC Paderborn 07",
-   "_awayName": "SV 07 Elversberg",
-   "p_home": 0.4612,
-   "p_draw": 0.2543,
-   "p_away": 0.2845,
+   "home": "科隆",
+   "away": "莱比锡红牛",
+   "_homeName": "1. Köln",
+   "_awayName": "RB Leipzig",
+   "p_home": 0.2801,
+   "p_draw": 0.2581,
+   "p_away": 0.4618,
    "p": [
-    0.4612,
-    0.2543,
-    0.2845
+    0.2801,
+    0.2581,
+    0.4618
    ],
-   "favored": "主胜",
-   "favored_prob": 0.4612,
-   "draw_gap": 0.2068,
+   "favored": "客胜",
+   "favored_prob": 0.4618,
+   "draw_gap": 0.2037,
    "draw_risk": "中",
-   "margin": 0.1767,
-   "spread": 0.2068,
+   "margin": 0.1817,
+   "spread": 0.2037,
    "certainty": "倾向不明",
-   "side_prob": 0.4612,
+   "side_prob": 0.4618,
    "evidence": {
     "league": {
      "rate": 0.556,
      "n": 108
     },
     "team": {
-     "name": "帕德博恩",
-     "rate": 0.6,
-     "n": 5,
-     "kind": "主场"
+     "name": "莱比锡红牛",
+     "rate": 0.5,
+     "n": 4,
+     "kind": "客场"
     },
     "band": {
      "rate": 0.484,
@@ -2742,22 +2695,22 @@
    "away": "沙尔克04",
    "_homeName": "Hamburger SV",
    "_awayName": "FC Schalke 04",
-   "p_home": 0.4507,
-   "p_draw": 0.2321,
-   "p_away": 0.3172,
+   "p_home": 0.4609,
+   "p_draw": 0.2424,
+   "p_away": 0.2966,
    "p": [
-    0.4507,
-    0.2321,
-    0.3172
+    0.4609,
+    0.2424,
+    0.2966
    ],
    "favored": "主胜",
-   "favored_prob": 0.4507,
-   "draw_gap": 0.2186,
+   "favored_prob": 0.4609,
+   "draw_gap": 0.2185,
    "draw_risk": "中",
-   "margin": 0.1335,
-   "spread": 0.2186,
+   "margin": 0.1643,
+   "spread": 0.2185,
    "certainty": "倾向不明",
-   "side_prob": 0.4507,
+   "side_prob": 0.4609,
    "evidence": {
     "league": {
      "rate": 0.556,
@@ -2783,28 +2736,122 @@
    "strong": false
   },
   {
+   "date": "2026-12-19",
+   "league": "英超",
+   "home": "切尔西",
+   "away": "阿斯顿维拉",
+   "_homeName": "Chelsea",
+   "_awayName": "Aston Villa",
+   "p_home": 0.4609,
+   "p_draw": 0.2445,
+   "p_away": 0.2945,
+   "p": [
+    0.4609,
+    0.2445,
+    0.2945
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.4609,
+   "draw_gap": 0.2164,
+   "draw_risk": "中",
+   "margin": 0.1664,
+   "spread": 0.2164,
+   "certainty": "倾向不明",
+   "side_prob": 0.4609,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "切尔西",
+     "rate": 0.5,
+     "n": 6,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "帕德博恩",
+   "away": "埃尔弗斯贝格",
+   "_homeName": "SC Paderborn 07",
+   "_awayName": "SV 07 Elversberg",
+   "p_home": 0.456,
+   "p_draw": 0.259,
+   "p_away": 0.285,
+   "p": [
+    0.456,
+    0.259,
+    0.285
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.456,
+   "draw_gap": 0.1971,
+   "draw_risk": "中",
+   "margin": 0.171,
+   "spread": 0.1971,
+   "certainty": "倾向不明",
+   "side_prob": 0.456,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "帕德博恩",
+     "rate": 0.6,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
    "date": "2026-12-20",
    "league": "西甲",
    "home": "瓦伦西亚",
    "away": "西班牙人",
    "_homeName": "Valencia",
    "_awayName": "RCD Espanyol Barcelona",
-   "p_home": 0.449,
-   "p_draw": 0.2524,
-   "p_away": 0.2986,
+   "p_home": 0.456,
+   "p_draw": 0.2467,
+   "p_away": 0.2973,
    "p": [
-    0.449,
-    0.2524,
-    0.2986
+    0.456,
+    0.2467,
+    0.2973
    ],
    "favored": "主胜",
-   "favored_prob": 0.449,
-   "draw_gap": 0.1966,
+   "favored_prob": 0.456,
+   "draw_gap": 0.2092,
    "draw_risk": "中",
-   "margin": 0.1504,
-   "spread": 0.1966,
+   "margin": 0.1586,
+   "spread": 0.2092,
    "certainty": "倾向不明",
-   "side_prob": 0.449,
+   "side_prob": 0.456,
    "evidence": {
     "league": {
      "rate": 0.51,
@@ -2815,6 +2862,194 @@
      "rate": 0.0,
      "n": 5,
      "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-12",
+   "league": "法甲",
+   "home": "雷恩",
+   "away": "摩纳哥",
+   "_homeName": "Stade Rennais",
+   "_awayName": "AS Monaco",
+   "p_home": 0.4555,
+   "p_draw": 0.2304,
+   "p_away": 0.3141,
+   "p": [
+    0.4555,
+    0.2304,
+    0.3141
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.4555,
+   "draw_gap": 0.2251,
+   "draw_risk": "中",
+   "margin": 0.1413,
+   "spread": 0.2251,
+   "certainty": "倾向不明",
+   "side_prob": 0.4555,
+   "evidence": {
+    "league": {
+     "rate": 0.581,
+     "n": 117
+    },
+    "team": {
+     "name": "雷恩",
+     "rate": 1.0,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "卡利亚里",
+   "away": "威尼斯",
+   "_homeName": "Cagliari",
+   "_awayName": "Venezia",
+   "p_home": 0.4539,
+   "p_draw": 0.233,
+   "p_away": 0.3131,
+   "p": [
+    0.4539,
+    0.233,
+    0.3131
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.4539,
+   "draw_gap": 0.2209,
+   "draw_risk": "中",
+   "margin": 0.1408,
+   "spread": 0.2209,
+   "certainty": "倾向不明",
+   "side_prob": 0.4539,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "卡利亚里",
+     "rate": null,
+     "n": 2,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-12",
+   "league": "法甲",
+   "home": "昂热",
+   "away": "斯特拉斯堡",
+   "_homeName": "Angers SCO",
+   "_awayName": "RC Strasbourg",
+   "p_home": 0.306,
+   "p_draw": 0.2449,
+   "p_away": 0.4491,
+   "p": [
+    0.306,
+    0.2449,
+    0.4491
+   ],
+   "favored": "客胜",
+   "favored_prob": 0.4491,
+   "draw_gap": 0.2042,
+   "draw_risk": "中",
+   "margin": 0.1431,
+   "spread": 0.2042,
+   "certainty": "倾向不明",
+   "side_prob": 0.4491,
+   "evidence": {
+    "league": {
+     "rate": 0.581,
+     "n": 117
+    },
+    "team": {
+     "name": "斯特拉斯堡",
+     "rate": null,
+     "n": 1,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "乌迪内斯",
+   "away": "弗洛西诺内",
+   "_homeName": "Udinese",
+   "_awayName": "Frosinone",
+   "p_home": 0.3152,
+   "p_draw": 0.2397,
+   "p_away": 0.4451,
+   "p": [
+    0.3152,
+    0.2397,
+    0.4451
+   ],
+   "favored": "客胜",
+   "favored_prob": 0.4451,
+   "draw_gap": 0.2055,
+   "draw_risk": "中",
+   "margin": 0.1299,
+   "spread": 0.2055,
+   "certainty": "倾向不明",
+   "side_prob": 0.4451,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "弗洛西诺内",
+     "rate": null,
+     "n": 2,
+     "kind": "客场"
     },
     "band": {
      "rate": 0.4,
@@ -2836,22 +3071,22 @@
    "away": "比利亚雷亚尔",
    "_homeName": "CA Osasuna",
    "_awayName": "Villarreal",
-   "p_home": 0.3087,
-   "p_draw": 0.2424,
-   "p_away": 0.4489,
+   "p_home": 0.3154,
+   "p_draw": 0.2423,
+   "p_away": 0.4423,
    "p": [
-    0.3087,
-    0.2424,
-    0.4489
+    0.3154,
+    0.2423,
+    0.4423
    ],
    "favored": "客胜",
-   "favored_prob": 0.4489,
-   "draw_gap": 0.2065,
+   "favored_prob": 0.4423,
+   "draw_gap": 0.2001,
    "draw_risk": "中",
-   "margin": 0.1402,
-   "spread": 0.2065,
+   "margin": 0.1269,
+   "spread": 0.2001,
    "certainty": "倾向不明",
-   "side_prob": 0.4489,
+   "side_prob": 0.4423,
    "evidence": {
     "league": {
      "rate": 0.51,
@@ -2878,262 +3113,27 @@
   },
   {
    "date": "2026-12-13",
-   "league": "意甲",
-   "home": "卡利亚里",
-   "away": "威尼斯",
-   "_homeName": "Cagliari",
-   "_awayName": "Venezia",
-   "p_home": 0.445,
-   "p_draw": 0.234,
-   "p_away": 0.3211,
-   "p": [
-    0.445,
-    0.234,
-    0.3211
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.445,
-   "draw_gap": 0.211,
-   "draw_risk": "中",
-   "margin": 0.1239,
-   "spread": 0.211,
-   "certainty": "倾向不明",
-   "side_prob": 0.445,
-   "evidence": {
-    "league": {
-     "rate": 0.629,
-     "n": 140
-    },
-    "team": {
-     "name": "卡利亚里",
-     "rate": null,
-     "n": 2,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.4,
-     "n": 135
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-12",
-   "league": "法甲",
-   "home": "雷恩",
-   "away": "摩纳哥",
-   "_homeName": "Stade Rennais",
-   "_awayName": "AS Monaco",
-   "p_home": 0.4449,
-   "p_draw": 0.236,
-   "p_away": 0.3191,
-   "p": [
-    0.4449,
-    0.236,
-    0.3191
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.4449,
-   "draw_gap": 0.209,
-   "draw_risk": "中",
-   "margin": 0.1258,
-   "spread": 0.209,
-   "certainty": "倾向不明",
-   "side_prob": 0.4449,
-   "evidence": {
-    "league": {
-     "rate": 0.581,
-     "n": 117
-    },
-    "team": {
-     "name": "雷恩",
-     "rate": 1.0,
-     "n": 5,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.4,
-     "n": 135
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-19",
-   "league": "德甲",
-   "home": "柏林联合",
-   "away": "霍芬海姆",
-   "_homeName": "1. Union Berlin",
-   "_awayName": "TSG 1899 Hoffenheim",
-   "p_home": 0.296,
-   "p_draw": 0.2597,
-   "p_away": 0.4443,
-   "p": [
-    0.296,
-    0.2597,
-    0.4443
-   ],
-   "favored": "客胜",
-   "favored_prob": 0.4443,
-   "draw_gap": 0.1846,
-   "draw_risk": "中",
-   "margin": 0.1482,
-   "spread": 0.1846,
-   "certainty": "倾向不明",
-   "side_prob": 0.4443,
-   "evidence": {
-    "league": {
-     "rate": 0.556,
-     "n": 108
-    },
-    "team": {
-     "name": "霍芬海姆",
-     "rate": 0.333,
-     "n": 3,
-     "kind": "客场"
-    },
-    "band": {
-     "rate": 0.4,
-     "n": 135
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-19",
-   "league": "英超",
-   "home": "切尔西",
-   "away": "阿斯顿维拉",
-   "_homeName": "Chelsea",
-   "_awayName": "Aston Villa",
-   "p_home": 0.4374,
-   "p_draw": 0.2449,
-   "p_away": 0.3177,
-   "p": [
-    0.4374,
-    0.2449,
-    0.3177
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.4374,
-   "draw_gap": 0.1925,
-   "draw_risk": "中",
-   "margin": 0.1197,
-   "spread": 0.1925,
-   "certainty": "倾向不明",
-   "side_prob": 0.4374,
-   "evidence": {
-    "league": {
-     "rate": 0.5,
-     "n": 140
-    },
-    "team": {
-     "name": "切尔西",
-     "rate": 0.5,
-     "n": 6,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.4,
-     "n": 135
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-20",
-   "league": "意甲",
-   "home": "威尼斯",
-   "away": "蒙扎",
-   "_homeName": "Venezia",
-   "_awayName": "AC Monza",
-   "p_home": 0.4322,
-   "p_draw": 0.2279,
-   "p_away": 0.3398,
-   "p": [
-    0.4322,
-    0.2279,
-    0.3398
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.4322,
-   "draw_gap": 0.2043,
-   "draw_risk": "中",
-   "margin": 0.0924,
-   "spread": 0.2043,
-   "certainty": "倾向不明",
-   "side_prob": 0.4322,
-   "evidence": {
-    "league": {
-     "rate": 0.629,
-     "n": 140
-    },
-    "team": {
-     "name": "威尼斯",
-     "rate": 0.5,
-     "n": 4,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.4,
-     "n": 135
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-13",
    "league": "西甲",
    "home": "西班牙人",
    "away": "塞尔塔",
    "_homeName": "RCD Espanyol Barcelona",
    "_awayName": "Celta Vigo",
-   "p_home": 0.4269,
-   "p_draw": 0.2518,
-   "p_away": 0.3212,
+   "p_home": 0.4396,
+   "p_draw": 0.2531,
+   "p_away": 0.3072,
    "p": [
-    0.4269,
-    0.2518,
-    0.3212
+    0.4396,
+    0.2531,
+    0.3072
    ],
    "favored": "主胜",
-   "favored_prob": 0.4269,
-   "draw_gap": 0.1751,
+   "favored_prob": 0.4396,
+   "draw_gap": 0.1865,
    "draw_risk": "中",
-   "margin": 0.1057,
-   "spread": 0.1751,
+   "margin": 0.1324,
+   "spread": 0.1865,
    "certainty": "倾向不明",
-   "side_prob": 0.4269,
+   "side_prob": 0.4396,
    "evidence": {
     "league": {
      "rate": 0.51,
@@ -3159,85 +3159,38 @@
    "strong": false
   },
   {
-   "date": "2026-12-13",
-   "league": "意甲",
-   "home": "那不勒斯",
-   "away": "AC米兰",
-   "_homeName": "SSC Napoli",
-   "_awayName": "AC Milan",
-   "p_home": 0.4218,
-   "p_draw": 0.2438,
-   "p_away": 0.3344,
+   "date": "2026-12-20",
+   "league": "西甲",
+   "home": "赫塔费",
+   "away": "莱万特",
+   "_homeName": "Getafe",
+   "_awayName": "Levante",
+   "p_home": 0.4382,
+   "p_draw": 0.2341,
+   "p_away": 0.3277,
    "p": [
-    0.4218,
-    0.2438,
-    0.3344
+    0.4382,
+    0.2341,
+    0.3277
    ],
    "favored": "主胜",
-   "favored_prob": 0.4218,
-   "draw_gap": 0.178,
+   "favored_prob": 0.4382,
+   "draw_gap": 0.2042,
    "draw_risk": "中",
-   "margin": 0.0873,
-   "spread": 0.178,
+   "margin": 0.1106,
+   "spread": 0.2042,
    "certainty": "倾向不明",
-   "side_prob": 0.4218,
+   "side_prob": 0.4382,
    "evidence": {
     "league": {
-     "rate": 0.629,
-     "n": 140
+     "rate": 0.51,
+     "n": 151
     },
     "team": {
-     "name": "那不勒斯",
-     "rate": 0.75,
+     "name": "赫塔费",
+     "rate": 0.25,
      "n": 4,
      "kind": "主场"
-    },
-    "band": {
-     "rate": 0.4,
-     "n": 135
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-12",
-   "league": "德甲",
-   "home": "云达不莱梅",
-   "away": "勒沃库森",
-   "_homeName": "SV Werder Bremen",
-   "_awayName": "Bayer 04 Leverkusen",
-   "p_home": 0.3153,
-   "p_draw": 0.2631,
-   "p_away": 0.4216,
-   "p": [
-    0.3153,
-    0.2631,
-    0.4216
-   ],
-   "favored": "客胜",
-   "favored_prob": 0.4216,
-   "draw_gap": 0.1585,
-   "draw_risk": "中",
-   "margin": 0.1064,
-   "spread": 0.1585,
-   "certainty": "倾向不明",
-   "side_prob": 0.4216,
-   "evidence": {
-    "league": {
-     "rate": 0.556,
-     "n": 108
-    },
-    "team": {
-     "name": "勒沃库森",
-     "rate": 0.4,
-     "n": 5,
-     "kind": "客场"
     },
     "band": {
      "rate": 0.4,
@@ -3259,22 +3212,22 @@
    "away": "科莫",
    "_homeName": "AC Milan",
    "_awayName": "Como",
-   "p_home": 0.4213,
-   "p_draw": 0.2461,
-   "p_away": 0.3326,
+   "p_home": 0.4364,
+   "p_draw": 0.251,
+   "p_away": 0.3126,
    "p": [
-    0.4213,
-    0.2461,
-    0.3326
+    0.4364,
+    0.251,
+    0.3126
    ],
    "favored": "主胜",
-   "favored_prob": 0.4213,
-   "draw_gap": 0.1751,
+   "favored_prob": 0.4364,
+   "draw_gap": 0.1854,
    "draw_risk": "中",
-   "margin": 0.0887,
-   "spread": 0.1751,
+   "margin": 0.1239,
+   "spread": 0.1854,
    "certainty": "倾向不明",
-   "side_prob": 0.4213,
+   "side_prob": 0.4364,
    "evidence": {
     "league": {
      "rate": 0.629,
@@ -3300,263 +3253,28 @@
    "strong": false
   },
   {
-   "date": "2026-12-12",
-   "league": "英超",
-   "home": "桑德兰",
-   "away": "诺丁汉森林",
-   "_homeName": "Sunderland",
-   "_awayName": "Nottingham Forest",
-   "p_home": 0.4205,
-   "p_draw": 0.235,
-   "p_away": 0.3445,
-   "p": [
-    0.4205,
-    0.235,
-    0.3445
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.4205,
-   "draw_gap": 0.1855,
-   "draw_risk": "中",
-   "margin": 0.076,
-   "spread": 0.1855,
-   "certainty": "倾向不明",
-   "side_prob": 0.4205,
-   "evidence": {
-    "league": {
-     "rate": 0.5,
-     "n": 140
-    },
-    "team": {
-     "name": "桑德兰",
-     "rate": null,
-     "n": 1,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.4,
-     "n": 135
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-13",
-   "league": "法甲",
-   "home": "里昂",
-   "away": "马赛",
-   "_homeName": "Olympique Lyonnais",
-   "_awayName": "Olympique Marseille",
-   "p_home": 0.419,
-   "p_draw": 0.2339,
-   "p_away": 0.3472,
-   "p": [
-    0.419,
-    0.2339,
-    0.3472
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.419,
-   "draw_gap": 0.1851,
-   "draw_risk": "中",
-   "margin": 0.0718,
-   "spread": 0.1851,
-   "certainty": "不确定",
-   "side_prob": 0.419,
-   "evidence": {
-    "league": {
-     "rate": 0.581,
-     "n": 117
-    },
-    "team": {
-     "name": "里昂",
-     "rate": 0.667,
-     "n": 6,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.4,
-     "n": 135
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-12",
-   "league": "法甲",
-   "home": "洛里昂",
-   "away": "里尔",
-   "_homeName": "FC Lorient",
-   "_awayName": "Lille OSC",
-   "p_home": 0.4186,
-   "p_draw": 0.2628,
-   "p_away": 0.3186,
-   "p": [
-    0.4186,
-    0.2628,
-    0.3186
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.4186,
-   "draw_gap": 0.1557,
-   "draw_risk": "中",
-   "margin": 0.1,
-   "spread": 0.1557,
-   "certainty": "不确定",
-   "side_prob": 0.4186,
-   "evidence": {
-    "league": {
-     "rate": 0.581,
-     "n": 117
-    },
-    "team": {
-     "name": "洛里昂",
-     "rate": 0.0,
-     "n": 4,
-     "kind": "主场"
-    },
-    "band": {
-     "rate": 0.4,
-     "n": 135
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-12",
-   "league": "德甲",
-   "home": "美因茨",
-   "away": "弗赖堡",
-   "_homeName": "1. FSV Mainz",
-   "_awayName": "SC Freiburg",
-   "p_home": 0.3552,
-   "p_draw": 0.2287,
-   "p_away": 0.4161,
-   "p": [
-    0.3552,
-    0.2287,
-    0.4161
-   ],
-   "favored": "客胜",
-   "favored_prob": 0.4161,
-   "draw_gap": 0.1874,
-   "draw_risk": "中",
-   "margin": 0.0608,
-   "spread": 0.1874,
-   "certainty": "不确定",
-   "side_prob": 0.4161,
-   "evidence": {
-    "league": {
-     "rate": 0.556,
-     "n": 108
-    },
-    "team": {
-     "name": "弗赖堡",
-     "rate": 0.75,
-     "n": 4,
-     "kind": "客场"
-    },
-    "band": {
-     "rate": 0.4,
-     "n": 135
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-12",
-   "league": "英超",
-   "home": "水晶宫",
-   "away": "曼联",
-   "_homeName": "Crystal Palace",
-   "_awayName": "Manchester United",
-   "p_home": 0.3385,
-   "p_draw": 0.2482,
-   "p_away": 0.4133,
-   "p": [
-    0.3385,
-    0.2482,
-    0.4133
-   ],
-   "favored": "客胜",
-   "favored_prob": 0.4133,
-   "draw_gap": 0.1651,
-   "draw_risk": "中",
-   "margin": 0.0748,
-   "spread": 0.1651,
-   "certainty": "不确定",
-   "side_prob": 0.4133,
-   "evidence": {
-    "league": {
-     "rate": 0.5,
-     "n": 140
-    },
-    "team": {
-     "name": "曼联",
-     "rate": 0.0,
-     "n": 3,
-     "kind": "客场"
-    },
-    "band": {
-     "rate": 0.4,
-     "n": 135
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
    "date": "2026-12-13",
    "league": "西甲",
    "home": "拉科鲁尼亚",
    "away": "毕尔巴鄂竞技",
    "_homeName": "RC Deportivo La Coruña",
    "_awayName": "Athletic Club",
-   "p_home": 0.4126,
-   "p_draw": 0.2469,
-   "p_away": 0.3404,
+   "p_home": 0.436,
+   "p_draw": 0.2339,
+   "p_away": 0.3301,
    "p": [
-    0.4126,
-    0.2469,
-    0.3404
+    0.436,
+    0.2339,
+    0.3301
    ],
    "favored": "主胜",
-   "favored_prob": 0.4126,
-   "draw_gap": 0.1657,
+   "favored_prob": 0.436,
+   "draw_gap": 0.2021,
    "draw_risk": "中",
-   "margin": 0.0722,
-   "spread": 0.1657,
-   "certainty": "不确定",
-   "side_prob": 0.4126,
+   "margin": 0.1059,
+   "spread": 0.2021,
+   "certainty": "倾向不明",
+   "side_prob": 0.436,
    "evidence": {
     "league": {
      "rate": 0.51,
@@ -3583,36 +3301,36 @@
   },
   {
    "date": "2026-12-13",
-   "league": "西甲",
-   "home": "莱万特",
-   "away": "阿拉维斯",
-   "_homeName": "Levante",
-   "_awayName": "Deportivo Alavés",
-   "p_home": 0.4113,
-   "p_draw": 0.2449,
-   "p_away": 0.3437,
+   "league": "法甲",
+   "home": "里昂",
+   "away": "马赛",
+   "_homeName": "Olympique Lyonnais",
+   "_awayName": "Olympique Marseille",
+   "p_home": 0.4347,
+   "p_draw": 0.2377,
+   "p_away": 0.3276,
    "p": [
-    0.4113,
-    0.2449,
-    0.3437
+    0.4347,
+    0.2377,
+    0.3276
    ],
    "favored": "主胜",
-   "favored_prob": 0.4113,
-   "draw_gap": 0.1664,
+   "favored_prob": 0.4347,
+   "draw_gap": 0.1969,
    "draw_risk": "中",
-   "margin": 0.0676,
-   "spread": 0.1664,
-   "certainty": "不确定",
-   "side_prob": 0.4113,
+   "margin": 0.1071,
+   "spread": 0.1969,
+   "certainty": "倾向不明",
+   "side_prob": 0.4347,
    "evidence": {
     "league": {
-     "rate": 0.51,
-     "n": 151
+     "rate": 0.581,
+     "n": 117
     },
     "team": {
-     "name": "莱万特",
-     "rate": 0.333,
-     "n": 3,
+     "name": "里昂",
+     "rate": 0.667,
+     "n": 6,
      "kind": "主场"
     },
     "band": {
@@ -3629,36 +3347,36 @@
    "strong": false
   },
   {
-   "date": "2026-12-20",
-   "league": "意甲",
-   "home": "佛罗伦萨",
-   "away": "博洛尼亚",
-   "_homeName": "ACF Fiorentina",
-   "_awayName": "Bologna",
-   "p_home": 0.3476,
-   "p_draw": 0.2415,
-   "p_away": 0.4109,
+   "date": "2026-12-19",
+   "league": "德甲",
+   "home": "柏林联合",
+   "away": "霍芬海姆",
+   "_homeName": "1. Union Berlin",
+   "_awayName": "TSG 1899 Hoffenheim",
+   "p_home": 0.3239,
+   "p_draw": 0.2455,
+   "p_away": 0.4306,
    "p": [
-    0.3476,
-    0.2415,
-    0.4109
+    0.3239,
+    0.2455,
+    0.4306
    ],
    "favored": "客胜",
-   "favored_prob": 0.4109,
-   "draw_gap": 0.1695,
+   "favored_prob": 0.4306,
+   "draw_gap": 0.1851,
    "draw_risk": "中",
-   "margin": 0.0633,
-   "spread": 0.1695,
-   "certainty": "不确定",
-   "side_prob": 0.4109,
+   "margin": 0.1067,
+   "spread": 0.1851,
+   "certainty": "倾向不明",
+   "side_prob": 0.4306,
    "evidence": {
     "league": {
-     "rate": 0.629,
-     "n": 140
+     "rate": 0.556,
+     "n": 108
     },
     "team": {
-     "name": "博洛尼亚",
-     "rate": 0.667,
+     "name": "霍芬海姆",
+     "rate": 0.333,
      "n": 3,
      "kind": "客场"
     },
@@ -3676,131 +3394,37 @@
    "strong": false
   },
   {
-   "date": "2026-12-12",
-   "league": "法甲",
-   "home": "欧塞尔",
-   "away": "图卢兹",
-   "_homeName": "AJ Auxerre",
-   "_awayName": "Toulouse",
-   "p_home": 0.3402,
-   "p_draw": 0.2494,
-   "p_away": 0.4104,
-   "p": [
-    0.3402,
-    0.2494,
-    0.4104
-   ],
-   "favored": "客胜",
-   "favored_prob": 0.4104,
-   "draw_gap": 0.1609,
-   "draw_risk": "中",
-   "margin": 0.0702,
-   "spread": 0.1609,
-   "certainty": "不确定",
-   "side_prob": 0.4104,
-   "evidence": {
-    "league": {
-     "rate": 0.581,
-     "n": 117
-    },
-    "team": {
-     "name": "图卢兹",
-     "rate": null,
-     "n": 2,
-     "kind": "客场"
-    },
-    "band": {
-     "rate": 0.4,
-     "n": 135
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-13",
+   "date": "2026-12-20",
    "league": "意甲",
-   "home": "帕尔马",
-   "away": "佛罗伦萨",
-   "_homeName": "Parma",
-   "_awayName": "ACF Fiorentina",
-   "p_home": 0.3524,
-   "p_draw": 0.2494,
-   "p_away": 0.3982,
+   "home": "威尼斯",
+   "away": "蒙扎",
+   "_homeName": "Venezia",
+   "_awayName": "AC Monza",
+   "p_home": 0.4263,
+   "p_draw": 0.2359,
+   "p_away": 0.3377,
    "p": [
-    0.3524,
-    0.2494,
-    0.3982
+    0.4263,
+    0.2359,
+    0.3377
    ],
-   "favored": "客胜",
-   "favored_prob": 0.3982,
-   "draw_gap": 0.1488,
-   "draw_risk": "高",
-   "margin": 0.0458,
-   "spread": 0.1488,
-   "certainty": "不确定",
-   "side_prob": 0.3982,
+   "favored": "主胜",
+   "favored_prob": 0.4263,
+   "draw_gap": 0.1904,
+   "draw_risk": "中",
+   "margin": 0.0886,
+   "spread": 0.1904,
+   "certainty": "倾向不明",
+   "side_prob": 0.4263,
    "evidence": {
     "league": {
      "rate": 0.629,
      "n": 140
     },
     "team": {
-     "name": "佛罗伦萨",
-     "rate": 0.25,
+     "name": "威尼斯",
+     "rate": 0.5,
      "n": 4,
-     "kind": "客场"
-    },
-    "band": {
-     "rate": 0.4,
-     "n": 135
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-20",
-   "league": "西甲",
-   "home": "毕尔巴鄂竞技",
-   "away": "贝蒂斯",
-   "_homeName": "Athletic Club",
-   "_awayName": "Real Betis",
-   "p_home": 0.3968,
-   "p_draw": 0.2596,
-   "p_away": 0.3436,
-   "p": [
-    0.3968,
-    0.2596,
-    0.3436
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.3968,
-   "draw_gap": 0.1373,
-   "draw_risk": "高",
-   "margin": 0.0533,
-   "spread": 0.1373,
-   "certainty": "不确定",
-   "side_prob": 0.3968,
-   "evidence": {
-    "league": {
-     "rate": 0.51,
-     "n": 151
-    },
-    "team": {
-     "name": "毕尔巴鄂竞技",
-     "rate": 0.2,
-     "n": 5,
      "kind": "主场"
     },
     "band": {
@@ -3819,130 +3443,36 @@
   {
    "date": "2026-12-12",
    "league": "英超",
-   "home": "富勒姆",
-   "away": "布伦特福德",
-   "_homeName": "Fulham",
-   "_awayName": "Brentford",
-   "p_home": 0.3576,
-   "p_draw": 0.2465,
-   "p_away": 0.3959,
+   "home": "桑德兰",
+   "away": "诺丁汉森林",
+   "_homeName": "Sunderland",
+   "_awayName": "Nottingham Forest",
+   "p_home": 0.426,
+   "p_draw": 0.2389,
+   "p_away": 0.3351,
    "p": [
-    0.3576,
-    0.2465,
-    0.3959
-   ],
-   "favored": "客胜",
-   "favored_prob": 0.3959,
-   "draw_gap": 0.1493,
-   "draw_risk": "高",
-   "margin": 0.0383,
-   "spread": 0.1493,
-   "certainty": "不确定",
-   "side_prob": 0.3959,
-   "evidence": {
-    "league": {
-     "rate": 0.5,
-     "n": 140
-    },
-    "team": {
-     "name": "布伦特福德",
-     "rate": 0.333,
-     "n": 3,
-     "kind": "客场"
-    },
-    "band": {
-     "rate": 0.4,
-     "n": 135
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-20",
-   "league": "意甲",
-   "home": "弗洛西诺内",
-   "away": "拉齐奥",
-   "_homeName": "Frosinone",
-   "_awayName": "SS Lazio",
-   "p_home": 0.395,
-   "p_draw": 0.2262,
-   "p_away": 0.3788,
-   "p": [
-    0.395,
-    0.2262,
-    0.3788
+    0.426,
+    0.2389,
+    0.3351
    ],
    "favored": "主胜",
-   "favored_prob": 0.395,
-   "draw_gap": 0.1688,
+   "favored_prob": 0.426,
+   "draw_gap": 0.1871,
    "draw_risk": "中",
-   "margin": 0.0162,
-   "spread": 0.1688,
-   "certainty": "不确定",
-   "side_prob": 0.395,
+   "margin": 0.0909,
+   "spread": 0.1871,
+   "certainty": "倾向不明",
+   "side_prob": 0.426,
    "evidence": {
     "league": {
-     "rate": 0.629,
+     "rate": 0.5,
      "n": 140
     },
     "team": {
-     "name": "弗洛西诺内",
-     "rate": 1.0,
-     "n": 5,
+     "name": "桑德兰",
+     "rate": null,
+     "n": 1,
      "kind": "主场"
-    },
-    "band": {
-     "rate": 0.4,
-     "n": 135
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-12",
-   "league": "法甲",
-   "home": "尼斯",
-   "away": "朗斯",
-   "_homeName": "OGC Nice",
-   "_awayName": "RC Lens",
-   "p_home": 0.3576,
-   "p_draw": 0.2486,
-   "p_away": 0.3938,
-   "p": [
-    0.3576,
-    0.2486,
-    0.3938
-   ],
-   "favored": "客胜",
-   "favored_prob": 0.3938,
-   "draw_gap": 0.1453,
-   "draw_risk": "高",
-   "margin": 0.0362,
-   "spread": 0.1453,
-   "certainty": "不确定",
-   "side_prob": 0.3938,
-   "evidence": {
-    "league": {
-     "rate": 0.581,
-     "n": 117
-    },
-    "team": {
-     "name": "朗斯",
-     "rate": 0.5,
-     "n": 4,
-     "kind": "客场"
     },
     "band": {
      "rate": 0.4,
@@ -3964,22 +3494,22 @@
    "away": "那不勒斯",
    "_homeName": "Atalanta BC",
    "_awayName": "SSC Napoli",
-   "p_home": 0.3917,
-   "p_draw": 0.2355,
-   "p_away": 0.3728,
+   "p_home": 0.4248,
+   "p_draw": 0.2333,
+   "p_away": 0.342,
    "p": [
-    0.3917,
-    0.2355,
-    0.3728
+    0.4248,
+    0.2333,
+    0.342
    ],
    "favored": "主胜",
-   "favored_prob": 0.3917,
-   "draw_gap": 0.1563,
+   "favored_prob": 0.4248,
+   "draw_gap": 0.1915,
    "draw_risk": "中",
-   "margin": 0.0189,
-   "spread": 0.1563,
-   "certainty": "不确定",
-   "side_prob": 0.3917,
+   "margin": 0.0828,
+   "spread": 0.1915,
+   "certainty": "倾向不明",
+   "side_prob": 0.4248,
    "evidence": {
     "league": {
      "rate": 0.629,
@@ -4005,37 +3535,178 @@
    "strong": false
   },
   {
-   "date": "2026-12-12",
-   "league": "德甲",
-   "home": "门兴格拉德巴赫",
-   "away": "法兰克福",
-   "_homeName": "Borussia Mönchengladbach",
-   "_awayName": "Eintracht Frankfurt",
-   "p_home": 0.3732,
-   "p_draw": 0.2358,
-   "p_away": 0.391,
+   "date": "2026-12-20",
+   "league": "西甲",
+   "home": "塞尔塔",
+   "away": "马竞",
+   "_homeName": "Celta Vigo",
+   "_awayName": "Club Atlético Madrid",
+   "p_home": 0.3081,
+   "p_draw": 0.2676,
+   "p_away": 0.4243,
    "p": [
-    0.3732,
-    0.2358,
-    0.391
+    0.3081,
+    0.2676,
+    0.4243
    ],
    "favored": "客胜",
-   "favored_prob": 0.391,
-   "draw_gap": 0.1553,
+   "favored_prob": 0.4243,
+   "draw_gap": 0.1567,
    "draw_risk": "中",
-   "margin": 0.0179,
-   "spread": 0.1553,
-   "certainty": "不确定",
-   "side_prob": 0.391,
+   "margin": 0.1161,
+   "spread": 0.1567,
+   "certainty": "倾向不明",
+   "side_prob": 0.4243,
    "evidence": {
     "league": {
-     "rate": 0.556,
-     "n": 108
+     "rate": 0.51,
+     "n": 151
     },
     "team": {
-     "name": "法兰克福",
-     "rate": null,
-     "n": null,
+     "name": "马竞",
+     "rate": 0.875,
+     "n": 8,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-12",
+   "league": "法甲",
+   "home": "洛里昂",
+   "away": "里尔",
+   "_homeName": "FC Lorient",
+   "_awayName": "Lille OSC",
+   "p_home": 0.4122,
+   "p_draw": 0.2537,
+   "p_away": 0.3341,
+   "p": [
+    0.4122,
+    0.2537,
+    0.3341
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.4122,
+   "draw_gap": 0.1585,
+   "draw_risk": "中",
+   "margin": 0.0781,
+   "spread": 0.1585,
+   "certainty": "不确定",
+   "side_prob": 0.4122,
+   "evidence": {
+    "league": {
+     "rate": 0.581,
+     "n": 117
+    },
+    "team": {
+     "name": "洛里昂",
+     "rate": 0.0,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "莱万特",
+   "away": "阿拉维斯",
+   "_homeName": "Levante",
+   "_awayName": "Deportivo Alavés",
+   "p_home": 0.4119,
+   "p_draw": 0.2434,
+   "p_away": 0.3447,
+   "p": [
+    0.4119,
+    0.2434,
+    0.3447
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.4119,
+   "draw_gap": 0.1685,
+   "draw_risk": "中",
+   "margin": 0.0672,
+   "spread": 0.1685,
+   "certainty": "不确定",
+   "side_prob": 0.4119,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "莱万特",
+     "rate": 0.333,
+     "n": 3,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "拉齐奥",
+   "away": "罗马",
+   "_homeName": "SS Lazio",
+   "_awayName": "AS Roma",
+   "p_home": 0.3414,
+   "p_draw": 0.2486,
+   "p_away": 0.41,
+   "p": [
+    0.3414,
+    0.2486,
+    0.41
+   ],
+   "favored": "客胜",
+   "favored_prob": 0.41,
+   "draw_gap": 0.1614,
+   "draw_risk": "中",
+   "margin": 0.0686,
+   "spread": 0.1614,
+   "certainty": "不确定",
+   "side_prob": 0.41,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "罗马",
+     "rate": 0.667,
+     "n": 6,
      "kind": "客场"
     },
     "band": {
@@ -4058,22 +3729,22 @@
    "away": "纽卡斯尔",
    "_homeName": "Ipswich Town",
    "_awayName": "Newcastle United",
-   "p_home": 0.39,
-   "p_draw": 0.2466,
-   "p_away": 0.3633,
+   "p_home": 0.4097,
+   "p_draw": 0.2424,
+   "p_away": 0.348,
    "p": [
-    0.39,
-    0.2466,
-    0.3633
+    0.4097,
+    0.2424,
+    0.348
    ],
    "favored": "主胜",
-   "favored_prob": 0.39,
-   "draw_gap": 0.1434,
-   "draw_risk": "高",
-   "margin": 0.0267,
-   "spread": 0.1434,
+   "favored_prob": 0.4097,
+   "draw_gap": 0.1673,
+   "draw_risk": "中",
+   "margin": 0.0617,
+   "spread": 0.1673,
    "certainty": "不确定",
-   "side_prob": 0.39,
+   "side_prob": 0.4097,
    "evidence": {
     "league": {
      "rate": 0.5,
@@ -4100,131 +3771,84 @@
   },
   {
    "date": "2026-12-12",
-   "league": "英超",
-   "home": "考文垂",
-   "away": "阿斯顿维拉",
-   "_homeName": "Coventry City",
-   "_awayName": "Aston Villa",
-   "p_home": 0.3641,
-   "p_draw": 0.246,
-   "p_away": 0.3899,
+   "league": "德甲",
+   "home": "云达不莱梅",
+   "away": "勒沃库森",
+   "_homeName": "SV Werder Bremen",
+   "_awayName": "Bayer 04 Leverkusen",
+   "p_home": 0.3383,
+   "p_draw": 0.258,
+   "p_away": 0.4037,
    "p": [
-    0.3641,
-    0.246,
-    0.3899
+    0.3383,
+    0.258,
+    0.4037
    ],
    "favored": "客胜",
-   "favored_prob": 0.3899,
-   "draw_gap": 0.1439,
+   "favored_prob": 0.4037,
+   "draw_gap": 0.1457,
    "draw_risk": "高",
-   "margin": 0.0258,
-   "spread": 0.1439,
+   "margin": 0.0654,
+   "spread": 0.1457,
    "certainty": "不确定",
-   "side_prob": 0.3899,
+   "side_prob": 0.4037,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "勒沃库森",
+     "rate": 0.4,
+     "n": 5,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "富勒姆",
+   "away": "布伦特福德",
+   "_homeName": "Fulham",
+   "_awayName": "Brentford",
+   "p_home": 0.3556,
+   "p_draw": 0.2414,
+   "p_away": 0.403,
+   "p": [
+    0.3556,
+    0.2414,
+    0.403
+   ],
+   "favored": "客胜",
+   "favored_prob": 0.403,
+   "draw_gap": 0.1616,
+   "draw_risk": "中",
+   "margin": 0.0475,
+   "spread": 0.1616,
+   "certainty": "不确定",
+   "side_prob": 0.403,
    "evidence": {
     "league": {
      "rate": 0.5,
      "n": 140
     },
     "team": {
-     "name": "阿斯顿维拉",
-     "rate": null,
-     "n": 1,
+     "name": "布伦特福德",
+     "rate": 0.333,
+     "n": 3,
      "kind": "客场"
-    },
-    "band": {
-     "rate": 0.4,
-     "n": 135
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-13",
-   "league": "意甲",
-   "home": "拉齐奥",
-   "away": "罗马",
-   "_homeName": "SS Lazio",
-   "_awayName": "AS Roma",
-   "p_home": 0.3484,
-   "p_draw": 0.2633,
-   "p_away": 0.3882,
-   "p": [
-    0.3484,
-    0.2633,
-    0.3882
-   ],
-   "favored": "客胜",
-   "favored_prob": 0.3882,
-   "draw_gap": 0.1249,
-   "draw_risk": "高",
-   "margin": 0.0398,
-   "spread": 0.1249,
-   "certainty": "不确定",
-   "side_prob": 0.3882,
-   "evidence": {
-    "league": {
-     "rate": 0.629,
-     "n": 140
-    },
-    "team": {
-     "name": "罗马",
-     "rate": 0.667,
-     "n": 6,
-     "kind": "客场"
-    },
-    "band": {
-     "rate": 0.4,
-     "n": 135
-    },
-    "overall": {
-     "rate": 0.553,
-     "n": 656
-    },
-    "verdict": "weak"
-   },
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-20",
-   "league": "西甲",
-   "home": "赫塔费",
-   "away": "莱万特",
-   "_homeName": "Getafe",
-   "_awayName": "Levante",
-   "p_home": 0.3874,
-   "p_draw": 0.2307,
-   "p_away": 0.3819,
-   "p": [
-    0.3874,
-    0.2307,
-    0.3819
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.3874,
-   "draw_gap": 0.1567,
-   "draw_risk": "中",
-   "margin": 0.0055,
-   "spread": 0.1567,
-   "certainty": "不确定",
-   "side_prob": 0.3874,
-   "evidence": {
-    "league": {
-     "rate": 0.51,
-     "n": 151
-    },
-    "team": {
-     "name": "赫塔费",
-     "rate": 0.25,
-     "n": 4,
-     "kind": "主场"
     },
     "band": {
      "rate": 0.4,
@@ -4246,22 +3870,22 @@
    "away": "勒芒",
    "_homeName": "Le Havre",
    "_awayName": "Le Mans",
-   "p_home": 0.3567,
-   "p_draw": 0.258,
-   "p_away": 0.3853,
+   "p_home": 0.3529,
+   "p_draw": 0.2458,
+   "p_away": 0.4013,
    "p": [
-    0.3567,
-    0.258,
-    0.3853
+    0.3529,
+    0.2458,
+    0.4013
    ],
    "favored": "客胜",
-   "favored_prob": 0.3853,
-   "draw_gap": 0.1272,
-   "draw_risk": "高",
-   "margin": 0.0286,
-   "spread": 0.1272,
+   "favored_prob": 0.4013,
+   "draw_gap": 0.1555,
+   "draw_risk": "中",
+   "margin": 0.0484,
+   "spread": 0.1555,
    "certainty": "不确定",
-   "side_prob": 0.3853,
+   "side_prob": 0.4013,
    "evidence": {
     "league": {
      "rate": 0.581,
@@ -4288,27 +3912,403 @@
   },
   {
    "date": "2026-12-13",
+   "league": "意甲",
+   "home": "那不勒斯",
+   "away": "AC米兰",
+   "_homeName": "SSC Napoli",
+   "_awayName": "AC Milan",
+   "p_home": 0.3988,
+   "p_draw": 0.2435,
+   "p_away": 0.3577,
+   "p": [
+    0.3988,
+    0.2435,
+    0.3577
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.3988,
+   "draw_gap": 0.1552,
+   "draw_risk": "中",
+   "margin": 0.041,
+   "spread": 0.1552,
+   "certainty": "不确定",
+   "side_prob": 0.3988,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "那不勒斯",
+     "rate": 0.75,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-20",
+   "league": "意甲",
+   "home": "佛罗伦萨",
+   "away": "博洛尼亚",
+   "_homeName": "ACF Fiorentina",
+   "_awayName": "Bologna",
+   "p_home": 0.3604,
+   "p_draw": 0.2485,
+   "p_away": 0.3911,
+   "p": [
+    0.3604,
+    0.2485,
+    0.3911
+   ],
+   "favored": "客胜",
+   "favored_prob": 0.3911,
+   "draw_gap": 0.1426,
+   "draw_risk": "高",
+   "margin": 0.0308,
+   "spread": 0.1426,
+   "certainty": "不确定",
+   "side_prob": 0.3911,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "博洛尼亚",
+     "rate": 0.667,
+     "n": 3,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "门兴格拉德巴赫",
+   "away": "法兰克福",
+   "_homeName": "Borussia Mönchengladbach",
+   "_awayName": "Eintracht Frankfurt",
+   "p_home": 0.3698,
+   "p_draw": 0.2402,
+   "p_away": 0.39,
+   "p": [
+    0.3698,
+    0.2402,
+    0.39
+   ],
+   "favored": "客胜",
+   "favored_prob": 0.39,
+   "draw_gap": 0.1497,
+   "draw_risk": "高",
+   "margin": 0.0202,
+   "spread": 0.1497,
+   "certainty": "不确定",
+   "side_prob": 0.39,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "法兰克福",
+     "rate": null,
+     "n": null,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-20",
+   "league": "西甲",
+   "home": "毕尔巴鄂竞技",
+   "away": "贝蒂斯",
+   "_homeName": "Athletic Club",
+   "_awayName": "Real Betis",
+   "p_home": 0.3898,
+   "p_draw": 0.2593,
+   "p_away": 0.3509,
+   "p": [
+    0.3898,
+    0.2593,
+    0.3509
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.3898,
+   "draw_gap": 0.1306,
+   "draw_risk": "高",
+   "margin": 0.039,
+   "spread": 0.1306,
+   "certainty": "不确定",
+   "side_prob": 0.3898,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "毕尔巴鄂竞技",
+     "rate": 0.2,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "美因茨",
+   "away": "弗赖堡",
+   "_homeName": "1. FSV Mainz",
+   "_awayName": "SC Freiburg",
+   "p_home": 0.3894,
+   "p_draw": 0.2412,
+   "p_away": 0.3695,
+   "p": [
+    0.3894,
+    0.2412,
+    0.3695
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.3894,
+   "draw_gap": 0.1482,
+   "draw_risk": "高",
+   "margin": 0.0199,
+   "spread": 0.1482,
+   "certainty": "不确定",
+   "side_prob": 0.3894,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "美因茨",
+     "rate": 0.25,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-20",
+   "league": "意甲",
+   "home": "弗洛西诺内",
+   "away": "拉齐奥",
+   "_homeName": "Frosinone",
+   "_awayName": "SS Lazio",
+   "p_home": 0.389,
+   "p_draw": 0.2362,
+   "p_away": 0.3747,
+   "p": [
+    0.389,
+    0.2362,
+    0.3747
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.389,
+   "draw_gap": 0.1528,
+   "draw_risk": "中",
+   "margin": 0.0143,
+   "spread": 0.1528,
+   "certainty": "不确定",
+   "side_prob": 0.389,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "弗洛西诺内",
+     "rate": 1.0,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "帕尔马",
+   "away": "佛罗伦萨",
+   "_homeName": "Parma",
+   "_awayName": "ACF Fiorentina",
+   "p_home": 0.3885,
+   "p_draw": 0.2446,
+   "p_away": 0.3669,
+   "p": [
+    0.3885,
+    0.2446,
+    0.3669
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.3885,
+   "draw_gap": 0.144,
+   "draw_risk": "高",
+   "margin": 0.0216,
+   "spread": 0.144,
+   "certainty": "不确定",
+   "side_prob": 0.3885,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "帕尔马",
+     "rate": null,
+     "n": 2,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "考文垂",
+   "away": "阿斯顿维拉",
+   "_homeName": "Coventry City",
+   "_awayName": "Aston Villa",
+   "p_home": 0.3881,
+   "p_draw": 0.2485,
+   "p_away": 0.3634,
+   "p": [
+    0.3881,
+    0.2485,
+    0.3634
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.3881,
+   "draw_gap": 0.1396,
+   "draw_risk": "高",
+   "margin": 0.0247,
+   "spread": 0.1396,
+   "certainty": "不确定",
+   "side_prob": 0.3881,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "考文垂",
+     "rate": 1.0,
+     "n": 3,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-13",
    "league": "西甲",
    "home": "埃尔切",
    "away": "塞维利亚",
    "_homeName": "Elche",
    "_awayName": "Sevilla",
-   "p_home": 0.377,
-   "p_draw": 0.2513,
-   "p_away": 0.3717,
+   "p_home": 0.3833,
+   "p_draw": 0.2508,
+   "p_away": 0.3658,
    "p": [
-    0.377,
-    0.2513,
-    0.3717
+    0.3833,
+    0.2508,
+    0.3658
    ],
    "favored": "主胜",
-   "favored_prob": 0.377,
-   "draw_gap": 0.1257,
+   "favored_prob": 0.3833,
+   "draw_gap": 0.1325,
    "draw_risk": "高",
-   "margin": 0.0053,
-   "spread": 0.1257,
+   "margin": 0.0175,
+   "spread": 0.1325,
    "certainty": "不确定",
-   "side_prob": 0.377,
+   "side_prob": 0.3833,
    "evidence": {
     "league": {
      "rate": 0.51,
@@ -4319,6 +4319,147 @@
      "rate": null,
      "n": 2,
      "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "水晶宫",
+   "away": "曼联",
+   "_homeName": "Crystal Palace",
+   "_awayName": "Manchester United",
+   "p_home": 0.362,
+   "p_draw": 0.2552,
+   "p_away": 0.3829,
+   "p": [
+    0.362,
+    0.2552,
+    0.3829
+   ],
+   "favored": "客胜",
+   "favored_prob": 0.3829,
+   "draw_gap": 0.1277,
+   "draw_risk": "高",
+   "margin": 0.0209,
+   "spread": 0.1277,
+   "certainty": "不确定",
+   "side_prob": 0.3829,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "曼联",
+     "rate": 0.0,
+     "n": 3,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-12",
+   "league": "法甲",
+   "home": "欧塞尔",
+   "away": "图卢兹",
+   "_homeName": "AJ Auxerre",
+   "_awayName": "Toulouse",
+   "p_home": 0.3801,
+   "p_draw": 0.2434,
+   "p_away": 0.3765,
+   "p": [
+    0.3801,
+    0.2434,
+    0.3765
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.3801,
+   "draw_gap": 0.1367,
+   "draw_risk": "高",
+   "margin": 0.0035,
+   "spread": 0.1367,
+   "certainty": "不确定",
+   "side_prob": 0.3801,
+   "evidence": {
+    "league": {
+     "rate": 0.581,
+     "n": 117
+    },
+    "team": {
+     "name": "欧塞尔",
+     "rate": 0.333,
+     "n": 3,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-12",
+   "league": "法甲",
+   "home": "尼斯",
+   "away": "朗斯",
+   "_homeName": "OGC Nice",
+   "_awayName": "RC Lens",
+   "p_home": 0.3684,
+   "p_draw": 0.2526,
+   "p_away": 0.379,
+   "p": [
+    0.3684,
+    0.2526,
+    0.379
+   ],
+   "favored": "客胜",
+   "favored_prob": 0.379,
+   "draw_gap": 0.1264,
+   "draw_risk": "高",
+   "margin": 0.0106,
+   "spread": 0.1264,
+   "certainty": "不确定",
+   "side_prob": 0.379,
+   "evidence": {
+    "league": {
+     "rate": 0.581,
+     "n": 117
+    },
+    "team": {
+     "name": "朗斯",
+     "rate": 0.5,
+     "n": 4,
+     "kind": "客场"
     },
     "band": {
      "rate": 0.4,

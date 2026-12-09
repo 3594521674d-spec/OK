@@ -114,6 +114,7 @@ class Replayer:
         # 射门滚动近 5 场：(league, norm_name) -> [(date, {...})]
         self._shot_agg = None
         self._norm = None
+        self._shot_max_date = None
         self.shot_hist = {}
         self.pos = 0
 
@@ -244,6 +245,13 @@ class Replayer:
         # 射门聚合（sp / bc）：按 build-shot-features.py 的 team_hist 记法
         if self._norm is None:
             self._shot_agg, self._norm = _load_shot_agg()
+            # 射门数据的覆盖上限：超过它的比赛日，原脚本连不上、补 0
+            if self._shot_agg:
+                try:
+                    self._shot_max_date = max(
+                        _d(str(k[0])) for k in self._shot_agg)
+                except Exception:
+                    self._shot_max_date = None
         if self._shot_agg is not None:
             nh = self._norm(hid) if self._norm else hid
             na = self._norm(aid) if self._norm else aid
@@ -269,7 +277,14 @@ class Replayer:
         self.piH[aid] = self.piH.get(aid, 0.0) + 0.7 * d_a
 
     def run_until(self, dstr):
-        """重放到 dstr（含）之前的全部比赛。"""
+        """重放到 dstr（含）之前的全部比赛。
+
+        2026-12-10 修：build-features3.py 的循环是"对每一场，先做赛季收缩，
+        再读 Elo 算特征"。我们停在目标场之前，目标场那一次的赛季收缩就没做，
+        整个 2026-27 赛季的 Elo 全都没收缩，simH 也跟着全错（自检 0/5）。
+        这里补一步：把日期 <= limit 的、属于 2026-27 的队伍都做一次收缩
+        （season_shrink 自带去重，重复调用无副作用）。
+        """
         limit = _d(dstr)
         while self.pos < len(self.cases):
             c = self.cases[self.pos]
@@ -277,6 +292,13 @@ class Replayer:
                 break
             self.step(c)
             self.pos += 1
+        # 补做目标场应触发、但被跳过的那次收缩
+        for c in self.cases[self.pos:]:
+            if _d(c["date"]) > limit:
+                break
+            if c.get("season") == "2026-27":
+                self.season_shrink(c["homeName"])
+                self.season_shrink(c["awayName"])
         return self.pos
 
     def _sim_venue_stats(self, league, team, opp_elo, d0, want_home,
@@ -302,8 +324,15 @@ class Replayer:
         return f"{sy}-{str((sy + 1) % 100).zfill(2)}"
 
     def _shot_last5(self, league, team, d0):
-        """一队近 5 场射门聚合均值，与 build-shot-features.py 的 last5 一致。"""
+        """一队近 5 场射门聚合均值，与 build-shot-features.py 的 last5 一致。
+
+        2026-12-10 边界：射门数据源只到某一天为止（shadow 数据比比赛数据短），
+        比赛日期超出覆盖范围时原脚本连不上、整场补 0。这里同样处理：
+        超出覆盖范围直接返回 None，调用方补 0。
+        """
         if self._norm is None:
+            return None
+        if self._shot_max_date is not None and d0 > self._shot_max_date:
             return None
         rows = [h for (d, h) in self.shot_hist.get((league, self._norm(team)), [])
                 if d < d0][-5:]
@@ -359,8 +388,11 @@ class Replayer:
         # 主场时的 Elo 记（= 客队当时 Elo 对应的档），这里传对手 Elo：
         # 主队 vs 客队（ea），客队 vs 主队（eh），与 step 里 sim 记录的
         # 第三列（对手比赛前 Elo）同一口径。
-        hppg, hgd, _hn = self._sim_venue_stats(league, home, eh, d0, True)
-        appg, agd, _an = self._sim_venue_stats(league, away, ea, d0, False)
+        # 2026-12-10 修 BUG：这里传的应该是"对手的 Elo"，之前传成了自己。
+        # 主队要按"客队的实力"找同档对手（ea），客队要按"主队的实力"（eh）。
+        # 传自己会导致档位全错，simH 整列偏（自检 0/5 的元凶）。
+        hppg, hgd, _hn = self._sim_venue_stats(league, home, ea, d0, True)
+        appg, agd, _an = self._sim_venue_stats(league, away, eh, d0, False)
 
         # sp_diff / bc_diff：各自近 5 场均值，主队减客队，进攻减防守
         hsh = self._shot_last5(league, home, d0)
