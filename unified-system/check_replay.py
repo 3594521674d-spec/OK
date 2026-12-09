@@ -212,6 +212,40 @@ def _model_health(cases):
         if t:
             print(f"    {k:14s} {t:4d} 场  命中 {100.0 * h / t:5.1f}%")
 
+    # 用户口径的两个"真错误"（2026-12-10 加）：
+    #   错 1：模型说"不确定"，实际却一边倒（净胜 >=2 球）
+    #   错 2：模型给了主/客方向，却被对面赢走（不含平局）
+    _unc = [(p2, c2) for p2, c2 in
+            [(raw_probs(x, g), x) for x in cases if x.get("season") == latest]
+            if p2]
+    _unc = [(p2, c2) for p2, c2 in _unc if max(p2) < 0.42]
+    _flip_n = _dir_n = 0
+    for p2, c2 in _unc:
+        pass
+    for p2, c2 in [(raw_probs(x, g), x) for x in cases
+                   if x.get("season") == latest]:
+        if not p2:
+            continue
+        pk2 = max(range(3), key=lambda i: p2[i])
+        if pk2 == 1:
+            continue
+        _dir_n += 1
+        if c2["actual"] != "D" and "HDA"[pk2] != c2["actual"]:
+            _flip_n += 1
+    if _unc:
+        _loose = sum(1 for p2, c2 in _unc
+                     if abs(c2["homeGoals"] - c2["awayGoals"]) >= 2)
+        print(f"  说'不确定'（最高<42%）的 {len(_unc)} 场里，"
+              f"实际一边倒（净胜>=2球）{_loose} 场 = "
+              f"{100.0 * _loose / len(_unc):.0f}%  ← 说错了")
+        if _loose / len(_unc) > 0.30:
+            print("  ⚠ '不确定'判得太宽，实际一边倒的比例偏高")
+    if _dir_n:
+        print(f"  给了主/客方向的 {_dir_n} 场里，被对面赢走 {_flip_n} 场 = "
+              f"{100.0 * _flip_n / _dir_n:.1f}%  ← 方向反了")
+        if _flip_n / _dir_n > 0.20:
+            print("  ⚠ 方向反了的比例超过 20%")
+
     big_miss = [(b, v) for b, v in bins.items()
                 if len(v) >= 30 and abs(sum(v) / len(v) - b) > 0.12]
     if big_miss:

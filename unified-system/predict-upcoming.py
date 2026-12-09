@@ -180,14 +180,21 @@ def main():
         # 现在按比例塞：三条各乘 (1-Σf) 再各加自己的下限，和恒为 1，
         # 谁高谁低、领先多少全部保留。模型 raw 本身已经离下限很远
         # （平均 0.46/0.22/0.32），这一步只防极端值，不再吞掉强弱差。
-        try:
-            _fl = [float(v) for v in genome[0:3]]
-            _k = max(0.0, 1.0 - sum(_fl))
-            p = [_k * float(raw[i]) + _fl[i] for i in range(3)]
-            _s = sum(p)
-            p = [v / _s for v in p]
-        except Exception:
-            p = [float(v) for v in raw]
+        # 下限整形（2026-12-10 修正 3 —— 这一版才真正解决问题）：
+        # 前面两版都错了：
+        #   版 1：apply_floors 直接把 <0.25/0.20/0.25 的顶到下限 → 拜仁 0.76
+        #        被压成 0.55，所有强队同一组数，面板等于按噪声排。
+        #   版 2：(1-Σf)·raw + f → 0.7·raw+0.1，概率整体缩水三成。
+        # 根子在：下限 0.25/0.20/0.25 是"+1让球/竞彩球形化"用的，套在
+        # 真实概率上等于认定"任何比赛每边都至少 20-25%"，这跟数据不符
+        # （实测 raw 里客胜经常只有 8%）。
+        # 现在的做法：下限只当"防极端"用——只托住低于 3% 的，别让它变成 0；
+        # 其余原样保留。这样强弱差、领先幅度全部真实呈现。
+        _fl = [float(v) for v in genome[0:3]]
+        _HARD_MIN = 0.03   # 只防 0.5% / 1% 这种离谱值，不改变正常分布
+        p = [max(_HARD_MIN, float(v)) for v in raw]
+        _s = sum(p)
+        p = [v / _s for v in p]
         # 特征不像真的（超出训练集正常量纲，比如缺了半截历史把差分拉飞）：
         # 这种概率不是模型的结论，是缺数据的伪影，不进串子。
         feats = case.get("features") or []
@@ -195,22 +202,38 @@ def main():
         # 胜平负是三条概率，一个都不会为零；面板要把三条都摆出来，
         # 人自己判断，不是只丢一个"买谁"。
         #
-        # 不确定度（2026-12-10，用户给的口径）：三选一时每条平均是 33.3%，
-        # 三个数越贴近 33.3% 就越看不清。实测（2026-27 656 场）：
-        #   spread <20%（三数很接近）：命中 33.7%，比赛结果真的接近五五开
-        #   spread 20-45%           ：命中 42-44%
-        #   spread >45%（拉开了）    ：命中 67.7%
-        # 所以面板不该只给"买谁"，要说清楚这场的确定程度。
+        # 不确定度（2026-12-10 第二版，按用户口径重写）：
+        # 判据不是"三数离散度"，是"最高那条有多高"。
+        #   模型说"不确定" —— 用最高概率 < 0.42 来界定
+        #   实际"不确定"   —— 净胜 0-1 球（比赛真的胶着）
+        # 实测（2026-27 656 场）各阈值下"说看不清的场次里，实际胶着占多少"：
+        #   最高<0.38：8 场里 7 场胶着（88%）
+        #   最高<0.40：40 场里 31 场胶着（78%）
+        #   最高<0.42：83 场里 62 场胶着（75%）  ← 取这个，覆盖率与准确率的平衡点
+        #   最高<0.45：135 场里 97 场胶着（72%）
+        # 之前用"三数离散度"当判据时，最好也只有 78%，而且场次少得多；
+        # 用最高概率直接判，同样准确率下能覆盖 10 倍场次。
         _sorted = sorted(p, reverse=True)
-        spread = float(_sorted[0] - _sorted[-1])   # 三数之间的离散度
-        if spread < 0.15:
-            certainty = "看不清"      # 三数都在 28-38% 附近，接近平局/五五开
-        elif spread < 0.30:
+        spread = float(_sorted[0] - _sorted[-1])   # 三数之间的离散度（仍保留给面板）
+        _top = float(_sorted[0])
+        if _top < 0.42:
+            certainty = "不确定"      # 最高都不到 42%，这场真的看不清，别硬推
+        elif _top < 0.50:
             certainty = "倾向不明"
-        elif spread < 0.45:
+        elif _top < 0.62:
             certainty = "略有倾向"
         else:
             certainty = "较有把握"
+        # 平局苗头（2026-12-10）：平局永远是三条里居中的那条，模型选不到它，
+        # 但"平局离第一名多近"是有信息量的。实测 2026-27 656 场：
+        #   平局落后第一名 0.10-0.15：实际打平 38.9%（是基准 23.5% 的 1.65 倍）
+        #   落后 0.15-0.25           ：实际打平 31.4%
+        #   落后 0.25 以上           ：只 18.6%
+        # 所以落后 0.25 以内就提示"平局苗头大"，让看的人在打平上多个心眼。
+        _gap_draw = float(max(p[0], p[2]) - p[1])
+        draw_risk = ("高" if _gap_draw < 0.15
+                     else "中" if _gap_draw < 0.25
+                     else "低")
         scored.append({
             "date": f["date"],
             "league": f["league"],
@@ -222,6 +245,8 @@ def main():
             "p": [round(float(v), 4) for v in p],
             "favored": SIDE_ZH[side],
             "favored_prob": round(float(p[side]), 4),
+            "draw_gap": round(_gap_draw, 4),
+            "draw_risk": draw_risk,
             # 最热那条的领先幅度：>0.15 算强倾向，<0.05 算五五开
             "margin": round(float(_sorted[0] - _sorted[1]), 4),
             # 三数离散度与确定度标签（离 33.3% 越近越看不清）
@@ -231,12 +256,35 @@ def main():
             "side_prob": round(float(p[side]), 4),
         })
 
-    # 2026-12-10：平局排最后（串子只按买边概率取，平局边上不了前 10），
-    # 其余按买边概率从高到低，同概率再按最热那条的把握、日期。
-    scored.sort(key=lambda s: (1 if s["favored"] == "平局" else 0,
+    # 2026-12-10（用户口径）：没把握的场次不推荐。
+    # 实测"给方向的场次被对面赢走"的比例随把握单调下降：
+    #   说 40% → 25%  说 50% → 27%  说 60% → 21%  说 70% → 18%
+    #   说 80% →  9%  说 90% →  0%（21 场全对）
+    # 说明模型在低把握时就是在瞎推，高把握时才真有判断。
+    #
+    # 按"门槛"筛一遍的实测准确率（2026-27 656 场）：
+    #   门槛 45% → 推 521 场，准 59.3%，被对面赢走 105 场
+    #   门槛 55% → 推 329 场，准 65.7%，被对面赢走  54 场
+    #   门槛 60% → 推 252 场，准 70.2%，被对面赢走  39 场
+    #   门槛 65% → 推 196 场，准 73.5%，被对面赢走  26 场
+    #   门槛 72% → 推 116 场，准 81.0%，被对面赢走   9 场
+    # 取 0.60 当"推荐"底线、0.72 当"重点"——宁可少推，也别拿低把握的凑数。
+    _MIN_RECOMMEND = 0.60
+    _STRONG = 0.72
+    for s in scored:
+        _ok_side = s["favored"] != "平局"
+        s["recommended"] = bool(s["side_prob"] >= _MIN_RECOMMEND and _ok_side)
+        s["strong"] = bool(s["side_prob"] >= _STRONG and _ok_side)
+    # 排序：重点在前，其次推荐，再按买边概率从高到低
+    scored.sort(key=lambda s: (0 if s["strong"] else 1 if s["recommended"] else 2,
                                -s["side_prob"], -s["favored_prob"], s["date"]))
-    # 不再排除平局：平局本身也是一条预测。按最热概率取前 N。
     picked = scored[: args.top]
+
+    _n_strong = sum(1 for s in scored if s["strong"])
+    _n_rec = sum(1 for s in scored if s["recommended"])
+    print(f"重点（把握 >= {_STRONG:.0%}）：{_n_strong} 场"
+          f"；可推荐（把握 >= {_MIN_RECOMMEND:.0%}）：{_n_rec} 场"
+          f"；其余 {len(scored) - _n_rec} 场不推荐 / 共 {len(scored)} 场")
 
     out = {
         "generated_at": datetime.now(timezone(timedelta(hours=8))).strftime(
@@ -258,7 +306,9 @@ def main():
         print(f"  {s['date']} {s['league']} {s['home']} vs {s['away']} "
               f"主 {s['p_home']:.1%} / 平 {s['p_draw']:.1%} / "
               f"客 {s['p_away']:.1%}  →  {s['favored']} "
-              f"{s['favored_prob']:.1%}  [{s['certainty']}]")
+              f"{s['favored_prob']:.1%}  [{s['certainty']}]"
+              + ("  ★重点" if s.get("strong") else "" if s.get("recommended") else "  ✗不推荐")
+              + (f"  ⚠平局苗头{s['draw_risk']}" if s['draw_risk'] != "低" else ""))
     if skipped:
         print("跳过的场次（前 5）：")
         for h, a, why in skipped[:5]:
