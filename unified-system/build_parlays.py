@@ -94,11 +94,14 @@ def main():
     # 高把握用完再用可补的
     good = good + fill
 
-    n_parlay = 2
+    # 2026-12-10 用户口径：有几个串几个，别硬凑也别硬砍。
+    # 串一先装满 legs 场（默认 6）；剩下的全给串二，不设上限也不补低质场次。
+    #   总共 3 场 → 串一 3 场，串二空
+    #   总共 8 场 → 串一 6 场，串二 2 场
+    #   总共 10 场 → 串一 6 场，串二 4 场
     legs = args.legs
-    need = legs * n_parlay
-    picked = good[:need]
-    not_enough = len(picked) < need
+    picked = good            # 已按把握从高到低排好，全部用上
+    not_enough = len(picked) < legs * 2
 
     def leg(item, no):
         t, name = _tier(item)
@@ -116,7 +119,8 @@ def main():
         }
 
     p1 = [leg(x, i + 1) for i, x in enumerate(picked[:legs])]
-    p2 = [leg(x, i + 1) for i, x in enumerate(picked[legs:legs * 2])]
+    # 串二拿剩下的全部（不设上限：有几场串几场）
+    p2 = [leg(x, i + 1) for i, x in enumerate(picked[legs:])]
 
     out = {
         "meta": {
@@ -152,9 +156,8 @@ def main():
         for l in arr:
             print(f"  {l['date']} {l['league']} {l['home']} vs {l['away']} "
                   f"买{l['pick']} {l['prob']:.1%} [{l['tier']}]")
-    if not_enough:
-        print(f"⚠ 够格的只有 {len(good)} 场，凑不满两个 {legs} 串 1，"
-              f"已按实际场数出串")
+    print(f"够格共 {len(good)} 场 → 串一 {len(p1)} 场、串二 {len(p2)} 场"
+          f"（有几场串几场，不硬凑）")
     return 0
 
 
