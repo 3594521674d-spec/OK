@@ -1,0 +1,1578 @@
+{
+ "open": [
+  {
+   "key": "2026-12-20|FC Barcelona|Real Sociedad Fútbol",
+   "date": "2026-12-20",
+   "league": "西甲",
+   "home": "巴塞罗那",
+   "away": "皇家社会",
+   "pick": "主胜",
+   "prob": 0.8563,
+   "tier": "较有把握",
+   "recommended": true,
+   "ev_team": {
+    "name": "巴塞罗那",
+    "rate": 0.889,
+    "n": 9,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|Malaga|FC Barcelona",
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "马拉加",
+   "away": "巴塞罗那",
+   "pick": "客胜",
+   "prob": 0.787,
+   "tier": "较有把握",
+   "recommended": true,
+   "ev_team": {
+    "name": "巴塞罗那",
+    "rate": 1.0,
+    "n": 7,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|Real Madrid|CA Osasuna",
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "皇马",
+   "away": "奥萨苏纳",
+   "pick": "主胜",
+   "prob": 0.7866,
+   "tier": "较有把握",
+   "recommended": true,
+   "ev_team": {
+    "name": "皇马",
+    "rate": 0.857,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|FC Internazionale Milano|Torino",
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "国际米兰",
+   "away": "都灵",
+   "pick": "主胜",
+   "prob": 0.7681,
+   "tier": "较有把握",
+   "recommended": true,
+   "ev_team": {
+    "name": "国际米兰",
+    "rate": 1.0,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|FC Bayern München|SV Werder Bremen",
+   "date": "2026-12-19",
+   "league": "德甲",
+   "home": "拜仁慕尼黑",
+   "away": "云达不莱梅",
+   "pick": "主胜",
+   "prob": 0.7617,
+   "tier": "较有把握",
+   "recommended": true,
+   "ev_team": {
+    "name": "拜仁慕尼黑",
+    "rate": 0.667,
+    "n": 6,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|US Lecce|FC Internazionale Milano",
+   "date": "2026-12-20",
+   "league": "意甲",
+   "home": "莱切",
+   "away": "国际米兰",
+   "pick": "客胜",
+   "prob": 0.6685,
+   "tier": "较有把握",
+   "recommended": true,
+   "ev_team": {
+    "name": "国际米兰",
+    "rate": 0.5,
+    "n": 6,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|TSG 1899 Hoffenheim|FC Bayern München",
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "霍芬海姆",
+   "away": "拜仁慕尼黑",
+   "pick": "客胜",
+   "prob": 0.641,
+   "tier": "较有把握",
+   "recommended": true,
+   "ev_team": {
+    "name": "拜仁慕尼黑",
+    "rate": 0.5,
+    "n": 6,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|VfB Stuttgart|1. Union Berlin",
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "斯图加特",
+   "away": "柏林联合",
+   "pick": "主胜",
+   "prob": 0.7157,
+   "tier": "较有把握",
+   "recommended": false,
+   "ev_team": {
+    "name": "斯图加特",
+    "rate": 0.5,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|Arsenal|Manchester United",
+   "date": "2026-12-19",
+   "league": "英超",
+   "home": "阿森纳",
+   "away": "曼联",
+   "pick": "主胜",
+   "prob": 0.6884,
+   "tier": "较有把握",
+   "recommended": false,
+   "ev_team": {
+    "name": "阿森纳",
+    "rate": 0.833,
+    "n": 6,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|Club Atlético Madrid|Valencia",
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "马竞",
+   "away": "瓦伦西亚",
+   "pick": "主胜",
+   "prob": 0.6689,
+   "tier": "较有把握",
+   "recommended": false,
+   "ev_team": {
+    "name": "马竞",
+    "rate": 0.6,
+    "n": 5,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|Brighton & Hove Albion|Ipswich Town",
+   "date": "2026-12-19",
+   "league": "英超",
+   "home": "布莱顿",
+   "away": "伊普斯维奇",
+   "pick": "主胜",
+   "prob": 0.665,
+   "tier": "较有把握",
+   "recommended": false,
+   "ev_team": {
+    "name": "布莱顿",
+    "rate": 0.6,
+    "n": 5,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|Juventus|AC Monza",
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "尤文图斯",
+   "away": "蒙扎",
+   "pick": "主胜",
+   "prob": 0.66,
+   "tier": "较有把握",
+   "recommended": false,
+   "ev_team": {
+    "name": "尤文图斯",
+    "rate": 0.714,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|Bayer 04 Leverkusen|Eintracht Frankfurt",
+   "date": "2026-12-19",
+   "league": "德甲",
+   "home": "勒沃库森",
+   "away": "法兰克福",
+   "pick": "主胜",
+   "prob": 0.6407,
+   "tier": "较有把握",
+   "recommended": false,
+   "ev_team": {
+    "name": "勒沃库森",
+    "rate": 0.833,
+    "n": 6,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|Paris Saint-Germain|巴黎FC",
+   "date": "2026-12-12",
+   "league": "法甲",
+   "home": "巴黎圣日耳曼",
+   "away": "巴黎FC",
+   "pick": "主胜",
+   "prob": 0.6244,
+   "tier": "较有把握",
+   "recommended": false,
+   "ev_team": {
+    "name": "巴黎圣日耳曼",
+    "rate": 0.8,
+    "n": 5,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|Manchester City|Chelsea",
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "曼城",
+   "away": "切尔西",
+   "pick": "主胜",
+   "prob": 0.615,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "曼城",
+    "rate": 0.714,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|Brighton & Hove Albion|Everton",
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "布莱顿",
+   "away": "埃弗顿",
+   "pick": "主胜",
+   "prob": 0.609,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "布莱顿",
+    "rate": 0.6,
+    "n": 5,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|AS Roma|Juventus",
+   "date": "2026-12-20",
+   "league": "意甲",
+   "home": "罗马",
+   "away": "尤文图斯",
+   "pick": "主胜",
+   "prob": 0.6044,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "罗马",
+    "rate": 0.857,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|Arsenal|AFC Bournemouth",
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "阿森纳",
+   "away": "伯恩茅斯",
+   "pick": "主胜",
+   "prob": 0.5997,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "阿森纳",
+    "rate": 0.833,
+    "n": 6,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|Manchester City|Hull City",
+   "date": "2026-12-19",
+   "league": "英超",
+   "home": "曼城",
+   "away": "赫尔城",
+   "pick": "主胜",
+   "prob": 0.5961,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "曼城",
+    "rate": 0.714,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|Rayo Vallecano Madrid|Malaga",
+   "date": "2026-12-20",
+   "league": "西甲",
+   "home": "巴列卡诺",
+   "away": "马拉加",
+   "pick": "主胜",
+   "prob": 0.5912,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "巴列卡诺",
+    "rate": 0.667,
+    "n": 6,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|Como|Bologna",
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "科莫",
+   "away": "博洛尼亚",
+   "pick": "主胜",
+   "prob": 0.5901,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "科莫",
+    "rate": 0.833,
+    "n": 6,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|RC Deportivo La Coruña|Real Madrid",
+   "date": "2026-12-20",
+   "league": "西甲",
+   "home": "拉科鲁尼亚",
+   "away": "皇马",
+   "pick": "客胜",
+   "prob": 0.5895,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "皇马",
+    "rate": 0.625,
+    "n": 8,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|Real Betis|Real Racing Club Santander",
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "贝蒂斯",
+   "away": "桑坦德竞技",
+   "pick": "主胜",
+   "prob": 0.5885,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "贝蒂斯",
+    "rate": 0.8,
+    "n": 5,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|Leeds United|Fulham",
+   "date": "2026-12-19",
+   "league": "英超",
+   "home": "利兹联",
+   "away": "富勒姆",
+   "pick": "主胜",
+   "prob": 0.5833,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "利兹联",
+    "rate": 0.571,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|Villarreal|Rayo Vallecano Madrid",
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "比利亚雷亚尔",
+   "away": "巴列卡诺",
+   "pick": "主胜",
+   "prob": 0.5694,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "比利亚雷亚尔",
+    "rate": 0.429,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|Brentford|Newcastle United",
+   "date": "2026-12-19",
+   "league": "英超",
+   "home": "布伦特福德",
+   "away": "纽卡斯尔",
+   "pick": "主胜",
+   "prob": 0.568,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "布伦特福德",
+    "rate": 0.571,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|Sunderland|Crystal Palace",
+   "date": "2026-12-19",
+   "league": "英超",
+   "home": "桑德兰",
+   "away": "水晶宫",
+   "pick": "主胜",
+   "prob": 0.5662,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "桑德兰",
+    "rate": null,
+    "n": 1,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|AFC Bournemouth|Coventry City",
+   "date": "2026-12-19",
+   "league": "英超",
+   "home": "伯恩茅斯",
+   "away": "考文垂",
+   "pick": "主胜",
+   "prob": 0.5624,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "伯恩茅斯",
+    "rate": 0.375,
+    "n": 8,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|Real Sociedad Fútbol|Getafe",
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "皇家社会",
+   "away": "赫塔费",
+   "pick": "主胜",
+   "prob": 0.5618,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "皇家社会",
+    "rate": 0.667,
+    "n": 6,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|Atalanta BC|Genoa",
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "亚特兰大",
+   "away": "热那亚",
+   "pick": "主胜",
+   "prob": 0.5607,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "亚特兰大",
+    "rate": 0.6,
+    "n": 5,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|Borussia Dortmund|FC Augsburg",
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "多特蒙德",
+   "away": "奥格斯堡",
+   "pick": "主胜",
+   "prob": 0.5592,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "多特蒙德",
+    "rate": 0.667,
+    "n": 6,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|SV 07 Elversberg|Hamburger SV",
+   "date": "2026-12-19",
+   "league": "德甲",
+   "home": "埃尔弗斯贝格",
+   "away": "汉堡",
+   "pick": "主胜",
+   "prob": 0.5478,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "埃尔弗斯贝格",
+    "rate": null,
+    "n": null,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|Liverpool|Tottenham Hotspur",
+   "date": "2026-12-19",
+   "league": "英超",
+   "home": "利物浦",
+   "away": "热刺",
+   "pick": "主胜",
+   "prob": 0.539,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "利物浦",
+    "rate": 0.5,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|Sevilla|Real Racing Club Santander",
+   "date": "2026-12-20",
+   "league": "西甲",
+   "home": "塞维利亚",
+   "away": "桑坦德竞技",
+   "pick": "主胜",
+   "prob": 0.5353,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "塞维利亚",
+    "rate": 0.8,
+    "n": 5,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|Torino|Cagliari",
+   "date": "2026-12-20",
+   "league": "意甲",
+   "home": "都灵",
+   "away": "卡利亚里",
+   "pick": "主胜",
+   "prob": 0.5247,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "都灵",
+    "rate": 0.5,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|Deportivo Alavés|Elche",
+   "date": "2026-12-20",
+   "league": "西甲",
+   "home": "阿拉维斯",
+   "away": "埃尔切",
+   "pick": "主胜",
+   "prob": 0.5226,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "阿拉维斯",
+    "rate": 0.571,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|Stade Brestois 29|ES Troyes",
+   "date": "2026-12-12",
+   "league": "法甲",
+   "home": "布雷斯特",
+   "away": "特鲁瓦",
+   "pick": "主胜",
+   "prob": 0.5179,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "布雷斯特",
+    "rate": 0.667,
+    "n": 3,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|FC Augsburg|SC Paderborn 07",
+   "date": "2026-12-19",
+   "league": "德甲",
+   "home": "奥格斯堡",
+   "away": "帕德博恩",
+   "pick": "主胜",
+   "prob": 0.5175,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "奥格斯堡",
+    "rate": 0.667,
+    "n": 3,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|Genoa|Udinese",
+   "date": "2026-12-20",
+   "league": "意甲",
+   "home": "热那亚",
+   "away": "乌迪内斯",
+   "pick": "主胜",
+   "prob": 0.5098,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "热那亚",
+    "rate": 0.333,
+    "n": 3,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|1. Köln|RB Leipzig",
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "科隆",
+   "away": "莱比锡红牛",
+   "pick": "客胜",
+   "prob": 0.5077,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "莱比锡红牛",
+    "rate": 0.5,
+    "n": 4,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|US Sassuolo|Parma",
+   "date": "2026-12-20",
+   "league": "意甲",
+   "home": "萨索洛",
+   "away": "帕尔马",
+   "pick": "主胜",
+   "prob": 0.5013,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "萨索洛",
+    "rate": null,
+    "n": 1,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|FC Schalke 04|Borussia Mönchengladbach",
+   "date": "2026-12-19",
+   "league": "德甲",
+   "home": "沙尔克04",
+   "away": "门兴格拉德巴赫",
+   "pick": "主胜",
+   "prob": 0.4997,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "沙尔克04",
+    "rate": null,
+    "n": 1,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|Angers SCO|RC Strasbourg",
+   "date": "2026-12-12",
+   "league": "法甲",
+   "home": "昂热",
+   "away": "斯特拉斯堡",
+   "pick": "客胜",
+   "prob": 0.4982,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "斯特拉斯堡",
+    "rate": null,
+    "n": 1,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|RB Leipzig|Borussia Dortmund",
+   "date": "2026-12-19",
+   "league": "德甲",
+   "home": "莱比锡红牛",
+   "away": "多特蒙德",
+   "pick": "主胜",
+   "prob": 0.4896,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "莱比锡红牛",
+    "rate": 0.833,
+    "n": 6,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|Celta Vigo|Club Atlético Madrid",
+   "date": "2026-12-20",
+   "league": "西甲",
+   "home": "塞尔塔",
+   "away": "马竞",
+   "pick": "客胜",
+   "prob": 0.484,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "马竞",
+    "rate": 0.875,
+    "n": 8,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|SC Freiburg|VfB Stuttgart",
+   "date": "2026-12-19",
+   "league": "德甲",
+   "home": "弗赖堡",
+   "away": "斯图加特",
+   "pick": "主胜",
+   "prob": 0.4813,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "弗赖堡",
+    "rate": 0.8,
+    "n": 5,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|Hull City|Tottenham Hotspur",
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "赫尔城",
+   "away": "热刺",
+   "pick": "主胜",
+   "prob": 0.4812,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "赫尔城",
+    "rate": 0.0,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|Liverpool|Leeds United",
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "利物浦",
+   "away": "利兹联",
+   "pick": "主胜",
+   "prob": 0.4771,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "利物浦",
+    "rate": 0.5,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|1. FSV Mainz|1. Köln",
+   "date": "2026-12-19",
+   "league": "德甲",
+   "home": "美因茨",
+   "away": "科隆",
+   "pick": "主胜",
+   "prob": 0.4756,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "美因茨",
+    "rate": 0.25,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|Udinese|Frosinone",
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "乌迪内斯",
+   "away": "弗洛西诺内",
+   "pick": "客胜",
+   "prob": 0.4721,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "弗洛西诺内",
+    "rate": null,
+    "n": 2,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|Nottingham Forest|Everton",
+   "date": "2026-12-19",
+   "league": "英超",
+   "home": "诺丁汉森林",
+   "away": "埃弗顿",
+   "pick": "主胜",
+   "prob": 0.463,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "诺丁汉森林",
+    "rate": 0.25,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|US Lecce|US Sassuolo",
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "莱切",
+   "away": "萨索洛",
+   "pick": "主胜",
+   "prob": 0.4625,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "莱切",
+    "rate": null,
+    "n": null,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|SC Paderborn 07|SV 07 Elversberg",
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "帕德博恩",
+   "away": "埃尔弗斯贝格",
+   "pick": "主胜",
+   "prob": 0.4612,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "帕德博恩",
+    "rate": 0.6,
+    "n": 5,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|Hamburger SV|FC Schalke 04",
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "汉堡",
+   "away": "沙尔克04",
+   "pick": "主胜",
+   "prob": 0.4507,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "汉堡",
+    "rate": null,
+    "n": 2,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|Valencia|RCD Espanyol Barcelona",
+   "date": "2026-12-20",
+   "league": "西甲",
+   "home": "瓦伦西亚",
+   "away": "西班牙人",
+   "pick": "主胜",
+   "prob": 0.449,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "瓦伦西亚",
+    "rate": 0.0,
+    "n": 5,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|CA Osasuna|Villarreal",
+   "date": "2026-12-20",
+   "league": "西甲",
+   "home": "奥萨苏纳",
+   "away": "比利亚雷亚尔",
+   "pick": "客胜",
+   "prob": 0.4489,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "比利亚雷亚尔",
+    "rate": 0.75,
+    "n": 4,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|Cagliari|Venezia",
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "卡利亚里",
+   "away": "威尼斯",
+   "pick": "主胜",
+   "prob": 0.445,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "卡利亚里",
+    "rate": null,
+    "n": 2,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|Stade Rennais|AS Monaco",
+   "date": "2026-12-12",
+   "league": "法甲",
+   "home": "雷恩",
+   "away": "摩纳哥",
+   "pick": "主胜",
+   "prob": 0.4449,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "雷恩",
+    "rate": 1.0,
+    "n": 5,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|1. Union Berlin|TSG 1899 Hoffenheim",
+   "date": "2026-12-19",
+   "league": "德甲",
+   "home": "柏林联合",
+   "away": "霍芬海姆",
+   "pick": "客胜",
+   "prob": 0.4443,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "霍芬海姆",
+    "rate": 0.333,
+    "n": 3,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-19|Chelsea|Aston Villa",
+   "date": "2026-12-19",
+   "league": "英超",
+   "home": "切尔西",
+   "away": "阿斯顿维拉",
+   "pick": "主胜",
+   "prob": 0.4374,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "切尔西",
+    "rate": 0.5,
+    "n": 6,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|Venezia|AC Monza",
+   "date": "2026-12-20",
+   "league": "意甲",
+   "home": "威尼斯",
+   "away": "蒙扎",
+   "pick": "主胜",
+   "prob": 0.4322,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "威尼斯",
+    "rate": 0.5,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|RCD Espanyol Barcelona|Celta Vigo",
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "西班牙人",
+   "away": "塞尔塔",
+   "pick": "主胜",
+   "prob": 0.4269,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "西班牙人",
+    "rate": 0.0,
+    "n": 3,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|SSC Napoli|AC Milan",
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "那不勒斯",
+   "away": "AC米兰",
+   "pick": "主胜",
+   "prob": 0.4218,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "那不勒斯",
+    "rate": 0.75,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|SV Werder Bremen|Bayer 04 Leverkusen",
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "云达不莱梅",
+   "away": "勒沃库森",
+   "pick": "客胜",
+   "prob": 0.4216,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "勒沃库森",
+    "rate": 0.4,
+    "n": 5,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|AC Milan|Como",
+   "date": "2026-12-20",
+   "league": "意甲",
+   "home": "AC米兰",
+   "away": "科莫",
+   "pick": "主胜",
+   "prob": 0.4213,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "AC米兰",
+    "rate": 0.833,
+    "n": 6,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|Sunderland|Nottingham Forest",
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "桑德兰",
+   "away": "诺丁汉森林",
+   "pick": "主胜",
+   "prob": 0.4205,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "桑德兰",
+    "rate": null,
+    "n": 1,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|Olympique Lyonnais|Olympique Marseille",
+   "date": "2026-12-13",
+   "league": "法甲",
+   "home": "里昂",
+   "away": "马赛",
+   "pick": "主胜",
+   "prob": 0.419,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "里昂",
+    "rate": 0.667,
+    "n": 6,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|FC Lorient|Lille OSC",
+   "date": "2026-12-12",
+   "league": "法甲",
+   "home": "洛里昂",
+   "away": "里尔",
+   "pick": "主胜",
+   "prob": 0.4186,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "洛里昂",
+    "rate": 0.0,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|1. FSV Mainz|SC Freiburg",
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "美因茨",
+   "away": "弗赖堡",
+   "pick": "客胜",
+   "prob": 0.4161,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "弗赖堡",
+    "rate": 0.75,
+    "n": 4,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|Crystal Palace|Manchester United",
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "水晶宫",
+   "away": "曼联",
+   "pick": "客胜",
+   "prob": 0.4133,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "曼联",
+    "rate": 0.0,
+    "n": 3,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|RC Deportivo La Coruña|Athletic Club",
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "拉科鲁尼亚",
+   "away": "毕尔巴鄂竞技",
+   "pick": "主胜",
+   "prob": 0.4126,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "拉科鲁尼亚",
+    "rate": 0.25,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|Levante|Deportivo Alavés",
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "莱万特",
+   "away": "阿拉维斯",
+   "pick": "主胜",
+   "prob": 0.4113,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "莱万特",
+    "rate": 0.333,
+    "n": 3,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|ACF Fiorentina|Bologna",
+   "date": "2026-12-20",
+   "league": "意甲",
+   "home": "佛罗伦萨",
+   "away": "博洛尼亚",
+   "pick": "客胜",
+   "prob": 0.4109,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "博洛尼亚",
+    "rate": 0.667,
+    "n": 3,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|AJ Auxerre|Toulouse",
+   "date": "2026-12-12",
+   "league": "法甲",
+   "home": "欧塞尔",
+   "away": "图卢兹",
+   "pick": "客胜",
+   "prob": 0.4104,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "图卢兹",
+    "rate": null,
+    "n": 2,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|Parma|ACF Fiorentina",
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "帕尔马",
+   "away": "佛罗伦萨",
+   "pick": "客胜",
+   "prob": 0.3982,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "佛罗伦萨",
+    "rate": 0.25,
+    "n": 4,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|Athletic Club|Real Betis",
+   "date": "2026-12-20",
+   "league": "西甲",
+   "home": "毕尔巴鄂竞技",
+   "away": "贝蒂斯",
+   "pick": "主胜",
+   "prob": 0.3968,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "毕尔巴鄂竞技",
+    "rate": 0.2,
+    "n": 5,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|Fulham|Brentford",
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "富勒姆",
+   "away": "布伦特福德",
+   "pick": "客胜",
+   "prob": 0.3959,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "布伦特福德",
+    "rate": 0.333,
+    "n": 3,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|Frosinone|SS Lazio",
+   "date": "2026-12-20",
+   "league": "意甲",
+   "home": "弗洛西诺内",
+   "away": "拉齐奥",
+   "pick": "主胜",
+   "prob": 0.395,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "弗洛西诺内",
+    "rate": 1.0,
+    "n": 5,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|OGC Nice|RC Lens",
+   "date": "2026-12-12",
+   "league": "法甲",
+   "home": "尼斯",
+   "away": "朗斯",
+   "pick": "客胜",
+   "prob": 0.3938,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "朗斯",
+    "rate": 0.5,
+    "n": 4,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|Atalanta BC|SSC Napoli",
+   "date": "2026-12-20",
+   "league": "意甲",
+   "home": "亚特兰大",
+   "away": "那不勒斯",
+   "pick": "主胜",
+   "prob": 0.3917,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "亚特兰大",
+    "rate": 0.6,
+    "n": 5,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|Borussia Mönchengladbach|Eintracht Frankfurt",
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "门兴格拉德巴赫",
+   "away": "法兰克福",
+   "pick": "客胜",
+   "prob": 0.391,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "法兰克福",
+    "rate": null,
+    "n": null,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|Ipswich Town|Newcastle United",
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "伊普斯维奇",
+   "away": "纽卡斯尔",
+   "pick": "主胜",
+   "prob": 0.39,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "伊普斯维奇",
+    "rate": null,
+    "n": 2,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|Coventry City|Aston Villa",
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "考文垂",
+   "away": "阿斯顿维拉",
+   "pick": "客胜",
+   "prob": 0.3899,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "阿斯顿维拉",
+    "rate": null,
+    "n": 1,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|SS Lazio|AS Roma",
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "拉齐奥",
+   "away": "罗马",
+   "pick": "客胜",
+   "prob": 0.3882,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "罗马",
+    "rate": 0.667,
+    "n": 6,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-20|Getafe|Levante",
+   "date": "2026-12-20",
+   "league": "西甲",
+   "home": "赫塔费",
+   "away": "莱万特",
+   "pick": "主胜",
+   "prob": 0.3874,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "赫塔费",
+    "rate": 0.25,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-12|Le Havre|Le Mans",
+   "date": "2026-12-12",
+   "league": "法甲",
+   "home": "勒阿弗尔",
+   "away": "勒芒",
+   "pick": "客胜",
+   "prob": 0.3853,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "勒芒",
+    "rate": null,
+    "n": null,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-13|Elche|Sevilla",
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "埃尔切",
+   "away": "塞维利亚",
+   "pick": "主胜",
+   "prob": 0.377,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "埃尔切",
+    "rate": null,
+    "n": 2,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-10 02:26:51 CST"
+  }
+ ],
+ "settled": [],
+ "stats": {
+  "total": 0,
+  "correct": 0,
+  "by_tier": {},
+  "by_prob_band": {},
+  "last_updated": "2026-12-10 02:26:51 CST"
+ }
+}

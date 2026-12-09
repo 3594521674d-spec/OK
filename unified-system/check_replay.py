@@ -162,6 +162,28 @@ def _model_health(cases):
         print(f"  ⚠ 基因表检查失败：{e}")
         ok = False
 
+    # 真实战绩（2026-12-10）：账本里记录的是"真的推给用户、后来真的踢了"
+    # 的场次——比测试集更接近真实使用场景。
+    try:
+        import json as _json
+        _lp = os.path.join(_HERE, "prediction_ledger.json")
+        if os.path.exists(_lp):
+            _lg = _json.load(open(_lp, encoding="utf-8"))
+            _st = _lg.get("stats") or {}
+            _tn = _st.get("total", 0)
+            _tk = _st.get("correct", 0)
+            if _tn:
+                print(f"  真实战绩（账本）：已结算 {_tn} 场，对 {_tk} 场 = "
+                      f"{100.0 * _tk / _tn:.1f}%")
+                for _k, _v in (_st.get("by_tier") or {}).items():
+                    if _v["n"]:
+                        print(f"    {_k}：{_v['n']} 场，对 {_v['ok']} "
+                              f"（{100.0 * _v['ok'] / _v['n']:.0f}%）")
+            else:
+                print("  真实战绩（账本）：还没结算过（第一轮预测还在进行中）")
+    except Exception as _e:
+        pass
+
     print(f"模型体检（{latest} 赛季已完赛 {n} 场）：")
     print(f"  命中率 {acc:.1f}%（全猜主胜的基线 {base_home:.1f}%）")
     print(f"  推平局 {pred_draw} 场，实际平局 {real_draw} 场"

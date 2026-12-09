@@ -270,6 +270,9 @@ def main():
             "league": f["league"],
             "home": f["home"],
             "away": f["away"],
+            # 英文队名（2026-12-10）：对账要用，cases 里存的是英文名
+            "_homeName": he,
+            "_awayName": ae,
             "p_home": round(float(p[0]), 4),
             "p_draw": round(float(p[1]), 4),
             "p_away": round(float(p[2]), 4),
