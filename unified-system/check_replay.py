@@ -176,7 +176,51 @@ def _model_health(cases):
         f"{k} {100.0 * v[0] / v[1]:.0f}%" for k, v in
         sorted(per.items(), key=lambda x: -x[1][1])))
 
+    # 概率校准：模型说 X% 实际是不是 X%（用户 2026-12-10 提出的判断口径）
+    import collections
+    bins = collections.defaultdict(list)
+    for pk, ac, lg, mp in rows:
+        pass
+    # 需要全部三档概率，重新跑一遍
+    bins = collections.defaultdict(list)
+    tiers = {"很平均最高<40%": [0, 0], "中等40-55%": [0, 0],
+             "较确定55-70%": [0, 0], "很确定>70%": [0, 0]}
+    for c in cases:
+        if c.get("season") != latest:
+            continue
+        p = raw_probs(c, g)
+        if not p:
+            continue
+        for i in range(3):
+            bins[round(p[i], 1)].append(1 if "HDA"[i] == c["actual"] else 0)
+        m = max(p)
+        pk = max(range(3), key=lambda i: p[i])
+        ok_one = 1 if "HDA"[pk] == c["actual"] else 0
+        if m < 0.40:
+            k = "很平均最高<40%"
+        elif m < 0.55:
+            k = "中等40-55%"
+        elif m < 0.70:
+            k = "较确定55-70%"
+        else:
+            k = "很确定>70%"
+        tiers[k][0] += ok_one
+        tiers[k][1] += 1
+
+    print("  按模型确定度分档（'它说不准'是不是真的说不准）：")
+    for k, (h, t) in tiers.items():
+        if t:
+            print(f"    {k:14s} {t:4d} 场  命中 {100.0 * h / t:5.1f}%")
+
+    big_miss = [(b, v) for b, v in bins.items()
+                if len(v) >= 30 and abs(sum(v) / len(v) - b) > 0.12]
+    if big_miss:
+        print("  概率校准偏差 >12% 的档位：" + "、".join(
+            f"说{b:.0%}实际{sum(v) / len(v):.0%}" for b, v in sorted(big_miss)))
+
     warn = []
+    if big_miss:
+        warn.append("概率校准有偏差（模型说的把握和实际发生率对不上）")
     if acc < base_home + 5:
         warn.append(f"命中率 {acc:.1f}% 只比全猜主胜高 {acc - base_home:.1f} 个点，"
                     f"模型的判断力接近基线")

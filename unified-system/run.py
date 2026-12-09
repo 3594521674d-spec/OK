@@ -287,10 +287,14 @@ def main():
     if ship["cv_mean"] <= _cv_default["mean"]:
         _revert_reason = (f"CV {ship['cv_mean']:.1f} 场未超过默认 "
                           f"{_cv_default['mean']:.1f} 场")
-    elif _te_ship <= _te_default - 5:
+    elif _te_ship <= _te_default:
+        # 2026-12-10 收紧：原来允许比默认差 4 场以内，实测进化结果普遍
+        # 就是"差 1-4 场"这个区间——5 个种子 129/132/121/127/125，
+        # 默认 130，等于放进来一批更差的结果。现在改成：不比默认好就不要。
+        # 进化必须在测试集上严格超过默认，才有资格替换基线。
         _revert_reason = (f"CV 过了（{ship['cv_mean']:.1f} > "
                           f"{_cv_default['mean']:.1f}）但测试 {_te_ship} 场 "
-                          f"比默认 {_te_default} 场差 5 场以上")
+                          f"没超过默认的 {_te_default} 场")
     ship = dict(ship)
     if _revert_reason:
         best = list(DEFAULT_GENOME)

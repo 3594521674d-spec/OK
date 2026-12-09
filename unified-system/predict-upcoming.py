@@ -182,6 +182,23 @@ def main():
         side = max(range(3), key=lambda i: p[i])
         # 胜平负是三条概率，一个都不会为零；面板要把三条都摆出来，
         # 人自己判断，不是只丢一个"买谁"。
+        #
+        # 不确定度（2026-12-10，用户给的口径）：三选一时每条平均是 33.3%，
+        # 三个数越贴近 33.3% 就越看不清。实测（2026-27 656 场）：
+        #   spread <20%（三数很接近）：命中 33.7%，比赛结果真的接近五五开
+        #   spread 20-45%           ：命中 42-44%
+        #   spread >45%（拉开了）    ：命中 67.7%
+        # 所以面板不该只给"买谁"，要说清楚这场的确定程度。
+        _sorted = sorted(p, reverse=True)
+        spread = float(_sorted[0] - _sorted[-1])   # 三数之间的离散度
+        if spread < 0.15:
+            certainty = "看不清"      # 三数都在 28-38% 附近，接近平局/五五开
+        elif spread < 0.30:
+            certainty = "倾向不明"
+        elif spread < 0.45:
+            certainty = "略有倾向"
+        else:
+            certainty = "较有把握"
         scored.append({
             "date": f["date"],
             "league": f["league"],
@@ -194,7 +211,10 @@ def main():
             "favored": SIDE_ZH[side],
             "favored_prob": round(float(p[side]), 4),
             # 最热那条的领先幅度：>0.15 算强倾向，<0.05 算五五开
-            "margin": round(float(sorted(p)[-1] - sorted(p)[-2]), 4),
+            "margin": round(float(_sorted[0] - _sorted[1]), 4),
+            # 三数离散度与确定度标签（离 33.3% 越近越看不清）
+            "spread": round(spread, 4),
+            "certainty": certainty,
         })
 
     scored.sort(key=lambda s: (-s["favored_prob"], s["date"]))
@@ -220,7 +240,8 @@ def main():
     for s in picked:
         print(f"  {s['date']} {s['league']} {s['home']} vs {s['away']} "
               f"主 {s['p_home']:.1%} / 平 {s['p_draw']:.1%} / "
-              f"客 {s['p_away']:.1%}  →  {s['favored']} {s['favored_prob']:.1%}")
+              f"客 {s['p_away']:.1%}  →  {s['favored']} "
+              f"{s['favored_prob']:.1%}  [{s['certainty']}]")
     if skipped:
         print("跳过的场次（前 5）：")
         for h, a, why in skipped[:5]:
