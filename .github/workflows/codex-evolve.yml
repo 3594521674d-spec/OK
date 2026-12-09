@@ -31,6 +31,13 @@ jobs:
           pip install numpy scipy
           python3 update-data.py
 
+      - name: Fetch upcoming fixtures
+        working-directory: unified-system
+        run: |
+          # 未来赛程：openfootball 公开 JSON（原 fixtures.js 的推送已停，
+          # 2026-12-06 之后只剩 5 场旧数据）。失败不中断，下一步会用到旧文件。
+          python3 fetch-upcoming.py --days 14 || echo "未来赛程拉取失败，沿用旧文件"
+
       - name: Build gateway
         working-directory: gateway
         run: |

@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+"""未来场次特征重放（replay_features.py）
+
+问题背景
+--------
+预测未来比赛需要"截至今天"的球队状态特征。跟 data-update/chain/
+build-features3.py 直接要，它只产出已有比赛的；自己按平均值凑，量纲全错
+（g_att_diff 真实是衰减累计能到 50，按场均算是 2.7）。
+
+做法
+----
+把 data-update/chain 里的状态机按 Python 原样重放一遍：按日期顺序走过所有
+历史比赛，逐场更新 Elo、pi 评分、时间衰减累计、近 5 场、近 10 场 form，
+然后每到一个未来比赛日，用当前状态算出那天的特征。
+
+对齐来源（逐条对照 build-features3.py 与 lanyu/adapter.js）：
+  elo         起始 1500，更新 delta = 20*gm*(w-we)，we 用 (eh+80-ea)
+  elo_chg     当前 Elo - 30 天前的 Elo
+  pi           piH/piA，psi = 3*log10(1+|e|)*sign(e)，d=0.035*psi
+  gF/gA/xg     time_decay 累计，w = 0.5 ** (天数/180)
+  form        近 10 场，attack = clamp(场均进球/3)，defense = clamp(场均失球/3)
+  last5       近 5 场积分、净胜球
+
+用法：
+    from replay_features import Replayer
+    rp = Replayer(cases)          # cases 要按 date, idx 排好
+    rp.run_until("2026-12-10")    # 重放到某天
+    feats = rp.features(home_en, away_en, "2026-12-12", "德甲")
+"""
+import math
+from datetime import date as _date, timedelta as _timedelta
+
+HALF = 180.0            # 衰减半衰期（天），与 build-features3.py 的 HALF 一致
+ELO_START = 1500.0
+HOME_ELO_ADV = 80.0     # Elo 里的主场加成
+DECAY_DAYS_CAP = None   # 不限，build-features3 也不限
+
+
+def _d(s):
+    y, m, dd = map(int, s.split("-"))
+    return _date(y, m, dd)
+
+
+def _wfun(d0, d1):
+    return 0.5 ** ((d0 - d1).days / HALF)
+
+
+def _clamp01(v):
+    return 0.0 if v < 0 else (1.0 if v > 1 else v)
+
+
+class Replayer:
+    def __init__(self, cases):
+        self.cases = sorted(cases, key=lambda c: (c["date"], c.get("idx", 0)))
+        self._reset()
+
+    def _reset(self):
+        self.elo = {}
+        self.elo_hist = {}
+        self.piH = {}
+        self.piA = {}
+        self.prior = {}       # (league, team): [(date, gf, ga)]
+        self.hist = {}        # team: [(date, gf, ga, is_home)]
+        self.last_date = {}   # (league, team): date
+        self.shrunk = set()   # 已做过赛季收缩的队
+        # 同档对手历史：(league, team) -> [(date, 对手Elo, 积分, 净胜球, 是否主场)]
+        # 与 build-matchup-venue.py 的 team_sim 一致
+        self.sim = {}
+        self.pos = 0
+
+    def season_shrink(self, t):
+        """赛季收缩：与 build-features3.py 的 season_shrink 一致（每队只做一次）。
+        Elo 往 1500 收 25%，piH/piA 打七五折。"""
+        if t in self.shrunk:
+            return
+        self.shrunk.add(t)
+        if t in self.elo:
+            self.elo[t] = 1500.0 + 0.75 * (self.elo[t] - 1500.0)
+        if t in self.piH:
+            self.piH[t] *= 0.75
+        if t in self.piA:
+            self.piA[t] *= 0.75
+
+    # ---------- 状态查询 ----------
+    def _elo(self, t):
+        return self.elo.get(t, ELO_START)
+
+    def _elo_30d_ago(self, t, d0, days=30):
+        """30 天前的 Elo，与 build-features3.elo_30d_ago 逐字一致。
+
+        2026-12-10 修：原来拿到的就是当前的 elo——因为没减 30 天，
+        条件 d <= d0 恒成立，遍历到最后一条就是最新那条。
+        原脚本是先算 target = d0 - 30 天，再取最后一个 d <= target 的记录。
+        """
+        target = d0 - _timedelta(days=days)
+        val = None
+        for d, e in self.elo_hist.get(t, []):
+            if d <= target:
+                val = e
+            else:
+                break
+        return val
+
+    def _decay(self, league, team, d0):
+        gf = ga = gw = 0.0
+        for (d, f, a) in self.prior.get((league, team), []):
+            w = _wfun(d0, d)
+            gf += w * f
+            ga += w * a
+            gw += w
+        return gf, ga, gw
+
+    def form(self, team, season=None):
+        """近 10 场，与 lanyu/adapter.js 的 teamForm 一致。
+
+        2026-12-10 修：必须按赛季分桶（build-five-leagues-2season.js 的
+        byTeam 是 赛季|球队 的键，取的是同赛季、该场之前的比赛）。原来
+        把所有历史都算进来，跨赛季的近 10 场混了上赛季的比赛，
+        att_diff / def_diff 从 9 月起就开始跟原脚本漂。
+        """
+        rows = self.hist.get(team, [])
+        if season is not None:
+            rows = [r for r in rows if r[4] == season]
+        last10 = rows[-10:]
+        if not last10:
+            return {"attack": None, "defense": None, "games": 0}
+        atk = sum(x[1] for x in last10) / len(last10)
+        dfn = sum(x[2] for x in last10) / len(last10)
+        return {"attack": _clamp01(atk / 3.0),
+                "defense": _clamp01(dfn / 3.0),
+                "games": len(last10)}
+
+    def last5(self, team, d0, home_only=None):
+        ms = [m for m in self.hist.get(team, []) if m[0] < d0]
+        if home_only is True:
+            ms = [m for m in ms if m[3]]
+        elif home_only is False:
+            ms = [m for m in ms if not m[3]]
+        ms = ms[-5:]
+        pts = gd = gf = 0
+        for (_d, f, a, _h) in ms:
+            pts += 3 if f > a else (1 if f == a else 0)
+            gd += f - a
+            gf += f
+        return pts, gd, gf, len(ms)
+
+    # ---------- 重放 ----------
+    def step(self, c):
+        """吃一场已完赛的比赛，更新全部状态。"""
+        d = _d(c["date"])
+        hid, aid = c["homeName"], c["awayName"]
+        hg, ag = c["homeGoals"], c["awayGoals"]
+        lg = c["league"]
+
+        # prior（供 decay 用）：主队视角和客队视角各记一条
+        self.prior.setdefault((lg, hid), []).append((d, hg, ag))
+        self.prior.setdefault((lg, aid), []).append((d, ag, hg))
+        # 近 5/10 场
+        # 记录带赛季（form 按赛季分桶，见 build-five-leagues-2season.js 的 byTeam）
+        _sea = c.get("season") or ""
+        self.hist.setdefault(hid, []).append((d, hg, ag, True, _sea))
+        self.hist.setdefault(aid, []).append((d, ag, hg, False, _sea))
+        self.last_date[(lg, hid)] = d
+        self.last_date[(lg, aid)] = d
+
+        # 赛季收缩（2026-27 起，每队只在赛季第一次出现时做一次）
+        if c.get("season") == "2026-27":
+            self.season_shrink(hid)
+            self.season_shrink(aid)
+
+        # Elo
+        eh = self._elo(hid)
+        ea = self._elo(aid)
+        we = 1.0 / (1.0 + 10 ** (-(eh + HOME_ELO_ADV - ea) / 400.0))
+        w = 1.0 if hg > ag else (0.5 if hg == ag else 0.0)
+        gd_abs = abs(hg - ag)
+        gm = 1.0 if gd_abs <= 1 else (1.5 if gd_abs == 2 else (11 + gd_abs) / 8)
+        delta = 20.0 * gm * (w - we)
+        self.elo[hid] = eh + delta
+        self.elo[aid] = ea - delta
+        self.elo_hist.setdefault(hid, []).append((d, self.elo[hid]))
+        self.elo_hist.setdefault(aid, []).append((d, self.elo[aid]))
+
+        # 同档对手历史：主队记「客场那队的 Elo」，客队记「主场那队的 Elo」。
+        # 2026-12-10 修：必须用比赛当时（Elo 更新前）的 eh/ea。
+        # build-matchup-venue.py 读的是 rows[idx].features.elo_h / elo_a，
+        # 而 elo_h 是 build-features3.py 在更新之前读出来的值。
+        # 之前这里用了 self.elo[...]（更新后），导致 simH 整列偏移。
+        hp = 3 if hg > ag else (1 if hg == ag else 0)
+        ap = (3 - hp) if hg != ag else 1
+        hgd = hg - ag
+        self.sim.setdefault((lg, hid), []).append((d, ea, hp, hgd, True))
+        self.sim.setdefault((lg, aid), []).append((d, eh, ap, -hgd, False))
+
+        # pi 评分
+        pih = self.piH.get(hid, 0.0)
+        pia = self.piA.get(aid, 0.0)
+        e = (hg - ag) - (pih - pia)
+        psi = 3.0 * math.log10(1.0 + abs(e)) * (1 if e >= 0 else -1)
+        d_h = 0.035 * psi
+        d_a = -0.035 * psi
+        self.piH[hid] = pih + d_h
+        self.piA[aid] = pia + d_a
+        self.piA[hid] = self.piA.get(hid, 0.0) + 0.7 * d_h
+        self.piH[aid] = self.piH.get(aid, 0.0) + 0.7 * d_a
+
+    def run_until(self, dstr):
+        """重放到 dstr（含）之前的全部比赛。"""
+        limit = _d(dstr)
+        while self.pos < len(self.cases):
+            c = self.cases[self.pos]
+            if _d(c["date"]) >= limit:
+                break
+            self.step(c)
+            self.pos += 1
+        return self.pos
+
+    def _sim_venue_stats(self, league, team, opp_elo, d0, want_home,
+                         band=75.0, want=10):
+        """与 build-matchup-venue.sim_venue_stats 逐字一致。"""
+        hist = [t for t in self.sim.get((league, team), [])
+                if t[0] < d0 and t[4] == want_home]
+        sim = [t for t in hist if abs(t[1] - opp_elo) <= band][-want:]
+        use = sim if len(sim) >= 3 else hist[-want:]
+        if not use:
+            return 0.0, 0.0, 0
+        n = len(use)
+        return (sum(t[2] for t in use) / n,
+                sum(t[3] for t in use) / n, n)
+
+    @staticmethod
+    def _season_of(dstr, league=None):
+        """按日期推赛季标签（8 月起到次年 5 月算一个赛季）。
+        与 build-five-leagues-2season.js 的 seasonKey 同一规则：
+        7 月及以后算新赛季。"""
+        d = _d(dstr) if isinstance(dstr, str) else dstr
+        sy = d.year if d.month >= 8 else d.year - 1
+        return f"{sy}-{str((sy + 1) % 100).zfill(2)}"
+
+    # ---------- 产出特征 ----------
+    def features(self, home, away, ddate, league):
+        """按 build-features3 的定义算一场未来比赛的特征。
+
+        返回 (features[9], extra) 或 (None, reason)。
+        features 顺序 = data_bridge.FEATURES：
+          elo_chg_diff, pi_gd, att_diff, def_diff, g_att_diff,
+          sp_diff, bc_diff, simH_pts_diff, simH_gd_diff
+        sp_diff / bc_diff 没有未来数据，返回 None 让调用方决定怎么处理。
+        """
+        d0 = _d(ddate)
+        gf_h, ga_h, gw_h = self._decay(league, home, d0)
+        gf_a, ga_a, gw_a = self._decay(league, away, d0)
+        if gw_h <= 0 or gw_a <= 0:
+            return None, "没有可衰减的历史"
+
+        sea = self._season_of(ddate, league)
+        hf = self.form(home, sea)
+        af = self.form(away, sea)
+        if hf["attack"] is None or af["attack"] is None:
+            return None, "没有 form 历史"
+
+        eh = self._elo(home)
+        ea = self._elo(away)
+        e30h = self._elo_30d_ago(home, d0)
+        e30a = self._elo_30d_ago(away, d0)
+        echg_h = (eh - e30h) if e30h is not None else 0.0
+        echg_a = (ea - e30a) if e30a is not None else 0.0
+
+        pi_h = self.piH.get(home, 0.0)
+        pi_a = self.piA.get(away, 0.0)
+
+        # simH_* 不是近 5 场，是「对同档对手（Elo 差 ±75）的主/客场比赛」：
+        # 主队看主场记录，客队看客场记录。见 build-matchup-venue.py。
+        hppg, hgd, _hn = self._sim_venue_stats(league, home, ea, d0, True)
+        appg, agd, _an = self._sim_venue_stats(league, away, eh, d0, False)
+
+        feats = [
+            echg_h - echg_a,                     # elo_chg_diff
+            pi_h - pi_a,                         # pi_gd
+            hf["attack"] - af["attack"],         # att_diff
+            hf["defense"] - af["defense"],       # def_diff
+            (gf_h - ga_h) - (gf_a - ga_a),       # g_att_diff
+            None,                                # sp_diff（需要射门聚合）
+            None,                                # bc_diff（需要风格聚合）
+            round(hppg - appg, 3),               # simH_pts_diff
+            round(hgd - agd, 3),                 # simH_gd_diff
+        ]
+        extra = {"elo_diff": eh - ea,
+                 "gF_h": gf_h, "gA_h": ga_h, "gF_a": gf_a, "gA_a": ga_a,
+                 "decay_weight_h": gw_h, "decay_weight_a": gw_a}
+        return feats, extra

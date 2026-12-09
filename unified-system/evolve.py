@@ -561,6 +561,23 @@ def _case_key(case):
     )
 
 
+def _features_all_zero(case):
+    """关键特征是否全缺（全 0）。
+
+    这条管线里 0 不是合法值：elo_chg_diff/pi_gd/att_diff/def_diff/g_att_diff
+    的均值都在 -0.6~0.8 之间，0 只在"没有历史"时出现。全 0 = 模型没数据。
+    只检查前 5 个（后面几个 sp/bc 本来就常是 0，不当判据）。
+    """
+    feats = case.get("features") or []
+    if not feats:
+        return True
+    head = feats[:5] if len(feats) >= 5 else feats
+    try:
+        return all(abs(float(v)) < 1e-9 for v in head)
+    except (TypeError, ValueError):
+        return True
+
+
 def raw_probs(case, genome=None):
     """一场 case 的原数概率 [主胜, 平局, 客胜]。
 
@@ -571,6 +588,13 @@ def raw_probs(case, genome=None):
     注意：默认基因组的首发缺主力系数是 0.10（不是 0），所以默认基因组
     也不走缓存，每场都现算（带阵容调整）。
     """
+    # 数据不足检查（2026-12-10）：赛季初第一轮没有"之前"的比赛可参考，
+    # build-features3.py 会把一堆特征补成 0，模型照样吐出一个看起来很正常
+    # 的概率（实测 48 场全是 45.4/26.9/27.8）。那种预测是假的——模型不是
+    # "觉得均势"，是"什么都不知道"。这里直接返回 None，调用方标成数据不足，
+    # 不要拿固定数字冒充预测。
+    if _features_all_zero(case):
+        return None
     if genome is not None and len(genome) == len(GENOME_NAMES):
         # 本轮基因组默认基因组也走这里（跨联赛重新估计 2026-12-09）：
         # run.py 的默认基因组报数同样走矩阵路径的全局 LR，逐场也得同一把

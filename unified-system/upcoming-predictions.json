@@ -1,0 +1,181 @@
+{
+ "generated_at": "2026-12-10 00:40:45 CST",
+ "source_fixtures": "upcoming-fixtures.json",
+ "fixture_from": "2026-12-09",
+ "genome_src": "results.json/best_genome",
+ "total_fixtures": 67,
+ "scored": 67,
+ "skipped": 0,
+ "picks": [
+  {
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "马拉加",
+   "away": "巴塞罗那",
+   "p_home": 0.0583,
+   "p_draw": 0.1497,
+   "p_away": 0.792,
+   "p": [
+    0.0583,
+    0.1497,
+    0.792
+   ],
+   "favored": "客胜",
+   "favored_prob": 0.792,
+   "margin": 0.6422
+  },
+  {
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "国际米兰",
+   "away": "都灵",
+   "p_home": 0.7568,
+   "p_draw": 0.1594,
+   "p_away": 0.0838,
+   "p": [
+    0.7568,
+    0.1594,
+    0.0838
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.7568,
+   "margin": 0.5974
+  },
+  {
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "皇马",
+   "away": "奥萨苏纳",
+   "p_home": 0.7443,
+   "p_draw": 0.1768,
+   "p_away": 0.0789,
+   "p": [
+    0.7443,
+    0.1768,
+    0.0789
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.7443,
+   "margin": 0.5676
+  },
+  {
+   "date": "2026-12-19",
+   "league": "德甲",
+   "home": "拜仁慕尼黑",
+   "away": "云达不莱梅",
+   "p_home": 0.737,
+   "p_draw": 0.1804,
+   "p_away": 0.0826,
+   "p": [
+    0.737,
+    0.1804,
+    0.0826
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.737,
+   "margin": 0.5565
+  },
+  {
+   "date": "2026-12-19",
+   "league": "英超",
+   "home": "阿森纳",
+   "away": "曼联",
+   "p_home": 0.6549,
+   "p_draw": 0.221,
+   "p_away": 0.1241,
+   "p": [
+    0.6549,
+    0.221,
+    0.1241
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.6549,
+   "margin": 0.4339
+  },
+  {
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "斯图加特",
+   "away": "柏林联合",
+   "p_home": 0.6483,
+   "p_draw": 0.2194,
+   "p_away": 0.1323,
+   "p": [
+    0.6483,
+    0.2194,
+    0.1323
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.6483,
+   "margin": 0.4289
+  },
+  {
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "霍芬海姆",
+   "away": "拜仁慕尼黑",
+   "p_home": 0.1499,
+   "p_draw": 0.2148,
+   "p_away": 0.6353,
+   "p": [
+    0.1499,
+    0.2148,
+    0.6353
+   ],
+   "favored": "客胜",
+   "favored_prob": 0.6353,
+   "margin": 0.4205
+  },
+  {
+   "date": "2026-12-12",
+   "league": "法甲",
+   "home": "巴黎圣日耳曼",
+   "away": "巴黎FC",
+   "p_home": 0.6209,
+   "p_draw": 0.225,
+   "p_away": 0.1541,
+   "p": [
+    0.6209,
+    0.225,
+    0.1541
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.6209,
+   "margin": 0.3959
+  },
+  {
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "曼城",
+   "away": "切尔西",
+   "p_home": 0.6149,
+   "p_draw": 0.2108,
+   "p_away": 0.1743,
+   "p": [
+    0.6149,
+    0.2108,
+    0.1743
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.6149,
+   "margin": 0.4041
+  },
+  {
+   "date": "2026-12-19",
+   "league": "英超",
+   "home": "布莱顿",
+   "away": "伊普斯维奇",
+   "p_home": 0.6118,
+   "p_draw": 0.2447,
+   "p_away": 0.1435,
+   "p": [
+    0.6118,
+    0.2447,
+    0.1435
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.6118,
+   "margin": 0.3671
+  }
+ ]
+}

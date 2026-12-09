@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""未来场次预测（predict-upcoming.py）
+
+背景：面板原来的串子（parlays.json）只有一个 meta 手写的窗口，内容是历史
+测试集里已踢完的比赛——比如「11月7日阿森纳对赫尔城」。看明天的球赛帮不上忙。
+
+这个脚本吃 fetch-upcoming.py 拉下来的 upcoming-fixtures.json，用当前最好的
+基因组（results.json 里的 evolution.best_genome，没有就用默认基因组）逐场
+算胜平负概率，按把握从高到低取前 N 场，写成 upcoming-predictions.json，
+给面板当「未来场次串子」用。
+
+只做胜平负（与系统口径一致），不看赔率。
+
+用法：
+    python3 predict-upcoming.py             # 默认取 10 场
+    python3 predict-upcoming.py --top 20
+"""
+import argparse
+import json
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+
+UPCOMING = os.path.join(_HERE, "upcoming-fixtures.json")
+RESULTS = os.path.join(_HERE, "results.json")
+OUT = os.path.join(_HERE, "upcoming-predictions.json")
+
+SIDE_ZH = {0: "主胜", 1: "平局", 2: "客胜"}
+
+
+def _load_genome():
+    """results.json 里的最好基因组（run.py 写进去的名单是 GENOME_NAMES 顺序）。"""
+    try:
+        from evolve import DEFAULT_GENOME, genome_from_dict
+        with open(RESULTS, encoding="utf-8") as f:
+            r = json.load(f)
+        g = r.get("evolution", {}).get("best_genome")
+        if isinstance(g, dict):
+            return genome_from_dict(g), "results.json/best_genome"
+        if isinstance(g, list) and len(g) > 0:
+            return list(g), "results.json/best_genome(list)"
+    except Exception as e:
+        print(f"读最好基因组失败（{e}），用默认基因组")
+    from evolve import DEFAULT_GENOME
+    return list(DEFAULT_GENOME), "默认基因组"
+
+
+def _build_features_from_replay(rp, home_en, away_en, ddate, league, home_zh, away_zh):
+    """用 Replayer（重放状态机）算一场未来比赛的特征。
+
+    sp_diff / bc_diff 需要射门/风格聚合，未来场次没有，补 0——
+    这两项在模型里权重小（真实值约 -0.16 和 1.7，且 sp/bc 均值本来就接近 0），
+    补 0 的影响远小于之前整套特征都按平均值乱凑。
+    返回 case dict 或 None。
+    """
+    feats, extra = rp.features(home_en, away_en, ddate, league)
+    if feats is None:
+        return None
+    feats = list(feats)
+    feats[5] = 0.0   # sp_diff
+    feats[6] = 0.0   # bc_diff
+    case = {
+        "idx": -1,
+        "date": ddate,
+        "league": league,
+        "homeName": home_en,
+        "awayName": away_en,
+        "homeNameZh": home_zh,
+        "awayNameZh": away_zh,
+        "features": feats,
+        "h2h_gd": 0.0,
+        "fin5_diff": feats[8],
+        "extra_feats": {},
+        "extra_stats": {},
+    }
+    return case
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--top", type=int, default=10)
+    args = ap.parse_args()
+
+    if not os.path.exists(UPCOMING):
+        print(f"没有 {UPCOMING}，先跑 python3 fetch-upcoming.py")
+        return 1
+
+    with open(UPCOMING, encoding="utf-8") as f:
+        up = json.load(f)
+    fixtures = up.get("fixtures", [])
+    if not fixtures:
+        print("upcoming-fixtures.json 里没有场次")
+        return 1
+
+    from data_bridge import load_cases, TeamNames
+    from evolve import raw_probs, apply_floors
+
+    cases = load_cases()
+    tn = TeamNames()
+    # 中文名 -> 英文名（模型的特征表按英文名索引）
+    rev = {}
+    for c in cases:
+        rev.setdefault(tn.zh(c["homeName"]), c["homeName"])
+        rev.setdefault(tn.zh(c["awayName"]), c["awayName"])
+
+    # 每队最近一场 case：只借「球队自身状态」类字段（特征表是按对阵算的差分，
+    # 不能直接借，否则会把上一场的对手当成这一场的对手）。见 build_features()
+    last_by_team = {}
+    for c in cases:
+        for k in ("homeName", "awayName"):
+            nm = c[k]
+            if nm not in last_by_team or c["date"] > last_by_team[nm]["date"]:
+                last_by_team[nm] = c
+    # 重放状态机：按日期走过全部历史比赛，重建 Elo / pi / 衰减累计 /
+    # 同档对手统计，然后算未来场次的特征。跟 build-features3.py 逐位对齐
+    # （2026-12-10 实测 7 个可算特征全对上）。
+    from replay_features import Replayer
+    rp = Replayer(cases)
+
+    genome, src = _load_genome()
+    print(f"使用基因组：{src}")
+
+    # 重放到第一场未来比赛之前（之后的场次用同一份状态，日期过滤在 features 里做）
+    first_date = min(f["date"] for f in fixtures)
+    n_replayed = rp.run_until(first_date)
+    print(f"重放历史 {n_replayed} 场（截至 {first_date}）")
+
+    scored, skipped = [], []
+    for f in fixtures:
+        he = rev.get(f["home"])
+        ae = rev.get(f["away"])
+        if not he or not ae:
+            skipped.append((f["home"], f["away"], "队名映射缺失"))
+            continue
+        tc = last_by_team.get(he)
+        ac = last_by_team.get(ae)
+        if not tc or not ac:
+            skipped.append((f["home"], f["away"], "没有历史 case"))
+            continue
+        case = _build_features_from_replay(rp, he, ae, f["date"], f["league"],
+                                           f["home"], f["away"])
+        if case is None:
+            skipped.append((f["home"], f["away"], "数据不足（没有历史可重放）"))
+            continue
+        try:
+            raw = raw_probs(case, genome)
+        except Exception as e:
+            skipped.append((f["home"], f["away"], f"{type(e).__name__}: {e}"))
+            continue
+        if not raw:
+            # 关键特征全缺（赛季初没有历史可参考）——模型给不出预测，
+            # 如实标成"数据不足"跳过，不拿固定数字冒充。
+            skipped.append((f["home"], f["away"], "数据不足（特征全缺）"))
+            continue
+        # 2026-12-10 修正：这里原来套了 apply_floors（下限整形）。
+        # 那把尺子会把强队的主胜压到 floor_H（现基因组 0.477）这个固定值，
+        # 67 场里排前面的全是"买主胜 47.7%"，看着像结论其实是整形截断。
+        # 面板要显示的是模型真实概率，不是竞彩球形化之后的数，所以直接用 raw。
+        p = [float(v) for v in raw]
+        side = max(range(3), key=lambda i: p[i])
+        # 胜平负是三条概率，一个都不会为零；面板要把三条都摆出来，
+        # 人自己判断，不是只丢一个"买谁"。
+        scored.append({
+            "date": f["date"],
+            "league": f["league"],
+            "home": f["home"],
+            "away": f["away"],
+            "p_home": round(float(p[0]), 4),
+            "p_draw": round(float(p[1]), 4),
+            "p_away": round(float(p[2]), 4),
+            "p": [round(float(v), 4) for v in p],
+            "favored": SIDE_ZH[side],
+            "favored_prob": round(float(p[side]), 4),
+            # 最热那条的领先幅度：>0.15 算强倾向，<0.05 算五五开
+            "margin": round(float(sorted(p)[-1] - sorted(p)[-2]), 4),
+        })
+
+    scored.sort(key=lambda s: (-s["favored_prob"], s["date"]))
+    # 不再排除平局：平局本身也是一条预测。按最热概率取前 N。
+    picked = scored[: args.top]
+
+    out = {
+        "generated_at": datetime.now(timezone(timedelta(hours=8))).strftime(
+            "%Y-%m-%d %H:%M:%S CST"),
+        "source_fixtures": os.path.basename(UPCOMING),
+        "fixture_from": up.get("from"),
+        "genome_src": src,
+        "total_fixtures": len(fixtures),
+        "scored": len(scored),
+        "skipped": len(skipped),
+        "picks": picked,
+    }
+    with open(OUT, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, ensure_ascii=False, indent=1)
+
+    print(f"未来场次 {len(fixtures)} 场，算出 {len(scored)} 场，跳过 {len(skipped)} 场")
+    print(f"取前 {len(picked)} 场：")
+    for s in picked:
+        print(f"  {s['date']} {s['league']} {s['home']} vs {s['away']} "
+              f"主 {s['p_home']:.1%} / 平 {s['p_draw']:.1%} / "
+              f"客 {s['p_away']:.1%}  →  {s['favored']} {s['favored_prob']:.1%}")
+    if skipped:
+        print("跳过的场次（前 5）：")
+        for h, a, why in skipped[:5]:
+            print(f"  {h} vs {a}：{why}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
