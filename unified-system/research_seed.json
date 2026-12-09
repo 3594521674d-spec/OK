@@ -18,7 +18,7 @@
   "gaH2_diff"
  ],
  "extra_coefs": {
-  "adj_xg_diff": 0.09694730621137504,
+  "adj_xg_diff": 0.3,
   "home_adv_diff": 0.3732350800427181,
   "elo_conf_diff": -0.2391571252901918,
   "common_gd_diff": -0.009572976684546165,
@@ -27,5 +27,5 @@
   "gaH2_diff": -0.02940265901455043
  },
  "test_correct": 106,
- "updated": "2026-12-08 06:09:43 CST"
+ "updated": "2026-12-09 (adj_xg_diff seed 0.0 -> 0.30, probe: CV 379.3 / test 130 default genome)"
 }

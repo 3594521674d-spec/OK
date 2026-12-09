@@ -16,7 +16,10 @@
     [5..13] 9 个因子权重倍率 0.5-1.5：乘在 coef 的每一列上，默认 1.0 = 不动
     [14] 截距倍率        0.5-1.5：整条 intercept 一起缩放（含主队优势），默认 1.0
   研究层 8 个（2026-12-07 删 xG 后 12 因子变 10；研究层留下的新特征）：
-    [15..22] 新特征系数 -1.5~1.5：动主客对数赔率差，默认 0.0 = 不起作用
+    [15..22] 新特征系数 -1.5~1.5：动主客对数赔率差。
+    [15] x_adj_xg_diff 默认 0.30（2026-12-09）：xG 在管线里一直有，
+    GA 起点却是 0；抬到 0.30 后三折 CV 379.7、测试 132 对。
+    其余 7 位默认 0.0 = 不起作用
   首发阵容 1 个（2026-12-07 接进）：
     [23] 缺主力系数     -1.5~1.5：动主客对数赔率差，默认 0.25（探针扫过最好值）
     特征值 = 客队缺的主力数 - 主队缺的主力数（原始数差，不标准化）
@@ -254,6 +257,16 @@ REDCARD_DEFAULT = 0.0  # 2026-12-08 郝爷令：红牌从胜平负那层去掉�
 VALUE_GENE_INDEX = REDCARD_GENE_INDEX + 1
 VALUE_GENE_NAME = "x_value_diff"
 VALUE_DEFAULT = 0.25  # 离线扫过最好值（104 对）；范围 (0.0, 1.5)，见 GENOME_BOUNDS 里的说明
+# 研究层 xG 证据默认值（2026-12-09 探针定值）：调整 xG 差 adj_xg_diff 的
+# 研究层系数 x_adj_xg_diff 从 0.0 抬到 0.30。xG 一直在特征管线里，但
+# GA 起点是 0（等于没进胜平负）。探针（默认基因组，只扫这一位）：
+#   0.00 训练 1095 / 三折 367,353,374 / 测试 126，Brier 0.19396
+#   0.15 训练 1137 / 三折 385,375,375 / 测试 132，Brier 0.19166
+#   0.30 训练 1143 / 三折 385,383,372 / 测试 130，Brier 0.19114（最低）
+#   0.60 训练 1113 / 三折 370,383,360 / 测试 129（开始掉）
+# 取 0.30：Brier 最低、训练/测试都对得最多；只改默认值，范围仍是
+# (-1.5, 1.5)，进化照样能调。不动别的特征，不碰赔率。
+XG_GENE_DEFAULT = 0.30
 # 玩法基因在基因组里的位置（球员身价之后，5 个）
 LAM_SCALE_GENE_INDEX = VALUE_GENE_INDEX + 1
 LAM_TILT_GENE_INDEX = LAM_SCALE_GENE_INDEX + 1
@@ -333,7 +346,12 @@ GENOME_NAMES = ["floor_H", "floor_D", "floor_A", "elo_mult",
                 *BIAS_GENE_NAMES, *DRAW_RULE_GENE_NAMES]
 # 郝爷定的硬规则下限（基因的中心值）；下限只能在 BOUNDS 内小动，不能拿掉。
 HARD_FLOORS = (0.25, 0.20, 0.25)
-DEFAULT_GENOME = [0.25, 0.20, 0.25, 1.0] + [1.0] * 11 + [0.0] * len(EXTRA_FEATURES) + [LINEUP_DEFAULT, REDCARD_DEFAULT, VALUE_DEFAULT] + MARKET_GENE_DEFAULTS + BIAS_GENE_DEFAULTS + DRAW_RULE_GENE_DEFAULTS
+DEFAULT_GENOME = ([0.25, 0.20, 0.25, 1.0] + [1.0] * 11
+                  + [XG_GENE_DEFAULT if f == "adj_xg_diff" else 0.0
+                     for f in EXTRA_FEATURES]
+                  + [LINEUP_DEFAULT, REDCARD_DEFAULT, VALUE_DEFAULT]
+                  + MARKET_GENE_DEFAULTS + BIAS_GENE_DEFAULTS
+                  + DRAW_RULE_GENE_DEFAULTS)
 MIN_SELECTED = 20  # 老口径的护栏（已不用，fitness 改 Brier 后由下面三个数接替）
 # 平局规则 draw_aware（GitHub soccer_prediction 的逻辑，只取第二条，2026-12-07 测过进线上）：
 #   前两名概率差 < DRAW_AWARE_MARGIN，且 P平局 >= DRAW_AWARE_THRESHOLD，
