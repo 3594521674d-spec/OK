@@ -1,0 +1,154 @@
+name: Codex task (在 OK 里跑真 Codex)
+
+# 手动触发：填一段任务描述，Codex 在仓库里真的改代码，改完开一个 PR。
+# 和 codex-evolve 的区别：那个是每轮自己找弱点，这个是按你说的干。
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: '任务描述（Codex 要做什么）'
+        required: true
+        type: string
+      paths:
+        description: '允许改动的目录（留空=全仓库）'
+        required: false
+        default: ''
+        type: string
+
+concurrency:
+  group: codex-task
+  cancel-in-progress: false
+
+jobs:
+  codex-task:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    timeout-minutes: 50
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build gateway
+        working-directory: gateway
+        run: |
+          npm ci
+          bash scripts/build.sh
+
+      - name: Start gateway
+        working-directory: gateway
+        env:
+          CREDENTIAL_KEY: ${{ secrets.GATEWAY_CREDENTIAL_KEY }}
+          API_KEY: ${{ secrets.GATEWAY_API_KEY }}
+          FC_STORE: file
+          FC_STORE_FILE: ./data/store.json
+          PORT: 9000
+        run: |
+          nohup node dist/server.mjs > /tmp/gateway.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:9000/v1/models -H "Authorization: Bearer $API_KEY" > /dev/null 2>&1; then
+              echo "gateway up after ${i} tries"
+              break
+            fi
+            sleep 2
+          done
+          tail -5 /tmp/gateway.log || true
+
+      - name: Install codex-relay and Codex CLI
+        run: |
+          pip install codex-relay
+          npm install -g @openai/codex
+          codex --version
+
+      - name: Start codex-relay
+        env:
+          CODEX_RELAY_UPSTREAM: http://127.0.0.1:9000/v1
+          CODEX_RELAY_API_KEY: ${{ secrets.GATEWAY_API_KEY }}
+          CODEX_RELAY_PORT: 4446
+        run: |
+          nohup codex-relay > /tmp/relay.log 2>&1 &
+          sleep 8
+          curl -s http://127.0.0.1:4446/v1/models | head -c 300 || true
+          echo
+
+      - name: Configure Codex
+        run: |
+          mkdir -p ~/.codex
+          cat > ~/.codex/config.toml <<'EOF'
+          model = "buddy/deepseek-v4.1-flash"
+          model_provider = "workbuddy"
+          forced_login_method = "api"
+
+          [model_providers.workbuddy]
+          name = "WorkBuddy"
+          base_url = "http://127.0.0.1:4446/v1"
+          wire_api = "responses"
+          env_key = "GATEWAY_API_KEY"
+          EOF
+
+      - name: Create working branch
+        run: |
+          BRANCH="codex/task-$(date +%Y%m%d-%H%M%S)"
+          echo "BRANCH=$BRANCH" >> "$GITHUB_ENV"
+          git checkout -b "$BRANCH"
+
+      - name: Run Codex
+        env:
+          GATEWAY_API_KEY: ${{ secrets.GATEWAY_API_KEY }}
+          TASK: ${{ inputs.task }}
+          SCOPE: ${{ inputs.paths }}
+        run: |
+          SCOPE_RULE="可以改动仓库内任何文件。"
+          if [ -n "$SCOPE" ]; then
+            SCOPE_RULE="只允许改动这些路径：$SCOPE 。除此之外一个字都不要动。"
+          fi
+          codex exec --sandbox workspace-write "你是这个仓库的工程师，按下面的任务改代码。
+
+          任务：
+          $TASK
+
+          约束：
+          - $SCOPE_RULE
+          - 先读相关代码再动手，不要凭空猜 API。
+          - 改完自己验证：有测试就跑测试，是 Python 就 python3 -c 或对应入口跑一遍，是 JS 就 node 跑一遍。跑不通就把改动回退。
+          - 不要提交，不要 push，工作流会处理。
+          - 不要动 .github/ 和 gateway/data/store.json。
+          - 只做这一个任务，不要顺手重构别的。"
+
+      - name: Commit and open PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "codex-task"
+          git config user.email "codex-task@users.noreply.github.com"
+          git add -A
+          git checkout -- gateway/data/store.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "没有改动，结束"
+            echo "NO_CHANGE=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          git commit -m "Codex task: ${{ inputs.task }}"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "Codex: ${{ inputs.task }}" \
+            --body "由 Codex task 工作流生成。
+
+          **任务**：${{ inputs.task }}
+
+          **允许范围**：${{ inputs.paths || '全仓库' }}
+
+          审核 diff 后再合并。"
