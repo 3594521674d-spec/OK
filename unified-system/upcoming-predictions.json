@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-10 01:56:07 CST",
+ "generated_at": "2026-12-10 02:04:29 CST",
  "source_fixtures": "upcoming-fixtures.json",
  "fixture_from": "2026-12-10",
  "genome_src": "results.json/best_genome",
@@ -101,7 +101,7 @@
    "certainty": "较有把握",
    "side_prob": 0.7681,
    "recommended": true,
-   "strong": true
+   "strong": false
   },
   {
    "date": "2026-12-19",
@@ -124,78 +124,6 @@
    "spread": 0.6753,
    "certainty": "较有把握",
    "side_prob": 0.7617,
-   "recommended": true,
-   "strong": true
-  },
-  {
-   "date": "2026-12-12",
-   "league": "德甲",
-   "home": "斯图加特",
-   "away": "柏林联合",
-   "p_home": 0.7157,
-   "p_draw": 0.1723,
-   "p_away": 0.112,
-   "p": [
-    0.7157,
-    0.1723,
-    0.112
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.7157,
-   "draw_gap": 0.5435,
-   "draw_risk": "低",
-   "margin": 0.5435,
-   "spread": 0.6037,
-   "certainty": "较有把握",
-   "side_prob": 0.7157,
-   "recommended": true,
-   "strong": false
-  },
-  {
-   "date": "2026-12-19",
-   "league": "英超",
-   "home": "阿森纳",
-   "away": "曼联",
-   "p_home": 0.6884,
-   "p_draw": 0.182,
-   "p_away": 0.1296,
-   "p": [
-    0.6884,
-    0.182,
-    0.1296
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.6884,
-   "draw_gap": 0.5064,
-   "draw_risk": "低",
-   "margin": 0.5064,
-   "spread": 0.5587,
-   "certainty": "较有把握",
-   "side_prob": 0.6884,
-   "recommended": true,
-   "strong": false
-  },
-  {
-   "date": "2026-12-13",
-   "league": "西甲",
-   "home": "马竞",
-   "away": "瓦伦西亚",
-   "p_home": 0.6689,
-   "p_draw": 0.1913,
-   "p_away": 0.1397,
-   "p": [
-    0.6689,
-    0.1913,
-    0.1397
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.6689,
-   "draw_gap": 0.4776,
-   "draw_risk": "低",
-   "margin": 0.4776,
-   "spread": 0.5292,
-   "certainty": "较有把握",
-   "side_prob": 0.6689,
    "recommended": true,
    "strong": false
   },
@@ -224,54 +152,6 @@
    "strong": false
   },
   {
-   "date": "2026-12-19",
-   "league": "英超",
-   "home": "布莱顿",
-   "away": "伊普斯维奇",
-   "p_home": 0.665,
-   "p_draw": 0.2002,
-   "p_away": 0.1349,
-   "p": [
-    0.665,
-    0.2002,
-    0.1349
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.665,
-   "draw_gap": 0.4648,
-   "draw_risk": "低",
-   "margin": 0.4648,
-   "spread": 0.5301,
-   "certainty": "较有把握",
-   "side_prob": 0.665,
-   "recommended": true,
-   "strong": false
-  },
-  {
-   "date": "2026-12-13",
-   "league": "意甲",
-   "home": "尤文图斯",
-   "away": "蒙扎",
-   "p_home": 0.66,
-   "p_draw": 0.1834,
-   "p_away": 0.1565,
-   "p": [
-    0.66,
-    0.1834,
-    0.1565
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.66,
-   "draw_gap": 0.4766,
-   "draw_risk": "低",
-   "margin": 0.4766,
-   "spread": 0.5035,
-   "certainty": "较有把握",
-   "side_prob": 0.66,
-   "recommended": true,
-   "strong": false
-  },
-  {
    "date": "2026-12-12",
    "league": "德甲",
    "home": "霍芬海姆",
@@ -293,6 +173,78 @@
    "certainty": "较有把握",
    "side_prob": 0.641,
    "recommended": true,
+   "strong": false
+  },
+  {
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "斯图加特",
+   "away": "柏林联合",
+   "p_home": 0.7157,
+   "p_draw": 0.1723,
+   "p_away": 0.112,
+   "p": [
+    0.7157,
+    0.1723,
+    0.112
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.7157,
+   "draw_gap": 0.5435,
+   "draw_risk": "低",
+   "margin": 0.5435,
+   "spread": 0.6037,
+   "certainty": "较有把握",
+   "side_prob": 0.7157,
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-19",
+   "league": "英超",
+   "home": "阿森纳",
+   "away": "曼联",
+   "p_home": 0.6884,
+   "p_draw": 0.182,
+   "p_away": 0.1296,
+   "p": [
+    0.6884,
+    0.182,
+    0.1296
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.6884,
+   "draw_gap": 0.5064,
+   "draw_risk": "低",
+   "margin": 0.5064,
+   "spread": 0.5587,
+   "certainty": "较有把握",
+   "side_prob": 0.6884,
+   "recommended": false,
+   "strong": false
+  },
+  {
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "马竞",
+   "away": "瓦伦西亚",
+   "p_home": 0.6689,
+   "p_draw": 0.1913,
+   "p_away": 0.1397,
+   "p": [
+    0.6689,
+    0.1913,
+    0.1397
+   ],
+   "favored": "主胜",
+   "favored_prob": 0.6689,
+   "draw_gap": 0.4776,
+   "draw_risk": "低",
+   "margin": 0.4776,
+   "spread": 0.5292,
+   "certainty": "较有把握",
+   "side_prob": 0.6689,
+   "recommended": false,
    "strong": false
   }
  ]

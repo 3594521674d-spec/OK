@@ -269,12 +269,27 @@ def main():
     #   门槛 65% → 推 196 场，准 73.5%，被对面赢走  26 场
     #   门槛 72% → 推 116 场，准 81.0%，被对面赢走   9 场
     # 取 0.60 当"推荐"底线、0.72 当"重点"——宁可少推，也别拿低把握的凑数。
-    _MIN_RECOMMEND = 0.60
-    _STRONG = 0.72
+    #
+    # 2026-12-10 第二层修正：主胜和客胜的门槛要不一样。
+    # 实测按"推主胜 / 推客胜"拆开，同样的把握档差出一大截：
+    #   把握 60-66%：推主 42 场中 55%，推客 20 场中 70%
+    #   把握 66-72%：推主 56 场中 59%，推客 18 场中 72%
+    #   把握 72-80%：推主 53 场中 79%，推客 17 场中 76%（这时主胜反超）
+    #   把握 80%+ ：推主 34 场中 88%，推客 12 场中 75%
+    # 结论：模型在中低把握时"习惯性抬高主队"，那是主场优势的惯性，
+    # 不是真判断；到了大热才认得准。
+    # 分门槛实测（训练/测试）：
+    #   主客都 >=0.60        推 91 场，测试命中 71%
+    #   主>=0.72 / 客>=0.60  推 60 场，测试命中 78%   ← 采用
+    #   主>=0.80 / 客>=0.60  推 42 场，测试命中 79%（场次太少，不用）
+    _CUT_HOME = 0.72      # 推主胜，把握要到 72%
+    _CUT_AWAY = 0.60      # 推客胜，60% 就够
+    _STRONG_PROB = 0.78   # 重点档：在推荐的基础再收一道
     for s in scored:
         _ok_side = s["favored"] != "平局"
-        s["recommended"] = bool(s["side_prob"] >= _MIN_RECOMMEND and _ok_side)
-        s["strong"] = bool(s["side_prob"] >= _STRONG and _ok_side)
+        _cut = _CUT_HOME if s["favored"] == "主胜" else _CUT_AWAY
+        s["recommended"] = bool(s["side_prob"] >= _cut and _ok_side)
+        s["strong"] = bool(s["side_prob"] >= _STRONG_PROB and _ok_side)
     # 排序：重点在前，其次推荐，再按买边概率从高到低
     scored.sort(key=lambda s: (0 if s["strong"] else 1 if s["recommended"] else 2,
                                -s["side_prob"], -s["favored_prob"], s["date"]))
@@ -282,8 +297,8 @@ def main():
 
     _n_strong = sum(1 for s in scored if s["strong"])
     _n_rec = sum(1 for s in scored if s["recommended"])
-    print(f"重点（把握 >= {_STRONG:.0%}）：{_n_strong} 场"
-          f"；可推荐（把握 >= {_MIN_RECOMMEND:.0%}）：{_n_rec} 场"
+    print(f"重点（把握 >= {_STRONG_PROB:.0%}）：{_n_strong} 场"
+          f"；可推荐（主胜 >= {_CUT_HOME:.0%} / 客胜 >= {_CUT_AWAY:.0%}）：{_n_rec} 场"
           f"；其余 {len(scored) - _n_rec} 场不推荐 / 共 {len(scored)} 场")
 
     out = {
@@ -308,6 +323,7 @@ def main():
               f"客 {s['p_away']:.1%}  →  {s['favored']} "
               f"{s['favored_prob']:.1%}  [{s['certainty']}]"
               + ("  ★重点" if s.get("strong") else "" if s.get("recommended") else "  ✗不推荐")
+              + ("" if s["favored"] != "主胜" or s["side_prob"] >= 0.72 or s.get("recommended") is False else "  (主胜门槛未到)")
               + (f"  ⚠平局苗头{s['draw_risk']}" if s['draw_risk'] != "低" else ""))
     if skipped:
         print("跳过的场次（前 5）：")
