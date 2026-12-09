@@ -93,17 +93,23 @@ jobs:
         timeout-minutes: 50
         working-directory: unified-system
         run: |
-          codex exec --sandbox workspace-write "You are the co-owner of this football prediction system (Python, in this unified-system folder). The system is a data-rich model: it predicts win/draw/loss from team strength, xG, form, lineups, and player values. Direction locks are OFF by design: there is no matchup blocking table and no coverage table forcing directions, do NOT add them back.
+          codex exec --sandbox workspace-write "You are the co-owner of this football prediction system (Python, in this unified-system folder). The system is a data-rich model: it predicts win/draw/loss from team strength, xG, form, lineups, and player values. Direction locks are OFF by design: there is no matchup blocking table and no coverage table forcing directions, do NOT add them back. Do not add hard-coded per-team or per-matchup override tables either.
  
           HARD RULE — NO ODDS: never use odds. The model must NOT use odds as a feature and must NOT blend odds into probabilities. Predict only from team strength, xG, form, lineups, and player values. Do NOT add odds back in any form (no odds features, no odds blending, no market-probability mixing).
 
           Your job is to make the model predict better.
           1. Read results.json for the current test score, and look at the code and any notes about wrong predictions.
-          2. Find the single biggest weakness you can fix with one focused code change. Prefer real logic improvements: a new signal, a new feature, a new formula, fixing a bug. Do not just tune numbers.
+          2. Find the single biggest weakness you can fix with one focused change. You may fix logic (a new signal, a new feature, a new formula, a bug) AND you may tune the model's parameters, genes, weights, thresholds and calibration. Tuning is allowed now. Prefer a real improvement over cosmetics, but do NOT avoid tuning: if a parameter is wrong, fixing it counts as a real improvement.
           3. Make the change. Only modify files inside unified-system/. Do NOT touch gateway or anything outside unified-system/. You MAY update panel.html and parlays.json: read panel-skill.md first and follow it exactly for the panel and the parlay.
-          4. Verify: run python3 run.py, it must exit 0. Check the test score in results.json, it must not go down. If it fails or the score goes down, revert your change with git checkout -- . and stop.
+          4. Verify with a two-sided check. The test set is only 225 matches, so +-2 is pure noise: a change that gains 1-2 on test proves nothing, and a change that loses 1-2 on test is not necessarily bad. So:
+             a. run python3 run.py, it must exit 0.
+             b. read results.json: note test_correct_n, and note the CV / time-fold score and the Brier value if present.
+             c. KEEP the change if EITHER (i) test_correct does not go down AND the CV/time-fold score or Brier improves, OR (ii) test_correct improves by 3 or more.
+             d. REVERT (git checkout -- .) and stop if test_correct drops by 3 or more, or if it drops 1-2 AND the CV/time-fold score and Brier do not improve.
+             e. If test_correct drops 1-2 but CV and Brier both improve, keep the change but say so clearly in the panel status line (e.g. 'test -2 but CV and Brier improved, kept').
+          4b. Never tune parameters against the test set itself: only look at test as the final gate, do the searching on the training/CV folds. Never add odds, never add hard-coded matchup/team override tables.
           5. If verification passes, design the panel per panel-skill.md: update the status section (data update time, test score in fields only, what changed, current stage), update the parlay to the 10 highest-probability matches, and redesign the panel layout and style to make it look better. The panel is one whole job, not three separate ones. Leave the change in place. Do not commit, the workflow commits.
-          6. Keep the change small and focused: one problem, one fix. Do not rewrite large parts of the system.
+          6. Keep the change reasonably focused: one coherent problem, one coherent fix. Do not rewrite large parts of the system at once, and do not add hard-coded per-team tables.
           7. GitHub is your tool library. If you hit a bottleneck or the system is missing a capability, search GitHub for existing open-source code or tools that could help. Only take the useful parts, never copy a whole repo. Test what you take in the system with run.py, keep it if the test score does not drop, drop it if it does not help.
           8. The panel shows ONE parlay of 10 matches (10串1): pick the 10 eligible upcoming matches with the highest model probability for the chosen side and string them into one parlay. Read panel-skill.md for the exact parlay rules. Do not make multiple parlays and do not fix it at 4 matches."
 
