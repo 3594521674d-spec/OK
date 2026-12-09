@@ -39,6 +39,8 @@ jobs:
           python3 fetch-upcoming.py --days 14 || echo "未来赛程拉取失败，沿用旧文件"
           python3 check_replay.py --n 20 || echo "特征自检有偏差（见上），继续跑但注意预测可信度"
           python3 predict-upcoming.py --top 10 || echo "未来场次预测失败，沿用旧文件"
+          # 串子：两个六串一，从明天起 5 天窗口里挑（默认 11-15 号那种口径）
+          python3 build_parlays.py || echo "串子生成失败，沿用旧文件"
 
       - name: Build gateway
         working-directory: gateway

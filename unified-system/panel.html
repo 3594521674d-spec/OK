@@ -204,6 +204,18 @@
     border-radius: var(--r-pill);
   }
   ol.legs li.tail .bar span { background: linear-gradient(90deg, var(--primary), var(--primary-press)); }
+  /* 2026-12-10：两个串子时，中间加一行小标题分隔 */
+  ol.legs li.parlay-head {
+    list-style: none; display: flex; align-items: center; gap: 8px;
+    margin: 18px 0 8px; padding: 0; width: 100%;
+    font-size: var(--fs-small); font-weight: 600; letter-spacing: .04em;
+    color: var(--text-1);
+  }
+  ol.legs li.parlay-head::after {
+    content: ''; flex: 1; height: 1px; background: var(--surface-3);
+  }
+  ol.legs li.parlay-head:first-child { margin-top: 0; }
+  ol.legs li.parlay-head:first-child { margin-top: 0; }
 
   /* ============ 状态区：surface-1 卡片，数字块贴 surface-2 ============ */
   .status {
@@ -315,22 +327,22 @@
     <div class="logo" aria-hidden="true">鱼</div>
     <div>
       <h1>统一系统 · 足球版</h1>
-      <p>10 场串一串 · 只买胜平负</p>
+      <p>两个六串一 · 只买胜平负</p>
     </div>
   </div>
   <span class="pill">验证通过</span>
 </div>
 
-<section class="parlay" aria-label="10串1 串子">
+<section class="parlay" aria-label="两个六串一 串子">
   <div class="parlay-head">
     <div class="title-wrap">
-      <h2>10串1</h2>
+      <h2>六串一</h2>
       <span class="tag">本周串子</span>
     </div>
     <span class="count" id="count">10 场</span>
   </div>
   <div class="sub" id="meta">正在读取串子…</div>
-  <span class="seal">未来场次 · 按模型概率从高到低取前 10 场</span>
+  <span class="seal">未来场次 · 按把握从高到低挑，推荐档优先</span>
   <ol class="legs" id="legs"></ol>
 </section>
 
@@ -374,34 +386,54 @@
     return m.time ? s + ' ' + m.time : s;
   }
 
+  function legHtml(m, i) {
+    var buy = String(m.pick_zh || m.pick || m.side || '').replace(/^买/, '');
+    var when = [fmtDate(m), m.league].filter(Boolean).join(' · ');
+    var prob = (typeof m.prob === 'number')
+      ? '把握 ' + Math.round(m.prob * 100) + '%'
+      : '';
+    var bar = (typeof m.prob === 'number')
+      ? '<span class="bar"><span style="width:' +
+        Math.max(6, Math.min(100, Math.round(m.prob * 100))) + '%"></span></span>'
+      : '';
+    var lowFlag = (m.recommended === false)
+      ? '<small class="prob" style="opacity:.55">低把握</small>'
+      : '';
+    return '<li>' +
+      '<span class="num">' + (i + 1) + '</span>' +
+      '<span class="teams">' +
+        '<span class="names">' + esc(m.home) + '<span class="vs">vs</span>' + esc(m.away) + '</span>' +
+        '<small>' + esc(when) + '</small>' +
+      '</span>' +
+      '<span class="side-wrap">' +
+        '<span class="pick">买' + esc(buy) + '</span>' +
+        (prob ? '<small class="prob">' + esc(prob) + '</small>' : '') +
+        bar + lowFlag +
+      '</span>' +
+    '</li>';
+  }
+
   function render(d) {
-    var legs = d.parlay1 || [];
-    countEl.textContent = legs.length + ' 场';
+    // 2026-12-10：支持两个串子（parlay1 / parlay2），各 6 场。
+    // 老数据只有一个串子时也能显示。
+    var p1 = d.parlay1 || [];
+    var p2 = d.parlay2 || [];
+    var total = p1.length + p2.length;
+    countEl.textContent = total + ' 场'
+      + (p2.length ? '（两串）' : '');
     metaEl.textContent = [d.meta && d.meta.window, d.meta && d.meta.model]
       .filter(Boolean).join(' · ') || '';
-    legsEl.innerHTML = legs.map(function (m, i) {
-      var buy = String(m.pick_zh || m.pick || m.side || '').replace(/^买/, '');
-      var when = [fmtDate(m), m.league].filter(Boolean).join(' · ');
-      var prob = (typeof m.prob === 'number')
-        ? '把握 ' + Math.round(m.prob * 100) + '%'
-        : '';
-      var bar = (typeof m.prob === 'number')
-        ? '<span class="bar"><span style="width:' +
-          Math.max(6, Math.min(100, Math.round(m.prob * 100))) + '%"></span></span>'
-        : '';
-      return '<li>' +
-        '<span class="num">' + (i + 1) + '</span>' +
-        '<span class="teams">' +
-          '<span class="names">' + esc(m.home) + '<span class="vs">vs</span>' + esc(m.away) + '</span>' +
-          '<small>' + esc(when) + '</small>' +
-        '</span>' +
-        '<span class="side-wrap">' +
-          '<span class="pick">买' + esc(buy) + '</span>' +
-          (prob ? '<small class="prob">' + esc(prob) + '</small>' : '') +
-          bar +
-        '</span>' +
-      '</li>';
-    }).join('');
+
+    var html = '';
+    if (p1.length) {
+      html += '<li class="parlay-head">串一 · ' + p1.length + ' 场</li>';
+      html += p1.map(legHtml).join('');
+    }
+    if (p2.length) {
+      html += '<li class="parlay-head">串二 · ' + p2.length + ' 场</li>';
+      html += p2.map(legHtml).join('');
+    }
+    legsEl.innerHTML = html;
   }
 
   fetch('./parlays.json', { cache: 'no-store' })

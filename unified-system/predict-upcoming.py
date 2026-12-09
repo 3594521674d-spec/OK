@@ -311,6 +311,9 @@ def main():
         "scored": len(scored),
         "skipped": len(skipped),
         "picks": picked,
+        # 2026-12-10：全部算出来的场次也写进输出。原来只存前 top 场，
+        # build_parlays 拿不到"11-15 号全部 48 场"就串不出两个六串一。
+        "all": scored,
     }
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
