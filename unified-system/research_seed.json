@@ -18,14 +18,14 @@
   "gaH2_diff"
  ],
  "extra_coefs": {
-  "adj_xg_diff": 0.3,
-  "home_adv_diff": 0.3732350800427181,
-  "elo_conf_diff": -0.2391571252901918,
-  "common_gd_diff": -0.009572976684546165,
-  "commonHA_pts_diff": -0.002966769028189164,
-  "commonHA_gd_diff": 0.03847219747601657,
-  "gaH2_diff": -0.02940265901455043
+  "adj_xg_diff": -1.5626061874795687e-11,
+  "home_adv_diff": -7.880789447951002e-12,
+  "elo_conf_diff": 4.496443174509689e-12,
+  "common_gd_diff": 1.1383862577376367e-11,
+  "commonHA_pts_diff": -8.691928303770079e-13,
+  "commonHA_gd_diff": -4.1597111944487e-13,
+  "gaH2_diff": 6.03994785161729e-12
  },
- "test_correct": 106,
- "updated": "2026-12-09 (adj_xg_diff seed 0.0 -> 0.30, probe: CV 379.3 / test 130 default genome)"
+ "test_correct": 126,
+ "updated": "2026-12-09 23:17:03 CST"
 }

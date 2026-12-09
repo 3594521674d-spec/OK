@@ -242,6 +242,10 @@ GENOME_BOUNDS = [
     (-0.2, 0.6),
     (0.02, 0.16),
     (0.0, 0.5),
+    # [41] 概率校准温度（2026-12-09）：raw = softmax(logit / temp)。
+    # 1.0 = 不动；0.5 起把 logit 放大一倍（热门更热），2.0 往均匀拉
+    # （平局/冷门抬起来），上限 2.5 防止把模型拉成三条各 1/3。
+    (0.5, 2.5),
 ]
 # 首发缺主力基因在基因组里的位置（研究特征之后）
 LINEUP_GENE_INDEX = 15 + len(EXTRA_FEATURES)
@@ -316,6 +320,15 @@ DRAW_RULE_GENE_NAMES = ["g_draw_rule", "g_draw_thresh", "g_draw_half",
 # 只有开关 [36] 交给进化做二元决策——原来 5 位一起变异，GA 把开关漂到
 # 0.1232 直接把规则关了，等于没进化。
 DRAW_RULE_GENE_DEFAULTS = [1.0, 0.18, 0.2, 0.08, 0.0]
+# 概率校准基因（2026-12-09）：温度缩放 g_temp，raw = softmax(logit / g_temp)。
+# 默认 1.0 = 不动；< 1 放大强弱差（大热门更热），> 1 往均匀拉（平局/冷门
+# 概率抬起来）。模型原数概率长期偏主胜、压客胜（训练集平均预测
+# [0.415,0.243,0.343] vs 实际 [0.443,0.251,0.307]），这里给进化一根
+# 校准的旋钮，不引外部信息、不读赔率。
+TEMP_GENE_START = DRAW_MIX_GENE_INDEX + 1
+TEMP_GENE_INDEX = TEMP_GENE_START
+TEMP_GENE_NAME = "g_temp"
+TEMP_GENE_DEFAULT = 1.0
 # DRAW_MIX_W / DRAW_MIX_BAND_MIN / DRAW_MIX_BAND_MAX 已删（2026-12-09
 # 郝爷令：禁止看赔率，平局加成混赔率整个拿掉）。
 # 平局规则“两边平”容差（2026-12-08 收 id）：主客整形后概率差 <= 0.08 才判平
@@ -342,7 +355,7 @@ GENOME_NAMES = ["floor_H", "floor_D", "floor_A", "elo_mult",
                 *["x_" + f for f in EXTRA_FEATURES], LINEUP_GENE_NAME,
                 REDCARD_GENE_NAME, VALUE_GENE_NAME,
                 *MARKET_GENE_NAMES,
-                *BIAS_GENE_NAMES, *DRAW_RULE_GENE_NAMES]
+                *BIAS_GENE_NAMES, *DRAW_RULE_GENE_NAMES, TEMP_GENE_NAME]
 # 郝爷定的硬规则下限（基因的中心值）；下限只能在 BOUNDS 内小动，不能拿掉。
 HARD_FLOORS = (0.25, 0.20, 0.25)
 DEFAULT_GENOME = ([0.25, 0.20, 0.25, 1.0] + [1.0] * 11
@@ -350,7 +363,7 @@ DEFAULT_GENOME = ([0.25, 0.20, 0.25, 1.0] + [1.0] * 11
                      for f in EXTRA_FEATURES]
                   + [LINEUP_DEFAULT, REDCARD_DEFAULT, VALUE_DEFAULT]
                   + MARKET_GENE_DEFAULTS + BIAS_GENE_DEFAULTS
-                  + DRAW_RULE_GENE_DEFAULTS)
+                  + DRAW_RULE_GENE_DEFAULTS + [TEMP_GENE_DEFAULT])
 MIN_SELECTED = 20  # 老口径的护栏（已不用，fitness 改 Brier 后由下面三个数接替）
 # 平局规则 draw_aware（GitHub soccer_prediction 的逻辑，只取第二条，2026-12-07 测过进线上）：
 #   前两名概率差 < DRAW_AWARE_MARGIN，且 P平局 >= DRAW_AWARE_THRESHOLD，
@@ -443,7 +456,7 @@ def global_beta_from_disk():
 
 
 def global_score_case(case, coef_mult, intercept_mult, extra_coef,
-                      kappa=1.0):
+                      kappa=1.0, temp=1.0):
     """一场训练矩阵序列化后走全局 LR（run.py 存进 results.json 的 global_lr）。
 
     与 fast_eval 的全局分支同一套数学：8 个特征按联赛去均值（借训练集
@@ -485,6 +498,9 @@ def global_score_case(case, coef_mult, intercept_mult, extra_coef,
             except (TypeError, ValueError):
                 continue
     logits = logits + np.array([adj, 0.0, -adj])
+    # 概率校准温度（基因 [41]），与 fast_eval 同一套公式。
+    if abs(float(temp) - 1.0) > 1e-12:
+        logits = logits / float(temp)
     z = logits - logits.max()
     e = np.exp(z)
     return [float(v) for v in e / e.sum()]
@@ -566,8 +582,11 @@ def raw_probs(case, genome=None):
             if _v is not None:
                 extra_n[_name] = float(genome[_gi]) * float(_v)
         # 全局 LR 的 logit 证据乘身价基因（见 fast_eval 全局分支）。
+        _temp = (float(genome[TEMP_GENE_INDEX])
+                 if len(genome) > TEMP_GENE_INDEX else 1.0)
         p = global_score_case(case, mults_n, float(genome[14]), extra_n,
-                              kappa=float(genome[VALUE_GENE_INDEX]))
+                              kappa=float(genome[VALUE_GENE_INDEX]),
+                              temp=_temp)
         if p is not None:
             return p
     if genome is not None and len(genome) > 14:
@@ -616,13 +635,17 @@ def raw_probs(case, genome=None):
                 or abs(im - 1.0) > 1e-12
                 or (extra_coef and any(abs(v) > 1e-12
                                        for v in extra_coef.values()))):
+            # 概率校准温度（基因 [41]）：与 fast_eval / global_score_case
+            # 同一套 softmax(log p / temp)，标量路径与矩阵路径逐数对齐。
+            _temp = (float(genome[TEMP_GENE_INDEX])
+                     if len(genome) > TEMP_GENE_INDEX else 1.0)
             if _wrap_score_case is not None:
                 p = [float(v) for v in _wrap_score_case(
                     case, coef_mult=mults, intercept_mult=im,
-                    extra_coef=extra_coef)]
+                    extra_coef=extra_coef, temp=_temp)]
             else:
                 p = placeholder_score(case)
-            return p
+            return list(_calibration_sharpening([p], _temp)[0])
     key = _case_key(case)
     hit = _RAW_PROB_CACHE.get(key)
     if hit is not None:
@@ -1058,6 +1081,22 @@ def add_global_ref(matrix, ref_matrix=None):
     return matrix
 
 
+def _calibration_sharpening(p, temp):
+    """概率校准温度（基因 [41]）的向量化收尾：softmax(log p / temp)。
+
+    只缩放概率本身（= softmax(原 logit / temp) 的等价写法，softmax 与
+    加常数无关），不动平局/主客的结构，也不读任何外部信息。
+    temp=1.0 时原样返回（与改动前逐数一致）。
+    """
+    if abs(float(temp) - 1.0) < 1e-12:
+        return p
+    pr = np.clip(np.asarray(p, dtype=float), 1e-9, None)
+    lg = np.log(pr) / float(temp)
+    lg = lg - lg.max(axis=1, keepdims=True)
+    e = np.exp(lg)
+    return e / e.sum(axis=1, keepdims=True)
+
+
 def _apply_elo_multiplier_vec(p, mult):
     """apply_elo_multiplier 的向量化版（同一套公式）。"""
     p = np.clip(np.array(p, dtype=float), 1e-6, None)
@@ -1138,6 +1177,11 @@ def fast_eval(genome, matrix):
     logits[:, 0] += adj
     logits[:, 2] -= adj
     # 全局分支在不在都一样：adj 是两边共同加的那项（±），各联赛路径也照加。
+    # 概率校准温度（基因 [41]，2026-12-09）：softmax(logit / temp)，
+    # 只缩放 logit、不碰任何外部信息。默认 1.0 与改动前逐数一致。
+    temp = g[TEMP_GENE_INDEX] if len(g) > TEMP_GENE_INDEX else 1.0
+    if abs(temp - 1.0) > 1e-12:
+        logits = logits / float(temp)
     z = logits - logits.max(axis=1, keepdims=True)
     e = np.exp(z)
     raw = e / e.sum(axis=1, keepdims=True)

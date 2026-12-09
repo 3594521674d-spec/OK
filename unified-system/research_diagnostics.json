@@ -1,134 +1,138 @@
 {
  "permutation": {
   "strength": {
-   "test_correct": 103,
-   "drop": 3
+   "test_correct": 117,
+   "drop": 9
   },
   "matchup": {
-   "test_correct": 104,
-   "drop": 2
+   "test_correct": 125,
+   "drop": 1
   },
   "momentum": {
-   "test_correct": 82,
-   "drop": 24
+   "test_correct": 104,
+   "drop": 22
   }
  },
  "four_step": {
-  "error": "module 'ratings' has no attribute 'matrix_probs'"
+  "with_xg": 225,
+  "wrong": 99,
+  "xg_right_model_wrong": 27,
+  "dc_right_model_wrong": 0,
+  "model_followed_xg": 53
  },
  "market": {
-  "n_test": 177,
-  "agree": 118,
-  "disagree": 59,
-  "agree_correct": 70,
-  "disagree_model_correct": 36,
-  "disagree_market_correct": 8,
-  "market_correct": 78,
-  "model_correct": 106
+  "n_test": 225,
+  "agree": 152,
+  "disagree": 73,
+  "agree_correct": 86,
+  "disagree_model_correct": 40,
+  "disagree_market_correct": 14,
+  "market_correct": 100,
+  "model_correct": 126
  },
  "monitoring": {
   "德甲": {
-   "n": 29,
-   "correct": 18,
-   "logloss": 0.8722,
-   "brier": 0.3203,
-   "ece": 0.1139,
+   "n": 38,
+   "correct": 23,
+   "logloss": 0.9354,
+   "brier": 0.3483,
+   "ece": 0.0903,
    "drift_top3": [
     [
-     "commonHA_gd_diff",
-     0.513
-    ],
-    [
-     "gaH2_diff",
-     0.262
-    ],
-    [
      "simH_gd_diff",
-     0.233
+     0.337
+    ],
+    [
+     "simH_pts_diff",
+     0.279
+    ],
+    [
+     "pi_gd",
+     0.205
     ]
    ]
   },
   "意甲": {
-   "n": 37,
-   "correct": 27,
-   "logloss": 0.7715,
-   "brier": 0.2828,
-   "ece": 0.1465,
+   "n": 47,
+   "correct": 29,
+   "logloss": 0.9009,
+   "brier": 0.3336,
+   "ece": 0.0546,
    "drift_top3": [
     [
-     "commonHA_pts_diff",
-     0.417
+     "simH_pts_diff",
+     0.252
     ],
     [
-     "commonHA_gd_diff",
-     0.277
+     "pi_gd",
+     0.202
     ],
     [
-     "gaH2_diff",
-     0.251
+     "simH_gd_diff",
+     0.187
     ]
    ]
   },
   "法甲": {
-   "n": 32,
-   "correct": 21,
-   "logloss": 0.9466,
-   "brier": 0.3578,
-   "ece": 0.1582,
+   "n": 41,
+   "correct": 24,
+   "logloss": 1.0018,
+   "brier": 0.3769,
+   "ece": 0.1114,
    "drift_top3": [
     [
      "simH_gd_diff",
-     0.325
+     0.229
+    ],
+    [
+     "pi_gd",
+     0.211
     ],
     [
      "simH_pts_diff",
-     0.273
-    ],
-    [
-     "gaH2_diff",
-     0.201
+     0.178
     ]
    ]
   },
   "英超": {
-   "n": 42,
-   "correct": 21,
-   "logloss": 1.0051,
-   "brier": 0.3858,
-   "ece": 0.0319,
+   "n": 52,
+   "correct": 26,
+   "logloss": 1.0315,
+   "brier": 0.3974,
+   "ece": 0.0431,
    "drift_top3": [
     [
      "sp_diff",
-     0.116
+     0.11
     ],
     [
      "simH_pts_diff",
-     0.102
+     0.087
     ],
     [
-     "simH_gd_diff",
-     0.061
+     "att_diff",
+     0.065
     ]
    ]
   },
   "西甲": {
-   "n": 37,
-   "correct": 19,
-   "logloss": 0.9899,
-   "brier": 0.3675,
-   "ece": 0.1397,
+   "n": 47,
+   "correct": 24,
+   "logloss": 0.9982,
+   "brier": 0.3777,
+   "ece": 0.151,
    "drift_top3": [
     [
      "bc_diff",
-     0.452
+     0.369
     ],
     [
-     "adj_xg_diff",
-     0.247
+     "elo_chg_diff",
+     0.107
     ],
     [
-     "commonHA_pts_diff",
-     0.228
+     "simH_pts_diff",
+     0.065
     ]
    ]
   }
@@ -136,71 +140,71 @@
  "data_quality": {
   "elo_chg_diff": {
    "missing_nonfinite": 0,
-   "n": 177
+   "n": 225
   },
   "pi_gd": {
    "missing_nonfinite": 0,
-   "n": 177
+   "n": 225
   },
   "att_diff": {
    "missing_nonfinite": 0,
-   "n": 177
+   "n": 225
   },
   "def_diff": {
    "missing_nonfinite": 0,
-   "n": 177
+   "n": 225
   },
   "g_att_diff": {
    "missing_nonfinite": 0,
-   "n": 177
+   "n": 225
   },
   "sp_diff": {
    "missing_nonfinite": 0,
-   "n": 177
+   "n": 225
   },
   "bc_diff": {
    "missing_nonfinite": 0,
-   "n": 177
+   "n": 225
   },
   "simH_pts_diff": {
    "missing_nonfinite": 0,
-   "n": 177
+   "n": 225
   },
   "simH_gd_diff": {
    "missing_nonfinite": 0,
-   "n": 177
+   "n": 225
   },
   "adj_xg_diff": {
    "missing_nonfinite": 0,
-   "n": 177
+   "n": 225
   },
   "home_adv_diff": {
    "missing_nonfinite": 0,
-   "n": 177
+   "n": 225
   },
   "elo_conf_diff": {
    "missing_nonfinite": 0,
-   "n": 177
+   "n": 225
   },
   "common_gd_diff": {
    "missing_nonfinite": 0,
-   "n": 177
+   "n": 225
   },
   "commonHA_pts_diff": {
    "missing_nonfinite": 0,
-   "n": 177
+   "n": 225
   },
   "commonHA_gd_diff": {
    "missing_nonfinite": 0,
-   "n": 177
+   "n": 225
   },
   "gaH2_diff": {
    "missing_nonfinite": 0,
-   "n": 177
+   "n": 225
   }
  },
  "leak_audit": {},
- "generated_at": "2026-12-08 06:09:43 CST",
- "baseline_test_correct": 106,
- "n_test": 177
+ "generated_at": "2026-12-09 23:17:03 CST",
+ "baseline_test_correct": 126,
+ "n_test": 225
 }

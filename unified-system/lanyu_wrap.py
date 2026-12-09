@@ -81,7 +81,7 @@ def shape_floors(p, floors=DEFAULT_FLOORS):
 
 def score_features(model, league, feats12, h2h_gd=None, fin5_diff=None,
                    coef_mult=None, intercept_mult=1.0,
-                   extra_feats=None, extra_coef=None):
+                   extra_feats=None, extra_coef=None, temp=1.0):
     """给一场打分。
 
     model：load_model() 读出的 dict；league：联赛中文名（英超/西甲/意甲/德甲/法甲）。
@@ -133,6 +133,9 @@ def score_features(model, league, feats12, h2h_gd=None, fin5_diff=None,
             except (TypeError, ValueError):
                 continue
         logits = logits + np.array([adj, 0.0, -adj], dtype=float)
+    # 概率校准温度（基因组基因 [41]）：只缩放 logit，不读外部信息。
+    if abs(float(temp) - 1.0) > 1e-12:
+        logits = np.asarray(logits, dtype=float) / float(temp)
     raw = _softmax(logits)
     pick_raw = int(np.argmax(raw))
     flipped = False  # 翻转规则已去掉（2026-12-07 郝爷令）
@@ -156,7 +159,7 @@ FIVE_LEAGUES = ["英超", "西甲", "意甲", "德甲", "法甲"]
 
 
 def score_case(case, model=None, coef_mult=None, intercept_mult=1.0,
-               extra_coef=None):
+               extra_coef=None, temp=1.0):
     """给一场 case dict 打分（供 evolve.py / kernel.py 调用）。
 
     case 需含 league / features（9 个数，删 xG、删 elo_diff_c 后；12 个数的旧 list 也兼容）/ h2h_gd / fin5_diff。
@@ -191,10 +194,11 @@ def score_case(case, model=None, coef_mult=None, intercept_mult=1.0,
         raws = [score_features(model, lg, case["features"],
                                case.get("h2h_gd"), case.get("fin5_diff"),
                                coef_mult, intercept_mult,
-                               extra_feats, extra_coef)["raw"]
+                               extra_feats, extra_coef, temp=temp)["raw"]
                 for lg in FIVE_LEAGUES]
         return [sum(r[i] for r in raws) / len(raws) for i in range(3)]
     res = score_features(model, case["league"], case["features"],
                          case.get("h2h_gd"), case.get("fin5_diff"),
-                         coef_mult, intercept_mult, extra_feats, extra_coef)
+                         coef_mult, intercept_mult, extra_feats, extra_coef,
+                         temp=temp)
     return res["raw"]
