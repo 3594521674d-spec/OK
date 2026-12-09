@@ -278,22 +278,7 @@
   /* 串子收尾：最后一场（最难一场）用一条细线隔开，不换色不换字 */
   ol.legs li.tail { border-top: 1px solid var(--hairline-strong); }
 
-  /* 状态区数字条：测试分数与三折 CV 并排，等宽数字对齐（ui.22） */
-  .stats {
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: var(--s-2);
-    margin-bottom: var(--s-3);
-  }
-  .stat {
-    background: var(--surface-2);
-    border: 1px solid var(--hairline);
-    border-radius: var(--r-sm);
-    padding: var(--s-3);
-    min-height: 44px;
-  }
-  .stat .label { font-size: var(--fs-micro); color: var(--text-3); letter-spacing: 0.06em; }
-  .stat .value { font-size: 24px; font-weight: 750; letter-spacing: -0.6px; margin-top: 2px; }
-  .stat .value small { font-size: var(--fs-small); font-weight: 500; color: var(--text-2); letter-spacing: 0; }
+  /* 2026-12-10：状态区的数字条已去掉，样式一起删，免得留死代码。 */
 
   footer {
     font-size: var(--fs-micro);
@@ -346,20 +331,11 @@
 </section>
 
 <section class="status" aria-label="系统状态">
+  <!-- 2026-12-10 精简：测试分数、三折验证、当前阶段这些技术数字对看球没用，删掉。
+       只保留"数据更新到"（判断数据新不新）和"最近一次改动"（看系统有没有在动）。 -->
   <h2>系统状态</h2>
-  <div class="stats">
-    <div class="stat">
-      <div class="label">测试分数</div>
-      <div class="value">130 / 225 <small>场</small></div>
-    </div>
-    <div class="stat">
-      <div class="label">近三折验证（对场数）</div>
-      <div class="value">384.3 <small>场均值</small></div>
-    </div>
-  </div>
   <div class="kv"><span class="k">数据更新到</span><span class="v">12月9日 23:11（最近赛果 12月7日）</span></div>
   <div class="kv"><span class="k">最近一次改动</span><span class="v"><span class="change">修正进化选择：种群排序与早停只用前两折、最新一折只当验证折；随机个体改为绕默认值抖动，子代加单基因爬坡。三折均值 380.7 → 384.3，测试 132 → 132。</span></span></div>
-  <div class="kv"><span class="k">当前阶段</span><span class="v">模型已改进，串子已换成未来场次，待下一轮。</span></div>
 </section>
 
 <footer>只做模拟预测，不构成任何投注建议<br>预测只用球队实力、xG、状态、首发与身价</footer>
