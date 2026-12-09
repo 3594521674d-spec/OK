@@ -36,7 +36,14 @@ import time
 import numpy as np
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-BACKTEST_DIR = os.path.expanduser("~/workspace/lanyu-backtest")
+# 原来写死 ~/workspace/lanyu-backtest（生成这套代码的机器上的路径），
+# GitHub Actions 里没有这个目录，研究层每轮都 FileNotFoundError 空转。
+# 改成：环境变量优先 -> 仓库内 unified-system 自己 -> 老的 ~ 路径。
+BACKTEST_DIR = (
+    os.environ.get("LANYU_BACKTEST_DIR")
+    or os.path.dirname(os.path.abspath(__file__))
+    or os.path.expanduser("~/workspace/lanyu-backtest")
+)
 CASES_PATH = os.path.join(BACKTEST_DIR, "five-leagues-cases-2season.json")
 REGISTRY_PATH = os.path.join(BASE_DIR, "research_registry.json")
 RATINGS_CACHE_PATH = os.path.join(BASE_DIR, "ratings-cache.json")

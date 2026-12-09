@@ -1513,6 +1513,29 @@ def is_matchup_blocked_home(home=None, away=None):
     return False
 
 
+def predict_redcards_ou(exp_r):
+    """红牌「有/无」二分类概率（泊松，均值 exp_r 张红牌/场）。
+
+    2026-12-09 补回：原函数在 2026-12-08 删红牌层时被一起删掉，
+    但 market_pick.py 第 69 行仍在 `from full_predict import
+    predict_redcards_ou`，导致「挑玩法」整块每轮都 ImportError 空转。
+    这里按泊松补一个等价实现：
+        P(无红牌) = exp(-exp_r)
+        P(有红牌) = 1 - P(无红牌)
+    返回 (pick, p_any, p_none)，pick 是 "有" 或 "无"（谁概率大给谁）。
+    exp_r <= 0 或非法时按「无」处理，避免除零。
+    """
+    try:
+        lam = float(exp_r)
+    except (TypeError, ValueError):
+        lam = 0.0
+    if lam <= 0.0:
+        return "无", 0.0, 1.0
+    p_none = math.exp(-lam)
+    p_any = 1.0 - p_none
+    return ("有" if p_any > p_none else "无"), p_any, p_none
+
+
 def poisson_pmf(k, lam):
     """柏松 P(X=k)，标准库实现。通用小工具，留给 work/ 诊断脚本用；
     live 预测层已不用它（红牌大小盘走 math.exp，比分层已删）。"""
