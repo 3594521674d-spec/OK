@@ -34,6 +34,11 @@ OUT = os.path.join(_HERE, "parlays.json")
 CUT_HOME = 0.72
 CUT_AWAY = 0.60
 STRONG = 0.78
+# 低把握的"可入串"下限（2026-12-10 用户要求）：
+# 高把握凑不满时，可以拿低把握的补，但只补"概率高一点的"那种。
+# 实测 11-15 号窗口：前 4 场 72-79%（高把握），第 5 场起 67/66/64/62/62/61/60，
+# 第 12 场正好 60%，第 13 场掉到 59%。所以卡 0.60 —— 低于这个的不要。
+MIN_FILL = 0.60
 
 
 def _side_prob(item):
@@ -71,17 +76,23 @@ def main():
     win = [x for x in pool if dfrom <= x["date"] <= dto]
     win = [x for x in win if x.get("favored") != "平局"]
 
-    # 只留推荐档以内（重点 + 推荐），低把握一律不要
-    good = []
-    low = []
+    # 2026-12-10 修：tier / side_prob 都是按四舍五入到 4 位存的，
+    # 72.0% 这种卡在门槛上的会被判成"低把握"。这里先按存储值重算一遍
+    # tier，把 recommended / tier 字段覆盖掉，免得面板和顺序不一致。
     for x in win:
-        t, _ = _tier(x)
-        if t <= 1:
-            good.append(x)
-        else:
-            low.append(x)
+        t, nm = _tier(x)
+        x["tier"] = nm
+        x["recommended"] = (t <= 1)
 
-    good.sort(key=lambda x: (_tier(x)[0], -_side_prob(x), x["date"]))
+    # 分三组：重点/推荐（高把握） → 可补的低把握（>=MIN_FILL） → 太低的（不要）
+    good = [x for x in win if _tier(x)[0] <= 1]
+    fill = [x for x in win if _tier(x)[0] == 2 and _side_prob(x) >= MIN_FILL]
+    too_low = [x for x in win if _tier(x)[0] == 2 and _side_prob(x) < MIN_FILL]
+
+    good.sort(key=lambda x: (-_side_prob(x), x["date"]))
+    fill.sort(key=lambda x: (-_side_prob(x), x["date"]))
+    # 高把握用完再用可补的
+    good = good + fill
 
     n_parlay = 2
     legs = args.legs
@@ -110,12 +121,14 @@ def main():
     out = {
         "meta": {
             "window": f"{dfrom} 至 {dto}",
-            "rule": (f"只串高把握场（重点>= {STRONG:.0%} / "
-                     f"推荐：主胜>={CUT_HOME:.0%} 客胜>={CUT_AWAY:.0%}），"
-                     f"低把握的不进串子"),
+            "rule": (f"优先高把握（重点>={STRONG:.0%} / 推荐：主胜>="
+                     f"{CUT_HOME:.0%} 客胜>={CUT_AWAY:.0%}）；不够时用低把握补，"
+                     f"但把握要 >={MIN_FILL:.0%}"),
             "window_matches": len(win),
             "good_matches": len(good),
-            "excluded_low": len(low),
+            "high_matches": len(good) - len(fill),
+            "fill_matches": len(fill),
+            "excluded_low": len(too_low),
             "model": "蓝鱼 v15-global · 只用实力/xG/状态/首发/身价，不看赔率",
             "generated_at": datetime.now(timezone(timedelta(hours=8))).strftime(
                 "%Y-%m-%d %H:%M:%S CST"),
@@ -123,13 +136,14 @@ def main():
         "parlay1": p1,
         "parlay2": p2,
         "not_enough": not_enough,
-        "excluded_low": len(low),
+        "excluded_low": len(too_low),
     }
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
 
     print(f"窗口 {dfrom} ~ {dto}：{len(win)} 场")
-    print(f"  高把握（重点/推荐）{len(good)} 场，低把握排除 {len(low)} 场")
+    print(f"  高把握 {len(good) - len(fill)} 场，可补低把握 {len(fill)} 场"
+          f"（>={MIN_FILL:.0%}），太低的排除 {len(too_low)} 场")
     for name, arr in (("串一", p1), ("串二", p2)):
         if not arr:
             print(f"{name}：无场次")
@@ -137,10 +151,10 @@ def main():
         print(f"{name}（{len(arr)} 串 1）：")
         for l in arr:
             print(f"  {l['date']} {l['league']} {l['home']} vs {l['away']} "
-                  f"买{l['pick']} {l['prob']:.0%} [{l['tier']}]")
+                  f"买{l['pick']} {l['prob']:.1%} [{l['tier']}]")
     if not_enough:
-        print(f"⚠ 高把握场只有 {len(good)} 场，凑不满两个 {legs} 串 1，"
-              f"已按实际场数出串（没拿低把握的凑）")
+        print(f"⚠ 够格的只有 {len(good)} 场，凑不满两个 {legs} 串 1，"
+              f"已按实际场数出串")
     return 0
 
 

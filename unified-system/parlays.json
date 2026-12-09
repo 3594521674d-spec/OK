@@ -1,12 +1,14 @@
 {
  "meta": {
   "window": "2026-12-11 至 2026-12-15",
-  "rule": "只串高把握场（重点>= 78% / 推荐：主胜>=72% 客胜>=60%），低把握的不进串子",
+  "rule": "优先高把握（重点>=78% / 推荐：主胜>=72% 客胜>=60%）；不够时用低把握补，但把握要 >=60%",
   "window_matches": 48,
-  "good_matches": 4,
-  "excluded_low": 44,
+  "good_matches": 10,
+  "high_matches": 4,
+  "fill_matches": 6,
+  "excluded_low": 38,
   "model": "蓝鱼 v15-global · 只用实力/xG/状态/首发/身价，不看赔率",
-  "generated_at": "2026-12-10 02:12:30 CST"
+  "generated_at": "2026-12-10 02:13:41 CST"
  },
  "parlay1": [
   {
@@ -56,9 +58,82 @@
    "certainty": "较有把握",
    "tier": "推荐",
    "recommended": true
+  },
+  {
+   "no": 5,
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "斯图加特",
+   "away": "柏林联合",
+   "pick": "主胜",
+   "prob": 0.7157,
+   "certainty": "较有把握",
+   "tier": "低把握",
+   "recommended": true
+  },
+  {
+   "no": 6,
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "马竞",
+   "away": "瓦伦西亚",
+   "pick": "主胜",
+   "prob": 0.6689,
+   "certainty": "较有把握",
+   "tier": "低把握",
+   "recommended": true
   }
  ],
- "parlay2": [],
+ "parlay2": [
+  {
+   "no": 1,
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "尤文图斯",
+   "away": "蒙扎",
+   "pick": "主胜",
+   "prob": 0.66,
+   "certainty": "较有把握",
+   "tier": "低把握",
+   "recommended": true
+  },
+  {
+   "no": 2,
+   "date": "2026-12-12",
+   "league": "法甲",
+   "home": "巴黎圣日耳曼",
+   "away": "巴黎FC",
+   "pick": "主胜",
+   "prob": 0.6244,
+   "certainty": "较有把握",
+   "tier": "低把握",
+   "recommended": true
+  },
+  {
+   "no": 3,
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "曼城",
+   "away": "切尔西",
+   "pick": "主胜",
+   "prob": 0.615,
+   "certainty": "略有倾向",
+   "tier": "低把握",
+   "recommended": true
+  },
+  {
+   "no": 4,
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "布莱顿",
+   "away": "埃弗顿",
+   "pick": "主胜",
+   "prob": 0.609,
+   "certainty": "略有倾向",
+   "tier": "低把握",
+   "recommended": true
+  }
+ ],
  "not_enough": true,
- "excluded_low": 44
+ "excluded_low": 38
 }

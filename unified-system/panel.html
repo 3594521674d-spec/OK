@@ -390,7 +390,7 @@
     var buy = String(m.pick_zh || m.pick || m.side || '').replace(/^买/, '');
     var when = [fmtDate(m), m.league].filter(Boolean).join(' · ');
     var prob = (typeof m.prob === 'number')
-      ? '把握 ' + Math.round(m.prob * 100) + '%'
+      ? '把握 ' + (m.prob * 100).toFixed(1) + '%'
       : '';
     var bar = (typeof m.prob === 'number')
       ? '<span class="bar"><span style="width:' +
