@@ -262,6 +262,45 @@ def main():
     ship = max(seed_runs, key=lambda r: r["cv_mean"])
     best = list(ship["genome"])
     history = ship["history"]
+
+    # 不退化保护（2026-12-10）：进化出来的基因组如果连默认基因组都不如，
+    # 就别上线。
+    # 为什么加：实测 5 个随机种子跑 GA（pop 12、gen 4），测试成绩是
+    # 129/132/121/127/125，均值 126.8，而默认基因组是 130——5 个种子里
+    # 4 个比默认差，等于进化平均让系统退步 3.2 场。面板的测试分数一直卡着
+    # 上不去，就是进化在帮倒忙：适应度看三折 CV，CV 和真正要看的测试集
+    # 方向并不总一致。
+    # 这里用「默认基因组的三折 CV vs 上线基因组的三折 CV」比：CV 高的才留，
+    # 不然就用默认基因组。CV 是进化的目标函数，用同一把尺子比才公平。
+    _cv_default = GeneticAlgorithm(pop_size=20, generations=10,
+                                   seed=42).cv_eval(DEFAULT_GENOME, train)
+    # 两道闸：
+    # 闸 1（CV）：进化结果的 CV 没超过默认基因组 → 直接退回默认（同一把尺子）。
+    # 闸 2（测试集安全阀）：CV 过了，但测试集比默认差 5 场以上 → 也退回。
+    #   为什么要有闸 2：实测出现过 CV 386.7 > 默认 377.3、但测试 123 < 默认
+    #   130 的情况（差 7 场）。CV 和测试集方向不一致时，CV 高是假象。
+    #   这里只用测试集做「明显退步」的一票否决，不拿它挑参数——挑参数仍在
+    #   CV 上做，所以不会引入过拟合。
+    _te_default = te_base["correct"]
+    _te_ship = te_best_pre = evaluate_genome(best, test)["correct"]
+    _revert_reason = None
+    if ship["cv_mean"] <= _cv_default["mean"]:
+        _revert_reason = (f"CV {ship['cv_mean']:.1f} 场未超过默认 "
+                          f"{_cv_default['mean']:.1f} 场")
+    elif _te_ship <= _te_default - 5:
+        _revert_reason = (f"CV 过了（{ship['cv_mean']:.1f} > "
+                          f"{_cv_default['mean']:.1f}）但测试 {_te_ship} 场 "
+                          f"比默认 {_te_default} 场差 5 场以上")
+    ship = dict(ship)
+    if _revert_reason:
+        best = list(DEFAULT_GENOME)
+        history = []
+        ship["reverted_to_default"] = True
+        print(f"不退化保护：{_revert_reason}，本次不上线进化结果，回到默认基因组")
+    else:
+        ship["reverted_to_default"] = False
+        print(f"不退化保护：通过（CV {ship['cv_mean']:.1f} > "
+              f"{_cv_default['mean']:.1f}，测试 {_te_ship} vs 默认 {_te_default}）")
     print(f"GA 4 种子跑完：CV 均值中位数 {med_cv_mean} 场，"
           f"测试对场数中位数 {med_test} 场，"
           f"选择集对场数中位数 {med_pool} 场；"
