@@ -242,10 +242,18 @@ GENOME_BOUNDS = [
     (-0.2, 0.6),
     (0.02, 0.16),
     (0.0, 0.5),
-    # [41] 概率校准温度（2026-12-09）：raw = softmax(logit / temp)。
-    # 1.0 = 不动；0.5 起把 logit 放大一倍（热门更热），2.0 往均匀拉
-    # （平局/冷门抬起来），上限 2.5 防止把模型拉成三条各 1/3。
-    (0.5, 2.5),
+    # [40]/[41] 胜平负核心偏置（2026-12-09，原平局加成空位）：
+    #   [40] g_bias_q：raw 主胜 logit +q、客胜 logit -q（主客强弱调）；
+    #   [41] g_bias_p：raw 主胜 logit +p、客胜 logit +p，平局 -2p
+    #        （主客合计 vs 平局的强弱）。
+    # 只平移模型自己输出的 logit，不读赔率、不读市场概率；默认 0.0。
+    (-0.6, 0.6),
+    (-0.6, 0.6),
+    # [42] 概率校准温度（2026-12-09）：raw = softmax(logit / temp)。
+    # 1.0 = 不动；0.5 起把 logit 放大一倍（热门更热），2.0 往均匀拉。
+    # 2026-12-09 把范围从 (0.5,2.5) 收到 (0.8,1.2)：大温度只会把整条
+    # 选边选成平局、三折 CV 掉 10 场，偏置两把尺子比温度更灵。
+    (0.8, 1.2),
 ]
 # 首发缺主力基因在基因组里的位置（研究特征之后）
 LINEUP_GENE_INDEX = 15 + len(EXTRA_FEATURES)
@@ -301,9 +309,19 @@ DRAW_SWITCH_GENE_INDEX = DRAW_RULE_GENE_START
 DRAW_THRESH_GENE_INDEX = DRAW_RULE_GENE_START + 1
 DRAW_HALF_GENE_INDEX = DRAW_RULE_GENE_START + 2
 DRAW_MARGIN_GENE_INDEX = DRAW_RULE_GENE_START + 3
-DRAW_MIX_GENE_INDEX = DRAW_RULE_GENE_START + 4
+DRAW_MIX_GENE_INDEX = DRAW_RULE_GENE_START + 4  # 历史名：现在拆成下面两个核心偏置位
+# 2026-12-09：平局加成（混赔率）删掉后，[40] 一直是空占位；把 [40]/[41]
+# 改成胜平负核心偏置——训练集目标分布是 44%/25%/31%，模型平均给
+# 39%/24%/37%，客胜系统性偏热、主胜偏冷。两个偏置直接平移 logit
+# （raw H += bias_q，raw A -= bias_q），只从模型自己的训练标签里学，
+# 不看任何赔率。默认 0.0 = 与改动前逐数一致。
+BIAS_Q_GENE_INDEX = DRAW_MIX_GENE_INDEX
+BIAS_P_GENE_INDEX = DRAW_MIX_GENE_INDEX + 1
+BIAS_Q_GENE_NAME = "g_bias_q"
+BIAS_P_GENE_NAME = "g_bias_p"
+CORE_BIAS_GENE_NAMES = [BIAS_Q_GENE_NAME, BIAS_P_GENE_NAME]
 DRAW_RULE_GENE_NAMES = ["g_draw_rule", "g_draw_thresh", "g_draw_half",
-                        "g_draw_margin", "g_draw_mix"]
+                        "g_draw_margin"] + CORE_BIAS_GENE_NAMES
 # 默认 = 平局规则开、阈值 0.18、half 0.2、margin 0.08、加成关（0.0）。
 # 2026-12-08 改判平口径（默认基因组整条扫过，训练三折 CV + 测试都过）：
 #   - 旧口径（half 0.0，只要 P平 >= 0.5×max）：训练 1152、测试 128，
@@ -319,13 +337,13 @@ DRAW_RULE_GENE_NAMES = ["g_draw_rule", "g_draw_thresh", "g_draw_half",
 # 阈值/half/margin/加成在 clamp 里锁死（见 _lock_dead_and_market），
 # 只有开关 [36] 交给进化做二元决策——原来 5 位一起变异，GA 把开关漂到
 # 0.1232 直接把规则关了，等于没进化。
-DRAW_RULE_GENE_DEFAULTS = [1.0, 0.18, 0.2, 0.08, 0.0]
+DRAW_RULE_GENE_DEFAULTS = [1.0, 0.18, 0.2, 0.08, 0.0, 0.0]  # 末两位=核心偏置 q/p
 # 概率校准基因（2026-12-09）：温度缩放 g_temp，raw = softmax(logit / g_temp)。
 # 默认 1.0 = 不动；< 1 放大强弱差（大热门更热），> 1 往均匀拉（平局/冷门
 # 概率抬起来）。模型原数概率长期偏主胜、压客胜（训练集平均预测
 # [0.415,0.243,0.343] vs 实际 [0.443,0.251,0.307]），这里给进化一根
 # 校准的旋钮，不引外部信息、不读赔率。
-TEMP_GENE_START = DRAW_MIX_GENE_INDEX + 1
+TEMP_GENE_START = BIAS_P_GENE_INDEX + 1  # 41：基因位 [40]/[41] 给了核心偏置，温度挪到 [42]
 TEMP_GENE_INDEX = TEMP_GENE_START
 TEMP_GENE_NAME = "g_temp"
 TEMP_GENE_DEFAULT = 1.0
@@ -456,7 +474,7 @@ def global_beta_from_disk():
 
 
 def global_score_case(case, coef_mult, intercept_mult, extra_coef,
-                      kappa=1.0, temp=1.0):
+                      kappa=1.0, temp=1.0, core_bias=(0.0, 0.0)):
     """一场训练矩阵序列化后走全局 LR（run.py 存进 results.json 的 global_lr）。
 
     与 fast_eval 的全局分支同一套数学：8 个特征按联赛去均值（借训练集
@@ -498,7 +516,11 @@ def global_score_case(case, coef_mult, intercept_mult, extra_coef,
             except (TypeError, ValueError):
                 continue
     logits = logits + np.array([adj, 0.0, -adj])
-    # 概率校准温度（基因 [41]），与 fast_eval 同一套公式。
+    # 胜平负核心偏置（基因 [40]/[41]，由 genome 传入），与 fast_eval 同一套公式。
+    bq, bp = core_bias
+    if bq != 0.0 or bp != 0.0:
+        logits = logits + np.array([bq + bp, -2.0 * bp, -bq + bp])
+    # 概率校准温度（基因 [42]），与 fast_eval 同一套公式。
     if abs(float(temp) - 1.0) > 1e-12:
         logits = logits / float(temp)
     z = logits - logits.max()
@@ -586,7 +608,7 @@ def raw_probs(case, genome=None):
                  if len(genome) > TEMP_GENE_INDEX else 1.0)
         p = global_score_case(case, mults_n, float(genome[14]), extra_n,
                               kappa=float(genome[VALUE_GENE_INDEX]),
-                              temp=_temp)
+                              temp=_temp, core_bias=_core_bias(genome))
         if p is not None:
             return p
     if genome is not None and len(genome) > 14:
@@ -737,15 +759,17 @@ def draw_aware(p, threshold=DRAW_AWARE_THRESHOLD, margin=DRAW_AWARE_MARGIN,
 
 
 def draw_genes(genome):
-    """从基因组取平局规则参数 (开关, 阈值, half, margin, 加成阈值)。
+    """从基因组取平局规则参数 (开关, 阈值, half, margin, 0.0)。
 
-    老基因组（36 个数，没有 [36..40]）一律按默认值补齐——与原来线上
-    行为逐数一致（开关 1、0.18、0.0、0.08、加成关）。
+    老基因组（没有 [36..39]）一律按默认值补齐——与原来线上行为逐数
+    一致（开关 1、0.18、0.2、0.08）。第 5 项恒 0（平局加成混赔率已删）。
     """
-    if genome is None or len(genome) <= DRAW_MIX_GENE_INDEX:
-        return tuple(DRAW_RULE_GENE_DEFAULTS)
+    if genome is None or len(genome) <= DRAW_MARGIN_GENE_INDEX:
+        return (1.0 if DRAW_RULE_GENE_DEFAULTS[0] >= 0.5 else 0.0,
+                DRAW_RULE_GENE_DEFAULTS[1], DRAW_RULE_GENE_DEFAULTS[2],
+                DRAW_RULE_GENE_DEFAULTS[3], 0.0)
     g = [float(genome[i]) for i in range(DRAW_RULE_GENE_START,
-                                         DRAW_MIX_GENE_INDEX + 1)]
+                                         DRAW_MARGIN_GENE_INDEX + 1)] + [0.0]
     return (1.0 if g[0] >= 0.5 else 0.0, g[1], g[2], g[3], g[4])
 
 
@@ -1081,6 +1105,17 @@ def add_global_ref(matrix, ref_matrix=None):
     return matrix
 
 
+def _core_bias(genome):
+    """胜平负核心偏置 (q, p)（基因 [40]/[41]，2026-12-09）。
+
+    老基因组（不够长）返回 (0.0, 0.0)——与改动前逐数一致。
+    """
+    g = list(genome or [])
+    if len(g) <= BIAS_P_GENE_INDEX:
+        return 0.0, 0.0
+    return float(g[BIAS_Q_GENE_INDEX]), float(g[BIAS_P_GENE_INDEX])
+
+
 def _calibration_sharpening(p, temp):
     """概率校准温度（基因 [41]）的向量化收尾：softmax(log p / temp)。
 
@@ -1177,7 +1212,15 @@ def fast_eval(genome, matrix):
     logits[:, 0] += adj
     logits[:, 2] -= adj
     # 全局分支在不在都一样：adj 是两边共同加的那项（±），各联赛路径也照加。
-    # 概率校准温度（基因 [41]，2026-12-09）：softmax(logit / temp)，
+    # 胜平负核心偏置（2026-12-09，基因 [40]/[41]）：只平移模型自己的
+    # logit，不读赔率。q 调主客强弱（H +q、A -q），p 调主客合计对平局
+    # （H +p、A +p、D -2p）。默认 0.0 = 与改动前逐数一致。
+    bq, bp = _core_bias(g)
+    if bq != 0.0 or bp != 0.0:
+        logits[:, 0] += bq + bp
+        logits[:, 1] -= 2.0 * bp
+        logits[:, 2] += -bq + bp
+    # 概率校准温度（基因 [42]，2026-12-09）：softmax(logit / temp)，
     # 只缩放 logit、不碰任何外部信息。默认 1.0 与改动前逐数一致。
     temp = g[TEMP_GENE_INDEX] if len(g) > TEMP_GENE_INDEX else 1.0
     if abs(temp - 1.0) > 1e-12:
@@ -1480,10 +1523,14 @@ class GeneticAlgorithm:
         # fast_eval 全局分支/global_score_case），大球队打小球队的尺度由它学。
         for i in range(LAM_SCALE_GENE_INDEX, DRAW_RULE_GENE_START):
             out[i] = DEFAULT_GENOME[i]
-        # 平局规则 [36..40]（2026-12-09 郝爷令全解锁）：开关仍按 0.5 取整
-        # 成 0/1（二元决策），阈值/half/margin/加成 [37..40] 交给进化
-        # 在 GENOME_BOUNDS 范围内自己调，不再按回默认。
+        # 平局规则 [36..39]：开关仍按 0.5 取整成 0/1（二元决策），阈值/
+        # half/margin 交给进化在 GENOME_BOUNDS 范围内自己调。
+        # [40]/[41] 是核心偏置 g_bias_q/g_bias_p：[40] 是原平局加成的空位
+        # （2026-12-09 拆成偏置，默认 0.0），[41] 原温度位改偏置、温度挪到 [42]。
+        # 三个都在 BOUNDS 里，由进化自己调，不锁。
         out[DRAW_SWITCH_GENE_INDEX] = 1.0 if out[DRAW_SWITCH_GENE_INDEX] >= 0.5 else 0.0
+        # 平局规则参数原样输出，这里没有多余动作；保留注释只为提醒：
+        # 阈值/half/margin 由 clamp 按 GENOME_BOUNDS 钳制后就生效。
         return out
 
     def random_genome(self):
