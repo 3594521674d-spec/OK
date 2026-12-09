@@ -188,10 +188,9 @@ GENOME_BOUNDS = [
     # 压到 0 特征就关了，测试只剩 101 对；0.5 以上测试都在 102 对以上。
     # 红牌是小概率事件（率差标准差 0.14），系数别放太大，不然一两场
     # 极端率差就把模型带偏。系数仍由进化在 [0.5, 1.5] 里调，不是写死的。
-    # 2026-12-08 郝爷令去掉：以上范围和默认值已作废，该位由
-    # _lock_dead_and_market 锁在 0.0（胜平负层不再读红牌特征），
-    # 范围元组留在这里只为占位，clamp 之后锁会把它按回 0.0。
-    (0.5, 1.5),
+    # 2026-12-09 郝爷令全解锁：范围改成 (0.0, 1.5)，0 表示弃用该特征，
+    # 由进化自己决定用不用、用多大（原来离线扫过 +1.0 最好）。
+    (0.0, 1.5),
     # [17+len(EXTRA_FEATURES)] 球员身价系数：动主客对数赔率差。
     # 特征是 ln(主队首发 11 人身价和) - ln(客队首发 11 人身价和），
     # 典型范围约 [-1.5, 1.5]（2.7 倍身价差 ≈ 1.0）。离线扫过（同一套最好
@@ -1428,25 +1427,19 @@ class GeneticAlgorithm:
         期望进球：dyn_dc_gap 基因 [18] 也锁死在 0.0，胜平负层不再读
         该特征。随机生成、交叉、变异、clamp 都走这里，种子基因组也一样。"""
         out = list(genome)
+        # 2026-12-09 郝爷令：全解锁——红牌、DC 期望进球、平局参数都交给进化，
+        # 让它自己决定用不用、用多大。只保留死位 [4]（特征已删，无对应列）。
         out[4] = DEFAULT_GENOME[4]
-        out[DYNDC_GENE_INDEX] = 0.0
-        out[REDCARD_GENE_INDEX] = 0.0
         # 玩法基因/把握偏置（LAM_SCALE_GENE_INDEX..DRAW_RULE_GENE_START-1）：
         # 已从主 GA 拆出，锁在默认值。身价基因 [VALUE_GENE_INDEX] 在它前面，
         # 照常变异——跨联赛全局 LR 的 logit 证据也乘这个身价基因（见
         # fast_eval 全局分支/global_score_case），大球队打小球队的尺度由它学。
         for i in range(LAM_SCALE_GENE_INDEX, DRAW_RULE_GENE_START):
             out[i] = DEFAULT_GENOME[i]
-        # 平局规则 [36..40]（2026-12-08 锁参）：只留开关 [36] 给进化当二元
-        # 决策，阈值/half/margin/加成 [37..40] 一律按回默认（08/18/0/关）。
-        # 原来 5 位全变异时 GA 会把参数漂成 0.29/0.18/0.135/0.20 这套
-        # （种子 42），开关被漂成 0.1232 -> draw_genes 判 <0.5 直接关规则，
-        # 进化实际是在“关规则 + 坏参数”和“随机参数”之间乱选；只留开关
-        # 后，进化只需要回答一个问题：平局规则要不要开。规则本身是确定性
-        # 的（首名概率领先不足 8 点就判平），参数漂移只会让它不可复现。
+        # 平局规则 [36..40]（2026-12-09 郝爷令全解锁）：开关仍按 0.5 取整
+        # 成 0/1（二元决策），阈值/half/margin/加成 [37..40] 交给进化
+        # 在 GENOME_BOUNDS 范围内自己调，不再按回默认。
         out[DRAW_SWITCH_GENE_INDEX] = 1.0 if out[DRAW_SWITCH_GENE_INDEX] >= 0.5 else 0.0
-        for i in range(DRAW_RULE_GENE_START + 1, DRAW_MIX_GENE_INDEX + 1):
-            out[i] = DEFAULT_GENOME[i]
         return out
 
     def random_genome(self):
