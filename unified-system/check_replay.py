@@ -119,6 +119,7 @@ def _model_health(cases):
     if not seasons:
         return True
     latest = seasons[-1]
+    ok = True
     rows = []
     for c in cases:
         if c.get("season") != latest:
@@ -140,6 +141,26 @@ def _model_health(cases):
 
     # 基线：全猜主胜的命中率
     base_home = 100.0 * sum(1 for _, ac, _, _ in rows if ac == "H") / n
+
+    # 先查基因表本身：名称 / 范围 / 默认值三张表必须一样长，
+    # 且默认值必须落在范围内。2026-12-10 就是这里错位（范围表多一项），
+    # 导致温度基因被 clamp 到 0.6、全赛季 173 场假自信。
+    try:
+        from evolve import (GENOME_BOUNDS, GENOME_NAMES, DEFAULT_GENOME)
+        if not (len(GENOME_BOUNDS) == len(GENOME_NAMES) == len(DEFAULT_GENOME)):
+            print(f"  ⚠ 基因表长度不一致：名称 {len(GENOME_NAMES)} / "
+                  f"范围 {len(GENOME_BOUNDS)} / 默认 {len(DEFAULT_GENOME)}")
+            ok = False
+        out_of_range = [
+            GENOME_NAMES[i] for i in range(len(GENOME_BOUNDS))
+            if not (GENOME_BOUNDS[i][0] <= DEFAULT_GENOME[i]
+                    <= GENOME_BOUNDS[i][1])]
+        if out_of_range:
+            print(f"  ⚠ 默认值不在范围内：{'、'.join(out_of_range)}")
+            ok = False
+    except Exception as e:
+        print(f"  ⚠ 基因表检查失败：{e}")
+        ok = False
 
     print(f"模型体检（{latest} 赛季已完赛 {n} 场）：")
     print(f"  命中率 {acc:.1f}%（全猜主胜的基线 {base_home:.1f}%）")
@@ -170,8 +191,9 @@ def _model_health(cases):
             print(f"  ⚠ {w}")
         print("  → 这些是模型层面的问题，不是特征重放的偏差。")
         return False
-    print("  模型体检通过")
-    return True
+    if ok:
+        print("  模型体检通过")
+    return ok
 
 
 if __name__ == "__main__":
