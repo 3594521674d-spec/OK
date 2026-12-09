@@ -158,101 +158,40 @@ DYNDC_GENE_NAME = "x_dyn_dc_gap"
 # 研究层留下的新特征，每个再加一个基因（系数，-1.5~1.5，默认 0.0 = 不起作用），
 # 基因组长度跟着 EXTRA_FEATURES（冻结 8 个位）走。
 GENOME_BOUNDS = [
-    (0.15, 0.35),   # [0] 下限主：0.20-0.30 -> 0.15-0.35
-    (0.10, 0.30),   # [1] 下限平：0.15-0.25 -> 0.10-0.30
-    (0.15, 0.35),   # [2] 下限客：0.20-0.30 -> 0.15-0.35
-    (0.5, 2.5),     # [3] Elo 系数倍率：上限 1.5 -> 2.5
-    # [4..13] 10 个因子权重倍率：乘在 v14 模型 coef 的每一列上，
-    # 0.5-1.5（偏离训练值上下一半以内），默认 1.0 = 不动
-    *[(0.5, 1.5)] * 10,
-    # [14] 截距倍率：整条 intercept 一起缩放（含主队优势），0.5-1.5，默认 1.0
-    (0.5, 1.5),
-    # [15..] 研究层留下的新特征系数：动主客对数赔率差，-1.5~1.5，默认 0.0
-    *[( -1.5, 1.5)] * len(EXTRA_FEATURES),
-    # [15+len(EXTRA_FEATURES)] 首发缺主力系数：动主客对数赔率差。
-    # 默认 0.10，下限 0.08：探针的 0.25 是往“整形后概率”上加的，线上是
-    # 往 logit 上加（整形之前），同样的数在这里劲大得多，0.25 翻场太多、
-    # 训练 Brier 明显变差；在现用管线上实测，0.08-0.10 最好
-    # （测试 101-102 对、测试 Brier 最小 0.18170；0.25 时测试也是 101 对
-    # 但训练 Brier 从 0.19506 恶化到 0.19693）。下限 0.08 是护栏：
-    # 训练集只有 332/2183 场有阵容值（拉取还没完），训练 Brier 会把系数
-    # 往 0.03 压，压到 0.03 测试只剩 98 对；0.08 以上测试都在 100 对以上。
-    # 系数仍由进化在 [0.08, 1.5] 里调，不是写死的。
-    (0.08, 1.5),
-    # [16+len(EXTRA_FEATURES)] 红牌率系数：动主客对数赔率差。
-    # 离线扫过（同一套最好基因组，只动这一位）：0.0 时测试 101 对；
-    # +0.5 是 104 对、+1.0 是 106 对（最好，测试 Brier 也最低）、
-    # +1.5 是 102 对；负系数全是负的（-0.5 是 99 对、-1.0 是 98 对），
-    # 方向确认：客队红牌多利主队。范围定 (0.5, 1.5)、默认 1.0。
-    # 下限 0.5 是护栏：训练 Brier 会把系数往 0 压（0.0 时训练 Brier 最好），
-    # 压到 0 特征就关了，测试只剩 101 对；0.5 以上测试都在 102 对以上。
-    # 红牌是小概率事件（率差标准差 0.14），系数别放太大，不然一两场
-    # 极端率差就把模型带偏。系数仍由进化在 [0.5, 1.5] 里调，不是写死的。
-    # 2026-12-09 郝爷令全解锁：范围改成 (0.0, 1.5)，0 表示弃用该特征，
-    # 由进化自己决定用不用、用多大（原来离线扫过 +1.0 最好）。
-    (0.0, 1.5),
-    # [17+len(EXTRA_FEATURES)] 球员身价系数：动主客对数赔率差。
-    # 特征是 ln(主队首发 11 人身价和) - ln(客队首发 11 人身价和），
-    # 典型范围约 [-1.5, 1.5]（2.7 倍身价差 ≈ 1.0）。离线扫过（同一套最好
-    # 基因组，只动这一位）：0.0 时测试 100 对、+0.25 是 104 对（最好，
-    # 测试 Brier 也最低）、+0.5 是 103 对、+0.75 是 100 对、+1.0 是 97 对、
-    # +1.5 是 98 对；训练 Brier 在 0.5 最好（0.19577），0.25 次之
-    # （0.19616），0.0 最差（0.19981）——训练 Brier 不会把系数压到 0，
-    # 不用设下限护栏。系数大了（>0.75）测试往下掉，范围定 (0.0, 1.5)、
-    # 默认 0.25（离线最好）。系数仍由进化在范围内调，不是写死的。
-    # 注意：+0.25 的 104 对跟没加身价之前（177 选 104 对）一样，没涨；
-    # 身价信息大概率跟 Elo（队伍实力已含球员强弱）重了。数说了算。
-    (0.0, 1.5),
-    # [18+len(EXTRA_FEATURES)] 进球期望倍数（大小球/比分基因）：
-    # 已删（2026-12-08 05:51 郝爷令删进球期望值）。原来是主客进球期望
-    # 同时乘这个数，范围 (0.6, 1.4)、默认 1.0。范围元组留在这里只为
-    # 基因组布局占位，不再进任何预测。
-    (0.6, 1.4),
-    # 进球期望主客倾斜：已删，同上。原来是主队进球期望乘 (1+tilt)，
-    # 客队乘 (1-tilt)，范围 (-0.4, 0.4)、默认 0.0。只为占位。
+    (0.15, 0.35),   # [0] 下限主
+    (0.10, 0.30),   # [1] 下限平
+    (0.15, 0.35),   # [2] 下限客
+    (0.5, 2.5),     # [3] Elo 系数倍率
+    *[(0.5, 1.5)] * 10,     # [4..13] 权重倍率（[4] 是死位，[5..13] 对 9 个进模型特征）
+    (0.5, 1.5),             # [14] 截距倍率
+    # [15..22] 8 个附加特征系数（adj_xg / home_adv / elo_conf / dyn_dc_gap(死位) /
+    #          common_gd / commonHA_pts / commonHA_gd / gaH2）
+    *[(-1.5, 1.5)] * len(EXTRA_FEATURES),
+    # [22] 进球期望倍数（已删，占位）
+    (0.0, 1.0),
+    (0.08, 1.5),   # [23] 首发缺主力系数
+    (0.0, 1.5),    # [24] 红牌率系数
+    (0.0, 1.5),    # [25] 球员身价系数
+    # [26] 进球期望主客倾斜：已删，占位
     (-0.4, 0.4),
-    # 角球率修正：已删（2026-12-08 05:51 郝爷令，角球大小盘随进球数层
-    # 删掉）。原来是总角球期望乘这个数，范围 (0.6, 1.4)、默认 1.0。
-    # 范围元组留在这里只为基因组布局占位。
+    # [27] 角球率修正：已删，占位
     (0.6, 1.4),
-    # 让球盘口参数：已删（2026-12-08 05:51 郝爷令，让球靠柏松比分分布，
-    # 已删）。原来是强队让几球，范围 (0.5, 2.5)、默认 1.5。
-    # 范围元组留在这里只为基因组布局占位。
+    # [28] 让球盘口参数：已删，占位
     (0.5, 2.5),
-    # 红牌率修正：总红牌期望（主队红牌率 + 客队红牌率）乘这个数。
-    # 范围 (0.4, 2.5)、默认 1.0，管红牌大小 0.5 盘。
-    # 2026-12-07 真训时从 (0.5, 2.0) 放宽到 (0.4, 2.5)。
+    # [29] 红牌率修正：已删，占位
     (0.4, 2.5),
-    # [23+len(EXTRA_FEATURES)..27+len(EXTRA_FEATURES)] 把握偏置 5 个：
-    # 胜平负 / 大小球 / 角球 / 让球 / 红牌，各一个，加在该玩法的把握
-    # （概率 - 训练集底数）上再取最大。范围 (-0.12, 0.12)、默认 0.0。
-    # 管“每场选哪个市场”这条选择逻辑本身。偏置不直接改概率，只改比较；
-    # 技能分适应度下，偏置推高底数边白推（技能分 0），钻不了空子。
-    *[( -0.12, 0.12)] * 5,
-    # [36..40] 平局规则基因（2026-12-08 加，五连格点最优）：
-    # [36] 平局规则开关（0/1，进化里按 0.5 取整）；
-    # [37] 平局阈值（P平局 >= 这个数才判平局）；
-    # [38] 平局要满足 P平局 >= 0.5×(1+系数)×max(P主胜,P客胜)；
-    # [39] 前两名差 < 这个数才判平局；
-    # [40] 平局加成阈值（基因位保留、只为基因组布局占位；加成本身混赔率，
-    #      2026-12-09 郝爷令禁止看赔率，已整个删掉，不再生效）。
-    # 默认 = 现在线上的行为（开关 1、阈值 0.18、0.5、0.08、加成为关）。
+    # [31..35] 把握偏置 5 个：主 GA 不用，锁死
+    *[(-0.12, 0.12)] * 5,
+    # 下面按 GENOME_NAMES 依次对齐：平局规则开关 / 平局阈值 / half / margin
     (0.0, 1.0),
     (0.12, 0.30),
     (-0.2, 0.6),
     (0.02, 0.16),
     (0.0, 0.5),
-    # [40]/[41] 胜平负核心偏置（2026-12-09，原平局加成空位）：
-    #   [40] g_bias_q：raw 主胜 logit +q、客胜 logit -q（主客强弱调）；
-    #   [41] g_bias_p：raw 主胜 logit +p、客胜 logit +p，平局 -2p
-    #        （主客合计 vs 平局的强弱）。
-    # 只平移模型自己输出的 logit，不读赔率、不读市场概率；默认 0.0。
+    # [40] g_bias_q / [41] g_bias_p：胜平负核心偏置（只平移模型自己的 logit）
     (-0.6, 0.6),
     (-0.6, 0.6),
-    # [42] 概率校准温度（2026-12-09）：raw = softmax(logit / temp)。
-    # 1.0 = 不动；0.5 起把 logit 放大一倍（热门更热），2.0 往均匀拉。
-    # 2026-12-09 把范围从 (0.5,2.5) 收到 (0.8,1.2)：大温度只会把整条
-    # 选边选成平局、三折 CV 掉 10 场，偏置两把尺子比温度更灵。
+    # [42] 概率校准温度 g_temp：raw = softmax(logit / temp)，1.0 = 不动
     (0.8, 1.2),
 ]
 # 首发缺主力基因在基因组里的位置（研究特征之后）
@@ -562,12 +501,26 @@ def _case_key(case):
 
 
 def _features_all_zero(case):
-    """关键特征是否全缺（全 0）。
+    """关键特征是否全缺（没有历史）。
 
-    这条管线里 0 不是合法值：elo_chg_diff/pi_gd/att_diff/def_diff/g_att_diff
-    的均值都在 -0.6~0.8 之间，0 只在"没有历史"时出现。全 0 = 模型没数据。
+    0 不能单独当"没数据"的判据：联赛第一轮所有队都没上一场可参考，
+    build-features3 会把特征全补 0，那种预测是假的（48 场全是
+    45.4/26.9/27.8，见 raw_probs 注释）；但"有数据、恰好打平"的场
+    （两队 Elo 一样、状态一样、上赛季积分差 0）也确实会给出全 0，
+    那是一场合法预测。两者靠附加特征区分：有数据时对方/联赛均值类
+    附加特征（home_adv_diff 等）不会同时为 0。
     只检查前 5 个（后面几个 sp/bc 本来就常是 0，不当判据）。
     """
+    extra = case.get("extra_feats") or {}
+    stats = case.get("extra_stats") or {}
+    has_extra = any(
+        abs(float(extra.get(k) or 0.0)) > 1e-9
+        and abs(float((stats.get(k) or [0.0, 0.0])[1]) or 0.0) > 1e-9
+        for k in ("adj_xg_diff", "home_adv_diff", "elo_conf_diff",
+                  "common_gd_diff", "commonHA_pts_diff", "commonHA_gd_diff",
+                  "gaH2_diff"))
+    if has_extra:
+        return False
     feats = case.get("features") or []
     if not feats:
         return True
@@ -809,8 +762,13 @@ def pick_for_case(case, genome):
     前两名差 < 0.08 且 P平局 >= 0.18 且 P平局 >= 0.5×max(P主胜,P客胜)
     就判平局）；其余场全进池子、按整形后最大那个买，不再有 C 池、gap 跳过。
     rawD、gap 只作诊断输出，不再筛场。
+    数据不足（特征全 0，raw_probs 返回 None）的场：跳过，不拿固定数字冒充预测。
     """
     raw = raw_probs(case, genome)
+    if raw is None:
+        return None, {"raw": None, "floored": None, "rawD": None, "gap": None,
+                      "selected": False, "reason": "数据不足", "draw_rule": False,
+                      "draw_bonus": False, "model_raw": None}
     adj = apply_elo_multiplier(raw, genome[3])
     floored = apply_floors(adj, genome[0:3])
     # 平局规则基因（2026-12-08）：开关/阈值/half/margin/加成阈值从基因组取，
@@ -1258,6 +1216,7 @@ def fast_eval(genome, matrix):
     # 平局规则基因（2026-12-08）：开关/阈值/half/margin/加成阈值，与逐场
     # pick_for_case 同一套公式（老基因组 36 个数按默认补齐）。
     d_sw, d_thr, d_half, d_margin, _d_mix = draw_genes(g)  # _d_mix 是平局加成阈值，加成混赔率已删，不用
+    draw_off = d_sw < 0.5
     srt = np.sort(floored, axis=1)[:, ::-1]
     gap = srt[:, 0] - srt[:, 1]
     # 平局必须咬住最弱那条线（与逐场 draw_aware 同一套公式，2026-12-08）：
@@ -1537,7 +1496,12 @@ class GeneticAlgorithm:
         在 0.0，胜平负层不再读红牌特征。2026-12-08 郝爷令删 Dixon-Coles
         期望进球：dyn_dc_gap 基因 [18] 也锁死在 0.0，胜平负层不再读
         该特征。随机生成、交叉、变异、clamp 都走这里，种子基因组也一样。"""
-        out = list(genome)
+        out = list(genome)[:len(GENOME_NAMES)]
+        out += list(DEFAULT_GENOME[len(out):])
+        # 概率校准温度必须落在 BOUNDS 内：早先基因组按默认补齐后重钳一遍，
+        # 不钳会把超界值（比如 0.6）直接送进 softmax，概率全线走样。
+        out = [max(lo, min(hi, float(v)))
+               for v, (lo, hi) in zip(out, GENOME_BOUNDS)]
         # 2026-12-09 郝爷令：全解锁——红牌、DC 期望进球、平局参数都交给进化，
         # 让它自己决定用不用、用多大。只保留死位 [4]（特征已删，无对应列）。
         out[4] = DEFAULT_GENOME[4]
@@ -1553,6 +1517,10 @@ class GeneticAlgorithm:
         # （2026-12-09 拆成偏置，默认 0.0），[41] 原温度位改偏置、温度挪到 [42]。
         # 三个都在 BOUNDS 里，由进化自己调，不锁。
         out[DRAW_SWITCH_GENE_INDEX] = 1.0 if out[DRAW_SWITCH_GENE_INDEX] >= 0.5 else 0.0
+        # 概率校准温度锁在 1.0（2026-12-10）：三折 CV 的多次对照都证明
+        # 把它放开只会往小漂（等价于把 logit 放大，概率更尖），场数没涨、
+        # Brier 还变差；它属于校准参数、不是胜平负信号，不让进化碰。
+        out[TEMP_GENE_INDEX] = TEMP_GENE_DEFAULT
         # 平局规则参数原样输出，这里没有多余动作；保留注释只为提醒：
         # 阈值/half/margin 由 clamp 按 GENOME_BOUNDS 钳制后就生效。
         return out
@@ -1560,13 +1528,28 @@ class GeneticAlgorithm:
     def random_genome(self):
         # 平局规则开关在随机个体里不再永远关着（2026-12-09）：交叉/变异/精英
         # 上限都会用随机基因组，开关默认落在 [0, 1] 均匀分布、一半机会为开。
-        return self._lock_dead_and_market(
-            [self.rng.uniform(lo, hi) for lo, hi in GENOME_BOUNDS])
+        # 2026-12-10：三折 CV 上"纯随机整段抽"的个体平均只有 ~1080 场
+        # （默认基因组 1148），种群里一半是垃圾，精英上限触发时一换就把
+        # 好的换丢。改成绕默认基因组抖：一半基因在 ±0.25 个范围内小抖、
+        # 一半整段均匀抽，保多样性又不丢基线。
+        out = []
+        for i, (lo, hi) in enumerate(GENOME_BOUNDS[:len(GENOME_NAMES)]):
+            span = (hi - lo) * 0.25
+            if self.rng.random() < 0.5:
+                v = self.rng.uniform(lo, hi)
+            else:
+                v = DEFAULT_GENOME[i] + self.rng.uniform(-span, span)
+            out.append(max(lo, min(hi, v)))
+        return self._lock_dead_and_market(out)
 
     @classmethod
     def clamp(cls, genome):
         out = [max(lo, min(hi, float(v)))
                for v, (lo, hi) in zip(genome, GENOME_BOUNDS)]
+        # 基因组固定 43 位（GENOME_NAMES）：BOUNDS 末尾多留的安全位不产生基因，
+        # 超长基因组截断，短基因组按默认值补齐。
+        out = out[:len(GENOME_NAMES)]
+        out = out + list(DEFAULT_GENOME[len(out):])
         return cls._lock_dead_and_market(out)
 
     # -- 适应度 --
@@ -1592,7 +1575,7 @@ class GeneticAlgorithm:
         """
         genome = self.clamp(genome)
         folds = self._get_folds(train_cases)
-        out_f, out_b, out_s = [], [], []
+        out_f, out_b, out_s, out_n = [], [], [], []
         for fold in folds:
             m = getattr(fold, "matrix", None)
             if m is not None:
@@ -1600,18 +1583,24 @@ class GeneticAlgorithm:
                 out_f.append(int(r["correct"]))
                 out_b.append(r["brier"])
                 out_s.append(int(r["n_selected"]))
+                out_n.append(int(r["n_actual"]))
             else:
                 m2 = batch_brier(genome, fold)
                 out_f.append(int(m2["correct"]))
                 out_b.append(m2["brier"])
                 out_s.append(int(m2["selected"]))
+                out_n.append(int(m2["n"]))
         mean = sum(out_f) / len(out_f) if out_f else 0.0
         srt = sorted(out_f)
         n = len(srt)
         median = (srt[n // 2] if n % 2 else
                   (srt[n // 2 - 1] + srt[n // 2]) / 2.0) if n else 0.0
+        # 软分：整场平台上看不出差别的基因组靠 Brier 分先后（只作诊断/排序用）。
+        w = self.FITNESS_BRIER_WEIGHT
+        soft = sum(f + w * (1.0 - b) * nn for f, b, nn in
+                   zip(out_f, out_b, out_n))
         return {"folds": out_f, "mean": mean, "median": median,
-                "brier": out_b, "selected": out_s}
+                "brier": out_b, "selected": out_s, "soft": soft}
 
     def fitness(self, genome, train_cases, test_cases=None):
         """适应度（2026-12-08 改法 A + B，模型 20261208-002 定方向）：
@@ -1629,6 +1618,20 @@ class GeneticAlgorithm:
         return self.cv_eval(genome, train_cases)["mean"]
 
     # -- 算子 --
+    # 适应度里 Brier 软分的权重：对场数是主项，Brier 折合成场数只在场数
+    # 并列时提供梯度（否则三折全是整数、上千场并列，GA 分不出好坏）。
+    FITNESS_BRIER_WEIGHT = 4.0
+
+    def _fold_stats(self, genome, train_cases):
+        """逐折 {folds, brier, soft, sel}（一次评完，不重复算）。"""
+        r = self.cv_eval(genome, train_cases)
+        w = self.FITNESS_BRIER_WEIGHT
+        folds = r["folds"]
+        sel = sum(folds[:-1]) + sum(
+            w * (1.0 - b) * 485 for b in r["brier"][:-1])
+        return {"folds": folds, "brier": r["brier"], "soft": r["soft"],
+                "sel": sel}
+
     def _tournament(self, pop, fits, k=3):
         idx = [self.rng.randrange(len(pop)) for _ in range(k)]
         best = max(idx, key=lambda i: fits[i])
@@ -1640,7 +1643,7 @@ class GeneticAlgorithm:
 
     def _mutate(self, genome):
         out = list(genome)
-        for i, (lo, hi) in enumerate(GENOME_BOUNDS):
+        for i, (lo, hi) in enumerate(GENOME_BOUNDS[:len(GENOME_NAMES)]):
             if (i == 4 or i == REDCARD_GENE_INDEX
                     or LAM_SCALE_GENE_INDEX <= i <= BIAS_REDCARDS_GENE_INDEX):
                 continue  # P1：死位 [4] 和玩法基因 [玩法基因段] 不参与变异；
@@ -1648,6 +1651,29 @@ class GeneticAlgorithm:
             if self.rng.random() < 0.10:  # 每个基因 10% 概率小幅变
                 out[i] += self.rng.uniform(-1, 1) * 0.1 * (hi - lo)
         return self.clamp(out)
+
+    # 每代每个子代做几步单基因爬坡（严格变好才接受）
+    local_search_steps = 2
+
+    def _hill_climb(self, genome, fit, train_cases):
+        """单基因小幅改 + 严格变好才收：给 GA 补上梯度的最后一里。"""
+        cur, cur_fit = list(genome), fit
+        n = len(GENOME_NAMES)
+        movable = [i for i in range(n)
+                   if not (i == 4 or i == REDCARD_GENE_INDEX
+                           or LAM_SCALE_GENE_INDEX <= i <= BIAS_REDCARDS_GENE_INDEX
+                           or i == DYNDC_GENE_INDEX)]
+        for _ in range(self.local_search_steps):
+            i = movable[self.rng.randrange(len(movable))]
+            lo, hi = GENOME_BOUNDS[i]
+            cand = list(cur)
+            cand[i] = max(lo, min(hi, cand[i]
+                                  + self.rng.uniform(-1, 1) * 0.15 * (hi - lo)))
+            cand = self.clamp(cand)
+            cf = self._fold_stats(cand, train_cases)["sel"]
+            if cf > cur_fit + 1e-12:
+                cur, cur_fit = cand, cf
+        return cur, cur_fit
 
     # -- 改法 D：种子池 + 精英保留上限 --
     def _init_population(self, init_pop):
@@ -1657,6 +1683,21 @@ class GeneticAlgorithm:
         起就是 20 个各不相同的基因组，固定种子一个不少、随机种子
         把其余位置占满。init_pop 比 pop_size 长时只留前 pop_size 个。
         """
+        # 2026-12-10：首代种群里把每条种子的"抖一抖的副本"也放进来。
+        # 原来第一代 19 个纯随机个体平均 ~1100 场，精英保留上限一触发就
+        # 把刚找到的种子换丢；给种子各配 3 个近邻，搜索从种子附近开始。
+        if init_pop:
+            base_seeds = [list(x) for x in init_pop][:self.pop_size]
+            init_pop = list(base_seeds)
+            k = 1
+            while len(init_pop) < min(self.pop_size, len(base_seeds) * 4) + 2:
+                for x in base_seeds:
+                    init_pop.append(self._mutate(
+                        self._mutate(list(x)) if k > 1 else list(x)))
+                k += 1
+                if k > 4:
+                    break
+
         pop, seen = [], set()
         for g in (init_pop or []):
             g = list(self.clamp(g))
@@ -1729,8 +1770,15 @@ class GeneticAlgorithm:
         best_genome, best_fit = None, None
         best_val = None
         stall = 0
+        # 2026-12-10：选择只用最老两折（折 1 + 折 2），最新一折（折 3）
+        # 只当验证折——核验"看到未来"的问题。原来种群排序和适应度都用
+        # 整段三折，最新一折每代都在参与选择：种群里那些"折 3 特别好"
+        # 的个体是被折 3 自己挑出来的，早停再拿折 3 判好坏就失灵，
+        # 最优个体在测试上反而掉。现在：排序/精英/交叉用前两折 + Brier 软分，
+        # 折 3 只在早停与 val_history 里出现；最终上线基因组按前两折挑。
         for _ in range(self.generations):
-            fits = [self.fitness(g, train_cases, test_cases) for g in pop]
+            evals = [self._fold_stats(g, train_cases) for g in pop]
+            fits = [e["sel"] for e in evals]
             order = sorted(range(len(pop)), key=lambda i: fits[i], reverse=True)
             if best_fit is None or fits[order[0]] > best_fit:
                 best_fit = fits[order[0]]
@@ -1746,7 +1794,7 @@ class GeneticAlgorithm:
             self._recent_sigs.append({_genome_sig(g) for g in pop})
             del self._recent_sigs[:-self.ELITE_RECENT_GENS]
             # 早停看验证折（最新一段）：本代最好基因组在折 3 上的对场数。
-            val = self.cv_eval(best_genome, train_cases)["folds"][-1]
+            val = evals[order[0]]["folds"][-1]
             self.val_history.append(val)
             if best_val is None or val > best_val:
                 best_val = val
@@ -1784,6 +1832,15 @@ class GeneticAlgorithm:
                 nxt.append(self._mutate(c1))
                 if len(nxt) < self.pop_size:
                     nxt.append(self._mutate(c2))
+            # 2026-12-10 局部爬山：每个新一代个体再按前两折软分做
+            # local_search_steps 步单基因小幅改动，严格变好才接受——
+            # 原来变异率 10%/基因、种群 20 个，一步只动 4 个左右基因，
+            # 好方向（比如把附加特征从 0 挪到 0.3）在半随机漂移里很容易
+            # 被下一步抹掉，GA 永远爬不上默认基因组旁边那半个山包。
+            for i in range(len(nxt)):
+                nxt[i], _ = self._hill_climb(
+                    nxt[i], self._fold_stats(nxt[i], train_cases)["sel"],
+                    train_cases)
             pop = nxt
         self.best_genome = best_genome
         self.best_fitness = best_fit

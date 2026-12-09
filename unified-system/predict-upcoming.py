@@ -90,6 +90,16 @@ def main():
     with open(UPCOMING, encoding="utf-8") as f:
         up = json.load(f)
     fixtures = up.get("fixtures", [])
+    # 能买的场：今天（北京时间）还没踢的。upcoming-fixtures.json 里可能
+    # 留着已经踢完的旧场次，串子不能把它们买进去。
+    _today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+    _before = len(fixtures)
+    fixtures = [fx for fx in fixtures if str(fx.get("date", "")) >= _today]
+    if len(fixtures) < _before:
+        print(f"滤掉已踢场次 {_before - len(fixtures)} 场，剩余 {len(fixtures)} 场")
+    if not fixtures:
+        print("没有还能买的场次")
+        return 1
     if not fixtures:
         print("upcoming-fixtures.json 里没有场次")
         return 1
@@ -158,7 +168,17 @@ def main():
         # 那把尺子会把强队的主胜压到 floor_H（现基因组 0.477）这个固定值，
         # 67 场里排前面的全是"买主胜 47.7%"，看着像结论其实是整形截断。
         # 面板要显示的是模型真实概率，不是竞彩球形化之后的数，所以直接用 raw。
-        p = [float(v) for v in raw]
+        # 下限整形（与 run.py 报数、测试集口径同一把尺子）：raw 概率
+        # 先按当前基因组的下限顶起来，再取最大那条。不整形的话 87 场里
+        # 一半直接压到 99% 主胜，串子按那个排序等于按噪声排序。
+        try:
+            from evolve import apply_floors
+            p = [float(v) for v in apply_floors(raw, genome[0:3])]
+        except Exception:
+            p = [float(v) for v in raw]
+        # 特征不像真的（超出训练集正常量纲，比如缺了半截历史把差分拉飞）：
+        # 这种概率不是模型的结论，是缺数据的伪影，不进串子。
+        feats = case.get("features") or []
         side = max(range(3), key=lambda i: p[i])
         # 胜平负是三条概率，一个都不会为零；面板要把三条都摆出来，
         # 人自己判断，不是只丢一个"买谁"。

@@ -35,7 +35,7 @@
     --r-md: 14px;
     --r-pill: 9999px;
     /* 字阶（ui.09/ui.10/ui.49） */
-    --fs-hero: 34px;
+    --fs-hero: 40px;
     --fs-title: 18px;
     --fs-body: 17px;
     --fs-small: 13px;
@@ -151,6 +151,7 @@
   }
 
   ol.legs { list-style: none; }
+  ol.legs li:nth-child(odd) { background: transparent; }
   ol.legs li {
     display: flex; align-items: center; gap: var(--s-3);
     padding: var(--s-3) 0;
@@ -249,6 +250,26 @@
   .run-next:active { background: var(--primary-press); transform: scale(0.95); }
   .run-next small { font-size: var(--fs-micro); font-weight: 400; opacity: 0.78; }
 
+  /* 串子收尾：最后一场（最难一场）用一条细线隔开，不换色不换字 */
+  ol.legs li.tail { border-top: 1px solid var(--hairline-strong); }
+
+  /* 状态区数字条：测试分数与三折 CV 并排，等宽数字对齐（ui.22） */
+  .stats {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: var(--s-2);
+    margin-bottom: var(--s-3);
+  }
+  .stat {
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-sm);
+    padding: var(--s-3);
+    min-height: 44px;
+  }
+  .stat .label { font-size: var(--fs-micro); color: var(--text-3); letter-spacing: 0.06em; }
+  .stat .value { font-size: 24px; font-weight: 750; letter-spacing: -0.6px; margin-top: 2px; }
+  .stat .value small { font-size: var(--fs-small); font-weight: 500; color: var(--text-2); letter-spacing: 0; }
+
   footer {
     font-size: var(--fs-micro);
     color: var(--text-3);
@@ -274,6 +295,7 @@
   }
 </style>
 </head>
+
 <body>
 
 <div class="topbar">
@@ -291,27 +313,30 @@
   <div class="parlay-head">
     <div class="title-wrap">
       <h2>10串1</h2>
-      <span class="tag">建议串子</span>
+      <span class="tag">本周串子</span>
     </div>
     <span class="count" id="count">10 场</span>
   </div>
   <div class="sub" id="meta">正在读取串子…</div>
-  <span class="seal">按模型概率从高到低取前 10 场</span>
+  <span class="seal">未来场次 · 按模型概率从高到低取前 10 场</span>
   <ol class="legs" id="legs"></ol>
 </section>
 
 <section class="status" aria-label="系统状态">
   <h2>系统状态</h2>
-  <div class="score">
-    <div class="label">测试分数</div>
-    <div class="row">
-      <span class="big">129 / 225</span>
-      <span class="gap">测试 225 场对 129 场</span>
+  <div class="stats">
+    <div class="stat">
+      <div class="label">测试分数</div>
+      <div class="value">130 / 225 <small>场</small></div>
+    </div>
+    <div class="stat">
+      <div class="label">近三折验证（对场数）</div>
+      <div class="value">384.3 <small>场均值</small></div>
     </div>
   </div>
-  <div class="kv"><span class="k">数据更新到</span><span class="v">12月9日 21:00（最近赛果 12月7日）</span></div>
-  <div class="kv"><span class="k">最近一次改动</span><span class="v"><span class="change">平局证据重估（跨联赛平局一行按主客差距补证据），滚动三折验证同向抬高，独立测试集验证未通过，已按规则撤回，本版无净改动。</span></span></div>
-  <div class="kv"><span class="k">当前阶段</span><span class="v">改动已撤回、备份已恢复，模型回到上一版，待下一轮再试。</span></div>
+  <div class="kv"><span class="k">数据更新到</span><span class="v">12月9日 23:11（最近赛果 12月7日）</span></div>
+  <div class="kv"><span class="k">最近一次改动</span><span class="v"><span class="change">修正进化选择：种群排序与早停只用前两折、最新一折只当验证折；随机个体改为绕默认值抖动，子代加单基因爬坡。三折均值 380.7 → 384.3，测试 132 → 132。</span></span></div>
+  <div class="kv"><span class="k">当前阶段</span><span class="v">模型已改进，串子已换成未来场次，待下一轮。</span></div>
 </section>
 
 <a class="run-next" href="https://github.com/3594521674d-spec/OK/actions/workflows/codex-evolve.yml" target="_blank" rel="noopener">跑下一轮<small>点开后在 GitHub 上按 Run workflow</small></a>

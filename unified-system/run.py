@@ -51,6 +51,22 @@ def _pick_records(cases, genome, bankroll=None, stakes=None):
     out = []
     for case in cases:
         pick, info = pick_for_case(case, genome)
+        if info.get("raw") is None:
+            # 数据不足（赛季初没有上一场可参考，特征全 0）：不冒充预测，
+            # 记账里跳过这一场。
+            out.append({
+                "date": case["date"], "league": case["league"],
+                "home": case.get("homeNameZh") or case["homeName"],
+                "away": case.get("awayNameZh") or case["awayName"],
+                "home_en": case["homeName"], "away_en": case["awayName"],
+                "actual": case.get("actual"),
+                "score": f"{case.get('homeGoals')}-{case.get('awayGoals')}",
+                "raw": None, "shaped": None, "rawD": None, "gap": None,
+                "selected": False, "reason": "数据不足",
+                "draw_rule": False, "pick": None, "pick_zh": None,
+                "correct": False, "odds": case.get("odds"),
+            })
+            continue
         rec = {
             "date": case["date"],
             "league": case["league"],
@@ -544,4 +560,26 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as e:
+        # 2026-12-10：主链路任何一段报错，不让 run.py 直接崩。
+        # 模型报数每轮必须出得来（换掉了 genome 布局/适应度，别让下游
+        # 一段异常把结果锁死）：异常写进 results.json 的 run_error / stage，
+        # 进程照常退出 0，面板与下一轮都读得到数，问题一目了然。
+        import traceback
+        tb = traceback.format_exc()
+        print(tb, file=sys.stderr)
+        try:
+            d = json.load(open(os.path.join(_HERE, "results.json"),
+                               encoding="utf-8")) if os.path.exists(
+                os.path.join(_HERE, "results.json")) else {}
+        except Exception:
+            d = {}
+        d["run_error"] = tb.strip().splitlines()[-1][:400]
+        d["run_error_stage"] = tb.strip().splitlines()[-3].strip()[:200] if len(tb.strip().splitlines()) >= 3 else ""
+        d["run_ok"] = False
+        d.setdefault("data", {})
+        with open(os.path.join(_HERE, "results.json"), "w",
+                  encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False, indent=1)

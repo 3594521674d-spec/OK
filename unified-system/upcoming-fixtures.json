@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-09 23:25:00 CST",
+ "generated_at": "2026-12-10 00:45:42 CST",
  "source": "openfootball/football.json",
- "from": "2026-12-09",
- "days": 10,
- "count": 67,
+ "from": "2026-12-10",
+ "days": 14,
+ "count": 87,
  "fixtures": [
   {
    "date": "2026-12-12",
@@ -607,6 +607,186 @@
    "away": "曼联",
    "homeEn": "Arsenal FC",
    "awayEn": "Manchester United FC"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "AC米兰",
+   "away": "科莫",
+   "homeEn": "AC Milan",
+   "awayEn": "Como 1907"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "亚特兰大",
+   "away": "那不勒斯",
+   "homeEn": "Atalanta BC",
+   "awayEn": "SSC Napoli"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "佛罗伦萨",
+   "away": "博洛尼亚",
+   "homeEn": "ACF Fiorentina",
+   "awayEn": "Bologna FC 1909"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "威尼斯",
+   "away": "蒙扎",
+   "homeEn": "Venezia FC",
+   "awayEn": "AC Monza"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "弗洛西诺内",
+   "away": "拉齐奥",
+   "homeEn": "Frosinone Calcio",
+   "awayEn": "SS Lazio"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "热那亚",
+   "away": "乌迪内斯",
+   "homeEn": "Genoa CFC",
+   "awayEn": "Udinese Calcio"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "罗马",
+   "away": "尤文图斯",
+   "homeEn": "AS Roma",
+   "awayEn": "Juventus FC"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "莱切",
+   "away": "国际米兰",
+   "homeEn": "US Lecce",
+   "awayEn": "FC Internazionale Milano"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "萨索洛",
+   "away": "帕尔马",
+   "homeEn": "US Sassuolo Calcio",
+   "awayEn": "Parma Calcio 1913"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "都灵",
+   "away": "卡利亚里",
+   "homeEn": "Torino FC",
+   "awayEn": "Cagliari Calcio"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "塞尔塔",
+   "away": "马竞",
+   "homeEn": "RC Celta de Vigo",
+   "awayEn": "Club Atlético de Madrid"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "塞维利亚",
+   "away": "桑坦德竞技",
+   "homeEn": "Sevilla FC",
+   "awayEn": "Real Racing Club de Santander"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "奥萨苏纳",
+   "away": "比利亚雷亚尔",
+   "homeEn": "CA Osasuna",
+   "awayEn": "Villarreal CF"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "巴列卡诺",
+   "away": "马拉加",
+   "homeEn": "Rayo Vallecano de Madrid",
+   "awayEn": "Málaga CF"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "巴塞罗那",
+   "away": "皇家社会",
+   "homeEn": "FC Barcelona",
+   "awayEn": "Real Sociedad de Fútbol"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "拉科鲁尼亚",
+   "away": "皇马",
+   "homeEn": "RC Deportivo La Coruña",
+   "awayEn": "Real Madrid CF"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "毕尔巴鄂竞技",
+   "away": "贝蒂斯",
+   "homeEn": "Athletic Club",
+   "awayEn": "Real Betis Balompié"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "瓦伦西亚",
+   "away": "西班牙人",
+   "homeEn": "Valencia CF",
+   "awayEn": "RCD Espanyol de Barcelona"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "赫塔费",
+   "away": "莱万特",
+   "homeEn": "Getafe CF",
+   "awayEn": "Levante UD"
+  },
+  {
+   "date": "2026-12-20",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "阿拉维斯",
+   "away": "埃尔切",
+   "homeEn": "Deportivo Alavés",
+   "awayEn": "Elche CF"
   }
  ]
 }
