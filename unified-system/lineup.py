@@ -446,7 +446,12 @@ if __name__ == "__main__":
     elif cmd == "poll":
         # 从 fixtures.js 读未开赛的五大联赛比赛
         import glob
-        fx_path = "/home/hatch/workspace/sets-pages/FOOTBALL/dist/data/fixtures.js"
+        # 原来写死 /home/hatch/...（生成这套代码的机器的路径），换环境必崩。
+        # 改成：环境变量 FOOTBALL_FIXTURES 优先，其次用仓库内相对路径。
+        import os as _os
+        fx_path = _os.environ.get("FOOTBALL_FIXTURES") or _os.path.join(
+            _os.path.dirname(_os.path.abspath(__file__)),
+            "..", "FOOTBALL", "dist", "data", "fixtures.js")
         txt = open(fx_path, encoding="utf-8").read()
         m = re.search(r"(\[[\s\S]*\])", txt)
         arr = json.loads(m.group(1))

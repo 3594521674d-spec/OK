@@ -61,7 +61,10 @@ NAME_MAP = {
 
 
 def main():
-    src = open("/home/hatch/workspace/strategy-repos/FOOTBALL/dist/data/matches.js",
+    _src_path = os.environ.get("FOOTBALL_MATCHES") or os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "..", "FOOTBALL", "dist", "data", "matches.js")
+    src = open(_src_path,
                encoding="utf-8").read()
     data = json.loads(src.replace("export const ", "", 1).split("=", 1)[1].rsplit(";", 1)[0])
     teams = data["teams"]

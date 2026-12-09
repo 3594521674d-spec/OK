@@ -35,8 +35,16 @@ LEAGUE_ORDER = ["巴甲", "德甲", "德乙", "意甲", "欧冠", "法甲", "英
                 "荷甲", "葡超", "西甲", "挪超", "亚冠精英", "德国杯", "荷兰杯",
                 "意大利杯", "中超", "日职联", "韩K联", "泰超", "马超", "澳超"]
 FD = {"E0": "英超", "SP1": "西甲", "D1": "德甲", "I1": "意甲", "F1": "法甲"}
-SEASONS = ("2526", "2627")
-SEASON_LABEL = {"2526": "2025-26", "2627": "2026-27"}
+# 赛季/联赛改成从 ../config.py 读（集中配置）；读不到时退回原默认值。
+try:
+    import os, sys
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import config as _CFG
+    SEASONS = tuple(_CFG.SEASONS)
+    SEASON_LABEL = dict(_CFG.SEASON_LABEL)
+except Exception:  # 极端情况下配置读不到，保持老行为
+    SEASONS = ("2526", "2627")
+    SEASON_LABEL = {"2526": "2025-26", "2627": "2026-27"}
 
 
 def to_cn(name):

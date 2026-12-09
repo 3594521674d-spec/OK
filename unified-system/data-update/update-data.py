@@ -36,7 +36,27 @@ CHAIN = os.path.join(PKG, "chain")
 CASES_PATH = os.path.join(ROOT, "five-leagues-cases-2season.json")
 
 FD_BASE = "https://www.football-data.co.uk/mmz4281/{season}/{code}.csv"
-FD_FILES = [(s, c) for s in ("2526", "2627") for c in ("E0", "SP1", "D1", "I1", "F1")]
+# 赛季/联赛从 ../config.py 读（集中配置）；读不到退回原默认值。
+try:
+    _sysdir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    sys.path.insert(0, _sysdir)
+    import config as _CFG
+    _SEASONS = tuple(_CFG.SEASONS)
+    _CODES = tuple(_CFG.FD_CODES)
+except Exception:
+    _SEASONS = ("2526", "2627")
+    _CODES = ("E0", "SP1", "D1", "I1", "F1")
+FD_FILES = [(s, c) for s in _SEASONS for c in _CODES]
+
+# 子进程统一环境：把 config.py 里的切分设置传给 JS/PY 链路，
+# 让 build-five-leagues-2season.js 也吃同一份配置。
+CHILD_ENV = dict(os.environ)
+try:
+    CHILD_ENV["FB_TEST_CUT"] = _CFG.TEST_CUT
+    CHILD_ENV["FB_SEASONS"] = ",".join(_CFG.SEASONS)
+    CHILD_ENV["FB_FD_CODES"] = ",".join(_CFG.FD_CODES)
+except Exception:
+    pass
 
 CHAIN_STEPS = [
     (["node", os.path.join(CHAIN, "build-five-leagues-2season.js")], 600),
@@ -128,7 +148,7 @@ def run_step(cmd, timeout):
     name = " ".join(cmd)
     t0 = time.time()
     r = subprocess.run(cmd, cwd=WORK, capture_output=True, text=True,
-                       timeout=timeout)
+                       timeout=timeout, env=CHILD_ENV)
     tail = (r.stdout or "")[-400:]
     if tail.strip():
         last = tail.strip().splitlines()[-1]
@@ -244,7 +264,8 @@ def main():
                         "--csv-dir", WORK,
                         "--out", os.path.join(WORK, "matches.js"),
                         "--order-from", CASES_PATH],
-                       capture_output=True, text=True, timeout=300)
+                       capture_output=True, text=True, timeout=300,
+                       env=CHILD_ENV)
     if (r.stdout or "").strip():
         log("  [build-matches.py] " + (r.stdout or "").strip().splitlines()[-1])
     if r.returncode != 0:

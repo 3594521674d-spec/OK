@@ -13,7 +13,9 @@ const { loadLY } = require("./load-ly");
 const FIVE = ["英超", "西甲", "德甲", "意甲", "法甲"];
 const DEFAULT_MATCHES = path.join(__dirname, "..", "work", "matches.js");
 const OUT = path.join(__dirname, "..", "work", "five-leagues-cases-2season.json");
-const CUT = "2026-11-01";
+// 切分日期改成从环境变量读（由 update-data.py 从 ../config.py 传进来），
+// 留空则退回原默认值。跨赛季只需改 config.py 的 TEST_CUT。
+const CUT = (process.env.FB_TEST_CUT || "2026-11-01").trim();
 
 function parseExported(text) {
   return JSON.parse(text.replace(/^\s*export\s+const\s+\w+\s*=\s*/, "").replace(/;\s*$/, ""));
@@ -68,7 +70,9 @@ function main() {
     if (af.games === 0) zeroAway++;
     const homeName = teams[hi] || teams[r.homeId] || String(hi);
     const awayName = teams[ai] || teams[r.awayId] || String(ai);
-    const isTest = r.season === "2026-27" && r.date >= CUT;
+    const isTest = CUT
+      ? (r.season === "2026-27" && r.date >= CUT)
+      : false;  // CUT 为空时先全进 train，下面再按最新 N 场回切
     cases.push({
       date: r.date,
       season: r.season,
@@ -87,6 +91,19 @@ function main() {
       odds: r.odds,
       split: isTest ? "test" : "train"
     });
+  }
+
+  // CUT 为空时用「滚动切分」：把最新 N 场改成 test，其余仍是 train。
+  // N 由 FB_TEST_LAST_N 指定（默认 250）。跨赛季不想手动改日期时用这个。
+  if (!CUT) {
+    const N = parseInt(process.env.FB_TEST_LAST_N || "250", 10);
+    const byDate = cases.map((c, i) => ({ c, i }))
+      .sort((a, b) => (a.c.date < b.c.date ? -1 : a.c.date > b.c.date ? 1 : 0)
+        || (a.c.leagueId - b.c.leagueId) || (a.i - b.i));
+    const start = Math.max(0, byDate.length - N);
+    for (const c of cases) c.split = "train";
+    for (let k = start; k < byDate.length; k++) byDate[k].c.split = "test";
+    console.log(`[切分] CUT 为空，滚动切分：最新 ${byDate.length - start} 场当 test`);
   }
 
   const perLeague = {};
