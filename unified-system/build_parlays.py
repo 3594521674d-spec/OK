@@ -108,6 +108,10 @@ def main():
 
     def leg(item, no):
         t, name = _tier(item)
+        ev = item.get("evidence") or {}
+        lg = ev.get("league") or {}
+        tm = ev.get("team") or {}
+        bd = ev.get("band") or {}
         return {
             "no": no,
             "date": item["date"],
@@ -117,8 +121,13 @@ def main():
             "pick": item["favored"],
             "prob": round(_side_prob(item), 4),
             "certainty": item.get("certainty", ""),
-            "tier": name,          # 重点 / 推荐
-            "recommended": True,   # 进了串子的都是推荐档以内
+            "tier": name,          # 重点 / 推荐 / 低把握
+            # 实测依据（2026-12-10 用户要求：每场都要实测，不只看直觉）
+            "ev_league": {"rate": lg.get("rate"), "n": lg.get("n")},
+            "ev_team": {"rate": tm.get("rate"), "n": tm.get("n"),
+                        "kind": tm.get("kind")},
+            "ev_band": {"rate": bd.get("rate"), "n": bd.get("n")},
+            "ev_verdict": ev.get("verdict"),
         }
 
     # 串一：重点/推荐档，有几场串几场（最多 legs 场）
@@ -159,8 +168,14 @@ def main():
             continue
         print(f"{name}（{len(arr)} 串 1）：")
         for l in arr:
+            et = l.get("ev_team") or {}
+            el = l.get("ev_league") or {}
+            def _pct(v):
+                return '—' if v is None else ('%.0f%%' % (v * 100))
             print(f"  {l['date']} {l['league']} {l['home']} vs {l['away']} "
-                  f"买{l['pick']} {l['prob']:.1%} [{l['tier']}]")
+                  f"买{l['pick']} {l['prob']:.1%} [{l['tier']}]"
+                  f"  实测: 联赛{_pct(el.get('rate'))}({el.get('n') or 0}场)"
+                  f" 该队{_pct(et.get('rate'))}({et.get('n') or 0}场)")
     print(f"串一（重点/推荐）{len(p1)} 场；串二（低把握>= {MIN_FILL:.0%}）"
           f"{len(p2)} 场 —— 各按各的，有几场串几场")
     return 0

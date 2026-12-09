@@ -215,7 +215,23 @@
     content: ''; flex: 1; height: 1px; background: var(--surface-3);
   }
   ol.legs li.parlay-head:first-child { margin-top: 0; }
+  /* 队名不折行（2026-12-10）：'马拉加 vs 巴塞罗那' 原来被挤成两行 */
+  ol.legs .names { white-space: nowrap; }
+  /* 实测依据小字（2026-12-10）：比把握更弱一级，但不至于看不见 */
+  ol.legs small.ev {
+    display: block; margin-top: 2px;
+    font-size: 10px; line-height: 1.3; color: var(--text-3);
+  }
+  ol.legs small.ev.warn { color: var(--warn, #d08a2e); }
   ol.legs li.parlay-head:first-child { margin-top: 0; }
+  /* 队名不折行（2026-12-10）：'马拉加 vs 巴塞罗那' 原来被挤成两行 */
+  ol.legs .names { white-space: nowrap; }
+  /* 实测依据小字（2026-12-10）：比把握更弱一级，但不至于看不见 */
+  ol.legs small.ev {
+    display: block; margin-top: 2px;
+    font-size: 10px; line-height: 1.3; color: var(--text-3);
+  }
+  ol.legs small.ev.warn { color: var(--warn, #d08a2e); }
 
   /* ============ 状态区：surface-1 卡片，数字块贴 surface-2 ============ */
   .status {
@@ -399,6 +415,23 @@
     var lowFlag = (m.recommended === false)
       ? '<small class="prob" style="opacity:.55">低把握</small>'
       : '';
+    // 实测依据（2026-12-10）：这支队、这个联赛，模型历史上对几次。
+    // 只凭概率叫"直觉"，带上实测才算有据。
+    function pct(v) { return (typeof v === 'number') ? Math.round(v * 100) + '%' : ''; }
+    var evT = m.ev_team || {};
+    var evL = m.ev_league || {};
+    var evBits = [];
+    if (typeof evT.rate === 'number' && evT.n) {
+      evBits.push(pct(evT.rate) + '(' + evT.n + '场)');
+    }
+    if (typeof evL.rate === 'number' && evL.n) {
+      evBits.push(m.league + pct(evL.rate));
+    }
+    var evLine = evBits.length
+      ? '<small class="ev">实测 ' + esc(evBits.join(' · ')) + '</small>'
+      : '';
+    var warn = (m.ev_verdict === 'weak')
+      ? '<small class="ev warn">实测偏弱</small>' : '';
     return '<li>' +
       '<span class="num">' + (i + 1) + '</span>' +
       '<span class="teams">' +
@@ -408,7 +441,7 @@
       '<span class="side-wrap">' +
         '<span class="pick">买' + esc(buy) + '</span>' +
         (prob ? '<small class="prob">' + esc(prob) + '</small>' : '') +
-        bar + lowFlag +
+        bar + lowFlag + evLine + warn +
       '</span>' +
     '</li>';
   }

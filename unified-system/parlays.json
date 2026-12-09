@@ -8,7 +8,7 @@
   "fill_matches": 6,
   "excluded_low": 38,
   "model": "蓝鱼 v15-global · 只用实力/xG/状态/首发/身价，不看赔率",
-  "generated_at": "2026-12-10 02:16:42 CST"
+  "generated_at": "2026-12-10 02:19:54 CST"
  },
  "parlay1": [
   {
@@ -21,7 +21,20 @@
    "prob": 0.787,
    "certainty": "较有把握",
    "tier": "重点",
-   "recommended": true
+   "ev_league": {
+    "rate": 0.51,
+    "n": 151
+   },
+   "ev_team": {
+    "rate": 1.0,
+    "n": 7,
+    "kind": "客场"
+   },
+   "ev_band": {
+    "rate": 0.833,
+    "n": 66
+   },
+   "ev_verdict": "ok"
   },
   {
    "no": 2,
@@ -33,7 +46,20 @@
    "prob": 0.7866,
    "certainty": "较有把握",
    "tier": "重点",
-   "recommended": true
+   "ev_league": {
+    "rate": 0.51,
+    "n": 151
+   },
+   "ev_team": {
+    "rate": 0.857,
+    "n": 7,
+    "kind": "主场"
+   },
+   "ev_band": {
+    "rate": 0.833,
+    "n": 66
+   },
+   "ev_verdict": "ok"
   },
   {
    "no": 3,
@@ -45,7 +71,20 @@
    "prob": 0.7681,
    "certainty": "较有把握",
    "tier": "推荐",
-   "recommended": true
+   "ev_league": {
+    "rate": 0.629,
+    "n": 140
+   },
+   "ev_team": {
+    "rate": 1.0,
+    "n": 7,
+    "kind": "主场"
+   },
+   "ev_band": {
+    "rate": 0.833,
+    "n": 66
+   },
+   "ev_verdict": "ok"
   },
   {
    "no": 4,
@@ -57,7 +96,20 @@
    "prob": 0.641,
    "certainty": "较有把握",
    "tier": "推荐",
-   "recommended": true
+   "ev_league": {
+    "rate": 0.556,
+    "n": 108
+   },
+   "ev_team": {
+    "rate": 0.5,
+    "n": 6,
+    "kind": "客场"
+   },
+   "ev_band": {
+    "rate": 0.541,
+    "n": 133
+   },
+   "ev_verdict": "ok"
   }
  ],
  "parlay2": [
@@ -71,7 +123,20 @@
    "prob": 0.7157,
    "certainty": "较有把握",
    "tier": "低把握",
-   "recommended": true
+   "ev_league": {
+    "rate": 0.556,
+    "n": 108
+   },
+   "ev_team": {
+    "rate": 0.5,
+    "n": 4,
+    "kind": "主场"
+   },
+   "ev_band": {
+    "rate": 0.661,
+    "n": 109
+   },
+   "ev_verdict": "ok"
   },
   {
    "no": 2,
@@ -83,7 +148,20 @@
    "prob": 0.6689,
    "certainty": "较有把握",
    "tier": "低把握",
-   "recommended": true
+   "ev_league": {
+    "rate": 0.51,
+    "n": 151
+   },
+   "ev_team": {
+    "rate": 0.6,
+    "n": 5,
+    "kind": "主场"
+   },
+   "ev_band": {
+    "rate": 0.661,
+    "n": 109
+   },
+   "ev_verdict": "ok"
   },
   {
    "no": 3,
@@ -95,7 +173,20 @@
    "prob": 0.66,
    "certainty": "较有把握",
    "tier": "低把握",
-   "recommended": true
+   "ev_league": {
+    "rate": 0.629,
+    "n": 140
+   },
+   "ev_team": {
+    "rate": 0.714,
+    "n": 7,
+    "kind": "主场"
+   },
+   "ev_band": {
+    "rate": 0.661,
+    "n": 109
+   },
+   "ev_verdict": "ok"
   },
   {
    "no": 4,
@@ -107,7 +198,20 @@
    "prob": 0.6244,
    "certainty": "较有把握",
    "tier": "低把握",
-   "recommended": true
+   "ev_league": {
+    "rate": 0.581,
+    "n": 117
+   },
+   "ev_team": {
+    "rate": 0.8,
+    "n": 5,
+    "kind": "主场"
+   },
+   "ev_band": {
+    "rate": 0.541,
+    "n": 133
+   },
+   "ev_verdict": "ok"
   },
   {
    "no": 5,
@@ -119,7 +223,20 @@
    "prob": 0.615,
    "certainty": "略有倾向",
    "tier": "低把握",
-   "recommended": true
+   "ev_league": {
+    "rate": 0.5,
+    "n": 140
+   },
+   "ev_team": {
+    "rate": 0.714,
+    "n": 7,
+    "kind": "主场"
+   },
+   "ev_band": {
+    "rate": 0.541,
+    "n": 133
+   },
+   "ev_verdict": "ok"
   },
   {
    "no": 6,
@@ -131,7 +248,20 @@
    "prob": 0.609,
    "certainty": "略有倾向",
    "tier": "低把握",
-   "recommended": true
+   "ev_league": {
+    "rate": 0.5,
+    "n": 140
+   },
+   "ev_team": {
+    "rate": 0.6,
+    "n": 5,
+    "kind": "主场"
+   },
+   "ev_band": {
+    "rate": 0.541,
+    "n": 133
+   },
+   "ev_verdict": "ok"
   }
  ],
  "not_enough": true,

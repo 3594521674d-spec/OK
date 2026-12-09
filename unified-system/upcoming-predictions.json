@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-10 02:09:26 CST",
+ "generated_at": "2026-12-10 02:19:53 CST",
  "source_fixtures": "upcoming-fixtures.json",
  "fixture_from": "2026-12-10",
  "genome_src": "results.json/best_genome",
@@ -28,6 +28,27 @@
    "spread": 0.817,
    "certainty": "较有把握",
    "side_prob": 0.8563,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "巴塞罗那",
+     "rate": 0.889,
+     "n": 9,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.81,
+     "n": 21
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": true,
    "strong": true
   },
@@ -52,6 +73,27 @@
    "spread": 0.7295,
    "certainty": "较有把握",
    "side_prob": 0.787,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "巴塞罗那",
+     "rate": 1.0,
+     "n": 7,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.833,
+     "n": 66
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": true,
    "strong": true
   },
@@ -76,6 +118,27 @@
    "spread": 0.7115,
    "certainty": "较有把握",
    "side_prob": 0.7866,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "皇马",
+     "rate": 0.857,
+     "n": 7,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.833,
+     "n": 66
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": true,
    "strong": true
   },
@@ -100,6 +163,27 @@
    "spread": 0.6782,
    "certainty": "较有把握",
    "side_prob": 0.7681,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "国际米兰",
+     "rate": 1.0,
+     "n": 7,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.833,
+     "n": 66
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": true,
    "strong": false
   },
@@ -124,127 +208,28 @@
    "spread": 0.6753,
    "certainty": "较有把握",
    "side_prob": 0.7617,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "拜仁慕尼黑",
+     "rate": 0.667,
+     "n": 6,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.833,
+     "n": 66
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": true,
-   "strong": false
-  },
-  {
-   "date": "2026-12-20",
-   "league": "意甲",
-   "home": "莱切",
-   "away": "国际米兰",
-   "p_home": 0.1207,
-   "p_draw": 0.2108,
-   "p_away": 0.6685,
-   "p": [
-    0.1207,
-    0.2108,
-    0.6685
-   ],
-   "favored": "客胜",
-   "favored_prob": 0.6685,
-   "draw_gap": 0.4578,
-   "draw_risk": "低",
-   "margin": 0.4578,
-   "spread": 0.5479,
-   "certainty": "较有把握",
-   "side_prob": 0.6685,
-   "recommended": true,
-   "strong": false
-  },
-  {
-   "date": "2026-12-12",
-   "league": "德甲",
-   "home": "霍芬海姆",
-   "away": "拜仁慕尼黑",
-   "p_home": 0.1498,
-   "p_draw": 0.2092,
-   "p_away": 0.641,
-   "p": [
-    0.1498,
-    0.2092,
-    0.641
-   ],
-   "favored": "客胜",
-   "favored_prob": 0.641,
-   "draw_gap": 0.4318,
-   "draw_risk": "低",
-   "margin": 0.4318,
-   "spread": 0.4913,
-   "certainty": "较有把握",
-   "side_prob": 0.641,
-   "recommended": true,
-   "strong": false
-  },
-  {
-   "date": "2026-12-12",
-   "league": "德甲",
-   "home": "斯图加特",
-   "away": "柏林联合",
-   "p_home": 0.7157,
-   "p_draw": 0.1723,
-   "p_away": 0.112,
-   "p": [
-    0.7157,
-    0.1723,
-    0.112
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.7157,
-   "draw_gap": 0.5435,
-   "draw_risk": "低",
-   "margin": 0.5435,
-   "spread": 0.6037,
-   "certainty": "较有把握",
-   "side_prob": 0.7157,
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-19",
-   "league": "英超",
-   "home": "阿森纳",
-   "away": "曼联",
-   "p_home": 0.6884,
-   "p_draw": 0.182,
-   "p_away": 0.1296,
-   "p": [
-    0.6884,
-    0.182,
-    0.1296
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.6884,
-   "draw_gap": 0.5064,
-   "draw_risk": "低",
-   "margin": 0.5064,
-   "spread": 0.5587,
-   "certainty": "较有把握",
-   "side_prob": 0.6884,
-   "recommended": false,
-   "strong": false
-  },
-  {
-   "date": "2026-12-13",
-   "league": "西甲",
-   "home": "马竞",
-   "away": "瓦伦西亚",
-   "p_home": 0.6689,
-   "p_draw": 0.1913,
-   "p_away": 0.1397,
-   "p": [
-    0.6689,
-    0.1913,
-    0.1397
-   ],
-   "favored": "主胜",
-   "favored_prob": 0.6689,
-   "draw_gap": 0.4776,
-   "draw_risk": "低",
-   "margin": 0.4776,
-   "spread": 0.5292,
-   "certainty": "较有把握",
-   "side_prob": 0.6689,
-   "recommended": false,
    "strong": false
   }
  ],
@@ -270,6 +255,27 @@
    "spread": 0.817,
    "certainty": "较有把握",
    "side_prob": 0.8563,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "巴塞罗那",
+     "rate": 0.889,
+     "n": 9,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.81,
+     "n": 21
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": true,
    "strong": true
   },
@@ -294,6 +300,27 @@
    "spread": 0.7295,
    "certainty": "较有把握",
    "side_prob": 0.787,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "巴塞罗那",
+     "rate": 1.0,
+     "n": 7,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.833,
+     "n": 66
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": true,
    "strong": true
   },
@@ -318,6 +345,27 @@
    "spread": 0.7115,
    "certainty": "较有把握",
    "side_prob": 0.7866,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "皇马",
+     "rate": 0.857,
+     "n": 7,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.833,
+     "n": 66
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": true,
    "strong": true
   },
@@ -342,6 +390,27 @@
    "spread": 0.6782,
    "certainty": "较有把握",
    "side_prob": 0.7681,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "国际米兰",
+     "rate": 1.0,
+     "n": 7,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.833,
+     "n": 66
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": true,
    "strong": false
   },
@@ -366,6 +435,27 @@
    "spread": 0.6753,
    "certainty": "较有把握",
    "side_prob": 0.7617,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "拜仁慕尼黑",
+     "rate": 0.667,
+     "n": 6,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.833,
+     "n": 66
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": true,
    "strong": false
   },
@@ -390,6 +480,27 @@
    "spread": 0.5479,
    "certainty": "较有把握",
    "side_prob": 0.6685,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "国际米兰",
+     "rate": 0.5,
+     "n": 6,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.661,
+     "n": 109
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": true,
    "strong": false
   },
@@ -414,6 +525,27 @@
    "spread": 0.4913,
    "certainty": "较有把握",
    "side_prob": 0.641,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "拜仁慕尼黑",
+     "rate": 0.5,
+     "n": 6,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": true,
    "strong": false
   },
@@ -438,6 +570,27 @@
    "spread": 0.6037,
    "certainty": "较有把握",
    "side_prob": 0.7157,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "斯图加特",
+     "rate": 0.5,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.661,
+     "n": 109
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -462,6 +615,27 @@
    "spread": 0.5587,
    "certainty": "较有把握",
    "side_prob": 0.6884,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "阿森纳",
+     "rate": 0.833,
+     "n": 6,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.661,
+     "n": 109
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -486,6 +660,27 @@
    "spread": 0.5292,
    "certainty": "较有把握",
    "side_prob": 0.6689,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "马竞",
+     "rate": 0.6,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.661,
+     "n": 109
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -510,6 +705,27 @@
    "spread": 0.5301,
    "certainty": "较有把握",
    "side_prob": 0.665,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "布莱顿",
+     "rate": 0.6,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.661,
+     "n": 109
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -534,6 +750,27 @@
    "spread": 0.5035,
    "certainty": "较有把握",
    "side_prob": 0.66,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "尤文图斯",
+     "rate": 0.714,
+     "n": 7,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.661,
+     "n": 109
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -558,6 +795,27 @@
    "spread": 0.4771,
    "certainty": "较有把握",
    "side_prob": 0.6407,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "勒沃库森",
+     "rate": 0.833,
+     "n": 6,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -582,6 +840,27 @@
    "spread": 0.4444,
    "certainty": "较有把握",
    "side_prob": 0.6244,
+   "evidence": {
+    "league": {
+     "rate": 0.581,
+     "n": 117
+    },
+    "team": {
+     "name": "巴黎圣日耳曼",
+     "rate": 0.8,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -606,6 +885,27 @@
    "spread": 0.4309,
    "certainty": "略有倾向",
    "side_prob": 0.615,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "曼城",
+     "rate": 0.714,
+     "n": 7,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -630,6 +930,27 @@
    "spread": 0.4376,
    "certainty": "略有倾向",
    "side_prob": 0.609,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "布莱顿",
+     "rate": 0.6,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -654,6 +975,27 @@
    "spread": 0.4131,
    "certainty": "略有倾向",
    "side_prob": 0.6044,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "罗马",
+     "rate": 0.857,
+     "n": 7,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -678,6 +1020,27 @@
    "spread": 0.4105,
    "certainty": "略有倾向",
    "side_prob": 0.5997,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "阿森纳",
+     "rate": 0.833,
+     "n": 6,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -702,6 +1065,27 @@
    "spread": 0.3953,
    "certainty": "略有倾向",
    "side_prob": 0.5961,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "曼城",
+     "rate": 0.714,
+     "n": 7,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -726,6 +1110,27 @@
    "spread": 0.4095,
    "certainty": "略有倾向",
    "side_prob": 0.5912,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "巴列卡诺",
+     "rate": 0.667,
+     "n": 6,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -750,6 +1155,27 @@
    "spread": 0.3957,
    "certainty": "略有倾向",
    "side_prob": 0.5901,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "科莫",
+     "rate": 0.833,
+     "n": 6,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -774,6 +1200,27 @@
    "spread": 0.412,
    "certainty": "略有倾向",
    "side_prob": 0.5895,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "皇马",
+     "rate": 0.625,
+     "n": 8,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -798,6 +1245,27 @@
    "spread": 0.3984,
    "certainty": "略有倾向",
    "side_prob": 0.5885,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "贝蒂斯",
+     "rate": 0.8,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -822,6 +1290,27 @@
    "spread": 0.3784,
    "certainty": "略有倾向",
    "side_prob": 0.5833,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "利兹联",
+     "rate": 0.571,
+     "n": 7,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -846,6 +1335,27 @@
    "spread": 0.3613,
    "certainty": "略有倾向",
    "side_prob": 0.5694,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "比利亚雷亚尔",
+     "rate": 0.429,
+     "n": 7,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -870,6 +1380,27 @@
    "spread": 0.368,
    "certainty": "略有倾向",
    "side_prob": 0.568,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "布伦特福德",
+     "rate": 0.571,
+     "n": 7,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -894,6 +1425,27 @@
    "spread": 0.363,
    "certainty": "略有倾向",
    "side_prob": 0.5662,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "桑德兰",
+     "rate": null,
+     "n": 1,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -918,6 +1470,27 @@
    "spread": 0.3456,
    "certainty": "略有倾向",
    "side_prob": 0.5624,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "伯恩茅斯",
+     "rate": 0.375,
+     "n": 8,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -942,6 +1515,27 @@
    "spread": 0.3465,
    "certainty": "略有倾向",
    "side_prob": 0.5618,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "皇家社会",
+     "rate": 0.667,
+     "n": 6,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -966,6 +1560,27 @@
    "spread": 0.349,
    "certainty": "略有倾向",
    "side_prob": 0.5607,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "亚特兰大",
+     "rate": 0.6,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -990,6 +1605,27 @@
    "spread": 0.3444,
    "certainty": "略有倾向",
    "side_prob": 0.5592,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "多特蒙德",
+     "rate": 0.667,
+     "n": 6,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.541,
+     "n": 133
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1014,6 +1650,27 @@
    "spread": 0.3217,
    "certainty": "略有倾向",
    "side_prob": 0.5478,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "埃尔弗斯贝格",
+     "rate": null,
+     "n": null,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1038,6 +1695,27 @@
    "spread": 0.3178,
    "certainty": "略有倾向",
    "side_prob": 0.539,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "利物浦",
+     "rate": 0.5,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1062,6 +1740,27 @@
    "spread": 0.3128,
    "certainty": "略有倾向",
    "side_prob": 0.5353,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "塞维利亚",
+     "rate": 0.8,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1086,6 +1785,27 @@
    "spread": 0.291,
    "certainty": "略有倾向",
    "side_prob": 0.5247,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "都灵",
+     "rate": 0.5,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1110,6 +1830,27 @@
    "spread": 0.2952,
    "certainty": "略有倾向",
    "side_prob": 0.5226,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "阿拉维斯",
+     "rate": 0.571,
+     "n": 7,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1134,6 +1875,27 @@
    "spread": 0.2838,
    "certainty": "略有倾向",
    "side_prob": 0.5179,
+   "evidence": {
+    "league": {
+     "rate": 0.581,
+     "n": 117
+    },
+    "team": {
+     "name": "布雷斯特",
+     "rate": 0.667,
+     "n": 3,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1158,6 +1920,27 @@
    "spread": 0.2869,
    "certainty": "略有倾向",
    "side_prob": 0.5175,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "奥格斯堡",
+     "rate": 0.667,
+     "n": 3,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1182,6 +1965,27 @@
    "spread": 0.268,
    "certainty": "略有倾向",
    "side_prob": 0.5098,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "热那亚",
+     "rate": 0.333,
+     "n": 3,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1206,6 +2010,27 @@
    "spread": 0.2628,
    "certainty": "略有倾向",
    "side_prob": 0.5077,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "莱比锡红牛",
+     "rate": 0.5,
+     "n": 4,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1230,6 +2055,27 @@
    "spread": 0.269,
    "certainty": "略有倾向",
    "side_prob": 0.5013,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "萨索洛",
+     "rate": null,
+     "n": 1,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1254,6 +2100,27 @@
    "spread": 0.2553,
    "certainty": "倾向不明",
    "side_prob": 0.4997,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "沙尔克04",
+     "rate": null,
+     "n": 1,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1278,6 +2145,27 @@
    "spread": 0.251,
    "certainty": "倾向不明",
    "side_prob": 0.4982,
+   "evidence": {
+    "league": {
+     "rate": 0.581,
+     "n": 117
+    },
+    "team": {
+     "name": "斯特拉斯堡",
+     "rate": null,
+     "n": 1,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1302,6 +2190,27 @@
    "spread": 0.26,
    "certainty": "倾向不明",
    "side_prob": 0.4896,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "莱比锡红牛",
+     "rate": 0.833,
+     "n": 6,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1326,6 +2235,27 @@
    "spread": 0.2318,
    "certainty": "倾向不明",
    "side_prob": 0.484,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "马竞",
+     "rate": 0.875,
+     "n": 8,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1350,6 +2280,27 @@
    "spread": 0.24,
    "certainty": "倾向不明",
    "side_prob": 0.4813,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "弗赖堡",
+     "rate": 0.8,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1374,6 +2325,27 @@
    "spread": 0.2412,
    "certainty": "倾向不明",
    "side_prob": 0.4812,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "赫尔城",
+     "rate": 0.0,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1398,6 +2370,27 @@
    "spread": 0.242,
    "certainty": "倾向不明",
    "side_prob": 0.4771,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "利物浦",
+     "rate": 0.5,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1422,6 +2415,27 @@
    "spread": 0.2592,
    "certainty": "倾向不明",
    "side_prob": 0.4756,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "美因茨",
+     "rate": 0.25,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1446,6 +2460,27 @@
    "spread": 0.2217,
    "certainty": "倾向不明",
    "side_prob": 0.4721,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "弗洛西诺内",
+     "rate": null,
+     "n": 2,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1470,6 +2505,27 @@
    "spread": 0.2102,
    "certainty": "倾向不明",
    "side_prob": 0.463,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "诺丁汉森林",
+     "rate": 0.25,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1494,6 +2550,27 @@
    "spread": 0.2141,
    "certainty": "倾向不明",
    "side_prob": 0.4625,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "莱切",
+     "rate": null,
+     "n": null,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1518,6 +2595,27 @@
    "spread": 0.2068,
    "certainty": "倾向不明",
    "side_prob": 0.4612,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "帕德博恩",
+     "rate": 0.6,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1542,6 +2640,27 @@
    "spread": 0.2186,
    "certainty": "倾向不明",
    "side_prob": 0.4507,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "汉堡",
+     "rate": null,
+     "n": 2,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.484,
+     "n": 192
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "ok"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1566,6 +2685,27 @@
    "spread": 0.1966,
    "certainty": "倾向不明",
    "side_prob": 0.449,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "瓦伦西亚",
+     "rate": 0.0,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1590,6 +2730,27 @@
    "spread": 0.2065,
    "certainty": "倾向不明",
    "side_prob": 0.4489,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "比利亚雷亚尔",
+     "rate": 0.75,
+     "n": 4,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1614,6 +2775,27 @@
    "spread": 0.211,
    "certainty": "倾向不明",
    "side_prob": 0.445,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "卡利亚里",
+     "rate": null,
+     "n": 2,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1638,6 +2820,27 @@
    "spread": 0.209,
    "certainty": "倾向不明",
    "side_prob": 0.4449,
+   "evidence": {
+    "league": {
+     "rate": 0.581,
+     "n": 117
+    },
+    "team": {
+     "name": "雷恩",
+     "rate": 1.0,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1662,6 +2865,27 @@
    "spread": 0.1846,
    "certainty": "倾向不明",
    "side_prob": 0.4443,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "霍芬海姆",
+     "rate": 0.333,
+     "n": 3,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1686,6 +2910,27 @@
    "spread": 0.1925,
    "certainty": "倾向不明",
    "side_prob": 0.4374,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "切尔西",
+     "rate": 0.5,
+     "n": 6,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1710,6 +2955,27 @@
    "spread": 0.2043,
    "certainty": "倾向不明",
    "side_prob": 0.4322,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "威尼斯",
+     "rate": 0.5,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1734,6 +3000,27 @@
    "spread": 0.1751,
    "certainty": "倾向不明",
    "side_prob": 0.4269,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "西班牙人",
+     "rate": 0.0,
+     "n": 3,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1758,6 +3045,27 @@
    "spread": 0.178,
    "certainty": "倾向不明",
    "side_prob": 0.4218,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "那不勒斯",
+     "rate": 0.75,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1782,6 +3090,27 @@
    "spread": 0.1585,
    "certainty": "倾向不明",
    "side_prob": 0.4216,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "勒沃库森",
+     "rate": 0.4,
+     "n": 5,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1806,6 +3135,27 @@
    "spread": 0.1751,
    "certainty": "倾向不明",
    "side_prob": 0.4213,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "AC米兰",
+     "rate": 0.833,
+     "n": 6,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1830,6 +3180,27 @@
    "spread": 0.1855,
    "certainty": "倾向不明",
    "side_prob": 0.4205,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "桑德兰",
+     "rate": null,
+     "n": 1,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1854,6 +3225,27 @@
    "spread": 0.1851,
    "certainty": "不确定",
    "side_prob": 0.419,
+   "evidence": {
+    "league": {
+     "rate": 0.581,
+     "n": 117
+    },
+    "team": {
+     "name": "里昂",
+     "rate": 0.667,
+     "n": 6,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1878,6 +3270,27 @@
    "spread": 0.1557,
    "certainty": "不确定",
    "side_prob": 0.4186,
+   "evidence": {
+    "league": {
+     "rate": 0.581,
+     "n": 117
+    },
+    "team": {
+     "name": "洛里昂",
+     "rate": 0.0,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1902,6 +3315,27 @@
    "spread": 0.1874,
    "certainty": "不确定",
    "side_prob": 0.4161,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "弗赖堡",
+     "rate": 0.75,
+     "n": 4,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1926,6 +3360,27 @@
    "spread": 0.1651,
    "certainty": "不确定",
    "side_prob": 0.4133,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "曼联",
+     "rate": 0.0,
+     "n": 3,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1950,6 +3405,27 @@
    "spread": 0.1657,
    "certainty": "不确定",
    "side_prob": 0.4126,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "拉科鲁尼亚",
+     "rate": 0.25,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1974,6 +3450,27 @@
    "spread": 0.1664,
    "certainty": "不确定",
    "side_prob": 0.4113,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "莱万特",
+     "rate": 0.333,
+     "n": 3,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -1998,6 +3495,27 @@
    "spread": 0.1695,
    "certainty": "不确定",
    "side_prob": 0.4109,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "博洛尼亚",
+     "rate": 0.667,
+     "n": 3,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -2022,6 +3540,27 @@
    "spread": 0.1609,
    "certainty": "不确定",
    "side_prob": 0.4104,
+   "evidence": {
+    "league": {
+     "rate": 0.581,
+     "n": 117
+    },
+    "team": {
+     "name": "图卢兹",
+     "rate": null,
+     "n": 2,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -2046,6 +3585,27 @@
    "spread": 0.1488,
    "certainty": "不确定",
    "side_prob": 0.3982,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "佛罗伦萨",
+     "rate": 0.25,
+     "n": 4,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -2070,6 +3630,27 @@
    "spread": 0.1373,
    "certainty": "不确定",
    "side_prob": 0.3968,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "毕尔巴鄂竞技",
+     "rate": 0.2,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -2094,6 +3675,27 @@
    "spread": 0.1493,
    "certainty": "不确定",
    "side_prob": 0.3959,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "布伦特福德",
+     "rate": 0.333,
+     "n": 3,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -2118,6 +3720,27 @@
    "spread": 0.1688,
    "certainty": "不确定",
    "side_prob": 0.395,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "弗洛西诺内",
+     "rate": 1.0,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -2142,6 +3765,27 @@
    "spread": 0.1453,
    "certainty": "不确定",
    "side_prob": 0.3938,
+   "evidence": {
+    "league": {
+     "rate": 0.581,
+     "n": 117
+    },
+    "team": {
+     "name": "朗斯",
+     "rate": 0.5,
+     "n": 4,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -2166,6 +3810,27 @@
    "spread": 0.1563,
    "certainty": "不确定",
    "side_prob": 0.3917,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "亚特兰大",
+     "rate": 0.6,
+     "n": 5,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -2190,6 +3855,27 @@
    "spread": 0.1553,
    "certainty": "不确定",
    "side_prob": 0.391,
+   "evidence": {
+    "league": {
+     "rate": 0.556,
+     "n": 108
+    },
+    "team": {
+     "name": "法兰克福",
+     "rate": null,
+     "n": null,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -2214,6 +3900,27 @@
    "spread": 0.1434,
    "certainty": "不确定",
    "side_prob": 0.39,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "伊普斯维奇",
+     "rate": null,
+     "n": 2,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -2238,6 +3945,27 @@
    "spread": 0.1439,
    "certainty": "不确定",
    "side_prob": 0.3899,
+   "evidence": {
+    "league": {
+     "rate": 0.5,
+     "n": 140
+    },
+    "team": {
+     "name": "阿斯顿维拉",
+     "rate": null,
+     "n": 1,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -2262,6 +3990,27 @@
    "spread": 0.1249,
    "certainty": "不确定",
    "side_prob": 0.3882,
+   "evidence": {
+    "league": {
+     "rate": 0.629,
+     "n": 140
+    },
+    "team": {
+     "name": "罗马",
+     "rate": 0.667,
+     "n": 6,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -2286,6 +4035,27 @@
    "spread": 0.1567,
    "certainty": "不确定",
    "side_prob": 0.3874,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "赫塔费",
+     "rate": 0.25,
+     "n": 4,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -2310,6 +4080,27 @@
    "spread": 0.1272,
    "certainty": "不确定",
    "side_prob": 0.3853,
+   "evidence": {
+    "league": {
+     "rate": 0.581,
+     "n": 117
+    },
+    "team": {
+     "name": "勒芒",
+     "rate": null,
+     "n": null,
+     "kind": "客场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   },
@@ -2334,6 +4125,27 @@
    "spread": 0.1257,
    "certainty": "不确定",
    "side_prob": 0.377,
+   "evidence": {
+    "league": {
+     "rate": 0.51,
+     "n": 151
+    },
+    "team": {
+     "name": "埃尔切",
+     "rate": null,
+     "n": 2,
+     "kind": "主场"
+    },
+    "band": {
+     "rate": 0.4,
+     "n": 135
+    },
+    "overall": {
+     "rate": 0.553,
+     "n": 656
+    },
+    "verdict": "weak"
+   },
    "recommended": false,
    "strong": false
   }

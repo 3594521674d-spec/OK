@@ -132,6 +132,23 @@ def main():
     genome, src = _load_genome()
     print(f"使用基因组：{src}")
 
+    # 2026-12-10 用户要求：每场都要有实测依据，不能只凭模型概率。
+    # 用本赛季已完赛的比赛建一个"实测库"，按联赛/球队/把握档查历史命中率。
+    try:
+        from verify_stats import Evidence, prime_name_map, build_evidence
+        prime_name_map(cases, tn)
+
+        def _shape(pr):
+            q = [max(0.03, float(v)) for v in pr]
+            s2 = sum(q)
+            return [v / s2 for v in q]
+
+        evidence = build_evidence(cases, genome, raw_probs, shape_fn=_shape)
+        print(f"实测库已建：{evidence.n_matches} 场已完赛比赛")
+    except Exception as e:
+        evidence = None
+        print(f"实测库建失败（跳过实测校验）：{type(e).__name__}: {e}")
+
     # 重放到第一场未来比赛之前（之后的场次用同一份状态，日期过滤在 features 里做）
     first_date = min(f["date"] for f in fixtures)
     n_replayed = rp.run_until(first_date)
@@ -234,6 +251,20 @@ def main():
         draw_risk = ("高" if _gap_draw < 0.15
                      else "中" if _gap_draw < 0.25
                      else "低")
+        # 实测依据：这个联赛、这支队、这个把握档，模型历史上对了几次
+        ev = {}
+        if evidence is not None:
+            try:
+                ev = evidence.check({
+                    "favored": SIDE_ZH[side],
+                    "league": f["league"],
+                    "home": f["home"],
+                    "away": f["away"],
+                    "side_prob": float(p[side]),
+                })
+            except Exception:
+                ev = {}
+
         scored.append({
             "date": f["date"],
             "league": f["league"],
@@ -254,6 +285,8 @@ def main():
             "certainty": certainty,
             # 给面板串子用的"买边概率"（parlays.json 里不写数，面板里点开才看）
             "side_prob": round(float(p[side]), 4),
+            # 实测依据（2026-12-10）：联赛 / 球队 / 把握档 各自的历史命中率
+            "evidence": ev,
         })
 
     # 2026-12-10（用户口径）：没把握的场次不推荐。
