@@ -78,6 +78,10 @@ def main():
         if diff:
             bad.append((t, "; ".join(diff)))
 
+    # ---- 顺带体检模型本身：本赛季已完赛比赛的命中率 + 平局预测率 ----
+    print()
+    model_ok = _model_health(cases)
+
     total = len(targets)
     ok = total - len(bad)
     print(f"特征自检：{ok}/{total} 场完全对上")
@@ -89,7 +93,85 @@ def main():
         print("→ 重放公式跟 build-features3.py 漂了，去比对 Elo / pi / "
               "衰减半衰期 / 赛季收缩 / 同档对手统计这几处。")
         return 1
-    return 0
+    return 0 if model_ok else 1
+
+
+def _model_health(cases):
+    """模型体检：本赛季（最近一个赛季）已完赛比赛的命中率、平局预测率。
+
+    为什么放在这里：特征算得再准，模型本身不行也白搭。真实数据里约 23%
+    的比赛是平局，模型如果一场平局都不推，那部分全错，命中率必然被拖死。
+    """
+    import json
+    import os
+    from collections import Counter
+
+    try:
+        from evolve import raw_probs, genome_from_dict
+        with open(os.path.join(_HERE, "results.json"), encoding="utf-8") as f:
+            r = json.load(f)
+        g = genome_from_dict(r["evolution"]["best_genome"])
+    except Exception as e:
+        print(f"模型体检跳过（读基因组失败：{e}）")
+        return True
+
+    seasons = sorted({c.get("season") for c in cases if c.get("season")})
+    if not seasons:
+        return True
+    latest = seasons[-1]
+    rows = []
+    for c in cases:
+        if c.get("season") != latest:
+            continue
+        p = raw_probs(c, g)
+        if not p:
+            continue
+        rows.append((max(range(3), key=lambda i: p[i]), c["actual"],
+                     c["league"], max(p)))
+    if not rows:
+        return True
+
+    hit = sum(1 for pk, ac, _, _ in rows if "HDA"[pk] == ac)
+    n = len(rows)
+    acc = 100.0 * hit / n
+
+    pred_draw = sum(1 for pk, _, _, _ in rows if pk == 1)
+    real_draw = sum(1 for _, ac, _, _ in rows if ac == "D")
+
+    # 基线：全猜主胜的命中率
+    base_home = 100.0 * sum(1 for _, ac, _, _ in rows if ac == "H") / n
+
+    print(f"模型体检（{latest} 赛季已完赛 {n} 场）：")
+    print(f"  命中率 {acc:.1f}%（全猜主胜的基线 {base_home:.1f}%）")
+    print(f"  推平局 {pred_draw} 场，实际平局 {real_draw} 场"
+          f"（占 {100.0 * real_draw / n:.1f}%）")
+
+    per = {}
+    for pk, ac, lg, _ in rows:
+        per.setdefault(lg, [0, 0])
+        per[lg][1] += 1
+        per[lg][0] += ("HDA"[pk] == ac)
+    print("  分联赛：" + "  ".join(
+        f"{k} {100.0 * v[0] / v[1]:.0f}%" for k, v in
+        sorted(per.items(), key=lambda x: -x[1][1])))
+
+    warn = []
+    if acc < base_home + 5:
+        warn.append(f"命中率 {acc:.1f}% 只比全猜主胜高 {acc - base_home:.1f} 个点，"
+                    f"模型的判断力接近基线")
+    if real_draw >= 0.15 * n and pred_draw == 0:
+        warn.append(f"实际有 {real_draw} 场平局（{100.0 * real_draw / n:.0f}%），"
+                    f"模型一场平局都不推——这部分必错")
+    bad = [k for k, v in per.items() if v[1] >= 50 and v[0] / v[1] < 0.50]
+    if bad:
+        warn.append("命中率不到 50% 的联赛：" + "、".join(bad))
+    if warn:
+        for w in warn:
+            print(f"  ⚠ {w}")
+        print("  → 这些是模型层面的问题，不是特征重放的偏差。")
+        return False
+    print("  模型体检通过")
+    return True
 
 
 if __name__ == "__main__":
