@@ -274,21 +274,6 @@
   .kv .v .up { color: var(--success); font-weight: 650; }
 
   /* ============ 下一轮：胶囊只给主操作（ui.12/ui.15/ui.16） ============ */
-  .run-next {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 1px;
-    min-height: 48px;
-    text-decoration: none; text-align: center;
-    background: var(--primary); color: var(--on-primary);
-    border-radius: var(--r-pill);
-    padding: 12px var(--s-4);
-    font-weight: 650; font-size: var(--fs-body);
-    transition: background .15s ease, transform .08s ease;
-    margin-bottom: var(--s-5);
-  }
-  .run-next:hover { background: var(--primary-bright); }
-  .run-next:active { background: var(--primary-press); transform: scale(0.95); }
-  .run-next small { font-size: var(--fs-micro); font-weight: 400; opacity: 0.78; }
 
   /* 串子收尾：最后一场（最难一场）用一条细线隔开，不换色不换字 */
   ol.legs li.tail { border-top: 1px solid var(--hairline-strong); }
@@ -330,8 +315,6 @@
     body { padding-top: var(--s-6); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .run-next { transition: none; }
-    .run-next:active { transform: none; }
   }
 </style>
 </head>
@@ -378,8 +361,6 @@
   <div class="kv"><span class="k">最近一次改动</span><span class="v"><span class="change">修正进化选择：种群排序与早停只用前两折、最新一折只当验证折；随机个体改为绕默认值抖动，子代加单基因爬坡。三折均值 380.7 → 384.3，测试 132 → 132。</span></span></div>
   <div class="kv"><span class="k">当前阶段</span><span class="v">模型已改进，串子已换成未来场次，待下一轮。</span></div>
 </section>
-
-<a class="run-next" href="https://github.com/3594521674d-spec/OK/actions/workflows/codex-evolve.yml" target="_blank" rel="noopener">跑下一轮<small>点开后在 GitHub 上按 Run workflow</small></a>
 
 <footer>只做模拟预测，不构成任何投注建议<br>预测只用球队实力、xG、状态、首发与身价</footer>
 
