@@ -30,6 +30,9 @@ build-features3.py 直接要，它只产出已有比赛的；自己按平均值�
 import math
 from datetime import date as _date, timedelta as _timedelta
 
+import json
+import os
+
 HALF = 180.0            # 衰减半衰期（天），与 build-features3.py 的 HALF 一致
 ELO_START = 1500.0
 HOME_ELO_ADV = 80.0     # Elo 里的主场加成
@@ -49,6 +52,43 @@ def _clamp01(v):
     return 0.0 if v < 0 else (1.0 if v > 1 else v)
 
 
+def _load_shot_agg():
+    """加载射门聚合（sp / bc），与 build-shot-features.py 同一份数据。
+
+    返回 {(date, league, norm_home, norm_away): {...}}，队名用 build-shot2025.norm
+    归一（直接复用原脚本的函数，保证口径一致）。
+    """
+    here = os.path.dirname(os.path.abspath(__file__))
+    chain = os.path.join(here, "data-update", "chain")
+    data = os.path.join(here, "data-update", "data")
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "bs2025", os.path.join(chain, "build-shot2025.py"))
+        bs = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bs)
+        norm = bs.norm
+    except Exception as e:
+        print(f"[replay] 射门数据 norm 加载失败（sp/bc 将补 0）：{e}")
+        return {}, None
+
+    agg = {}
+    for fn in ("shotagg2025.json", "shotagg2627.json"):
+        path = os.path.join(data, fn)
+        if not os.path.exists(path):
+            continue
+        try:
+            rows = json.load(open(path, encoding="utf-8"))
+        except Exception:
+            continue
+        for a in rows:
+            agg[(a["date"], a["league"], norm(a["home"]), norm(a["away"]))] = {
+                "sp_h": a.get("sp_h"), "sp_a": a.get("sp_a"),
+                "bc_h": a.get("bc_h"), "bc_a": a.get("bc_a"),
+            }
+    return agg, norm
+
+
 class Replayer:
     def __init__(self, cases):
         self.cases = sorted(cases, key=lambda c: (c["date"], c.get("idx", 0)))
@@ -66,6 +106,10 @@ class Replayer:
         # 同档对手历史：(league, team) -> [(date, 对手Elo, 积分, 净胜球, 是否主场)]
         # 与 build-matchup-venue.py 的 team_sim 一致
         self.sim = {}
+        # 射门滚动近 5 场：(league, norm_name) -> [(date, {...})]
+        self._shot_agg = None
+        self._norm = None
+        self.shot_hist = {}
         self.pos = 0
 
     def season_shrink(self, t):
@@ -192,6 +236,21 @@ class Replayer:
         self.sim.setdefault((lg, hid), []).append((d, ea, hp, hgd, True))
         self.sim.setdefault((lg, aid), []).append((d, eh, ap, -hgd, False))
 
+        # 射门聚合（sp / bc）：按 build-shot-features.py 的 team_hist 记法
+        if self._norm is None:
+            self._shot_agg, self._norm = _load_shot_agg()
+        if self._shot_agg is not None:
+            nh = self._norm(hid) if self._norm else hid
+            na = self._norm(aid) if self._norm else aid
+            a = self._shot_agg.get((c["date"], lg, nh, na))
+            if a is not None:
+                self.shot_hist.setdefault((lg, nh), []).append((d, {
+                    "spF": a["sp_h"], "spA": a["sp_a"],
+                    "bcF": a["bc_h"], "bcA": a["bc_a"]}))
+                self.shot_hist.setdefault((lg, na), []).append((d, {
+                    "spF": a["sp_a"], "spA": a["sp_h"],
+                    "bcF": a["bc_a"], "bcA": a["bc_h"]}))
+
         # pi 评分
         pih = self.piH.get(hid, 0.0)
         pia = self.piA.get(aid, 0.0)
@@ -237,6 +296,22 @@ class Replayer:
         sy = d.year if d.month >= 8 else d.year - 1
         return f"{sy}-{str((sy + 1) % 100).zfill(2)}"
 
+    def _shot_last5(self, league, team, d0):
+        """一队近 5 场射门聚合均值，与 build-shot-features.py 的 last5 一致。"""
+        if self._norm is None:
+            return None
+        rows = [h for (d, h) in self.shot_hist.get((league, self._norm(team)), [])
+                if d < d0][-5:]
+        if not rows:
+            return None
+
+        def avg(k):
+            vals = [r[k] for r in rows if r.get(k) is not None]
+            return sum(vals) / len(vals) if vals else 0.0
+
+        return {"spF": avg("spF"), "spA": avg("spA"),
+                "bcF": avg("bcF"), "bcA": avg("bcA")}
+
     # ---------- 产出特征 ----------
     def features(self, home, away, ddate, league):
         """按 build-features3 的定义算一场未来比赛的特征。
@@ -274,14 +349,25 @@ class Replayer:
         hppg, hgd, _hn = self._sim_venue_stats(league, home, ea, d0, True)
         appg, agd, _an = self._sim_venue_stats(league, away, eh, d0, False)
 
+        # sp_diff / bc_diff：各自近 5 场均值，主队减客队，进攻减防守
+        hsh = self._shot_last5(league, home, d0)
+        ash = self._shot_last5(league, away, d0)
+        if hsh is not None and ash is not None:
+            sp_diff = ((hsh["spF"] - hsh["spA"])
+                       - (ash["spF"] - ash["spA"]))
+            bc_diff = ((hsh["bcF"] - hsh["bcA"])
+                       - (ash["bcF"] - ash["bcA"]))
+        else:
+            sp_diff = bc_diff = 0.0
+
         feats = [
             echg_h - echg_a,                     # elo_chg_diff
             pi_h - pi_a,                         # pi_gd
             hf["attack"] - af["attack"],         # att_diff
             hf["defense"] - af["defense"],       # def_diff
             (gf_h - ga_h) - (gf_a - ga_a),       # g_att_diff
-            None,                                # sp_diff（需要射门聚合）
-            None,                                # bc_diff（需要风格聚合）
+            round(sp_diff, 3),                   # sp_diff
+            round(bc_diff, 3),                   # bc_diff
             round(hppg - appg, 3),               # simH_pts_diff
             round(hgd - agd, 3),                 # simH_gd_diff
         ]

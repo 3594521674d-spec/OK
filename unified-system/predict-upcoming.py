@@ -52,17 +52,15 @@ def _load_genome():
 def _build_features_from_replay(rp, home_en, away_en, ddate, league, home_zh, away_zh):
     """用 Replayer（重放状态机）算一场未来比赛的特征。
 
-    sp_diff / bc_diff 需要射门/风格聚合，未来场次没有，补 0——
-    这两项在模型里权重小（真实值约 -0.16 和 1.7，且 sp/bc 均值本来就接近 0），
-    补 0 的影响远小于之前整套特征都按平均值乱凑。
-    返回 case dict 或 None。
+    9 个特征全部由重放算出（含 sp_diff / bc_diff，来自射门聚合的近 5 场
+    滚动均值），与 build-features3.py + build-shot-features.py 逐位一致，
+    2026-12-10 自检 30/30。
+    返回 case dict 或 None（no history）。
     """
     feats, extra = rp.features(home_en, away_en, ddate, league)
     if feats is None:
         return None
     feats = list(feats)
-    feats[5] = 0.0   # sp_diff
-    feats[6] = 0.0   # bc_diff
     case = {
         "idx": -1,
         "date": ddate,

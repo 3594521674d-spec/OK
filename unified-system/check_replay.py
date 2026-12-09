@@ -22,13 +22,15 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-# 重放能算的特征位（sp_diff / bc_diff 需要射门聚合，未来场次没有，跳过）
+# 重放覆盖全部 9 个特征
 CHECK_IDX = {
     0: "elo_chg_diff",
     1: "pi_gd",
     2: "att_diff",
     3: "def_diff",
     4: "g_att_diff",
+    5: "sp_diff",
+    6: "bc_diff",
     7: "simH_pts_diff",
     8: "simH_gd_diff",
 }
