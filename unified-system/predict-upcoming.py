@@ -149,8 +149,13 @@ def main():
         if not tc or not ac:
             skipped.append((f["home"], f["away"], "没有历史 case"))
             continue
-        case = _build_features_from_replay(rp, he, ae, f["date"], f["league"],
-                                           f["home"], f["away"])
+        # 2026-12-10：特征组装统一到 data_bridge.upcoming_case——主特征走
+        # 重放，研究层附加特征（xG / 主场优势 / Elo 信心 / 首发 / 身价）按
+        # 与训练同一口径挂上。原来只挂 9 个主特征，附加特征全缺，模型在
+        # 训练时学到的 xG 0.3、首发 0.1、身价 0.25 系数到了面板全不生效。
+        from data_bridge import upcoming_case
+        case = upcoming_case(rp, he, ae, f["date"], f["league"],
+                             f["home"], f["away"], cases=cases)
         if case is None:
             skipped.append((f["home"], f["away"], "数据不足（没有历史可重放）"))
             continue
@@ -168,12 +173,19 @@ def main():
         # 那把尺子会把强队的主胜压到 floor_H（现基因组 0.477）这个固定值，
         # 67 场里排前面的全是"买主胜 47.7%"，看着像结论其实是整形截断。
         # 面板要显示的是模型真实概率，不是竞彩球形化之后的数，所以直接用 raw。
-        # 下限整形（与 run.py 报数、测试集口径同一把尺子）：raw 概率
-        # 先按当前基因组的下限顶起来，再取最大那条。不整形的话 87 场里
-        # 一半直接压到 99% 主胜，串子按那个排序等于按噪声排序。
+        # 下限整形：与 run.py 报数、测试集同一把尺子（下限永远生效，不拿掉）。
+        # 2026-12-10 修：原来用 apply_floors 直接压在 [fH, fD, fA] 上，
+        # 强主场一律被压成同一组 0.49/0.20/0.31——下限从"托底"变成"上限"，
+        # 87 场里排序前十的场次全是同一组数，串子等于按噪声排。
+        # 现在按比例塞：三条各乘 (1-Σf) 再各加自己的下限，和恒为 1，
+        # 谁高谁低、领先多少全部保留。模型 raw 本身已经离下限很远
+        # （平均 0.46/0.22/0.32），这一步只防极端值，不再吞掉强弱差。
         try:
-            from evolve import apply_floors
-            p = [float(v) for v in apply_floors(raw, genome[0:3])]
+            _fl = [float(v) for v in genome[0:3]]
+            _k = max(0.0, 1.0 - sum(_fl))
+            p = [_k * float(raw[i]) + _fl[i] for i in range(3)]
+            _s = sum(p)
+            p = [v / _s for v in p]
         except Exception:
             p = [float(v) for v in raw]
         # 特征不像真的（超出训练集正常量纲，比如缺了半截历史把差分拉飞）：
@@ -215,9 +227,14 @@ def main():
             # 三数离散度与确定度标签（离 33.3% 越近越看不清）
             "spread": round(spread, 4),
             "certainty": certainty,
+            # 给面板串子用的"买边概率"（parlays.json 里不写数，面板里点开才看）
+            "side_prob": round(float(p[side]), 4),
         })
 
-    scored.sort(key=lambda s: (-s["favored_prob"], s["date"]))
+    # 2026-12-10：平局排最后（串子只按买边概率取，平局边上不了前 10），
+    # 其余按买边概率从高到低，同概率再按最热那条的把握、日期。
+    scored.sort(key=lambda s: (1 if s["favored"] == "平局" else 0,
+                               -s["side_prob"], -s["favored_prob"], s["date"]))
     # 不再排除平局：平局本身也是一条预测。按最热概率取前 N。
     picked = scored[: args.top]
 

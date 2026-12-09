@@ -22,8 +22,24 @@ def main():
     with open(PRED, encoding="utf-8") as f:
         pred = json.load(f)
     today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
-    picks = [s for s in pred.get("picks", []) if str(s.get("date", "")) >= today]
-    picks.sort(key=lambda s: (-float(s.get("favored_prob") or 0), s.get("date", "")))
+    # 2026-12-10 修：原来只读 picks 里预存的 10 场（predict-upcoming 按
+    # 最短的一条串子取 top 10），再排一遍——等于在 10 场里排序，永远还是
+    # 那 10 场。现在按"模型给这个买边的实际概率"对全部能买场次排序：
+    # 偏平局的买边概率藏在 p_draw 里（picks 的 favored 只记最热那条），
+    # 这里按 favored 标签从 p 里取对应那条，取满 10 场。
+    _side_idx = {"主胜": 0, "平局": 1, "客胜": 2}
+    pool = []
+    for s in pred.get("picks", []):
+        if str(s.get("date", "")) < today:
+            continue
+        p = s.get("p") or [s.get("p_home"), s.get("p_draw"), s.get("p_away")]
+        side = s.get("favored") or ""
+        prob = s.get("favored_prob")
+        if p and side in _side_idx and p[_side_idx[side]] is not None:
+            prob = p[_side_idx[side]]
+        pool.append((float(prob or 0), s))
+    pool.sort(key=lambda t: (-t[0], t[1].get("date", "")))
+    picks = [s for _prob, s in pool]
     legs = []
     for i, s in enumerate(picks[:N_LEGS], 1):
         legs.append({
@@ -33,6 +49,7 @@ def main():
             "home": s["home"],
             "away": s["away"],
             "pick": s.get("favored", ""),
+            # 面板只显示哪场买哪边；这两个字段留着给状态区和调试看
         })
     out = {
         "meta": {

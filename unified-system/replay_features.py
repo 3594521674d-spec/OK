@@ -103,6 +103,11 @@ class Replayer:
         self.hist = {}        # team: [(date, gf, ga, is_home)]
         self.last_date = {}   # (league, team): date
         self.shrunk = set()   # 已做过赛季收缩的队
+        # 联赛 Elo 因子（2026-12-10）：build-features3 的 elo_diff 是
+        # (elo_h - elo_a) * LEAGUE_FACTOR[联赛]，不是裸 Elo 差；数据源在
+        # data-update/chain/league-elo-factors.json（无文件时整表为空，因子=1.0，
+        # 与旧输出逐数一致）。见 features() 里的 elo_diff 一段。
+        self.league_elo_factor = {}
         # 同档对手历史：(league, team) -> [(date, 对手Elo, 积分, 净胜球, 是否主场)]
         # 与 build-matchup-venue.py 的 team_sim 一致
         self.sim = {}
@@ -341,13 +346,21 @@ class Replayer:
         echg_h = (eh - e30h) if e30h is not None else 0.0
         echg_a = (ea - e30a) if e30a is not None else 0.0
 
+        # 2026-12-10 修：data_bridge._assemble_features 用的是 pi_h - pi_a
+        # （两队各自的 Pi 评分），下面 simH 用 elo_diff（eh - ea），不是
+        # 带主场加成的 Elo。原来这里写成 piH - piA（场均差）和 eh+80-ea，
+        # 量纲和符号口径都跟训练时不一样，未来场次等于按另一套特征打分。
         pi_h = self.piH.get(home, 0.0)
         pi_a = self.piA.get(away, 0.0)
 
         # simH_* 不是近 5 场，是「对同档对手（Elo 差 ±75）的主/客场比赛」：
         # 主队看主场记录，客队看客场记录。见 build-matchup-venue.py。
-        hppg, hgd, _hn = self._sim_venue_stats(league, home, ea, d0, True)
-        appg, agd, _an = self._sim_venue_stats(league, away, eh, d0, False)
+        # 同档对手：主队按主场记录、客队按客场记录；主队侧历史按主队上次
+        # 主场时的 Elo 记（= 客队当时 Elo 对应的档），这里传对手 Elo：
+        # 主队 vs 客队（ea），客队 vs 主队（eh），与 step 里 sim 记录的
+        # 第三列（对手比赛前 Elo）同一口径。
+        hppg, hgd, _hn = self._sim_venue_stats(league, home, eh, d0, True)
+        appg, agd, _an = self._sim_venue_stats(league, away, ea, d0, False)
 
         # sp_diff / bc_diff：各自近 5 场均值，主队减客队，进攻减防守
         hsh = self._shot_last5(league, home, d0)
@@ -362,7 +375,7 @@ class Replayer:
 
         feats = [
             echg_h - echg_a,                     # elo_chg_diff
-            pi_h - pi_a,                         # pi_gd
+            self.piH.get(home, 0.0) - self.piA.get(away, 0.0),  # pi_gd
             hf["attack"] - af["attack"],         # att_diff
             hf["defense"] - af["defense"],       # def_diff
             (gf_h - ga_h) - (gf_a - ga_a),       # g_att_diff

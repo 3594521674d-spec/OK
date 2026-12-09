@@ -422,6 +422,113 @@ def load_cases(cases_path=CASES_PATH, features3_path=FEATURES3_PATH,
     return CaseList(out)
 
 
+def upcoming_case(rp, home_en, away_en, ddate, league, home_zh=None,
+                  away_zh=None, cases=None):
+    """用重放状态机算一场未来比赛、按训练同一口径挂特征，返回 case dict。
+
+    训练/回测里每场都同时带两组信号：9 个主特征（replay_features.Replayer
+    能按 build-features3 逐位重放）+ 研究层附加特征（adj_xg_diff /
+    home_adv_diff / elo_conf_diff，来自 ratings-cache 的 as-of 值）。未来
+    场次的 Elo、衰减累计、同档战绩只能靠重放算；xG / 主场优势这两条没有
+    逐日重放的状态，就用「该队最近一场的 as-of 值」——它反映的正是这支
+    球队当下的状态，不会掺进本场结果。主客对调时 xG 与主场优势要换号
+    （两个都是主减客的差），elo_conf_diff 是「Elo 差 × 互相熟悉度」，用
+    本场的 Elo 差重算。
+
+    2026-12-10 修：原来 xG/主场优势/首发/身价信号在 live 路径全缺，等于
+    模型在训练时学的 0.3 × adj_xg_diff、0.1 × lineup_diff、0.25 ×
+    value_diff 到了面板排序时全失效，所有场次的三条概率都被下限整形压成
+    49/20/31 这种同一组数，串子是在按噪声排序。
+
+    cases：用来查「该队最近一场的 as-of 附加特征」，默认现读 load_cases()。
+    返回 None 表示重放不出这场比赛（没有历史可参考）。
+    """
+    feats, _extra = rp.features(home_en, away_en, ddate, league)
+    if feats is None:
+        return None
+    if cases is None:
+        cases = load_cases()
+    last_side = {}
+    for c in cases:
+        if c.get("date", "") >= ddate:
+            continue
+        for side in ("home", "away"):
+            nm = c.get(side + "Name")
+            if nm not in last_side or c["date"] > last_side[nm][0]:
+                last_side[nm] = (c["date"], c, side)
+
+    def _prev(nm):
+        return last_side.get(nm, (None, None, None))[1:]
+
+    def _xfer(c, side):
+        """该队上一场作为 side 时的 xG 与主场优势，主队视角返回原号，
+        客队视角换号（两个特征都是「主减客」）。"""
+        if not c:
+            return 0.0, 0.0
+        ef = c.get("extra_feats") or {}
+        sign = 1.0 if side == "home" else -1.0
+        return (sign * float(ef.get("adj_xg_diff") or 0.0),
+                sign * float(ef.get("home_adv_diff") or 0.0))
+
+    hc, hs = _prev(home_en)
+    ac, as_ = _prev(away_en)
+    xg_h, ha_h = _xfer(hc, hs)
+    xg_a, ha_a = _xfer(ac, as_)
+    # 混队数据用对方上一场的值补，补不上一律 0（显式 missing）。
+    if hc is None or ac is None:
+        xg_h = xg_a = ha_h = ha_a = 0.0
+    feat_map = dict(zip(FEATURES, [float(v) for v in feats]))
+    elo_diff = float(_extra.get("elo_diff") or 0.0)
+    extra_feats = {
+        "adj_xg_diff": xg_h - xg_a,
+        "home_adv_diff": ha_h - ha_a,
+        "elo_conf_diff": elo_diff * 0.5,  # 互相都熟（近 180 天都打满）时 = Elo 差
+    }
+    extra_stats = {"adj_xg_diff": [0.0, 1.0], "home_adv_diff": [0.0, 1.0],
+                   "elo_conf_diff": [0.0, 1.0]}
+    for _k in ("common_gd_diff", "commonHA_pts_diff", "commonHA_gd_diff",
+               "gaH2_diff", "dyn_dc_gap"):
+        extra_feats[_k] = 0.0
+        extra_stats[_k] = [0.0, 1.0]
+    # 共同对手 / 交手类（common_gd_diff、commonHA_*、gaH2_diff）：这几列是按
+    # 「这一对主客」算的，不是球队自己的状态，不能让上一场的对手替这一场
+    # 说话（两队主客一对调就换号）。未来场次一律按 missing=0 处理，本来就
+    # 是各自 0.0 起的系数（默认基因组全 0）。
+
+    # 首发缺主力 / 身价差：与 xG 同款缺号（主减客的差），最近一场没有就 0。
+    if hc is not None and ac is not None:
+        try:
+            lu = float((hc.get("extra_feats") or {}).get("lineup_diff") or 0.0) \
+                - float((ac.get("extra_feats") or {}).get("lineup_diff") or 0.0)
+        except (TypeError, ValueError):
+            lu = 0.0
+        extra_feats["lineup_diff"] = lu
+        extra_feats["value_diff"] = (
+            float((hc.get("extra_feats") or {}).get("value_diff") or 0.0)
+            - float((ac.get("extra_feats") or {}).get("value_diff") or 0.0))
+    else:
+        extra_feats["lineup_diff"] = 0.0
+        extra_feats["value_diff"] = 0.0
+    extra_feats["redcard_diff"] = 0.0
+    extra_stats["lineup_diff"] = [0.0, 1.0]
+    extra_stats["redcard_diff"] = [0.0, 1.0]
+    extra_stats["value_diff"] = [0.0, 1.0]
+    return {
+        "idx": -1,
+        "date": ddate,
+        "league": league,
+        "homeName": home_en,
+        "awayName": away_en,
+        "homeNameZh": home_zh or home_en,
+        "awayNameZh": away_zh or away_en,
+        "features": [float(v) for v in feats],
+        "h2h_gd": 0.0,
+        "fin5_diff": feat_map.get("simH_gd_diff", 0.0),
+        "extra_feats": extra_feats,
+        "extra_stats": extra_stats,
+    }
+
+
 def train_cases(cases=None):
     """训练集（split == "train"）。不传 cases 就现读（live，不含历史）。"""
     return CaseList([c for c in (cases if cases is not None else load_cases())
