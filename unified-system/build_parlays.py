@@ -94,14 +94,17 @@ def main():
     # 高把握用完再用可补的
     good = good + fill
 
-    # 2026-12-10 用户口径：有几个串几个，别硬凑也别硬砍。
-    # 串一先装满 legs 场（默认 6）；剩下的全给串二，不设上限也不补低质场次。
-    #   总共 3 场 → 串一 3 场，串二空
-    #   总共 8 场 → 串一 6 场，串二 2 场
-    #   总共 10 场 → 串一 6 场，串二 4 场
+    # 2026-12-10 用户口径（最终版）：两个串子按档位分开，不混装。
+    #   串一 = 重点档 + 推荐档（高把握），有几场串几场
+    #   串二 = 低把握里概率高的那批（>=MIN_FILL），有几场串几场
+    # 两串互不挪用：串一不拿低把握补，串二也不往上蹭高把握的场。
     legs = args.legs
-    picked = good            # 已按把握从高到低排好，全部用上
-    not_enough = len(picked) < legs * 2
+    high = [x for x in win if _tier(x)[0] <= 1]
+    lowfill = [x for x in win if _tier(x)[0] == 2 and _side_prob(x) >= MIN_FILL]
+    high.sort(key=lambda x: (-_side_prob(x), x["date"]))
+    lowfill.sort(key=lambda x: (-_side_prob(x), x["date"]))
+    picked = high            # 串一用高把握
+    not_enough = len(high) < legs or len(lowfill) < legs
 
     def leg(item, no):
         t, name = _tier(item)
@@ -118,16 +121,18 @@ def main():
             "recommended": True,   # 进了串子的都是推荐档以内
         }
 
-    p1 = [leg(x, i + 1) for i, x in enumerate(picked[:legs])]
-    # 串二拿剩下的全部（不设上限：有几场串几场）
-    p2 = [leg(x, i + 1) for i, x in enumerate(picked[legs:])]
+    # 串一：重点/推荐档，有几场串几场（最多 legs 场）
+    p1 = [leg(x, i + 1) for i, x in enumerate(high[:legs])]
+    # 串二：低把握里概率高的那批，有几场串几场（最多 legs 场）
+    p2 = [leg(x, i + 1) for i, x in enumerate(lowfill[:legs])]
 
     out = {
         "meta": {
             "window": f"{dfrom} 至 {dto}",
-            "rule": (f"优先高把握（重点>={STRONG:.0%} / 推荐：主胜>="
-                     f"{CUT_HOME:.0%} 客胜>={CUT_AWAY:.0%}）；不够时用低把握补，"
-                     f"但把握要 >={MIN_FILL:.0%}"),
+            "rule": (f"串一 = 重点档(>={STRONG:.0%}) + 推荐档(主胜>="
+                     f"{CUT_HOME:.0%} 客胜>={CUT_AWAY:.0%})；"
+                     f"串二 = 低把握里把握>={MIN_FILL:.0%} 的。两串不混装，"
+                     f"有几场串几场"),
             "window_matches": len(win),
             "good_matches": len(good),
             "high_matches": len(good) - len(fill),
@@ -156,8 +161,8 @@ def main():
         for l in arr:
             print(f"  {l['date']} {l['league']} {l['home']} vs {l['away']} "
                   f"买{l['pick']} {l['prob']:.1%} [{l['tier']}]")
-    print(f"够格共 {len(good)} 场 → 串一 {len(p1)} 场、串二 {len(p2)} 场"
-          f"（有几场串几场，不硬凑）")
+    print(f"串一（重点/推荐）{len(p1)} 场；串二（低把握>= {MIN_FILL:.0%}）"
+          f"{len(p2)} 场 —— 各按各的，有几场串几场")
     return 0
 
 
