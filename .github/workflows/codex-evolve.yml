@@ -107,7 +107,7 @@ jobs:
           HARD RULE — NO ODDS: never use odds. The model must NOT use odds as a feature and must NOT blend odds into probabilities. Predict only from team strength, xG, form, lineups, and player values. Do NOT add odds back in any form (no odds features, no odds blending, no market-probability mixing).
 
           Your job is to make the model predict better.
-          1. Read results.json for the current test score, and look at the code and any notes about wrong predictions.
+          1. Read results.json for the current test score, and look at the code and any notes about wrong predictions. ALSO read 模型能力边界.md — it records which experiments are already proven not to work (draw-rule tuning, rest days, mid-tier rule swaps, etc.). Do NOT repeat those experiments.
           2. Find the single biggest weakness you can fix with one focused change. You may fix logic (a new signal, a new feature, a new formula, a bug) AND you may tune the model's parameters, genes, weights, thresholds and calibration. Tuning is allowed now. Prefer a real improvement over cosmetics, but do NOT avoid tuning: if a parameter is wrong, fixing it counts as a real improvement.
           3. Make the change. Only modify files inside unified-system/. Do NOT touch gateway or anything outside unified-system/. You MAY update panel.html and parlays.json: read panel-skill.md first and follow it exactly for the panel and the parlay.
           4. Verify with a two-sided check. The test set is only 225 matches, so +-2 is pure noise: a change that gains 1-2 on test proves nothing, and a change that loses 1-2 on test is not necessarily bad. So:
