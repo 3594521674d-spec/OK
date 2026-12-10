@@ -495,17 +495,49 @@ def upcoming_case(rp, home_en, away_en, ddate, league, home_zh=None,
     # 说话（两队主客一对调就换号）。未来场次一律按 missing=0 处理，本来就
     # 是各自 0.0 起的系数（默认基因组全 0）。
 
-    # 首发缺主力 / 身价差：与 xG 同款缺号（主减客的差），最近一场没有就 0。
+    # 首发缺主力 / 身价差（2026-12-10 第二轮修）：原来直接拿「两队各自
+    # 最近一场」的 as-of 值相减，但两队最近一场经常就是同一场（A 刚主场
+    # 打过 B），缺主力数一减就得 0；87 场未来场 87 场身价差全 0、串子
+    # 排序塌成按噪声。现在按「球队」各取各自最近一场的**自身**状态，再
+    # 相减：缺主力数用该队最近一场的 mh（作主）或 ma（作客），身价用
+    # 该队最近一场所在场的首发 11 人身价和（主队取 home_sum_m、客队取
+    # away_sum_m），主减客再取 ln 比，与训练口径 value_diff 同义。
+    def _own(c, side, feat):
+        if not c:
+            return None
+        ef = c.get("extra_feats") or {}
+        return ef.get(feat)
+
+    def _own_value(c, side):
+        if not c:
+            return None
+        try:
+            if side == "home":
+                a = float(c.get("value_home_sum_m") or 0.0)
+                b = float(c.get("value_away_sum_m") or 0.0)
+                return a if a > 1.0 else (b if b > 1.0 else None)
+            a = float(c.get("value_away_sum_m") or 0.0)
+            b = float(c.get("value_home_sum_m") or 0.0)
+            return a if a > 1.0 else (b if b > 1.0 else None)
+        except (TypeError, ValueError):
+            return None
+
     if hc is not None and ac is not None:
         try:
-            lu = float((hc.get("extra_feats") or {}).get("lineup_diff") or 0.0) \
-                - float((ac.get("extra_feats") or {}).get("lineup_diff") or 0.0)
+            # 主队自己的缺人数：最近一场它作主就取 mh，作客取 ma；
+            # 客队自己的缺人数：最近一场它作客就取 ma，作主取 mh。
+            mh = float(hc.get("lineup_mh") if hs == "home" else hc.get("lineup_ma"))
+            ma = float(ac.get("lineup_ma") if as_ == "away" else ac.get("lineup_mh"))
+            extra_feats["lineup_diff"] = ma - mh
         except (TypeError, ValueError):
-            lu = 0.0
-        extra_feats["lineup_diff"] = lu
-        extra_feats["value_diff"] = (
-            float((hc.get("extra_feats") or {}).get("value_diff") or 0.0)
-            - float((ac.get("extra_feats") or {}).get("value_diff") or 0.0))
+            extra_feats["lineup_diff"] = 0.0
+        _hv = _own_value(hc, hs)
+        _av = _own_value(ac, as_)
+        if _hv is not None and _av is not None:
+            import math as _math
+            extra_feats["value_diff"] = _math.log(_hv) - _math.log(_av)
+        else:
+            extra_feats["value_diff"] = 0.0
     else:
         extra_feats["lineup_diff"] = 0.0
         extra_feats["value_diff"] = 0.0

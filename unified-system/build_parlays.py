@@ -1,25 +1,23 @@
 #!/usr/bin/env python3
 """把未来场次预测整理成面板串子（parlays.json）
 
-规则（2026-12-10，按用户最终要求改）：
-- 只串"高把握"的场：**只要推荐档以内的**，低把握的一律不进串子。
-- 推荐档门槛：推主胜 >= 72%、推客胜 >= 60%（实测这两条线下命中 70%+）
-- 优先级：重点档（>=78%）最高，其次推荐档
-- 两个串子：凑够 6 场就串六串一；不够就按实际场数串（四串一/五串一都行），
-  **绝不拿低把握的场凑数**
-- 只买胜平负；推平局的不要（串子买单场平局不划算，模型也选不到）
-- 窗口默认：明天起 5 天
+规则（2026-12-10 用户最终口径）：
+- **只做一个 10 串 1**：能买的未来场次里，按模型给这一边（胜平负）的概率
+  从高到低取前 10 场，串成一串。
+- 只买胜平负；平局不买（模型选不到平局，串子也不买平局）。
+- 不按档位拆串、不拿低把握另起一串。
+- 窗口默认：明天起 5 天（与工作流一致）。
 
 输出：parlays.json
-    {"meta": {...},
-     "parlay1": [..], "parlay2": [..],
-     "not_enough": true/false,     # 场次不够两个满六串
-     "excluded_low": N}            # 因为低把握被排除的场次数
+    {"meta": {...}, "parlay1": [10 场], "parlay2": []}
 
 用法：
     python3 build_parlays.py
     python3 build_parlays.py --from 2026-12-11 --to 2026-12-15
-    python3 build_parlays.py --legs 6        # 每串场数（默认 6）
+    python3 build_parlays.py --legs 10       # 串子场数（默认 10：一个 10 串 1）
+
+2026-12-10 用户口径改版：**只做一个 10 串 1**，从能买的场次里按模型给
+这一边的概率从高到低取前 10 场；不再按档位拆两个六串一。
 """
 import argparse
 import json
@@ -62,7 +60,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--from", dest="dfrom", default=None)
     ap.add_argument("--to", dest="dto", default=None)
-    ap.add_argument("--legs", type=int, default=6, help="每串几场（默认 6）")
+    ap.add_argument("--legs", type=int, default=10,
+                    help="串子几场（默认 10：一个 10 串 1）")
     args = ap.parse_args()
 
     with open(PRED, encoding="utf-8") as f:
@@ -130,18 +129,19 @@ def main():
             "ev_verdict": ev.get("verdict"),
         }
 
-    # 串一：重点/推荐档，有几场串几场（最多 legs 场）
-    p1 = [leg(x, i + 1) for i, x in enumerate(high[:legs])]
-    # 串二：低把握里概率高的那批，有几场串几场（最多 legs 场）
-    p2 = [leg(x, i + 1) for i, x in enumerate(lowfill[:legs])]
+    # 2026-12-10 用户口径（最终）：**只有一个 10 串 1**。
+    # 从能买的场次里，按模型给这一边（胜平负）的概率从高到低取前 10 场，
+    # 串成一串；不按档位拆两串、不拿低把握挑着凑。
+    ten = sorted([x for x in win if x.get("favored") != "平局"],
+                 key=lambda x: (-_side_prob(x), x["date"]))[:max(legs, 10)]
+    p1 = [leg(x, i + 1) for i, x in enumerate(ten)]
+    p2 = []
 
     out = {
         "meta": {
             "window": f"{dfrom} 至 {dto}",
-            "rule": (f"串一 = 重点档(>={STRONG:.0%}) + 推荐档(主胜>="
-                     f"{CUT_HOME:.0%} 客胜>={CUT_AWAY:.0%})；"
-                     f"串二 = 低把握里把握>={MIN_FILL:.0%} 的。两串不混装，"
-                     f"有几场串几场"),
+            "rule": ("10串1：能买的未来场次里，按模型给这一边（胜平负）的"
+                     "概率从高到低取前 10 场，串成一串"),
             "window_matches": len(win),
             "good_matches": len(good),
             "high_matches": len(good) - len(fill),

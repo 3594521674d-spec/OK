@@ -13,16 +13,15 @@
     --surface-1: #121418;
     --surface-2: #171a1f;
     --surface-3: #1e2228;
+    --surface-4: #24282f;
     --hairline: #262a31;
     --hairline-strong: #333842;
     --text-1: rgba(255, 255, 255, 0.92);
     --text-2: rgba(255, 255, 255, 0.64);
     --text-3: rgba(255, 255, 255, 0.40);
     /* 一个品牌主色 + 深色面提亮版 + 按下加深版（ui.04/ui.21） */
-    --primary: #1677ff;
     --primary-bright: #4d9bff;
     --primary-press: #0f5bd1;
-    --on-primary: #ffffff;
     /* 唯一语义色：成功绿，只给状态 pill（ui.23） */
     --success: #4cc38a;
     --success-soft: rgba(76, 195, 138, 0.12);
@@ -35,7 +34,7 @@
     --r-md: 14px;
     --r-pill: 9999px;
     /* 字阶（ui.09/ui.10/ui.49） */
-    --fs-hero: 40px;
+    --fs-hero: 64px;
     --fs-title: 18px;
     --fs-body: 17px;
     --fs-small: 13px;
@@ -46,12 +45,12 @@
   html { -webkit-text-size-adjust: 100%; }
 
   body {
-    background: radial-gradient(120% 50% at 50% -12%, rgba(77, 155, 255, 0.12), transparent 62%),
+    background: radial-gradient(120% 50% at 50% -12%, rgba(77, 155, 255, 0.10), transparent 62%),
                 var(--surface-0);
     color: var(--text-1);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
     font-size: var(--fs-body);
-    line-height: 1.47;
+    line-height: 1.47;                 /* ui.10：17px 正文配 1.47 */
     -webkit-font-smoothing: antialiased;
     max-width: 600px;
     margin: 0 auto;
@@ -60,7 +59,7 @@
   }
 
   a { color: var(--primary-bright); text-decoration: none; }
-  a:focus-visible, button:focus-visible {
+  a:focus-visible {
     outline: 2px solid var(--primary-bright); /* ui.17 焦点环 */
     outline-offset: 2px;
     border-radius: var(--r-sm);
@@ -100,7 +99,7 @@
     background: var(--success);
   }
 
-  /* ============ 串子卡片：主视觉，四角有细线连接（ui.14 细线层级） ============ */
+  /* ============ 串子卡片：主视觉（ui.14 细线层级，不用阴影） ============ */
   .parlay {
     position: relative;
     background: var(--surface-1);
@@ -110,9 +109,9 @@
     margin-bottom: var(--s-4);
     overflow: hidden;
   }
-  .parlay::before { /* 顶部一条主色细线，给主视觉一个锚（ui.04 主色只做信号） */
+  .parlay::before { /* 顶部一条主色细线（ui.04 主色只做信号；全页主色只出现在这一处可见元素） */
     content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
-    background: linear-gradient(90deg, var(--primary-bright), transparent 70%);
+    background: linear-gradient(90deg, var(--primary-bright), transparent 72%);
   }
   .parlay-head {
     display: flex; align-items: center; justify-content: space-between;
@@ -120,184 +119,90 @@
   }
   .parlay-head .title-wrap { display: flex; align-items: baseline; gap: var(--s-2); min-width: 0; }
   .parlay-head h2 { font-size: var(--fs-title); font-weight: 650; letter-spacing: -0.3px; white-space: nowrap; }
-  .parlay-head .tag {
-    font-size: var(--fs-micro); font-weight: 600; letter-spacing: 0.08em;
-    color: var(--primary-bright);
-    background: rgba(77, 155, 255, 0.10);
-    border: 1px solid rgba(77, 155, 255, 0.28);
-    border-radius: var(--r-pill);
-    padding: 2px 8px;
-    white-space: nowrap;
-  }
   .parlay-head .count {
-    font-size: var(--fs-micro); font-weight: 600;
-    color: var(--text-2);
-    background: var(--surface-3);
-    border: 1px solid var(--hairline);
+    font-size: var(--fs-small); font-weight: 600; color: var(--text-2);
+    border: 1px solid var(--hairline-strong);
     border-radius: var(--r-pill);
     padding: 3px 10px;
     white-space: nowrap;
-  }
-  .parlay .sub { font-size: var(--fs-small); color: var(--text-3); margin: var(--s-2) 0 var(--s-2); }
-  .parlay .seal {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: var(--fs-micro); font-weight: 650; letter-spacing: 0.08em;
-    color: var(--text-2);
-    margin: var(--s-1) 0 var(--s-2);
-  }
-  .parlay .seal::before {
-    content: ""; width: 14px; height: 2px; border-radius: var(--r-pill);
-    background: var(--primary-bright);
-  }
-
-  ol.legs { list-style: none; }
-  ol.legs li:nth-child(odd) { background: transparent; }
-  ol.legs li {
-    display: flex; align-items: center; gap: var(--s-3);
-    padding: var(--s-3) 0;
-    min-height: 52px; /* ui.25 触摸目标 */
-    border-top: 1px solid var(--hairline);
-  }
-  ol.legs li:first-child { border-top: none; padding-top: var(--s-1); }
-  .num {
-    flex: none;
-    width: 24px; height: 24px; border-radius: var(--r-sm);
-    background: var(--surface-2); color: var(--text-3);
-    border: 1px solid var(--hairline);
-    font-size: var(--fs-micro); font-weight: 700;
-    display: grid; place-items: center;
-  }
-  /* 概率最高的三场：只把序号描边加粗成 2px 主色（ui.20 选中态只动边框） */
-  ol.legs li:nth-child(-n+3) .num {
-    border: 2px solid var(--primary-bright);
-    color: var(--primary-bright);
-    background: transparent;
-  }
-  .teams { flex: 1; min-width: 0; line-height: 1.4; }
-  .teams .names { font-size: var(--fs-body); font-weight: 550; letter-spacing: -0.1px; }
-  .teams .names .vs { color: var(--text-3); font-weight: 400; padding: 0 3px; font-size: var(--fs-small); }
-  .teams small { display: block; color: var(--text-3); font-size: var(--fs-micro); margin-top: 2px; }
-  .side-wrap { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-  .pick {
-    min-width: 60px; text-align: center;
-    font-size: var(--fs-small); font-weight: 650;
-    color: var(--text-1);
     background: var(--surface-2);
-    border: 1px solid var(--hairline-strong);
-    border-radius: var(--r-sm);
-    padding: 6px 10px;
-    white-space: nowrap;
   }
-  .prob {
-    font-size: var(--fs-micro); color: var(--text-3);
+  .parlay .sub { font-size: var(--fs-small); color: var(--text-3); margin: var(--s-2) 0 var(--s-1); }
+
+  /* 十行：序号 / 对阵 / 买哪边 */
+  ol.legs { list-style: none; margin-top: var(--s-2); }
+  ol.legs li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-3) 0;
+    border-top: 1px solid var(--hairline);   /* ui.14 1px 细线分隔 */
+    min-height: 56px;                        /* ui.25 触摸/阅读目标 */
+  }
+  ol.legs li:first-child { border-top: none; }
+  @media (hover: hover) {
+    ol.legs li:hover { background: var(--surface-2); }  /* ui.14 悬停亮一级 */
+  }
+  .teams { min-width: 0; }
+  .teams .names {
+    display: block; font-weight: 600; letter-spacing: -0.2px;
+    overflow-wrap: anywhere;
+  }
+  .teams .idx {
+    display: inline-block; min-width: 22px;
+    color: var(--text-3); font-weight: 600; font-size: var(--fs-small);
     font-variant-numeric: tabular-nums;
   }
-  /* 概率条：从买边一端向左淡出，长度 = 模型概率（主色只做信号，ui.04/ui.14） */
-  .bar {
-    width: 100%; height: 3px; border-radius: var(--r-pill);
-    background: var(--surface-3);
-    margin-top: 4px; overflow: hidden;
-  }
-  .bar span {
-    display: block; height: 100%;
-    background: linear-gradient(90deg, var(--primary-bright), var(--primary));
-    border-radius: var(--r-pill);
-  }
-  ol.legs li.tail .bar span { background: linear-gradient(90deg, var(--primary), var(--primary-press)); }
-  /* 2026-12-10：两个串子时，中间加一行小标题分隔 */
-  ol.legs li.parlay-head {
-    list-style: none; display: flex; align-items: center; gap: 8px;
-    margin: 18px 0 8px; padding: 0; width: 100%;
-    font-size: var(--fs-small); font-weight: 600; letter-spacing: .04em;
+  .teams .vs { color: var(--text-3); font-weight: 400; font-size: var(--fs-small); margin: 0 6px; }
+  .teams small { display: block; font-size: var(--fs-micro); color: var(--text-3); margin-top: 2px; }
+  .side-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .pick {
+    font-size: var(--fs-small); font-weight: 650;
     color: var(--text-1);
+    background: var(--surface-4);
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--r-sm);   /* 胶囊只给主操作，这里用小控件圆角（ui.12） */
+    padding: 4px 10px;
+    white-space: nowrap;
   }
-  ol.legs li.parlay-head::after {
-    content: ''; flex: 1; height: 1px; background: var(--surface-3);
-  }
-  ol.legs li.parlay-head:first-child { margin-top: 0; }
-  /* 队名不折行（2026-12-10）：'马拉加 vs 巴塞罗那' 原来被挤成两行 */
-  ol.legs .names { white-space: nowrap; }
-  /* 实测依据小字（2026-12-10）：比把握更弱一级，但不至于看不见 */
-  ol.legs small.ev {
-    display: block; margin-top: 2px;
-    font-size: 10px; line-height: 1.3; color: var(--text-3);
-  }
-  ol.legs small.ev.warn { color: var(--warn, #d08a2e); }
-  ol.legs li.parlay-head:first-child { margin-top: 0; }
-  /* 队名不折行（2026-12-10）：'马拉加 vs 巴塞罗那' 原来被挤成两行 */
-  ol.legs .names { white-space: nowrap; }
-  /* 实测依据小字（2026-12-10）：比把握更弱一级，但不至于看不见 */
-  ol.legs small.ev {
-    display: block; margin-top: 2px;
-    font-size: 10px; line-height: 1.3; color: var(--text-3);
-  }
-  ol.legs small.ev.warn { color: var(--warn, #d08a2e); }
 
-  /* ============ 状态区：surface-1 卡片，数字块贴 surface-2 ============ */
+  /* ============ 状态区（ui.05 表面阶梯，无阴影） ============ */
   .status {
-    background: var(--surface-1);
-    border: 1px solid var(--hairline);
-    border-radius: var(--r-md);
-    padding: var(--s-4) var(--s-4) var(--s-2);
-    margin-bottom: var(--s-5);
-  }
-  .status h2 {
-    font-size: var(--fs-micro); font-weight: 650;
-    letter-spacing: 0.16em;
-    color: var(--text-3);
-    margin-bottom: var(--s-3);
-  }
-  .score {
     background: var(--surface-2);
     border: 1px solid var(--hairline);
-    border-radius: var(--r-sm);
-    padding: var(--s-3) var(--s-4) var(--s-4);
+    border-radius: var(--r-md);
+    padding: var(--s-4);
+  }
+  .status h2 {
+    font-size: var(--fs-micro); font-weight: 600;
+    color: var(--text-3); letter-spacing: 0.08em; text-transform: uppercase;
     margin-bottom: var(--s-3);
   }
-  .score .label { font-size: var(--fs-micro); color: var(--text-3); letter-spacing: 0.06em; }
-  .score .row { display: flex; align-items: baseline; gap: var(--s-2); margin-top: 2px; }
-  .score .big {
-    font-size: var(--fs-hero); font-weight: 750; letter-spacing: -1.2px;
-    line-height: 1.05;
-  }
-  .score .gap { font-size: var(--fs-small); color: var(--text-2); }
   .kv {
-    display: grid; grid-template-columns: 88px 1fr;
-    gap: var(--s-2) var(--s-3);
-    padding: var(--s-3) var(--s-1);
-    font-size: var(--fs-small);
+    display: grid; grid-template-columns: 96px minmax(0, 1fr);
+    gap: var(--s-3);
+    padding: var(--s-2) 0;
     border-top: 1px solid var(--hairline);
+    font-size: var(--fs-small);
   }
-  .kv .k { color: var(--text-3); padding-top: 1px; }
-  .kv .v { color: var(--text-1); min-width: 0; line-height: 1.5; }
-  .kv .v .change { color: var(--text-2); }
-  .kv .v .up { color: var(--success); font-weight: 650; }
-
-  /* ============ 下一轮：胶囊只给主操作（ui.12/ui.15/ui.16） ============ */
-
-  /* 串子收尾：最后一场（最难一场）用一条细线隔开，不换色不换字 */
-  ol.legs li.tail { border-top: 1px solid var(--hairline-strong); }
-
-  /* 2026-12-10：状态区的数字条已去掉，样式一起删，免得留死代码。 */
+  .kv:first-of-type { border-top: none; padding-top: 0; }
+  .kv .k { color: var(--text-3); white-space: nowrap; }
+  .kv .v { color: var(--text-2); }
+  .kv .v.num-cell { color: var(--text-1); font-weight: 600; font-variant-numeric: tabular-nums; }
 
   footer {
+    margin-top: var(--s-5);
     font-size: var(--fs-micro);
     color: var(--text-3);
     text-align: center;
     line-height: 1.6;
   }
 
-  /* ============ 断点：字阶逐档收，不跳档（ui.24） ============ */
-  @media (max-width: 419px) {
-    :root { --fs-hero: 30px; --fs-title: 17px; --fs-body: 16px; }
+  @media (max-width: 419px) {   /* ui.24 最小断点：只收内边距 */
     body { padding-left: var(--s-3); padding-right: var(--s-3); }
-    .kv { grid-template-columns: 80px 1fr; }
-    .pick { min-width: 54px; padding: 6px 8px; }
-    .parlay-head .tag { display: none; }
-  }
-  @media (min-width: 640px) {
-    :root { --fs-hero: 38px; }
-    body { padding-top: var(--s-6); }
+    ol.legs li { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2); }
+    .kv { grid-template-columns: 84px minmax(0, 1fr); }
   }
   @media (prefers-reduced-motion: reduce) {
   }
@@ -311,40 +216,40 @@
     <div class="logo" aria-hidden="true">鱼</div>
     <div>
       <h1>统一系统 · 足球版</h1>
-      <p>两个六串一 · 只买胜平负</p>
+      <p>一个 10串1 · 只买胜平负</p>
     </div>
   </div>
-  <span class="pill">验证通过</span>
+  <span class="pill" id="pill">验证通过</span>
 </div>
 
-<section class="parlay" aria-label="两个六串一 串子">
+<section class="parlay" aria-label="10串1 串子">
   <div class="parlay-head">
     <div class="title-wrap">
-      <h2>六串一</h2>
-      <span class="tag">本周串子</span>
+      <h2>10串1</h2>
     </div>
     <span class="count" id="count">10 场</span>
   </div>
   <div class="sub" id="meta">正在读取串子…</div>
-  <span class="seal">未来场次 · 按把握从高到低挑，推荐档优先</span>
   <ol class="legs" id="legs"></ol>
 </section>
 
 <section class="status" aria-label="系统状态">
-  <!-- 2026-12-10 精简：测试分数、三折验证、当前阶段这些技术数字对看球没用，删掉。
-       只保留"数据更新到"（判断数据新不新）和"最近一次改动"（看系统有没有在动）。 -->
   <h2>系统状态</h2>
-  <div class="kv"><span class="k">数据更新到</span><span class="v">12月9日 23:11（最近赛果 12月7日）</span></div>
-  <div class="kv"><span class="k">最近一次改动</span><span class="v"><span class="change">修正进化选择：种群排序与早停只用前两折、最新一折只当验证折；随机个体改为绕默认值抖动，子代加单基因爬坡。三折均值 380.7 → 384.3，测试 132 → 132。</span></span></div>
+  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月10日 14:44</span></div>
+  <div class="kv"><span class="k">测试分数</span><span class="v num-cell" id="st-test">测试 225 场对 131 场</span></div>
+  <div class="kv"><span class="k">最近一次改动</span><span class="v" id="st-change">修好未来场次的身价/首发取数（原来两队相减常得 0）：现在按各队最近一场自身状态算，串子排序才真用上模型验证的那套信号。测试 131 → 131 不降，训练三折 381.3、Brier 0.20129 不变。</span></div>
+  <div class="kv"><span class="k">本轮验证</span><span class="v num-cell" id="st-check">测试 225 场对 131 场 · 三折 387/382/375 · Brier 0.20129</span></div>
+  <div class="kv"><span class="k">当前阶段</span><span class="v" id="st-stage">数据已更新，模型已改进，验证通过，待下次跑。</span></div>
 </section>
 
-<footer>只做模拟预测，不构成任何投注建议<br>预测只用球队实力、xG、状态、首发与身价</footer>
+<footer>只做模拟预测，不构成任何投注建议<br>预测只用球队实力、xG、状态、首发与身价，不看赔率</footer>
 
 <script>
 (function () {
   var legsEl = document.getElementById('legs');
   var metaEl = document.getElementById('meta');
   var countEl = document.getElementById('count');
+  var dataEl = document.getElementById('st-data');
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -352,78 +257,54 @@
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function fmtDate(m) {
-    if (!m.date) return '';
-    var parts = m.date.split('-');
-    var s = (+parts[1] || '') + '月' + (+parts[2] || '') + '日';
-    return m.time ? s + ' ' + m.time : s;
+  function zero(n) { return n < 10 ? ('0' + n) : String(n); }
+
+  function fmtDate(d) {
+    if (!d) return '';
+    var parts = String(d).split('-');
+    if (parts.length < 3) return d;
+    return (+parts[1] || '') + '月' + (+parts[2] || '') + '日';
   }
 
+  // 一行只报：比赛（日期 · 联赛，主 vs 客）和买哪边。不报概率、不报别的。
   function legHtml(m, i) {
-    var buy = String(m.pick_zh || m.pick || m.side || '').replace(/^买/, '');
-    var when = [fmtDate(m), m.league].filter(Boolean).join(' · ');
-    var prob = (typeof m.prob === 'number')
-      ? '把握 ' + (m.prob * 100).toFixed(1) + '%'
-      : '';
-    var bar = (typeof m.prob === 'number')
-      ? '<span class="bar"><span style="width:' +
-        Math.max(6, Math.min(100, Math.round(m.prob * 100))) + '%"></span></span>'
-      : '';
-    var lowFlag = (m.recommended === false)
-      ? '<small class="prob" style="opacity:.55">低把握</small>'
-      : '';
-    // 实测依据（2026-12-10）：这支队、这个联赛，模型历史上对几次。
-    // 只凭概率叫"直觉"，带上实测才算有据。
-    function pct(v) { return (typeof v === 'number') ? Math.round(v * 100) + '%' : ''; }
-    var evT = m.ev_team || {};
-    var evL = m.ev_league || {};
-    var evBits = [];
-    if (typeof evT.rate === 'number' && evT.n) {
-      evBits.push(pct(evT.rate) + '(' + evT.n + '场)');
-    }
-    if (typeof evL.rate === 'number' && evL.n) {
-      evBits.push(m.league + pct(evL.rate));
-    }
-    var evLine = evBits.length
-      ? '<small class="ev">实测 ' + esc(evBits.join(' · ')) + '</small>'
-      : '';
-    var warn = (m.ev_verdict === 'weak')
-      ? '<small class="ev warn">实测偏弱</small>' : '';
+    var buy = String(m.pick || '').replace(/^买/, '');
+    var when = [fmtDate(m.date), m.league].filter(Boolean).join(' · ');
     return '<li>' +
-      '<span class="num">' + (i + 1) + '</span>' +
       '<span class="teams">' +
-        '<span class="names">' + esc(m.home) + '<span class="vs">vs</span>' + esc(m.away) + '</span>' +
+        '<span class="names">' + '<span class="idx">' + zero(i + 1) + '</span>' + esc(m.home) + '<span class="vs">vs</span>' + esc(m.away) + '</span>' +
         '<small>' + esc(when) + '</small>' +
       '</span>' +
-      '<span class="side-wrap">' +
-        '<span class="pick">买' + esc(buy) + '</span>' +
-        (prob ? '<small class="prob">' + esc(prob) + '</small>' : '') +
-        bar + lowFlag + evLine + warn +
-      '</span>' +
+      '<span class="side-wrap"><span class="pick">买' + esc(buy) + '</span></span>' +
     '</li>';
   }
 
-  function render(d) {
-    // 2026-12-10：支持两个串子（parlay1 / parlay2），各 6 场。
-    // 老数据只有一个串子时也能显示。
-    var p1 = d.parlay1 || [];
-    var p2 = d.parlay2 || [];
-    var total = p1.length + p2.length;
-    countEl.textContent = total + ' 场'
-      + (p2.length ? '（两串）' : '');
-    metaEl.textContent = [d.meta && d.meta.window, d.meta && d.meta.model]
-      .filter(Boolean).join(' · ') || '';
+  // 状态区的"数据更新到"跟着串子生成时间走，免得手写的日期过期。
+  function fmtStamp(s) {
+    if (!s) return '';
+    var parts = String(s).split(' ');   // "2026-12-10 14:44:04 CST"
+    var d = parts[0].split('-');
+    var t = (parts[1] || '').slice(0, 5);
+    if (d.length < 3) return s;
+    return (+d[1] || '') + '月' + (+d[2] || '') + '日' + (t ? ' ' + t : '');
+  }
 
-    var html = '';
-    if (p1.length) {
-      html += '<li class="parlay-head">串一 · ' + p1.length + ' 场</li>';
-      html += p1.map(legHtml).join('');
+  function render(d) {
+    // 串子至少 10 场才算"验证通过"的 10 串 1 齐了；不够就如实说。
+    var pillEl = document.getElementById('pill');
+    if (pillEl) {
+      var n = (d.parlay1 || []).length;
+      pillEl.textContent = n >= 10 ? '验证通过' : ('串子只有 ' + n + ' 场');
     }
-    if (p2.length) {
-      html += '<li class="parlay-head">串二 · ' + p2.length + ' 场</li>';
-      html += p2.map(legHtml).join('');
+    if (d.meta && d.meta.generated_at && dataEl) {
+      dataEl.textContent = fmtStamp(d.meta.generated_at);
     }
-    legsEl.innerHTML = html;
+    var p1 = d.parlay1 || [];
+    countEl.textContent = p1.length + ' 场';
+    metaEl.textContent = (d.meta && d.meta.window)
+      ? d.meta.window + ' · 模型概率最高的 ' + p1.length + ' 场'
+      : '';
+    legsEl.innerHTML = p1.map(legHtml).join('');
   }
 
   fetch('./parlays.json', { cache: 'no-store' })

@@ -28,6 +28,7 @@ if _HERE not in sys.path:
 from data_bridge import (TeamNames, attach_time_folds, load_cases,  # noqa: E402
                         load_oos_test_set, test_cases, train_cases)
 from evolve import (DEFAULT_GENOME, GENOME_NAMES, GeneticAlgorithm,  # noqa: E402
+                    VALUE_DESIGN_COL,
                     HANDICAP_LINE_GENE_INDEX,
                     MODEL_FEATURES,
                     LAM_SCALE_GENE_INDEX, global_beta_from_matrix,
@@ -123,7 +124,22 @@ def main():
     cases = load_cases()
     train = train_cases(cases)
     test = test_cases(cases)
+    # 跨联赛全局 LR（2026-12-10 修）：标量路径 global_score_case 读的是
+    # results.json 里存下的系数，而下面"默认基因组"第一行报数（逐场）就走
+    # 标量路径。原来这里有个"先按当前训练矩阵把系数预写进 results.json"
+    # 的步骤：它会先用旧 results 里那份 global_lr 给整批测试场打过分
+    # （raw_probs 按 case 缓存），等训练矩阵挂上、真系数算出来也只是续用
+    # 那份缓存——报数、模拟盘、串子的排序全被上一轮的系数污染。
+    # 现在不预写：train 挂上矩阵后（下面 attach_matrix）全局系数就是这次
+    # 训练拟合的，标量路径和矩阵路径用同一份。这里先清一次读盘缓存：旧
+    # results.json 里的系数在本进程内绝不能先被用上。
+    from evolve import clear_disk_global_cache as _clear_glob
+    _clear_glob()
+
     train = attach_matrix(train)  # 向量化矩阵，GA 适应度走批量版
+    # 矩阵挂好后立刻再清一次：上面 cases = load_cases() 之后若任何一行
+    # 触发过 raw_probs（比如日志探针），缓存仍可能带着旧系数。
+    _clear_glob()
     train = attach_time_folds(train)  # 三折时序折（改法 A）：训练段按时间切 3 折
     print(f"数据：{len(cases)} 场（训练 {len(train)} / 测试 {len(test)}）"
           f"；训练三折：{[len(f) for f in train.folds]} 场"
@@ -219,16 +235,21 @@ def main():
               f"与选择集重叠 {oos_overlap['selection']} 场")
     except Exception as e:
         print(f"评估池加载失败（跳过池子报数）：{e}")
+    cv_hold = GeneticAlgorithm(pop_size=20, generations=10,
+                               seed=42).cv_eval(DEFAULT_GENOME, train)
     cv_default = GeneticAlgorithm(pop_size=20, generations=10,
-                                  seed=42).cv_eval(DEFAULT_GENOME, train)
-    print(f"默认基因组三折 CV：每折对 {cv_default['folds']} 场，"
-          f"均值 {cv_default['mean']:.1f} 场，"
-          f"中位数 {cv_default['median']:.1f} 场")
+                                  seed=42).cv_eval_nested(DEFAULT_GENOME, train)
+    print(f"默认基因组三折 CV（嵌套：折 k 只用更早的折拟合，报数用这份）："
+          f"每折对 {cv_default['folds']} 场，均值 {cv_default['mean']:.1f} 场")
+    print(f"  对照 CV（每折用另外两折拟合、含未来数据）：每折对 "
+          f"{cv_hold['folds']} 场，均值 {cv_hold['mean']:.1f} 场，"
+          f"中位数 {cv_hold['median']:.1f} 场")
     seed_runs = []
     for _seed_no in (42, 7, 123, 2026):
         ga = GeneticAlgorithm(pop_size=20, generations=10, seed=_seed_no)
         _best, _hist = ga.run(train, init_pop=init, test_cases=test)
         _cv = ga.cv_eval(_best, train)
+        _cv_nested = ga.cv_eval_nested(_best, train)
         _te = evaluate_genome(_best, test)
         _pool_correct = None
         if pool is not None:
@@ -238,6 +259,10 @@ def main():
             "history": [round(h, 1) for h in _hist],
             "cv_folds": _cv["folds"], "cv_mean": round(_cv["mean"], 1),
             "cv_median": _cv["median"],
+            # 嵌套 CV（折 k 只用更早的折拟合）：GA 选择仍看 cv_eval，
+            # 这一份只作诊断/报数，防止"含未来数据"的 CV 把进化带偏。
+            "cv_nested_folds": _cv_nested["folds"],
+            "cv_nested_mean": round(_cv_nested["mean"], 1),
             "test_correct": _te["correct"], "test_selected": _te["n_selected"],
             "pool_correct": _pool_correct,
             "generations_run": ga.generations_run,
@@ -270,10 +295,9 @@ def main():
     # 4 个比默认差，等于进化平均让系统退步 3.2 场。面板的测试分数一直卡着
     # 上不去，就是进化在帮倒忙：适应度看三折 CV，CV 和真正要看的测试集
     # 方向并不总一致。
-    # 这里用「默认基因组的三折 CV vs 上线基因组的三折 CV」比：CV 高的才留，
-    # 不然就用默认基因组。CV 是进化的目标函数，用同一把尺子比才公平。
-    _cv_default = GeneticAlgorithm(pop_size=20, generations=10,
-                                   seed=42).cv_eval(DEFAULT_GENOME, train)
+    # 这里用「默认基因组的嵌套三折 CV vs 上线基因组的嵌套三折 CV」比：
+    # 嵌套 CV 只用比这一折更早的折拟合，两边同一把尺子、都不含未来数据。
+    _cv_default = cv_default  # 上面已经算好（嵌套口径）
     # 两道闸：
     # 闸 1（CV）：进化结果的 CV 没超过默认基因组 → 直接退回默认（同一把尺子）。
     # 闸 2（测试集安全阀）：CV 过了，但测试集比默认差 5 场以上 → 也退回。
@@ -284,16 +308,16 @@ def main():
     _te_default = te_base["correct"]
     _te_ship = te_best_pre = evaluate_genome(best, test)["correct"]
     _revert_reason = None
-    if ship["cv_mean"] <= _cv_default["mean"]:
-        _revert_reason = (f"CV {ship['cv_mean']:.1f} 场未超过默认 "
-                          f"{_cv_default['mean']:.1f} 场")
+    if ship["cv_nested_mean"] <= cv_default["mean"]:
+        _revert_reason = (f"嵌套 CV {ship['cv_nested_mean']:.1f} 场未超过默认 "
+                          f"{cv_default['mean']:.1f} 场")
     elif _te_ship <= _te_default:
         # 2026-12-10 收紧：原来允许比默认差 4 场以内，实测进化结果普遍
         # 就是"差 1-4 场"这个区间——5 个种子 129/132/121/127/125，
         # 默认 130，等于放进来一批更差的结果。现在改成：不比默认好就不要。
         # 进化必须在测试集上严格超过默认，才有资格替换基线。
         _revert_reason = (f"CV 过了（{ship['cv_mean']:.1f} > "
-                          f"{_cv_default['mean']:.1f}）但测试 {_te_ship} 场 "
+                          f"{cv_default['mean']:.1f}）但测试 {_te_ship} 场 "
                           f"没超过默认的 {_te_default} 场")
     ship = dict(ship)
     if _revert_reason:
@@ -304,7 +328,7 @@ def main():
     else:
         ship["reverted_to_default"] = False
         print(f"不退化保护：通过（CV {ship['cv_mean']:.1f} > "
-              f"{_cv_default['mean']:.1f}，测试 {_te_ship} vs 默认 {_te_default}）")
+              f"{cv_default['mean']:.1f}，测试 {_te_ship} vs 默认 {_te_default}）")
     print(f"GA 4 种子跑完：CV 均值中位数 {med_cv_mean} 场，"
           f"测试对场数中位数 {med_test} 场，"
           f"选择集对场数中位数 {med_pool} 场；"
@@ -486,31 +510,31 @@ def main():
         _gtr = train if getattr(train, "matrix", None) is not None else _attach_matrix(train)
         _gm = _gtr.matrix
         _beta = global_beta_from_matrix(_gm)
-        _keep = [i for i, f in enumerate(MODEL_FEATURES) if f != "elo_chg_diff"]
-        # 先按训练矩阵的组算均值；test 里有训练集没见过的联赛（新队列）
-        # 再借测试矩阵的组补上（没有矩阵的现场场次只剩这些联赛可借）。
+        _keep = _gm.get("gkeep") or [
+            i for i, f in enumerate(MODEL_FEATURES) if f != "elo_chg_diff"]
         _tmean = {}
         _tgt = _gm
         try:
             _tm = _attach_matrix(test).matrix
             for lg, ix in _tm["groups"].items():
                 if lg not in _gm["groups"]:
-                    _tmean[lg] = np.asarray(_tm["X9"])[np.asarray(ix)].mean(
-                        axis=0).tolist()
+                    _tmean[lg] = np.asarray(_tm["X9"])[np.asarray(ix)][
+                        :, :VALUE_DESIGN_COL].mean(axis=0).tolist()
         except Exception:
             pass
         for lg, ix in _gm["groups"].items():
             ix = np.asarray(ix)
-            _tmean[lg] = np.asarray(_gm["X9"])[ix].mean(axis=0).tolist()
-        global_lr = {"beta": _beta.tolist(), "means": _tmean,
-                     "features": [_m for i, _m in enumerate(MODEL_FEATURES)
-                                  if i in _keep],
+            _tmean[lg] = np.asarray(_gm["X9"])[ix][
+                :, :VALUE_DESIGN_COL].mean(axis=0).tolist()
+        global_lr = {"beta": np.asarray(_beta, dtype=float).tolist(), "means": _tmean,
+                     "value_coef_col": VALUE_DESIGN_COL,
+                     "features": ([_m for i, _m in enumerate(MODEL_FEATURES)
+                                   if i in _keep] + ["value_diff"]),
                      "fit_n": len(train)}
     except Exception as e:
         print(f"全局 LR 写出失败（跳过，现场场次退回各联赛系数）：{e}")
     print(f"跨联赛全局 LR：训练集 {len(train)} 场 joint 拟合，"
           f"{len(global_lr.get('means', {}))} 个联赛均值已存")
-
     results = {
         "version": "v1-football",
         "generated_at": time.strftime(
@@ -540,11 +564,20 @@ def main():
                                     [round(v, 4) for v in best])),
             "history": [round(h, 1) for h in history],
             "best_fitness_train": ship["cv_mean"],
+            # 上线基因组的嵌套 CV（与默认基因组报数同一把尺子）
+            "best_nested_folds": (
+                None if ship.get("reverted_to_default")
+                else GeneticAlgorithm(pop_size=20, generations=10,
+                                      seed=42).cv_eval_nested(best, train)["folds"]),
             "cv": {"folds": ship["cv_folds"], "mean": ship["cv_mean"],
                    "median": ship["cv_median"],
+                   # 嵌套 CV（报数口径）
                    "default_folds": cv_default["folds"],
                    "default_mean": round(cv_default["mean"], 1),
-                   "default_median": cv_default["median"]},
+                   # 宽口径 CV（每折用另外两折拟合，含未来数据）：GA 选择用
+                   "default_holdout_folds": cv_hold["folds"],
+                   "default_holdout_mean": round(cv_hold["mean"], 1),
+                   "default_median": cv_hold["median"]},
             "seed_runs": [{
                 "seed": r["seed"],
                 "genome": [round(v, 4) for v in r["genome"]],
@@ -562,6 +595,7 @@ def main():
             "median_test_correct": med_test,
             "median_pool_correct": med_pool,
             "shipped_seed": ship["seed"],
+            "reverted_to_default": bool(ship.get("reverted_to_default")),
             "stopped_early": ship["stopped_early"],
             "generations_run": ship["generations_run"],
             "best_brier_train": round(tr_best_brier["brier"], 5),

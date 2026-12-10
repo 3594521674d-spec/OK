@@ -1,14 +1,14 @@
 {
  "meta": {
   "window": "2026-12-11 至 2026-12-15",
-  "rule": "串一 = 重点档(>=78%) + 推荐档(主胜>=72% 客胜>=60%)；串二 = 低把握里把握>=60% 的。两串不混装，有几场串几场",
+  "rule": "10串1：能买的未来场次里，按模型给这一边（胜平负）的概率从高到低取前 10 场，串成一串",
   "window_matches": 48,
-  "good_matches": 9,
-  "high_matches": 4,
-  "fill_matches": 5,
-  "excluded_low": 39,
+  "good_matches": 3,
+  "high_matches": 1,
+  "fill_matches": 2,
+  "excluded_low": 45,
   "model": "蓝鱼 v15-global · 只用实力/xG/状态/首发/身价，不看赔率",
-  "generated_at": "2026-12-10 02:46:43 CST"
+  "generated_at": "2026-12-10 14:49:12 CST"
  },
  "parlay1": [
   {
@@ -18,11 +18,11 @@
    "home": "马拉加",
    "away": "巴塞罗那",
    "pick": "客胜",
-   "prob": 0.7788,
-   "certainty": "较有把握",
+   "prob": 0.6183,
+   "certainty": "略有倾向",
    "tier": "推荐",
    "ev_league": {
-    "rate": 0.51,
+    "rate": 0.477,
     "n": 151
    },
    "ev_team": {
@@ -31,48 +31,23 @@
     "kind": "客场"
    },
    "ev_band": {
-    "rate": 0.833,
-    "n": 66
+    "rate": 0.641,
+    "n": 142
    },
    "ev_verdict": "ok"
   },
   {
    "no": 2,
    "date": "2026-12-13",
-   "league": "意甲",
-   "home": "国际米兰",
-   "away": "都灵",
-   "pick": "主胜",
-   "prob": 0.757,
-   "certainty": "较有把握",
-   "tier": "推荐",
-   "ev_league": {
-    "rate": 0.629,
-    "n": 140
-   },
-   "ev_team": {
-    "rate": 1.0,
-    "n": 7,
-    "kind": "主场"
-   },
-   "ev_band": {
-    "rate": 0.833,
-    "n": 66
-   },
-   "ev_verdict": "ok"
-  },
-  {
-   "no": 3,
-   "date": "2026-12-13",
    "league": "西甲",
    "home": "皇马",
    "away": "奥萨苏纳",
    "pick": "主胜",
-   "prob": 0.7494,
-   "certainty": "较有把握",
-   "tier": "推荐",
+   "prob": 0.6103,
+   "certainty": "略有倾向",
+   "tier": "低把握",
    "ev_league": {
-    "rate": 0.51,
+    "rate": 0.477,
     "n": 151
    },
    "ev_team": {
@@ -81,8 +56,33 @@
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.661,
-    "n": 109
+    "rate": 0.641,
+    "n": 142
+   },
+   "ev_verdict": "ok"
+  },
+  {
+   "no": 3,
+   "date": "2026-12-13",
+   "league": "意甲",
+   "home": "国际米兰",
+   "away": "都灵",
+   "pick": "主胜",
+   "prob": 0.6027,
+   "certainty": "略有倾向",
+   "tier": "低把握",
+   "ev_league": {
+    "rate": 0.629,
+    "n": 140
+   },
+   "ev_team": {
+    "rate": 1.0,
+    "n": 7,
+    "kind": "主场"
+   },
+   "ev_band": {
+    "rate": 0.641,
+    "n": 142
    },
    "ev_verdict": "ok"
   },
@@ -90,41 +90,14 @@
    "no": 4,
    "date": "2026-12-12",
    "league": "德甲",
-   "home": "霍芬海姆",
-   "away": "拜仁慕尼黑",
-   "pick": "客胜",
-   "prob": 0.6131,
-   "certainty": "略有倾向",
-   "tier": "推荐",
-   "ev_league": {
-    "rate": 0.556,
-    "n": 108
-   },
-   "ev_team": {
-    "rate": 0.5,
-    "n": 6,
-    "kind": "客场"
-   },
-   "ev_band": {
-    "rate": 0.541,
-    "n": 133
-   },
-   "ev_verdict": "ok"
-  }
- ],
- "parlay2": [
-  {
-   "no": 1,
-   "date": "2026-12-12",
-   "league": "德甲",
    "home": "斯图加特",
    "away": "柏林联合",
    "pick": "主胜",
-   "prob": 0.6522,
-   "certainty": "较有把握",
+   "prob": 0.5585,
+   "certainty": "略有倾向",
    "tier": "低把握",
    "ev_league": {
-    "rate": 0.556,
+    "rate": 0.583,
     "n": 108
    },
    "ev_team": {
@@ -133,48 +106,23 @@
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.661,
-    "n": 109
+    "rate": 0.641,
+    "n": 142
    },
    "ev_verdict": "ok"
   },
   {
-   "no": 2,
-   "date": "2026-12-13",
-   "league": "西甲",
-   "home": "马竞",
-   "away": "瓦伦西亚",
-   "pick": "主胜",
-   "prob": 0.6308,
-   "certainty": "较有把握",
-   "tier": "低把握",
-   "ev_league": {
-    "rate": 0.51,
-    "n": 151
-   },
-   "ev_team": {
-    "rate": 0.6,
-    "n": 5,
-    "kind": "主场"
-   },
-   "ev_band": {
-    "rate": 0.541,
-    "n": 133
-   },
-   "ev_verdict": "ok"
-  },
-  {
-   "no": 3,
+   "no": 5,
    "date": "2026-12-12",
    "league": "法甲",
    "home": "巴黎圣日耳曼",
    "away": "巴黎FC",
    "pick": "主胜",
-   "prob": 0.6252,
-   "certainty": "较有把握",
+   "prob": 0.5448,
+   "certainty": "略有倾向",
    "tier": "低把握",
    "ev_league": {
-    "rate": 0.581,
+    "rate": 0.556,
     "n": 117
    },
    "ev_team": {
@@ -183,44 +131,44 @@
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.541,
-    "n": 133
+    "rate": 0.481,
+    "n": 206
    },
    "ev_verdict": "ok"
   },
   {
-   "no": 4,
+   "no": 6,
    "date": "2026-12-12",
    "league": "英超",
-   "home": "曼城",
-   "away": "切尔西",
+   "home": "布莱顿",
+   "away": "埃弗顿",
    "pick": "主胜",
-   "prob": 0.6151,
+   "prob": 0.5439,
    "certainty": "略有倾向",
    "tier": "低把握",
    "ev_league": {
-    "rate": 0.5,
+    "rate": 0.521,
     "n": 140
    },
    "ev_team": {
-    "rate": 0.714,
-    "n": 7,
+    "rate": 0.6,
+    "n": 5,
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.541,
-    "n": 133
+    "rate": 0.481,
+    "n": 206
    },
    "ev_verdict": "ok"
   },
   {
-   "no": 5,
+   "no": 7,
    "date": "2026-12-13",
    "league": "意甲",
-   "home": "尤文图斯",
-   "away": "蒙扎",
+   "home": "科莫",
+   "away": "博洛尼亚",
    "pick": "主胜",
-   "prob": 0.6057,
+   "prob": 0.5325,
    "certainty": "略有倾向",
    "tier": "低把握",
    "ev_league": {
@@ -228,17 +176,93 @@
     "n": 140
    },
    "ev_team": {
+    "rate": 0.833,
+    "n": 6,
+    "kind": "主场"
+   },
+   "ev_band": {
+    "rate": 0.481,
+    "n": 206
+   },
+   "ev_verdict": "ok"
+  },
+  {
+   "no": 8,
+   "date": "2026-12-12",
+   "league": "德甲",
+   "home": "多特蒙德",
+   "away": "奥格斯堡",
+   "pick": "主胜",
+   "prob": 0.5312,
+   "certainty": "略有倾向",
+   "tier": "低把握",
+   "ev_league": {
+    "rate": 0.583,
+    "n": 108
+   },
+   "ev_team": {
+    "rate": 0.667,
+    "n": 6,
+    "kind": "主场"
+   },
+   "ev_band": {
+    "rate": 0.481,
+    "n": 206
+   },
+   "ev_verdict": "ok"
+  },
+  {
+   "no": 9,
+   "date": "2026-12-12",
+   "league": "英超",
+   "home": "曼城",
+   "away": "切尔西",
+   "pick": "主胜",
+   "prob": 0.5282,
+   "certainty": "略有倾向",
+   "tier": "低把握",
+   "ev_league": {
+    "rate": 0.521,
+    "n": 140
+   },
+   "ev_team": {
     "rate": 0.714,
     "n": 7,
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.541,
-    "n": 133
+    "rate": 0.481,
+    "n": 206
+   },
+   "ev_verdict": "ok"
+  },
+  {
+   "no": 10,
+   "date": "2026-12-13",
+   "league": "西甲",
+   "home": "马竞",
+   "away": "瓦伦西亚",
+   "pick": "主胜",
+   "prob": 0.5215,
+   "certainty": "略有倾向",
+   "tier": "低把握",
+   "ev_league": {
+    "rate": 0.477,
+    "n": 151
+   },
+   "ev_team": {
+    "rate": 0.6,
+    "n": 5,
+    "kind": "主场"
+   },
+   "ev_band": {
+    "rate": 0.481,
+    "n": 206
    },
    "ev_verdict": "ok"
   }
  ],
+ "parlay2": [],
  "not_enough": true,
- "excluded_low": 39
+ "excluded_low": 45
 }
