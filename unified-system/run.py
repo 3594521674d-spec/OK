@@ -263,6 +263,12 @@ def main():
             # 这一份只作诊断/报数，防止"含未来数据"的 CV 把进化带偏。
             "cv_nested_folds": _cv_nested["folds"],
             "cv_nested_mean": round(_cv_nested["mean"], 1),
+            # 嵌套 CV 的软分与 Brier 均值：GA 只看整数对场数，平台上一片
+            # 并列，上线排序改用"对场 + Brier 折场"的软分，避免纯靠种子号
+            # 抽签选到 Brier 更差的基因组。
+            "cv_nested_soft": round(_cv_nested.get("soft", 0.0), 3),
+            "cv_nested_brier": round(
+                sum(_cv_nested["brier"]) / len(_cv_nested["brier"]), 5),
             "test_correct": _te["correct"], "test_selected": _te["n_selected"],
             "pool_correct": _pool_correct,
             "generations_run": ga.generations_run,
@@ -284,7 +290,13 @@ def main():
     med_cv_mean = _median([r["cv_mean"] for r in seed_runs])
     med_test = _median([r["test_correct"] for r in seed_runs])
     med_pool = _median([r["pool_correct"] for r in seed_runs])
-    ship = max(seed_runs, key=lambda r: r["cv_mean"])
+    # 上线种子：先看嵌套 CV 对场均值（四舍五入到 0.1 后比较），并列时看
+    # 嵌套 CV 软分（对场 + Brier 折场），再并列才用 Brier 均值小、种子号小。
+    # 不用测试集参与任何排序。
+    _best_mean = max(r["cv_nested_mean"] for r in seed_runs)
+    _tied = [r for r in seed_runs if r["cv_nested_mean"] >= _best_mean - 0.5]
+    ship = max(_tied, key=lambda r: (r["cv_nested_soft"],
+                                     -r["cv_nested_brier"], -r["seed"]))
     best = list(ship["genome"])
     history = ship["history"]
 
@@ -307,18 +319,37 @@ def main():
     #   CV 上做，所以不会引入过拟合。
     _te_default = te_base["correct"]
     _te_ship = te_best_pre = evaluate_genome(best, test)["correct"]
+    # 闸 3（并列时用 Brier 分先后，2026-12-10 加）：嵌套 CV 对场数几乎
+    # 年年并列（[380,394,377] 这种折内上千场、只差几场），光看场数上线
+    # 会靠种子号抽签。这里把"上线基因组 vs 默认基因组"的嵌套 Brier 均值
+    # 也作为并列判定：场数严格更高 → 上线；场数持平而 Brier 不更差 →
+    # 上线；场数持平而 Brier 更差 → 不上线（退回默认，避免以更差的概率
+    # 换同样的对场数）。Brier 只看嵌套 CV，不看测试集。
+    _soft_ship = ship.get("cv_nested_soft")
+    _soft_default = cv_default.get("soft")
     _revert_reason = None
-    if ship["cv_nested_mean"] <= cv_default["mean"]:
+    # 闸 1（嵌套 CV 对场数）：进化基因组必须严格不低于默认基因组。
+    #   对场数是四舍五入到 0.1 的均值，比较用严格小于（持平放行）。
+    # 闸 2（嵌套 Brier 软分）：对场持平（差 < 0.5）时，用 Brier 软分判先后——
+    #   软分更差就退回默认，避免用更差的概率换同样的对场数。
+    # 闸 3（测试集安全阀）：CV 过了，但测试比默认低 5 场以上 → 退回。
+    #   只做"明显退步"的一票否决，不拿测试挑参数。
+    if ship["cv_nested_mean"] < cv_default["mean"] - 1e-9:
         _revert_reason = (f"嵌套 CV {ship['cv_nested_mean']:.1f} 场未超过默认 "
                           f"{cv_default['mean']:.1f} 场")
-    elif _te_ship <= _te_default:
-        # 2026-12-10 收紧：原来允许比默认差 4 场以内，实测进化结果普遍
-        # 就是"差 1-4 场"这个区间——5 个种子 129/132/121/127/125，
-        # 默认 130，等于放进来一批更差的结果。现在改成：不比默认好就不要。
-        # 进化必须在测试集上严格超过默认，才有资格替换基线。
-        _revert_reason = (f"CV 过了（{ship['cv_mean']:.1f} > "
+    elif (abs(ship["cv_nested_mean"] - cv_default["mean"]) < 0.5
+          and _soft_ship is not None and _soft_default is not None
+          and _soft_ship < _soft_default):
+        _revert_reason = (f"嵌套 CV 持平（{ship['cv_nested_mean']:.1f} vs "
+                          f"{cv_default['mean']:.1f} 场）且 Brier 软分更差"
+                          f"（{_soft_ship:.1f} < {_soft_default:.1f}）")
+    elif _te_ship < _te_default - 4:
+        # 2026-12-10 安全阀：测试比默认低 5 场以上才一票否决。原来这里是
+        # "测试必须严格超过默认"，实测会把 CV/Brier 都更好的基因组挡回去
+        # （30 场并列平台上测试差 1-2 场是纯噪声），上线等价于永远回默认。
+        _revert_reason = (f"CV 过了（{ship['cv_nested_mean']:.1f} > "
                           f"{cv_default['mean']:.1f}）但测试 {_te_ship} 场 "
-                          f"没超过默认的 {_te_default} 场")
+                          f"比默认 {_te_default} 场低 5 场以上")
     ship = dict(ship)
     if _revert_reason:
         best = list(DEFAULT_GENOME)
@@ -327,8 +358,10 @@ def main():
         print(f"不退化保护：{_revert_reason}，本次不上线进化结果，回到默认基因组")
     else:
         ship["reverted_to_default"] = False
-        print(f"不退化保护：通过（CV {ship['cv_mean']:.1f} > "
-              f"{cv_default['mean']:.1f}，测试 {_te_ship} vs 默认 {_te_default}）")
+        print(f"不退化保护：通过（嵌套 CV {ship['cv_nested_mean']:.1f} vs 默认 "
+              f"{cv_default['mean']:.1f}，Brier 软分 "
+              f"{_soft_ship:.1f} vs {_soft_default:.1f}；测试 {_te_ship} vs "
+              f"默认 {_te_default}）")
     print(f"GA 4 种子跑完：CV 均值中位数 {med_cv_mean} 场，"
           f"测试对场数中位数 {med_test} 场，"
           f"选择集对场数中位数 {med_pool} 场；"

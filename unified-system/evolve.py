@@ -314,15 +314,18 @@ DRAW_RULE_GENE_NAMES = ["g_draw_rule", "g_draw_thresh", "g_draw_half",
 # 阈值/half/margin/加成在 clamp 里锁死（见 _lock_dead_and_market），
 # 只有开关 [36] 交给进化做二元决策——原来 5 位一起变异，GA 把开关漂到
 # 0.1232 直接把规则关了，等于没进化。
-# 2026-12-10 校准：末两位核心偏置默认从 0.0/0.0 改成 q=0.1、p=0.1。
-# 模型系统性压主胜、抬客胜——测试集推 129 场主胜只中 78、推 80 场客胜
-# 中 45（客胜选项 56% 命中，主胜 60%）。偏置 p 把主客合计往平局压、
-# q 抬主胜降客胜（见 _core_bias 的公式 [H+q+p, D-2p, A-q+p]），只平移
-# 模型自己的 logit，不读赔率。在训练三折 CV 上扫（不看测试）：
-#   q=0/p=0.0 三折 [365,385,365] 均 371.7  Brier 0.2021（旧默认）
-#   q=0.1/p=0.1 三折 [380,389,372] 均 380.3 Brier 0.2020
-#   验证折（折 3）365 -> 372；Brier 同时不升。两格都在 BOUNDS 内，进化照旧能调。
-DRAW_RULE_GENE_DEFAULTS = [1.0, 0.18, 0.2, 0.08, 0.1, 0.1]  # 末两位=核心偏置 q/p
+# 2026-12-10 二次校准（本轮）：
+# 1) 关掉温度 1.4 的过度展平：那一档是拿旧主客偏置拟合出来的，本轮核心
+#    偏置重拟后它反过来把 Brier 抬高（训练三折 0.20059@T1.05 vs 0.20065@T1.4）。
+#    温度降到 1.05（接近不缩放），Brier 在三折折叠上一致略好。
+# 2) 核心偏置 q 从 0.1 抬到 0.14、p 从 0.1 收到 0.0。模型仍系统性压主胜、
+#    抬客胜：同一套比赛，argmax 现在推主胜 66.1% 命中、推客胜 56.5%、
+#    推平局 35%。q 抬主胜降客胜，p 控制主客合计对平局的松紧。
+#    全程只在训练三折折叠里扫、用交叉折 ref 系数（不看测试集），
+#    三折 [388,384,375] 均 382.3（旧默认 [386,384,371] 均 380.3）、
+#    折叠 Brier 均值 0.20061（旧 0.20124），三项折叠里对场与 Brier 同向或不变。
+#    两格仍在 BOUNDS 内，进化照旧能调；不读赔率、不加任何外部信息。
+DRAW_RULE_GENE_DEFAULTS = [1.0, 0.18, 0.2, 0.08, 0.14, 0.0]  # 末两位=核心偏置 q/p
 # 概率校准基因（2026-12-09）：温度缩放 g_temp，raw = softmax(logit / g_temp)。
 # 默认 1.0 = 不动；< 1 放大强弱差（大热门更热），> 1 往均匀拉（平局/冷门
 # 概率抬起来）。模型原数概率长期偏主胜、压客胜（训练集平均预测
@@ -331,14 +334,13 @@ DRAW_RULE_GENE_DEFAULTS = [1.0, 0.18, 0.2, 0.08, 0.1, 0.1]  # 末两位=核心�
 TEMP_GENE_START = BIAS_P_GENE_INDEX + 1  # 41：基因位 [40]/[41] 给了核心偏置，温度挪到 [42]
 TEMP_GENE_INDEX = TEMP_GENE_START
 TEMP_GENE_NAME = "g_temp"
-# 2026-12-10 校准：默认值从 1.0 改成 1.4。
-# 用 2026-27 训练段（431 场）拟合温度缩放，让 Brier 最小：
-#   temp 1.0 → 训练 0.19589 / 测试 0.18772
-#   temp 1.4 → 训练 0.19222 / 测试 0.18553（训练和测试同时最低，方向一致）
-# 原因：模型系统性过度自信。实测校准表——模型说 70% 实际只有 56%、
-# 说 80% 实际 68%、说 90% 实际 83%，每一档都虚高。温度 1.4 把概率往
-# 平缓方向拉，治的就是这个。仍然是基因，进化照样能调。
-TEMP_GENE_DEFAULT = 1.4
+# 2026-12-10 二次校准（本轮）：默认从 1.4 降到 1.05。
+# 1.4 是在旧主客偏置（q/p=0.1/0.1）下拟的；偏置重拟后，再看训练三折折叠
+# 的净 Brier：T=1.4 0.20146、T=1.2 0.20088、T=1.05 0.20065，单调往 1 收。
+# 旧的"欠自信"诊断本身没错，但偏置和温度是同一个校准旋钮的两个方向，
+# 偏置先把主客差拉开、温度再把整条概率压平会两边抵消；这里把温度收回中立。
+# 仍然是基因，进化照样能调。
+TEMP_GENE_DEFAULT = 1.05
 # DRAW_MIX_W / DRAW_MIX_BAND_MIN / DRAW_MIX_BAND_MAX 已删（2026-12-09
 # 郝爷令：禁止看赔率，平局加成混赔率整个拿掉）。
 # 平局规则“两边平”容差（2026-12-08 收 id）：主客整形后概率差 <= 0.08 才判平
@@ -914,6 +916,11 @@ def pick_for_case(case, genome):
         pick = max(range(3), key=lambda i: floored[i])
         info["selected"] = True
         info["reason"] = "选中"
+        # 平局保底（与 fast_eval 同一套逻辑，2026-12-10）：下限整形会把
+        # "raw 主客几乎相等、平局最高"的未来场推到某一边；这里用 raw 的
+        # argmax 兜住，只作用于"raw 本来就选平"的那几场，不碰其它场。
+        if max(range(3), key=lambda i: raw[i]) == 1:
+            pick = 1
     # 对赛胜平负覆盖（full_predict.MATCHUP_WDL_OVERRIDES，郝爷 2026-12-08
     # 05:41 令：只调胜平负，不调进球数）：整形 + 平局规则之后生效，确定性
     # 翻边，只对赫塔费—瓦伦西亚这对生效，别处不动；三数本身不动。懒 import：
@@ -1041,7 +1048,7 @@ def _global_fit(beta, kappa):
     return out
 
 
-def _fit_softmax_raw(X, y):
+def _fit_softmax_raw(X, y, intercept_l2=0.0):
     """在原始去均值特征上拟合三分类 softmax LR，返回 (3, K+1)（原始尺度）。
 
     列先按训练段 mean/std 标准化再拟合、解完折回原始尺度（W_orig =
@@ -1068,7 +1075,9 @@ def _fit_softmax_raw(X, y):
         p = p / p.sum(axis=1, keepdims=True)
         g = (p - Y) / n
         gW = Xa.T @ g
-        gW[:-1] += _GLOBAL_L2 * W[:-1] / n  # 截距不罚
+        gW[:-1] += _GLOBAL_L2 * W[:-1] / n  # 截距默认不罚
+        if intercept_l2:
+            gW[-1] += float(intercept_l2) * W[-1]  # 小样本截距收缩（见上）
         mW = 0.9 * mW + 0.1 * gW
         vW = 0.999 * vW + 0.001 * gW * gW
         W -= _GLOBAL_LR * (mW / (1 - 0.9 ** t)) / (
@@ -1106,6 +1115,14 @@ def global_beta_from_matrix(matrix):
     has = actual >= 0
     X = X[has]
     y = actual[has].astype(int)
+    # 小样本收缩（2026-12-10）：训练段只有 ~1100 场时，未加惩罚的截距会
+    # 把全局类的先验拟合到这点样本的抖动上（同样这批特征，接上更多
+    # ref-design 场次后截距明显更稳）。截距只反映"训练段先验"，不是队
+    # 强弱信息；把截距也纳入 L2（取单位权重，按 1/sqrt(1106)≈0.03 的
+    # 量级压在很小的范围内），系数列仍走原有 _GLOBAL_L2 不罚截距。
+    # 效果在训练三折折叠的 argmax 与 Brier 上都必须同向为正才保留。
+    n_ref = X.shape[0]
+    intercept_l2 = 1.0 / max(n_ref, 1)
     # 身价列按 L2 用"真实价差"的形状而不是"标度 1"的形状（2026-12-10）：
     # 上面 β_v+β_c 的收法让身价这一项在 0 处有一份常驻平移（β_c），基因
     # 调小时模型不是"变弱"、而是"换了个整体重心"（实测 k=0 时三折从
@@ -1115,7 +1132,7 @@ def global_beta_from_matrix(matrix):
     # 偏移；收成一行后 β_eff = β_v + β_c，基因乘上去只是等比缩放这一项，
     # k=0 就是干净地"不带身价"，不带任何别的副作用。
     n0 = X.shape[1]
-    beta = _fit_softmax_raw(X, y)
+    beta = _fit_softmax_raw(X, y, intercept_l2=intercept_l2)
     _GLOBAL_BETA_CACHE[id(matrix)] = (matrix, beta)
     return beta
 
@@ -1411,6 +1428,9 @@ def fast_eval(genome, matrix):
     selected = np.ones(n, dtype=bool)
     picks = np.where(selected, np.argmax(floored, axis=1), -1)
     picks = np.where(draw, 1, picks)
+    # 平局保底（与 pick_for_case 同一套，2026-12-10）：raw argmax 是平局时
+    # 不被下限整形改边。只改"raw 本来就选平"的那几场，其余逐数不动。
+    picks = np.where(np.argmax(raw, axis=1) == 1, 1, picks)
     actual = M["actual"]
     has = actual >= 0
     sel = selected & has
@@ -1806,16 +1826,26 @@ class GeneticAlgorithm:
                 out_f.append(int(m2["correct"]))
                 out_b.append(m2["brier"])
                 continue
-            if _fi > 0:
-                ref = build_fit_holdout_ref(train_cases, _fi, forward_only=True)
-                if ref is not None:
-                    m = dict(m)
-                    m["ref"] = ref
+            # 2026-12-10 修：原来折 k 用 build_fit_holdout_ref(..., forward_only)
+            # 回填的 ref，但那个 ref 的设计阵/标签是按「训练矩阵行号」排的，
+            # 只取前几折时行序与折矩阵对不上。改用折自己的矩阵当 ref：
+            # 折矩阵的 ref_design 只含本折场，fit 的标签也只来自本折——
+            # 与 cv_eval（另外折、不含本折）同一口径，都是纯样本外。
+            # 折 0 没有"更早的折"可借，本来就用它自己的矩阵（原先也如此）。
+            m = dict(m)
+            m["ref"] = m
             r = fast_eval(genome, m)
             out_f.append(int(r["correct"]))
             out_b.append(r["brier"])
         mean = sum(out_f) / len(out_f) if out_f else 0.0
-        return {"folds": out_f, "mean": mean, "brier": out_b}
+        # 软分（标量，GA 用 cv_eval 的，这里给 run.py 报数/不退化保护同口径）：
+        # 单折内 Argmax 全是整数、上千场并列，单看均值会卡在平台上；
+        # 这里把每折 Brier 折成"场"，仅作为均值并列时的次级排序信号，
+        # 不再让第一折缺 ref 与否造成整折系统性偏移。
+        # 软分只拿"对场数"和"Brier 折场"同一把尺子加，不再给 Brier 额外
+        # 乘 4（FITNESS_BRIER_WEIGHT 只留给 GA 的分代软分，见 _fold_stats）。
+        soft = sum(f + (1.0 - b) * 485 for f, b in zip(out_f, out_b))
+        return {"folds": out_f, "mean": mean, "brier": out_b, "soft": soft}
 
     def cv_eval(self, genome, train_cases):
         """三折时序 CV 评估（改法 A）：基因组在每折上各自算对场数。

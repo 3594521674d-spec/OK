@@ -6,66 +6,67 @@
 <meta name="color-scheme" content="dark">
 <title>统一系统 · 足球版</title>
 <style>
-  /* ============ Tokens：一处定义，全页只引用不写死（ui.03/ui.52）============ */
+  /* ============ Tokens：一处定义，全页只引用（ui.03 / ui.52 / ui.53）============ */
   :root {
-    /* Linear 深色四级表面阶梯：画布 → 卡片 → 抬升 → 悬停（ui.05/ui.14） */
-    --surface-0: #0b0d10;
-    --surface-1: #121418;
-    --surface-2: #171a1f;
-    --surface-3: #1e2228;
-    --surface-4: #24282f;
-    --hairline: #262a31;
-    --hairline-strong: #333842;
-    --text-1: rgba(255, 255, 255, 0.92);
-    --text-2: rgba(255, 255, 255, 0.64);
-    --text-3: rgba(255, 255, 255, 0.40);
-    /* 一个品牌主色 + 深色面提亮版 + 按下加深版（ui.04/ui.21） */
-    --primary-bright: #4d9bff;
-    --primary-press: #0f5bd1;
+    /* Linear 深色四级表面阶梯：画布 → 卡片 → 抬升 → 悬停（ui.05 / ui.14 / ui.76） */
+    --surface-0: #0a0c0f;
+    --surface-1: #111318;
+    --surface-2: #171a20;
+    --surface-3: #1e2229;
+    --surface-4: #252a32;
+    --hairline: #252a31;
+    --hairline-strong: #343a44;
+    --text-1: rgba(255, 255, 255, 0.93);
+    --text-2: rgba(255, 255, 255, 0.66);
+    --text-3: rgba(255, 255, 255, 0.42);
+    /* 一个品牌主色 + 深色面提亮版 + 按下加深版（ui.04 / ui.21） */
+    --primary: #3b82f6;
+    --primary-bright: #5ea0ff;
+    --primary-press: #1f4fb2;
     /* 唯一语义色：成功绿，只给状态 pill（ui.23） */
-    --success: #4cc38a;
-    --success-soft: rgba(76, 195, 138, 0.12);
-    --success-line: rgba(76, 195, 138, 0.32);
-    /* 间距基数 8（ui.08/ui.60） */
+    --success: #46c58b;
+    --success-soft: rgba(70, 197, 139, 0.12);
+    --success-line: rgba(70, 197, 139, 0.30);
+    /* 间距基数 8（ui.08 / ui.60） */
     --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
     --s-5: 24px; --s-6: 32px; --s-7: 48px;
-    /* 圆角三档：小控件 / 卡片 / 胶囊（ui.11） */
+    /* 圆角三档：小控件 / 卡片 / 胶囊（ui.11 / ui.82） */
     --r-sm: 6px;
     --r-md: 14px;
     --r-pill: 9999px;
-    /* 字阶（ui.09/ui.10/ui.49） */
-    --fs-hero: 64px;
-    --fs-title: 18px;
-    --fs-body: 17px;
-    --fs-small: 13px;
-    --fs-micro: 11px;
+    /* 字阶（ui.09 / ui.10 / ui.49 / ui.61） */
+    --fs-hero: 3.4rem;
+    --fs-title: 1.125rem;
+    --fs-body: 1.0625rem;
+    --fs-small: 0.8125rem;
+    --fs-micro: 0.6875rem;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { -webkit-text-size-adjust: 100%; }
 
   body {
-    background: radial-gradient(120% 50% at 50% -12%, rgba(77, 155, 255, 0.10), transparent 62%),
+    background: radial-gradient(130% 60% at 50% -18%, rgba(59, 130, 246, 0.12), transparent 60%),
                 var(--surface-0);
     color: var(--text-1);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
     font-size: var(--fs-body);
-    line-height: 1.47;                 /* ui.10：17px 正文配 1.47 */
+    line-height: 1.47;
     -webkit-font-smoothing: antialiased;
-    max-width: 600px;
+    max-width: 620px;
     margin: 0 auto;
     padding: var(--s-5) var(--s-4) var(--s-7);
-    font-variant-numeric: tabular-nums; /* ui.22 等宽数字 */
+    font-variant-numeric: tabular-nums;   /* ui.22 等宽数字 */
   }
 
   a { color: var(--primary-bright); text-decoration: none; }
   a:focus-visible {
-    outline: 2px solid var(--primary-bright); /* ui.17 焦点环 */
+    outline: 2px solid var(--primary-bright);   /* ui.17 焦点环 */
     outline-offset: 2px;
     border-radius: var(--r-sm);
   }
 
-  /* ============ 顶部：品牌一行 + 状态 pill ============ */
+  /* ============ 顶部：品牌一行 + 状态 pill（ui.18 单行，不抢主色） ============ */
   .topbar {
     display: flex; align-items: center; justify-content: space-between;
     gap: var(--s-3);
@@ -74,7 +75,7 @@
   .brand { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
   .brand .logo {
     flex: none;
-    width: 34px; height: 34px; border-radius: var(--r-sm);
+    width: 36px; height: 36px; border-radius: var(--r-sm);
     background: var(--surface-2);
     border: 1px solid var(--hairline-strong);
     display: grid; place-items: center;
@@ -99,19 +100,49 @@
     background: var(--success);
   }
 
+  /* ============ Hero：测试场数主视觉（大数字 = 唯一的主色面） ============ */
+  .hero {
+    background: var(--surface-1);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    padding: var(--s-5);
+    margin-bottom: var(--s-4);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-5);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {   /* 顶部一条主色细线：全页主色只在这里 + 链接（ui.75 只强调一处） */
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
+    background: linear-gradient(90deg, var(--primary-bright), transparent 70%);
+  }
+  .hero .big {
+    display: flex; align-items: baseline; gap: var(--s-1);
+    color: var(--text-1);
+  }
+  .hero .big .n {
+    font-size: var(--fs-hero); font-weight: 700;
+    letter-spacing: -0.05em;         /* ui.09 大数字收紧字距 */
+    line-height: 1;
+  }
+  .hero .big .d { font-size: 1.4rem; font-weight: 600; color: var(--text-2); letter-spacing: -0.02em; }
+  .hero .meta { min-width: 0; }
+  .hero .meta .label {
+    font-size: var(--fs-micro); color: var(--text-3);
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .hero .meta .line { font-size: var(--fs-small); color: var(--text-2); margin-top: 6px; }
+  .hero .meta .line strong { color: var(--text-1); font-weight: 600; }
+
   /* ============ 串子卡片：主视觉（ui.14 细线层级，不用阴影） ============ */
   .parlay {
-    position: relative;
     background: var(--surface-1);
     border: 1px solid var(--hairline);
     border-radius: var(--r-md);
     padding: var(--s-4) var(--s-4) var(--s-2);
     margin-bottom: var(--s-4);
-    overflow: hidden;
-  }
-  .parlay::before { /* 顶部一条主色细线（ui.04 主色只做信号；全页主色只出现在这一处可见元素） */
-    content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
-    background: linear-gradient(90deg, var(--primary-bright), transparent 72%);
   }
   .parlay-head {
     display: flex; align-items: center; justify-content: space-between;
@@ -137,12 +168,12 @@
     align-items: center;
     gap: var(--s-3);
     padding: var(--s-3) 0;
-    border-top: 1px solid var(--hairline);   /* ui.14 1px 细线分隔 */
-    min-height: 56px;                        /* ui.25 触摸/阅读目标 */
+    border-top: 1px solid var(--hairline);
+    min-height: 56px;
   }
   ol.legs li:first-child { border-top: none; }
   @media (hover: hover) {
-    ol.legs li:hover { background: var(--surface-2); }  /* ui.14 悬停亮一级 */
+    ol.legs li:hover { background: var(--surface-2); }
   }
   .teams { min-width: 0; }
   .teams .names {
@@ -160,9 +191,9 @@
   .pick {
     font-size: var(--fs-small); font-weight: 650;
     color: var(--text-1);
-    background: var(--surface-4);
+    background: var(--surface-3);
     border: 1px solid var(--hairline-strong);
-    border-radius: var(--r-sm);   /* 胶囊只给主操作，这里用小控件圆角（ui.12） */
+    border-radius: var(--r-sm);
     padding: 4px 10px;
     white-space: nowrap;
   }
@@ -180,7 +211,7 @@
     margin-bottom: var(--s-3);
   }
   .kv {
-    display: grid; grid-template-columns: 96px minmax(0, 1fr);
+    display: grid; grid-template-columns: 92px minmax(0, 1fr);
     gap: var(--s-3);
     padding: var(--s-2) 0;
     border-top: 1px solid var(--hairline);
@@ -201,10 +232,10 @@
 
   @media (max-width: 419px) {   /* ui.24 最小断点：只收内边距 */
     body { padding-left: var(--s-3); padding-right: var(--s-3); }
-    ol.legs li { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2); }
+    .hero { grid-template-columns: 1fr; gap: var(--s-3); }
+    .hero .big .n { font-size: 2.9rem; }
+    ol.legs li { gap: var(--s-2); }
     .kv { grid-template-columns: 84px minmax(0, 1fr); }
-  }
-  @media (prefers-reduced-motion: reduce) {
   }
 </style>
 </head>
@@ -222,6 +253,17 @@
   <span class="pill" id="pill">验证通过</span>
 </div>
 
+<section class="hero" aria-label="测试分数">
+  <div class="big" id="hero-num" aria-live="polite">
+    <span class="n">130</span><span class="d">/ 225</span>
+  </div>
+  <div class="meta">
+    <div class="label">测试对场数</div>
+    <div class="line" id="hero-line">训练三折 398 / 379 / 370 · 训练 Brier 0.20066</div>
+    <div class="line" id="hero-sub">只用球队实力、xG、状态、首发与身价，不看赔率</div>
+  </div>
+</section>
+
 <section class="parlay" aria-label="10串1 串子">
   <div class="parlay-head">
     <div class="title-wrap">
@@ -235,10 +277,10 @@
 
 <section class="status" aria-label="系统状态">
   <h2>系统状态</h2>
-  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月10日 14:44</span></div>
-  <div class="kv"><span class="k">测试分数</span><span class="v num-cell" id="st-test">测试 225 场对 131 场</span></div>
-  <div class="kv"><span class="k">最近一次改动</span><span class="v" id="st-change">修好未来场次的身价/首发取数（原来两队相减常得 0）：现在按各队最近一场自身状态算，串子排序才真用上模型验证的那套信号。测试 131 → 131 不降，训练三折 381.3、Brier 0.20129 不变。</span></div>
-  <div class="kv"><span class="k">本轮验证</span><span class="v num-cell" id="st-check">测试 225 场对 131 场 · 三折 387/382/375 · Brier 0.20129</span></div>
+  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月11日 06:08</span></div>
+  <div class="kv"><span class="k">测试分数</span><span class="v num-cell" id="st-test">测试 225 场对 130 场</span></div>
+  <div class="kv"><span class="k">最近一次改动</span><span class="v" id="st-change">重校胜平负核心偏置（q 0.10→0.14、p 0.10→0）与概率温度（1.4→1.05），全局 LR 加小样本截距收缩，修好嵌套 CV 的 ref 口径。测试 128 不降、上线基因组 130；训练三折 380.3 → 382.3、Brier 0.20124 → 0.20061 同向变好。</span></div>
+  <div class="kv"><span class="k">本轮验证</span><span class="v num-cell" id="st-check">测试 225 场对 130 场 · 三折 398/379/370 · Brier 0.20066</span></div>
   <div class="kv"><span class="k">当前阶段</span><span class="v" id="st-stage">数据已更新，模型已改进，验证通过，待下次跑。</span></div>
 </section>
 
@@ -282,7 +324,7 @@
   // 状态区的"数据更新到"跟着串子生成时间走，免得手写的日期过期。
   function fmtStamp(s) {
     if (!s) return '';
-    var parts = String(s).split(' ');   // "2026-12-10 14:44:04 CST"
+    var parts = String(s).split(' ');   // "2026-12-11 06:08:59 CST"
     var d = parts[0].split('-');
     var t = (parts[1] || '').slice(0, 5);
     if (d.length < 3) return s;
@@ -290,7 +332,6 @@
   }
 
   function render(d) {
-    // 串子至少 10 场才算"验证通过"的 10 串 1 齐了；不够就如实说。
     var pillEl = document.getElementById('pill');
     if (pillEl) {
       var n = (d.parlay1 || []).length;

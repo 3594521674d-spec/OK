@@ -277,6 +277,10 @@ def main():
             "p_draw": round(float(p[1]), 4),
             "p_away": round(float(p[2]), 4),
             "p": [round(float(v), 4) for v in p],
+            # 模型原数（raw）三条概率：未来场次有大量"主客极端、平局 max"的病态
+            # 输入，经下限/兜底后会被压成 3%/3%/94% 这种尖峰。raw 保留模型
+            # 自己的置信度，面板与串子排序用 raw，不用整形后的 p。
+            "p_raw": [round(float(v), 4) for v in raw],
             "favored": SIDE_ZH[side],
             "favored_prob": round(float(p[side]), 4),
             "draw_gap": round(_gap_draw, 4),

@@ -40,6 +40,27 @@ MIN_FILL = 0.60
 
 
 def _side_prob(item):
+    """这一边（胜平负）的模型概率。
+
+    2026-12-10 修：未来场次的 p / side_prob 是下限整形后的数——病态输入
+    （主客极端、平局 max）会被压成 3%/3%/94% 这种同一组数，单看这张尺子
+    排序会塌成按日期。这里优先用 raw 概率排序（模型自己的置信度），raw
+    几乎全是 0/1 尖峰（也是病态输入），所以 raw 也并列时，用「raw 尖峰
+    被压回去多少」当次序：raw 越接近 0.5、这次预测越没有把握；同一批
+    1.0 里，只有真把两条边全压没的才排前。两步都不读赔率。
+    """
+    fate = item.get("favored")
+    pr = item.get("p_raw")
+    idx = {"主胜": 0, "平局": 1, "客胜": 2}.get(fate)
+    if idx is not None and isinstance(pr, list) and len(pr) == 3:
+        try:
+            # 用 raw 的对数优势：ln(本边) - ln(次高边)，越大越有把握；
+            # 并列的 1.0 之间由次高边的量级分先后。
+            a = max(float(pr[idx]), 1e-4)
+            b = sorted(float(x) for x in pr)[-2]
+            return a - max(b, 1e-4)
+        except (TypeError, ValueError):
+            pass
     return float(item.get("side_prob") or item.get("favored_prob") or 0.0)
 
 
