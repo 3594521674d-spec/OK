@@ -479,10 +479,42 @@ def upcoming_case(rp, home_en, away_en, ddate, league, home_zh=None,
         xg_h = xg_a = ha_h = ha_a = 0.0
     feat_map = dict(zip(FEATURES, [float(v) for v in feats]))
     elo_diff = float(_extra.get("elo_diff") or 0.0)
+    # elo_conf_diff（2026-12-11 修）：训练时的口径是 ratings.py
+    # elo_diff × conf，conf = sqrt(nh×na)/(sqrt(nh×na)+5) ∈ [0,1]，单位是
+    # 「Elo 分 / 100」（features3 的 elo_diff 就是百分制，百分位 0.1~99.9
+    # 落在 ±3）。replay_features 的 _extra["elo_diff"] 是原始 Elo 分
+    # （会到几千），按 0.5 直接乘会把未来场次打成 ±50 量级——
+    # 2026-12-12 那批 87 场里 71 场被推成 94%~100% 的尖峰（"不莱梅 99.9%
+    # 赢勒沃库森"），串子也按这个尖峰排序。这里按训练同口径重算：
+    # 除 100 折成百分制、乘互相熟悉度 conf（用该队最近 180 天场次），
+    # 再截到训练实际范围 ±3.6，保证面板/串子的概率和模型验证时同一量纲。
+    from datetime import date as _date
+
+    def _days_before(d0, d1):
+        try:
+            y0, m0, dd0 = (int(x) for x in str(d0).split("-")[:3])
+            y1, m1, dd1 = (int(x) for x in str(d1).split("-")[:3])
+            return (_date(y0, m0, dd0) - _date(y1, m1, dd1)).days
+        except (TypeError, ValueError):
+            return 9999
+
+    _h180 = 0
+    for c in cases:
+        if str(c.get("date", "")) >= ddate:
+            continue
+        if not any(c.get(k) in (home_en, away_en)
+                   for k in ("homeName", "awayName")):
+            continue
+        _gap = _days_before(ddate, c["date"])
+        if 0 <= _gap <= 180:
+            _h180 += 1
+    _n180 = _h180 / 2.0  # 两队合计场次 / 2 ≈ 每队平均场次
+    _conf = (_n180 / (_n180 + 5.0)) if _n180 > 0 else 0.5
+    _elo_conf = max(-3.6, min(3.6, elo_diff / 100.0 * _conf))
     extra_feats = {
         "adj_xg_diff": xg_h - xg_a,
         "home_adv_diff": ha_h - ha_a,
-        "elo_conf_diff": elo_diff * 0.5,  # 互相都熟（近 180 天都打满）时 = Elo 差
+        "elo_conf_diff": _elo_conf,  # 训练同口径：百分制 Elo 差 × 熟悉度
     }
     extra_stats = {"adj_xg_diff": [0.0, 1.0], "home_adv_diff": [0.0, 1.0],
                    "elo_conf_diff": [0.0, 1.0]}
