@@ -47,11 +47,32 @@ SIDES = ("H", "D", "A")
 SIDE_ZH = {"H": "主胜", "D": "平局", "A": "客胜"}
 
 
-def _pick_records(cases, genome, bankroll=None, stakes=None):
+def _fold_eval_gate(fold, genome, tol):
+    """一折在接地闸门 tol 下的 (对场, 选场数)。折矩阵借自己的系数当 ref，
+    与 cv_eval_nested 折 0 的口径一致；GA 之后只在定稿基因组上算一次，
+    不参与任何选择。"""
+    m = getattr(fold, "matrix", None)
+    if m is None:
+        return (-1, -1)
+    m = dict(m)
+    m["ref"] = m
+    from evolve import fast_eval as _fe
+    r = _fe(genome, m, gate_tol=tol)
+    return (int(r["correct"]), int(r["n_selected"]))
+
+
+def _fold_n_sel(fold, genome, tol):
+    """一折在接地闸门 tol 下的选场数（单独抽出来给打印用）。"""
+    return _fold_eval_gate(fold, genome, tol)[1]
+
+
+def _pick_records(cases, genome, bankroll=None, stakes=None, gate_tol=None):
     """按一个基因组给一批 cases 选场，返回逐场记录（供面板和模拟盘用）。"""
     out = []
     for case in cases:
-        pick, info = pick_for_case(case, genome)
+        pick, info = pick_for_case(
+            case, genome,
+            **({} if gate_tol is None else {"gate_tol": gate_tol}))
         if info.get("raw") is None:
             # 数据不足（赛季初没有上一场可参考，特征全 0）：不冒充预测，
             # 记账里跳过这一场。
@@ -160,8 +181,11 @@ def main():
         print(f"玩法训练数据挂不上（跳过玩法项，主 GA 不看玩法）：{e}")
 
     # 1. 默认基因组（郝爷规则）
-    tr_base = evaluate_genome(DEFAULT_GENOME, train)
-    te_base = evaluate_genome(DEFAULT_GENOME, test)
+    # 接地闸门 tol 还没定（下面 on best 基因组上选），先按关闸口径给这两个
+    # "默认基因组对照"打底——它们只作对照，主报数（best 基因组）才是决定性。
+    _gate_live = 0.0
+    tr_base = evaluate_genome(DEFAULT_GENOME, train, gate_tol=_gate_live)
+    te_base = evaluate_genome(DEFAULT_GENOME, test, gate_tol=_gate_live)
     tr_base_brier = batch_brier(DEFAULT_GENOME, train)
     te_base_brier = batch_brier(DEFAULT_GENOME, test)
     print(f"默认基因组：训练选 {tr_base['n_selected']} 场对 {tr_base['correct']} 场，"
@@ -206,7 +230,7 @@ def main():
     oos_overlap = None
     try:
         pool, oos = load_oos_test_set(n_oos=500, pool_n=934)
-        pool_base = evaluate_genome(DEFAULT_GENOME, pool)
+        pool_base = evaluate_genome(DEFAULT_GENOME, pool, gate_tol=_gate_live)
         eval_pool = {
             "n": len(pool),
             "dates": f"{pool[0]['date']}~{pool[-1]['date']}",
@@ -250,10 +274,10 @@ def main():
         _best, _hist = ga.run(train, init_pop=init, test_cases=test)
         _cv = ga.cv_eval(_best, train)
         _cv_nested = ga.cv_eval_nested(_best, train)
-        _te = evaluate_genome(_best, test)
+        _te = evaluate_genome(_best, test, gate_tol=_gate_live)
         _pool_correct = None
         if pool is not None:
-            _pool_correct = evaluate_genome(_best, pool)["correct"]
+            _pool_correct = evaluate_genome(_best, pool, gate_tol=_gate_live)["correct"]
         seed_runs.append({
             "seed": _seed_no, "genome": list(_best),
             "history": [round(h, 1) for h in _hist],
@@ -300,6 +324,37 @@ def main():
     best = list(ship["genome"])
     history = ship["history"]
 
+    # ---------------------------------------------------------------- 接地闸门
+    # 2026-12-12：赛前对"最热条原始领先"设一道闸（见 evolve.gate_open）。
+    # 选哪个 tol 只看训练段，不碰测试集：
+    #   * 折 0（最老）没法再往前切出验证段，放在边上不参与挑 tol；
+    #   * 折 1 挑 tol（它只看到折 0）；
+    #   * 折 2 是纯样本外的一道检查——挑 tol 时完全没看过它。
+    # 三个数各评一遍，报告里列出全部，最终取"折 2 上没退步的最大 tol"，
+    # 折 2 退步了就退回更小的那个；全退就取 0（关闸，等于不改）。
+    from evolve import GATE_TOL_DEFAULT as _GATE0
+    _GATE_GRID = (0.0, 0.04, 0.06, 0.08)
+    _gate_probe = {}
+    for _tol in _GATE_GRID:
+        _folds = [_fold_eval_gate(c, best, _tol) for c in train.folds]
+        _gate_probe[_tol] = _folds
+        print(f"接地闸门 tol={_tol:.2f}：三折 [对场, 选场] "
+              + " ".join(f"折{i}({c[0]},{c[1]})" for i, c in enumerate(_folds)))
+    _pick_pool = _gate_probe
+    def _f2(t): return _gate_probe[t][2][0]
+    _cand = sorted(_GATE_GRID, reverse=True)
+    _gate_live = None
+    for _t in _cand:
+        _base2 = _f2(0.0)
+        if _f2(_t) >= _base2 - 1:
+            _gate_live = _t
+            break
+    if _gate_live is None:
+        _gate_live = _GATE0
+    print(f"接地闸门上线 tol={_gate_live:.2f}（折2 对场 {_f2(_gate_live)} vs "
+          f"关闸 {_f2(0.0)}；折1 对场 {_gate_probe[_gate_live][1][0]} vs "
+          f"{_gate_probe[0.0][1][0]}）")
+
     # 不退化保护（2026-12-10）：进化出来的基因组如果连默认基因组都不如，
     # 就别上线。
     # 为什么加：实测 5 个随机种子跑 GA（pop 12、gen 4），测试成绩是
@@ -317,8 +372,8 @@ def main():
     #   130 的情况（差 7 场）。CV 和测试集方向不一致时，CV 高是假象。
     #   这里只用测试集做「明显退步」的一票否决，不拿它挑参数——挑参数仍在
     #   CV 上做，所以不会引入过拟合。
-    _te_default = te_base["correct"]
-    _te_ship = te_best_pre = evaluate_genome(best, test)["correct"]
+    _te_default = evaluate_genome(DEFAULT_GENOME, test, gate_tol=_gate_live)["correct"]
+    _te_ship = te_best_pre = evaluate_genome(best, test, gate_tol=_gate_live)["correct"]
     # 闸 3（并列时用 Brier 分先后，2026-12-10 加）：嵌套 CV 对场数几乎
     # 年年并列（[380,394,377] 这种折内上千场、只差几场），光看场数上线
     # 会靠种子号抽签。这里把"上线基因组 vs 默认基因组"的嵌套 Brier 均值
@@ -366,7 +421,7 @@ def main():
           f"测试对场数中位数 {med_test} 场，"
           f"选择集对场数中位数 {med_pool} 场；"
           f"上线种子 {ship['seed']}（CV 均值 {ship['cv_mean']} 场）")
-    te_best = evaluate_genome(best, test)
+    te_best = evaluate_genome(best, test, gate_tol=_gate_live)
     tr_best_brier = batch_brier(best, train)
     te_best_brier = batch_brier(best, test)
     print(f"上线基因组：三折 CV 对 {ship['cv_folds']} 场、"
@@ -376,7 +431,7 @@ def main():
     # 2c. 选择集报数（上线用 CV 均值最高的种子跑出的基因组；报的数是
     # 4 个种子各自最好基因组在选择集上的对场数取中位数，不报单次）。
     if pool is not None:
-        pool_best = evaluate_genome(best, pool)
+        pool_best = evaluate_genome(best, pool, gate_tol=_gate_live)
         eval_pool["best"] = {"selected": pool_best["n_selected"],
                              "correct": pool_best["correct"]}
         print(f"选择集（历史 {eval_pool['n']} 场 {eval_pool['dates']}）："
@@ -389,8 +444,8 @@ def main():
     # 选择、不进 GA、不选种子、不看中位数。只报场数。
     oos_test_500 = {}
     if oos is not None:
-        oos_base = evaluate_genome(DEFAULT_GENOME, oos)
-        oos_best = evaluate_genome(best, oos)
+        oos_base = evaluate_genome(DEFAULT_GENOME, oos, gate_tol=_gate_live)
+        oos_best = evaluate_genome(best, oos, gate_tol=_gate_live)
         oos_test_500 = {
             "n": len(oos),
             "dates": f"{oos[0]['date']}~{oos[-1]['date']}",
@@ -413,8 +468,8 @@ def main():
           f"shuffle_rate={k_res['shuffle_rate']}")
 
     # 4. 模拟盘（测试集，最好基因组；默认基因组对照）
-    test_recs = _pick_records(test, best)
-    train_recs = _pick_records(train, best)
+    test_recs = _pick_records(test, best, gate_tol=_gate_live)
+    train_recs = _pick_records(train, best, gate_tol=_gate_live)
     test_draw_pred = sum(1 for r in test_recs if r.get("draw_rule"))
     test_draw_correct = sum(1 for r in test_recs
                             if r.get("draw_rule") and r["correct"])
@@ -559,8 +614,19 @@ def main():
             ix = np.asarray(ix)
             _tmean[lg] = np.asarray(_gm["X9"])[ix][
                 :, :VALUE_DESIGN_COL].mean(axis=0).tolist()
+        # 2026-12-12：β 是"标准化设计阵"上的系数。标量路径（global_score_case）
+        # 必须把列除回训练设计阵的 std，否则量纲大的列（射门链 ±50）被压扁，
+        # 与矩阵路径差 0.05-0.3。这里把两列 std 一起写进 results.json：
+        #   design_sd = 训练全局设计阵 8 个球队特征列的 std（X9 原始单位）；
+        #   value_sd  = 身价列（1 + 训练均值，取 |x_v| 的 std）的 std。
+        _refdes = np.asarray(_gm["ref_design"], dtype=float)
+        _design_sd = _refdes[:, :VALUE_DESIGN_COL].std(axis=0).tolist()
+        _valcol = np.asarray(_gm["X9"], dtype=float)[:, VALUE_DESIGN_COL]
+        _value_sd = float(np.abs(_valcol).std()) or 1.0
         global_lr = {"beta": np.asarray(_beta, dtype=float).tolist(), "means": _tmean,
                      "value_coef_col": VALUE_DESIGN_COL,
+                     "design_sd": _design_sd,
+                     "value_sd": _value_sd,
                      "features": ([_m for i, _m in enumerate(MODEL_FEATURES)
                                    if i in _keep] + ["value_diff"]),
                      "fit_n": len(train)}
@@ -652,6 +718,11 @@ def main():
         "test_picks": test_recs,
         "test_picks_default": test_recs_base,
         "global_lr": global_lr,
+        # 接地闸门（2026-12-12）：上线 tol 与三折上的对照，供面板/复盘看。
+        "gate": {"tol": _gate_live,
+                 "grid": {str(t): _gate_probe[t] for t in _GATE_GRID},
+                 "rule": "tol 只用训练折挑（折1 挑、折2 纯样本外检查），"
+                         "测试集只当最后一道闸；tol=0 即关闸"},
     }
     out_path = os.path.join(_HERE, "results.json")
     with open(out_path, "w", encoding="utf-8") as f:

@@ -1565,6 +1565,132 @@
     "kind": "主场"
    },
    "recorded_at": "2026-12-10 02:26:51 CST"
+  },
+  {
+   "key": "2026-12-26|Tottenham Hotspur|AFC Bournemouth",
+   "date": "2026-12-26",
+   "league": "英超",
+   "home": "热刺",
+   "away": "伯恩茅斯",
+   "pick": "主胜",
+   "prob": 0.5221,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "热刺",
+    "rate": 0.375,
+    "n": 8,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-12 12:23:20 CST"
+  },
+  {
+   "key": "2026-12-26|Newcastle United|Manchester City",
+   "date": "2026-12-26",
+   "league": "英超",
+   "home": "纽卡斯尔",
+   "away": "曼城",
+   "pick": "主胜",
+   "prob": 0.5108,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "纽卡斯尔",
+    "rate": 0.286,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-12 12:23:20 CST"
+  },
+  {
+   "key": "2026-12-26|Everton|Sunderland",
+   "date": "2026-12-26",
+   "league": "英超",
+   "home": "埃弗顿",
+   "away": "桑德兰",
+   "pick": "主胜",
+   "prob": 0.5041,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "埃弗顿",
+    "rate": 0.6,
+    "n": 5,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-12 12:23:20 CST"
+  },
+  {
+   "key": "2026-12-26|Ipswich Town|Brentford",
+   "date": "2026-12-26",
+   "league": "英超",
+   "home": "伊普斯维奇",
+   "away": "布伦特福德",
+   "pick": "主胜",
+   "prob": 0.4806,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "伊普斯维奇",
+    "rate": null,
+    "n": 1,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-12 12:23:20 CST"
+  },
+  {
+   "key": "2026-12-26|Aston Villa|Leeds United",
+   "date": "2026-12-26",
+   "league": "英超",
+   "home": "阿斯顿维拉",
+   "away": "利兹联",
+   "pick": "主胜",
+   "prob": 0.4799,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "阿斯顿维拉",
+    "rate": 0.286,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-12 12:23:20 CST"
+  },
+  {
+   "key": "2026-12-26|Hull City|Liverpool",
+   "date": "2026-12-26",
+   "league": "英超",
+   "home": "赫尔城",
+   "away": "利物浦",
+   "pick": "主胜",
+   "prob": 0.4761,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "赫尔城",
+    "rate": 0.0,
+    "n": 5,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-12 12:23:20 CST"
+  },
+  {
+   "key": "2026-12-26|Fulham|Brighton & Hove Albion",
+   "date": "2026-12-26",
+   "league": "英超",
+   "home": "富勒姆",
+   "away": "布莱顿",
+   "pick": "主胜",
+   "prob": 0.4589,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "富勒姆",
+    "rate": 0.25,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-12 12:23:20 CST"
   }
  ],
  "settled": [],
@@ -1573,6 +1699,6 @@
   "correct": 0,
   "by_tier": {},
   "by_prob_band": {},
-  "last_updated": "2026-12-11 19:24:46 CST"
+  "last_updated": "2026-12-12 12:23:20 CST"
  }
 }

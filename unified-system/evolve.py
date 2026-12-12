@@ -397,6 +397,11 @@ BRIER_SEL_FLOOR_TEST = 120    # 一起拿掉，留着只作历史口径，不再
 BRIER_SEL_PENALTY = 0.0005    # 护栏：每少 1 场扣的 Brier 分（已停用）
 SIDES = ("H", "D", "A")
 
+# 接地闸门的默认容差：0.0 = 关闸（与改动前逐数一致）。定义与解释在
+# gate_open 上方（2026-12-12）；这里放在顶部是因为 pick_for_case /
+# fast_eval 的函数默认参数在定义时就要读到它。
+GATE_TOL_DEFAULT = 0.0
+
 
 def genome_from_dict(d):
     """从 results.json 的 best_genome dict 还原基因组列表。
@@ -458,7 +463,21 @@ _GLOBAL_MODEL_DISK = None
 
 
 def global_beta_from_disk():
-    """results.json 里的全局 LR（训练完由 run.py 写入）。读不到返回 None。"""
+    """results.json 里的全局 LR（训练完由 run.py 写入）。读不到返回 None。
+
+    2026-12-12 修（标量/矩阵两条路径对不上，测试 225 场里 190 场差 0.05-0.3）：
+    写盘的是**经过标准化**的全局系数—— β_std，对应设计阵
+    X_std = (X8 - 联赛均值) / sd、以及标准化后的身价列 x_v。矩阵路径
+    每次重拟临时系数、设计阵也是标准化的，两条路径只有这里对齐：
+      * results.json 里存训练设计阵的列标准差 design_sd（身价列 = 1）；
+      * 读盘时把 β_std 折回"原始单位"：β_raw = β_std / sd，身价列同除
+        设计阵里身价那列的标准差（存的是 1 + 训练均值，见 build_matrix 的
+        X9 身价列）。
+    原来直接把 β_std 乘到 (原始 x8 − 联赛均值) 上——股数/射门这类量纲
+    ±50 的列被压扁、pi_gd 这种 ±1 的列被放大——这正是两条路径分叉的根。
+    旧 results.json 没有 design_sd 时保持原行为（不折），不影响 GA/CV
+    （它们走矩阵路径、不读盘）。
+    """
     global _GLOBAL_MODEL_DISK
     if _GLOBAL_MODEL_DISK is not None:
         return _GLOBAL_MODEL_DISK or None
@@ -471,7 +490,9 @@ def global_beta_from_disk():
         # 会以为这份系数是旧 9 列口径、按 _global_fit 整体系数缩放，
         # 列数对不上直接炸。读不出来按"身价列在最后一列"处理。
         _GLOBAL_MODEL_DISK = {"beta": beta, "means": means,
-                              "value_coef_col": gm.get("value_coef_col")}
+                              "value_coef_col": gm.get("value_coef_col"),
+                              "design_sd": gm.get("design_sd"),
+                              "value_sd": gm.get("value_sd")}
     except Exception:
         _GLOBAL_MODEL_DISK = {}
     return _GLOBAL_MODEL_DISK or None
@@ -535,7 +556,16 @@ def global_score_case(case, coef_mult, intercept_mult, extra_coef,
     mmeans = np.asarray(mmeans, dtype=float)
     if mmeans.shape[-1] > ncol:
         mmeans = mmeans[..., :ncol]
-    x = np.asarray(x8, dtype=float) - mmeans
+    # 2026-12-12：写盘系数是"标准化设计阵"上的系数——列要再除训练设计阵
+    # 的 std（results.json 存的 design_sd），否则量纲大的列（射门链 ±50）
+    # 被压扁、量纲小的列（pi_gd ±1）被放大，标量路径和矩阵路径各算各的。
+    _dsd = gm.get("design_sd")
+    if _dsd is not None and len(_dsd) >= ncol:
+        _dsd = np.asarray(_dsd, dtype=float)[:ncol]
+        _dsd = np.where(np.abs(_dsd) < 1e-9, 1.0, _dsd)
+    else:
+        _dsd = np.ones(ncol, dtype=float)
+    x = (np.asarray(x8, dtype=float) - mmeans) / _dsd
     mults = np.array([0.0 if MODEL_FEATURES[i] in ABLATE_FEATURES
                       else float(coef_mult[i - 1]) for i in keep], dtype=float)
     beta = np.asarray(gm["beta"], dtype=float).copy()
@@ -545,6 +575,10 @@ def global_score_case(case, coef_mult, intercept_mult, extra_coef,
     if _vv is not None:
         _vm, _vs = (case.get("extra_stats") or {}).get("value_diff", (0.0, 1.0))
         xv = (float(_vv) - float(_vm)) / (float(_vs) or 1.0)
+    # 身价列同样是标准化过的：按设计阵里身价列的 std（value_sd）折回。
+    _vsd = gm.get("value_sd")
+    _vsd = 1.0 if not _vsd or abs(float(_vsd)) < 1e-9 else float(_vsd)
+    xv = xv / _vsd
     if beta.shape[1] == ncol + 2:
         # 新写盘：8 队特征 + 身价 + 截距（10 列）。
         logits = (beta[:, :ncol] @ (x * mults)
@@ -642,8 +676,13 @@ def _features_all_zero(case):
         return True
 
 
-def raw_probs(case, genome=None):
+def raw_probs(case, genome=None, shaped=False):
     """一场 case 的原数概率 [主胜, 平局, 客胜]。
+
+    shaped=True 时返回严格按 fast_eval 口径整过形的三个数（_apply_elo_
+    multiplier_vec → _apply_floors_vec，与矩阵路径同一套 numpy 函数），
+    供 pick_for_case 的接地闸门读"模型真正输出的那份数"。默认 False
+    返回纯模型概率（旧口径，逐数不变）。
 
     genome 为空、或权重基因（[4..14]）全是 1.0 且新特征基因（[15..]，
     含首发缺主力基因）全是 0.0 时，走缓存的原模型打分，与旧版逐数一致；
@@ -708,6 +747,8 @@ def raw_probs(case, genome=None):
             if len(genome) > VALUE_GENE_SLOT_ALT else 1.0,
             temp=_temp, core_bias=_core_bias(genome))
         if p is not None:
+            if shaped:
+                return _shape_for_gate(p, genome)
             return p
         # 没有全局系数（这个联赛还没进 global_lr.means）而上面又塞了身价
         # 到 extra_n：退回的各联赛系数里没有身价这一列，留着会让
@@ -767,20 +808,38 @@ def raw_probs(case, genome=None):
                     extra_coef=extra_coef, temp=_temp)]
             else:
                 p = placeholder_score(case)
-            return list(_calibration_sharpening([p], _temp)[0])
+            p = list(_calibration_sharpening([p], _temp)[0])
+            if shaped:
+                return _shape_for_gate(p, genome)
+            return p
     key = _case_key(case)
     hit = _RAW_PROB_CACHE.get(key)
-    if hit is not None:
-        # 缓存的是纯模型概率（2026-12-09 已去掉赔率融合，直接返回模型概率）。
-        return hit
-    if _wrap_score_case is not None:
-        p = [float(v) for v in _wrap_score_case(case)]
-    else:
-        p = placeholder_score(case)
-    s = sum(p)
-    p = [v / s for v in p] if s > 0 else [1.0 / 3.0] * 3
-    _RAW_PROB_CACHE[key] = p
-    return p
+    if hit is None:
+        if _wrap_score_case is not None:
+            p = [float(v) for v in _wrap_score_case(case)]
+        else:
+            p = placeholder_score(case)
+        s = sum(p)
+        p = [v / s for v in p] if s > 0 else [1.0 / 3.0] * 3
+        _RAW_PROB_CACHE[key] = p
+        hit = p
+    # 缓存的是纯模型概率（2026-12-09 已去掉赔率融合，直接返回模型概率）。
+    if shaped:
+        return _shape_for_gate(hit, genome)
+    return hit
+
+
+def _shape_for_gate(p, genome):
+    """把一条 raw 概率按 fast_eval 的口径整形（Elo 倍率 → 下限），返回 list。
+
+    只给接地闸门读"模型真正输出的数"用；fast_eval 里是同一个
+    _apply_elo_multiplier_vec / _apply_floors_vec，单场套一遍逐数一致。
+    """
+    arr = np.asarray([p], dtype=float)
+    g = [float(v) for v in (genome or DEFAULT_GENOME)]
+    adjp = _apply_elo_multiplier_vec(arr, float(g[3]))
+    fl = _apply_floors_vec(adjp, [float(g[0]), float(g[1]), float(g[2])])
+    return [float(v) for v in fl[0]]
 
 
 # blend_odds 已删（2026-12-09 郝爷令：禁止看赔率，赔率融合整个不要）。
@@ -876,7 +935,7 @@ def draw_genes(genome):
 # apply_draw_bonus 已删（2026-12-09 郝爷令：平局加成混赔率，整个不要）。
 
 
-def pick_for_case(case, genome):
+def pick_for_case(case, genome, gate_tol=GATE_TOL_DEFAULT):
     """按一个基因组给一场 case 做选择。
 
     返回 (pick, info)：pick 是 0/1/2（主胜/平局/客胜），跳过时为 None；
@@ -891,9 +950,11 @@ def pick_for_case(case, genome):
     if raw is None:
         return None, {"raw": None, "floored": None, "rawD": None, "gap": None,
                       "selected": False, "reason": "数据不足", "draw_rule": False,
-                      "draw_bonus": False, "model_raw": None}
-    adj = apply_elo_multiplier(raw, genome[3])
-    floored = apply_floors(adj, genome[0:3])
+                      "draw_bonus": False, "model_raw": None,
+                      "gate_margin": None}
+    # 整形后的三个数：与 fast_eval 同一个函数（_shape_for_gate 里就是
+    # _apply_elo_multiplier_vec + _apply_floors_vec），保证两条路径逐数一致。
+    floored = _shape_for_gate(raw, genome)
     # 平局规则基因（2026-12-08）：开关/阈值/half/margin/加成阈值从基因组取，
     # 老基因组按默认补齐；参数位在 clamp 里锁死，只有开关变异。
     # 加成（平局加成混赔率）2026-12-09 郝爷令整个删掉，不再生效。
@@ -906,6 +967,14 @@ def pick_for_case(case, genome):
             "selected": False, "reason": "", "draw_rule": False,
             "draw_bonus": d_bonus,
             "model_raw": list(raw)}
+    # 接地闸门（2026-12-12）：模型对这场看不出方向（最热条原始领先
+    # 不到 gate_tol）就不硬报，直接跳过——与 fast_eval 的 _gate_vec 同一套数。
+    gate_ok, gate_margin = gate_open(raw, gate_tol)
+    info["gate_margin"] = gate_margin
+    if not gate_ok:
+        info["selected"] = False
+        info["reason"] = "证据不足（模型看不出方向）"
+        return None, info
     # 平局规则 draw_aware（第二条）：前两名咬得紧 + 平局概率够高就判平局。
     if d_sw >= 0.5 and draw_aware(floored, d_thr, d_margin, d_half):
         info["selected"] = True
@@ -921,22 +990,21 @@ def pick_for_case(case, genome):
         # argmax 兜住，只作用于"raw 本来就选平"的那几场，不碰其它场。
         if max(range(3), key=lambda i: raw[i]) == 1:
             pick = 1
-    # 对赛胜平负覆盖（full_predict.MATCHUP_WDL_OVERRIDES，郝爷 2026-12-08
-    # 05:41 令：只调胜平负，不调进球数）：整形 + 平局规则之后生效，确定性
-    # 翻边，只对赫塔费—瓦伦西亚这对生效，别处不动；三数本身不动。懒 import：
-    # full_predict 只在 __main__ 里引 evolve，不循环。进化 fitness 用的
-    # fast_eval 向量版不走这里（与进球数覆盖没进 fitness 同一处理）。
+    # 对赛胜平负覆盖：2026-12-12 硬规则——不许按球队/对赛写死覆盖，方向只由
+    # 模型算。full_predict.apply_matchup_wdl_override 已改成恒等函数（原表整表
+    # 删除），这段调用只为保留接口；恒等、不翻边。懒 import：full_predict 只在
+    # __main__ 里引 evolve，不循环。
     from full_predict import apply_matchup_wdl_override
     home = case.get("homeNameZh") or case.get("homeName")
     away = case.get("awayNameZh") or case.get("awayName")
     pick, overridden = apply_matchup_wdl_override(pick, home, away)
     info["matchup_wdl_override"] = overridden
-    if overridden:
-        info["reason"] = "对赛覆盖(赫塔费-瓦伦西亚)"
+    if overridden:  # 恒为 False（覆盖表已删），留着只为日志字段兼容
+        info["reason"] = "对赛覆盖"
     return pick, info
 
 
-def evaluate_genome(genome, cases):
+def evaluate_genome(genome, cases, gate_tol=GATE_TOL_DEFAULT):
     """用一个基因组跑完一批 cases，返回选场/对场和逐场 pick。
 
     返回 {"n_selected": int, "correct": int, "picks": [...], "infos": [...]}，
@@ -946,7 +1014,7 @@ def evaluate_genome(genome, cases):
     """
     m = getattr(cases, "matrix", None)
     if m is not None:
-        r = fast_eval(genome, m)
+        r = fast_eval(genome, m, gate_tol=gate_tol)
         picks, infos = [], []
         for i, c in enumerate(cases):
             if r["actual"][i] < 0:
@@ -956,13 +1024,14 @@ def evaluate_genome(genome, cases):
             sel = bool(r["selected"][i])
             picks.append(int(r["picks"][i]) if sel else None)
             infos.append({
+                "gate_margin": float(r["gate_margin"][i]),
                 "raw": [float(v) for v in r["model_raw"][i]],
                 "floored": [float(v) for v in r["floored"][i]],
                 "rawD": float(r["rawD"][i]),
                 "gap": float(r["gap"][i]),
                 "selected": sel,
                 "reason": ("平局规则(三个数咬得紧)" if r["draw_rule"][i]
-                           else "选中" if sel else "无actual"),
+                           else "选中" if sel else "证据不足"),
                 "draw_rule": bool(r["draw_rule"][i]),
             })
         return {"n_selected": r["n_selected"], "correct": r["correct"],
@@ -975,7 +1044,7 @@ def evaluate_genome(genome, cases):
             picks.append(None)
             infos.append({"selected": False, "reason": "无actual"})
             continue
-        pick, info = pick_for_case(case, genome)
+        pick, info = pick_for_case(case, genome, gate_tol=gate_tol)
         picks.append(pick)
         infos.append(info)
         if pick is not None:
@@ -1326,11 +1395,51 @@ def _apply_floors_vec(p, floors):
     return out
 
 
-def fast_eval(genome, matrix):
+# ---------------------------------------------------------------- 模型接地闸门
+# 2026-12-12：真实赛前预测的病灶是"硬挤一个方向"——
+#   1) 下限整形（0.477/0.20/0.477）把所有场都摊成约 1/3 的样子，最热那条
+#      只比第二条高十几到二十个百分点，串子里全是"略占优"的五五开场，
+#      而 10 串 1 的命中率等于各场命中率连乘，最吃不住的就是这种硬凑；
+#   2) 赛前没有比分，只能靠"该队最近一场的 as-of 值"补 xG/主场优势，
+#      特征和训练时相比只有 0.5-0.6 的相关——这种场上模型说"55%"时，
+#      它自己的证据其实不够。
+# 所以把"这条边的原始领先幅度"当成一道接地闸门：raw 里最热那条比第二条
+# 高出不到 GATE_TOL 的场，模型自己没有依据，就不硬报方向（跳过这一场，
+# 不冒充预测）。tol=0 即关闸，与改动前逐数一致（默认值）。
+# 标量路径（pick_for_case）与向量路径（fast_eval）用同一个函数、同一套数，
+# GA / CV / 报数 / 面板 / 串子全链路一致。
+def gate_open(raw_row, tol=GATE_TOL_DEFAULT):
+    """raw 行（主/平/客）的接地闸门：最热减第二 < tol 就判"没有方向"。
+
+    返回 (是否放行, 最热减第二的原始领先幅度)。raw_row 可以是 list 或
+    numpy 行；tol<=0 时恒放行。
+    """
+    if tol is None or float(tol) <= 0.0:
+        return True, None
+    a, b, c = float(raw_row[0]), float(raw_row[1]), float(raw_row[2])
+    top = max(a, b, c)
+    second = a + b + c - top - min(a, b, c)
+    margin = top - second
+    return (margin >= float(tol)), margin
+
+
+def _gate_vec(raw, tol):
+    """gate_open 的向量版：返回 (n,) 布尔放行掩码, (n,) 原始领先幅度。"""
+    srt = np.sort(raw, axis=1)
+    margin = srt[:, 2] - srt[:, 1]
+    if tol is None or float(tol) <= 0.0:
+        return np.ones(raw.shape[0], dtype=bool), margin
+    return (margin >= float(tol)), margin
+
+
+def fast_eval(genome, matrix, gate_tol=GATE_TOL_DEFAULT):
     """向量化批量评估：与 pick_for_case + batch_brier 同一套规则。
 
     返回 raw/floored/rawD/gap/selected/draw_rule/picks/n_selected/correct/
     brier/n_actual。picks 里 -1 表示跳过（或无 actual）。
+    gate_tol：接地闸门（见 gate_open）。默认 0 = 关闸、与改动前逐数一致；
+    run.py 的报数/选场上线时传 GATE_TOL_LIVE。闸门只决定"选不选"，
+    概率本身（floored/Brier）一点不动。
     """
     g = [float(v) for v in genome]
     # 9 个权重：跳过死位 [4]（删掉的 elo_diff_c），[5..13] 对 9 个进模型特征
@@ -1423,9 +1532,11 @@ def fast_eval(genome, matrix):
                >= (1.0 + d_half)
                * np.maximum(floored[:, 0], floored[:, 2])))
     rawD = raw[:, 1] * 100.0
-    # C、gap 已删（2026-12-07 郝爷令）：没有 C 池、没有 gap 跳过，全部场都进池子。
-    # rawD、gap 只作诊断输出。selected 全 True（无 actual 的场由 has 再滤掉）。
-    selected = np.ones(n, dtype=bool)
+    # C、gap 已删（2026-12-07 郝爷令）：没有 C 池、没有 gap 跳过。
+    # 2026-12-12 接地闸门：模型自己看不出方向的场不硬报（见 gate_open）。
+    # 这不是"方向锁"（没有球队/对赛覆盖表），也不是赌场赔率门槛；
+    # 闸门只把"最热条原始领先 < tol"的场标成未选，改判边一律不碰。
+    selected, gate_margin = _gate_vec(raw, gate_tol)
     picks = np.where(selected, np.argmax(floored, axis=1), -1)
     picks = np.where(draw, 1, picks)
     # 平局保底（与 pick_for_case 同一套，2026-12-10）：raw argmax 是平局时
@@ -1450,7 +1561,7 @@ def fast_eval(genome, matrix):
         brier = None
         raw_brier = None
     return {"raw": raw, "model_raw": model_raw, "floored": floored,
-            "rawD": rawD, "gap": gap,
+            "rawD": rawD, "gap": gap, "gate_margin": gate_margin,
             "selected": selected, "draw_rule": draw, "picks": picks,
             "actual": actual, "n_selected": n_selected, "correct": correct,
             "brier": brier, "raw_brier": raw_brier, "n_actual": n_actual}
