@@ -1219,6 +1219,52 @@ def global_beta_from_matrix(matrix):
 # （0 = 不带身价、1 = 原样、变大 = 阵容厚度这一个信号更重）。
 VALUE_DESIGN_COL = len(MODEL_FEATURES) - 1
 
+# 2026-12-12：跨联赛全局 LR 的设计阵从「8 个强度特征 + 身价」扩成
+# 「8 个强度特征 + 身价 + 三条状态/交手信号」。
+# 本轮最大的弱点不是强度信号不够，而是**状态信号的取舍自相矛盾**：
+#   - 旧的全局设计阵把 elo_chg_diff 整列丢掉，理由是"联赛整体强弱变化、
+#     换联赛口径不一致"；可 elo_chg_diff 是全管线里和场均净胜球相关最高
+#     的一列（训练段 r=0.37，比 pi_gd/def_diff 的 0.27-0.37 都不弱），
+#     而 elo_diff 反而更弱。丢掉它，等于把"球队当下的强弱走势"从模型里
+#     拿掉了——中游场次认不准正是缺这条。elo_chg_diff 是主减客的差、
+#     本来就是队与队的对比量，按联赛去均值后是"本队走势比同联赛平均
+#     走势强/弱多少"，没有跨联赛口径不一致的问题。
+#   - 联赛级特征（all-new / matchup-venue）里 simH_pts_diff、simH_gd_diff
+#     是"同档对手近 5 场状态差"，进得了基因组 [34]/[35]，但全局 LR 设计
+#     阵里没有，所以权重基因乘不到东西——默认基因组 [34]/[35] 一直是
+#     死位。这里把它接进设计阵，权重基因才真的能控它。
+#   - 交手战绩 h2h_gd（两队近三次交锋净胜球差）一直在 data_bridge 里算好
+#     却从没进过模型；训练段与净胜球的 r=0.20，是每条球队对之间的独立
+#     信息，和强度/状态都不重叠。
+# 三列都是"主减客"的差、逐场算好存着，换主客对调就换号，不掺结果。
+# 列序（名字冻结）：8 队特征 → 身价 → mom_gd_diff → mom_pts_diff → h2h_gd。
+FORM_DESIGN_NAMES = ["mom_gd_diff", "mom_pts_diff", "h2h_gd"]
+FORM_DESIGN_COL0 = VALUE_DESIGN_COL + 1
+N_DESIGN_COLS = VALUE_DESIGN_COL + 1 + len(FORM_DESIGN_NAMES)
+
+
+def _form_design_row(c):
+    """一场比赛的 [mom_gd_diff, mom_pts_diff, h2h_gd]（原始尺度，未标准化）。
+
+    状态两条用 simH_gd_diff / simH_pts_diff（同档对手近 5 场，主减客）；
+    交手用 h2h_gd（features3 近三次交锋净胜球，主减客）。缺失一律 0，
+    与训练/未来场次同一口径（未来场次没有同档对比就取 0，不掺噪声）。
+    """
+    ef = c.get("extra_feats") or {}
+    try:
+        _mgd = float(ef.get("simH_gd_diff") or 0.0)
+    except (TypeError, ValueError):
+        _mgd = 0.0
+    try:
+        _mpts = float(ef.get("simH_pts_diff") or 0.0)
+    except (TypeError, ValueError):
+        _mpts = 0.0
+    try:
+        _h2h = float(c.get("h2h_gd") or 0.0)
+    except (TypeError, ValueError):
+        _h2h = 0.0
+    return [_mgd, _mpts, _h2h]
+
 
 def build_matrix(cases, ref_matrix=None):
     """给一批 cases 预算向量化矩阵（只依赖特征 + 联赛，与基因组无关）。
@@ -1246,7 +1292,9 @@ def build_matrix(cases, ref_matrix=None):
     # 各联赛 scaler：X9 存 9 个原始数里去了 elo_chg_diff 的 8 个（那一列
     # 是"联赛整体强弱变化"，换联赛口径不一致，和删 elo_diff_c 同一理由：
     # 只留队与队的强弱差，不留联赛体系差），拟合时联赛内去均值。
-    X9 = np.zeros((n, len(MODEL_FEATURES)), dtype=float)  # 8 队特征 + 身价列
+    # 2026-12-12：设计阵列数 = 8 队特征 + 身价 + 三条状态/交手信号（见
+    # FORM_DESIGN_NAMES）；身价仍在 VALUE_DESIGN_COL（=7），状态列跟在后面。
+    X9 = np.zeros((n, N_DESIGN_COLS), dtype=float)
     groups = {}
     for i, c in enumerate(cases):
         lg = c.get("league")
@@ -1270,6 +1318,8 @@ def build_matrix(cases, ref_matrix=None):
         if _v is not None:
             _vm, _vs = (c.get("extra_stats") or {}).get("value_diff", (0.0, 1.0))
             X9[i, VALUE_DESIGN_COL] = (float(_v) - float(_vm)) / (float(_vs) or 1.0)
+        X9[i, FORM_DESIGN_COL0:FORM_DESIGN_COL0 + len(FORM_DESIGN_NAMES)] = (
+            _form_design_row(c))
         groups.setdefault(lg, []).append(i)
     extra_keys = list(EXTRA_FEATURES) + ["lineup_diff", "redcard_diff",
                                           "value_diff"]
@@ -1315,10 +1365,25 @@ def add_global_ref(matrix, ref_matrix=None):
     """
     Xg = np.asarray(matrix.get("X9", matrix["X"]), dtype=float)
     ref = ref_matrix if ref_matrix is not None else matrix
+    # 2026-12-12 去均值口径收口：以前拟合（训练矩阵「自己的联赛组」）和
+    # 评估（评估批「自己的联赛组」）各自减自己那批的均值，同一列在两
+    # 批里的含义差一截——Brier 报数时概率其实没落在模型真正学到的坐标
+    # 上。现在设计阵按「从 ref（训练矩阵）学的每联赛均值」算：训练、
+    # 评估折、评估集、未来场次读到的都是同一个中心。ref 换了中心就跟着换。
+    _ref_groups = ref.get("groups", {})
+    _ref_Xg = np.asarray(ref.get("X9", ref.get("X", Xg)), dtype=float)
+    _lg_center = {}
+    for _lg, _ix in _ref_groups.items():
+        _ix = np.asarray(_ix)
+        if _ix.size:
+            _lg_center[_lg] = _ref_Xg[_ix].mean(axis=0, keepdims=True)
     design = np.empty((len(Xg), Xg.shape[1]), dtype=float)
-    for ix in matrix["groups"].values():  # 本批的联赛下标组（去每批自己的均值）
+    for _lg, ix in matrix["groups"].items():  # 按联赛减去 ref 学的中心
         ix = np.asarray(ix)
-        design[ix] = Xg[ix] - Xg[ix].mean(axis=0, keepdims=True)
+        _ctr = _lg_center.get(_lg)
+        if _ctr is None:  # ref 里没有这个联赛（新联赛）：退回本批自己的均值
+            _ctr = Xg[ix].mean(axis=0, keepdims=True)
+        design[ix] = Xg[ix] - _ctr
     matrix["ref"] = ref
     matrix["ref_design"] = design
     # 权重基因乘哪几列（基因 [5..13] 对 9 个模型特征，去掉 elo_chg_diff 后

@@ -1691,6 +1691,60 @@
     "kind": "主场"
    },
    "recorded_at": "2026-12-12 12:23:20 CST"
+  },
+  {
+   "key": "2026-12-27|Crystal Palace|Arsenal",
+   "date": "2026-12-27",
+   "league": "英超",
+   "home": "水晶宫",
+   "away": "阿森纳",
+   "pick": "主胜",
+   "prob": 0.6493,
+   "tier": "较有把握",
+   "recommended": false,
+   "ev_team": {
+    "name": "水晶宫",
+    "rate": null,
+    "n": 2,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-13 03:54:23 CST"
+  },
+  {
+   "key": "2026-12-27|Coventry City|Chelsea",
+   "date": "2026-12-27",
+   "league": "英超",
+   "home": "考文垂",
+   "away": "切尔西",
+   "pick": "主胜",
+   "prob": 0.5281,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "考文垂",
+    "rate": 0.75,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-13 03:54:23 CST"
+  },
+  {
+   "key": "2026-12-27|Manchester United|Nottingham Forest",
+   "date": "2026-12-27",
+   "league": "英超",
+   "home": "曼联",
+   "away": "诺丁汉森林",
+   "pick": "主胜",
+   "prob": 0.4131,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "曼联",
+    "rate": 0.5,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-13 03:54:23 CST"
   }
  ],
  "settled": [],
@@ -1699,6 +1753,6 @@
   "correct": 0,
   "by_tier": {},
   "by_prob_band": {},
-  "last_updated": "2026-12-12 12:23:20 CST"
+  "last_updated": "2026-12-13 03:54:23 CST"
  }
 }

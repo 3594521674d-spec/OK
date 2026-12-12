@@ -1,253 +1,10 @@
 {
- "generated_at": "2026-12-12 12:23:18 CST",
+ "generated_at": "2026-12-13 03:54:22 CST",
  "source": "openfootball/football.json",
- "from": "2026-12-12",
+ "from": "2026-12-13",
  "days": 14,
- "count": 94,
+ "count": 70,
  "fixtures": [
-  {
-   "date": "2026-12-12",
-   "league": "德甲",
-   "leagueCode": "de.1",
-   "home": "云达不莱梅",
-   "away": "勒沃库森",
-   "homeEn": "SV Werder Bremen",
-   "awayEn": "Bayer 04 Leverkusen"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "德甲",
-   "leagueCode": "de.1",
-   "home": "多特蒙德",
-   "away": "奥格斯堡",
-   "homeEn": "Borussia Dortmund",
-   "awayEn": "FC Augsburg"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "德甲",
-   "leagueCode": "de.1",
-   "home": "帕德博恩",
-   "away": "埃尔弗斯贝格",
-   "homeEn": "SC Paderborn 07",
-   "awayEn": "SV 07 Elversberg"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "德甲",
-   "leagueCode": "de.1",
-   "home": "斯图加特",
-   "away": "柏林联合",
-   "homeEn": "VfB Stuttgart",
-   "awayEn": "1. FC Union Berlin"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "德甲",
-   "leagueCode": "de.1",
-   "home": "汉堡",
-   "away": "沙尔克04",
-   "homeEn": "Hamburger SV",
-   "awayEn": "FC Schalke 04"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "德甲",
-   "leagueCode": "de.1",
-   "home": "科隆",
-   "away": "莱比锡红牛",
-   "homeEn": "1. FC Köln",
-   "awayEn": "RB Leipzig"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "德甲",
-   "leagueCode": "de.1",
-   "home": "美因茨",
-   "away": "弗赖堡",
-   "homeEn": "1. FSV Mainz 05",
-   "awayEn": "SC Freiburg"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "德甲",
-   "leagueCode": "de.1",
-   "home": "门兴格拉德巴赫",
-   "away": "法兰克福",
-   "homeEn": "Borussia Mönchengladbach",
-   "awayEn": "Eintracht Frankfurt"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "德甲",
-   "leagueCode": "de.1",
-   "home": "霍芬海姆",
-   "away": "拜仁慕尼黑",
-   "homeEn": "TSG 1899 Hoffenheim",
-   "awayEn": "FC Bayern München"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "法甲",
-   "leagueCode": "fr.1",
-   "home": "勒阿弗尔",
-   "away": "勒芒",
-   "homeEn": "Le Havre AC",
-   "awayEn": "Le Mans FC"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "法甲",
-   "leagueCode": "fr.1",
-   "home": "尼斯",
-   "away": "朗斯",
-   "homeEn": "OGC Nice",
-   "awayEn": "Racing Club de Lens"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "法甲",
-   "leagueCode": "fr.1",
-   "home": "巴黎圣日耳曼",
-   "away": "巴黎FC",
-   "homeEn": "Paris Saint-Germain FC",
-   "awayEn": "Paris FC"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "法甲",
-   "leagueCode": "fr.1",
-   "home": "布雷斯特",
-   "away": "特鲁瓦",
-   "homeEn": "Stade Brestois 29",
-   "awayEn": "ES Troyes AC"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "法甲",
-   "leagueCode": "fr.1",
-   "home": "昂热",
-   "away": "斯特拉斯堡",
-   "homeEn": "Angers SCO",
-   "awayEn": "RC Strasbourg Alsace"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "法甲",
-   "leagueCode": "fr.1",
-   "home": "欧塞尔",
-   "away": "图卢兹",
-   "homeEn": "AJ Auxerre",
-   "awayEn": "Toulouse FC"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "法甲",
-   "leagueCode": "fr.1",
-   "home": "洛里昂",
-   "away": "里尔",
-   "homeEn": "FC Lorient",
-   "awayEn": "Lille OSC"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "法甲",
-   "leagueCode": "fr.1",
-   "home": "雷恩",
-   "away": "摩纳哥",
-   "homeEn": "Stade Rennais FC 1901",
-   "awayEn": "AS Monaco FC"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "伊普斯维奇",
-   "away": "纽卡斯尔",
-   "homeEn": "Ipswich Town FC",
-   "awayEn": "Newcastle United FC"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "利物浦",
-   "away": "利兹联",
-   "homeEn": "Liverpool FC",
-   "awayEn": "Leeds United FC"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "富勒姆",
-   "away": "布伦特福德",
-   "homeEn": "Fulham FC",
-   "awayEn": "Brentford FC"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "布莱顿",
-   "away": "埃弗顿",
-   "homeEn": "Brighton & Hove Albion FC",
-   "awayEn": "Everton FC"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "曼城",
-   "away": "切尔西",
-   "homeEn": "Manchester City FC",
-   "awayEn": "Chelsea FC"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "桑德兰",
-   "away": "诺丁汉森林",
-   "homeEn": "Sunderland AFC",
-   "awayEn": "Nottingham Forest FC"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "水晶宫",
-   "away": "曼联",
-   "homeEn": "Crystal Palace FC",
-   "awayEn": "Manchester United FC"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "考文垂",
-   "away": "阿斯顿维拉",
-   "homeEn": "Coventry City FC",
-   "awayEn": "Aston Villa FC"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "赫尔城",
-   "away": "热刺",
-   "homeEn": "Hull City AFC",
-   "awayEn": "Tottenham Hotspur FC"
-  },
-  {
-   "date": "2026-12-12",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "阿森纳",
-   "away": "伯恩茅斯",
-   "homeEn": "Arsenal FC",
-   "awayEn": "AFC Bournemouth"
-  },
   {
    "date": "2026-12-13",
    "league": "意甲",
@@ -850,6 +607,33 @@
    "away": "利兹联",
    "homeEn": "Aston Villa FC",
    "awayEn": "Leeds United FC"
+  },
+  {
+   "date": "2026-12-27",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "曼联",
+   "away": "诺丁汉森林",
+   "homeEn": "Manchester United FC",
+   "awayEn": "Nottingham Forest FC"
+  },
+  {
+   "date": "2026-12-27",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "水晶宫",
+   "away": "阿森纳",
+   "homeEn": "Crystal Palace FC",
+   "awayEn": "Arsenal FC"
+  },
+  {
+   "date": "2026-12-27",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "考文垂",
+   "away": "切尔西",
+   "homeEn": "Coventry City FC",
+   "awayEn": "Chelsea FC"
   }
  ]
 }
