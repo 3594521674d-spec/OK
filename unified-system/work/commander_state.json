@@ -1,18 +1,6 @@
 {
  "rounds": [
   {
-   "at": "2026-12-11 06:10:26 CST",
-   "generated_at": "2026-12-11 06:10:26 CST",
-   "cv_median": 379,
-   "cv_folds": [
-    398,
-    379,
-    370
-   ],
-   "best_pool": null,
-   "best_test": 130
-  },
-  {
    "at": "2026-12-12 12:29:19 CST",
    "generated_at": "2026-12-12 12:29:18 CST",
    "cv_median": 379,
@@ -35,6 +23,18 @@
    ],
    "best_pool": null,
    "best_test": 113
+  },
+  {
+   "at": "2026-12-13 16:17:48 CST",
+   "generated_at": "2026-12-13 16:17:47 CST",
+   "cv_median": 390,
+   "cv_folds": [
+    408,
+    390,
+    377
+   ],
+   "best_pool": null,
+   "best_test": 119
   }
  ]
 }

@@ -2091,12 +2091,32 @@ class GeneticAlgorithm:
     FITNESS_BRIER_WEIGHT = 4.0
 
     def _fold_stats(self, genome, train_cases):
-        """逐折 {folds, brier, soft, sel}（一次评完，不重复算）。"""
+        """逐折 {folds, brier, soft, sel}（一次评完，不重复算）。
+
+        sel = 前两折（选择折）对场数 + Brier 软分，最新一折只当验证折。
+
+        2026-12-13 修：Brier 软分改读**未整形（raw softmax）**概率。
+        原来的整形 Brier 有两个硬伤，把 GA 带偏了整整一季：
+          1) 下限（0.25/0.20/0.25）把约 30% 的行钳死；被钳的行贡献的是
+             钳住后的常数 0.0631，而真实概率明明更对——等于"钳了多少行"
+             成了分差的来源，不是"押得多准"；
+          2) 下限是硬边界。一个校准基因（温度、证据尺度）把某一行的概率
+             挪过 0.25，Brier 就跳变，GA 收到的是阶梯噪声，不是梯度。
+        实测：g_temp 从 1.25 扫到 2.0，四个种子的基因组和 CV 一位不差；
+        g_draw_half/阈值怎么改也一样——因为场数只看 argmax（对整形不敏感），
+        而 Brier 又被钳平。把 Brier 换到 raw 后，温度/校准基因第一次真正
+        进了适应度；下限仍照常参与报数、选场和最终概率（floored 不改）。
+        raw 与 floored 是同一份模型概率，只是没在 Brier 评分这一环压平；
+        不改任何预测逻辑，只改 GA "看哪个量"。
+        """
         r = self.cv_eval(genome, train_cases)
         w = self.FITNESS_BRIER_WEIGHT
         folds = r["folds"]
+        # cv_eval 在 _fold_stats 里用的是 cv_eval 的 brier 折（整形后）；
+        # 选择分要未整形那份：cv_eval_soft_brier 一次算好挂在 r["brier_raw"]。
+        briers = r.get("brier_raw") or r["brier"]
         sel = sum(folds[:-1]) + sum(
-            w * (1.0 - b) * 485 for b in r["brier"][:-1])
+            w * (1.0 - b) * 485 for b in briers[:-1])
         return {"folds": folds, "brier": r["brier"], "soft": r["soft"],
                 "sel": sel}
 
