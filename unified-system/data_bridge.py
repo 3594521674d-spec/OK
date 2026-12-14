@@ -127,6 +127,16 @@ def _assemble_features(base_feats, extra, venue, last5):
     return feats, (None if fin5_diff is None else float(fin5_diff))
 
 
+# 2026-12-14：赔率派生特征一律不进管线（郝爷硬规则：不用赔率、不混市场
+# 概率）。研究层的 FEATURE_CANDIDATES 里还留着 power_gap / add_gap，注册表
+# 若被标成 kept，ratings-cache 里那两列就是从博彩赔率去水算出来的主客隐含
+# 概率差——等于把市场概率换个名字塞进研究特征。这里按名字过滤掉，注册表
+# 状态怎么变都不进（研究层自己的候选表不归本轮改）。
+ODDS_DERIVED_FEATURES = {"power_gap", "add_gap", "power_devig", "add_devig",
+                        "tly_h", "tly_d", "tly_a", "tly_diff",
+                        "odds_imp_home", "odds_gap", "pinnacle_gap"}
+
+
 def _kept_features():
     """研究层注册表里留下的特征名（research_registry.json）。"""
     try:
@@ -134,7 +144,8 @@ def _kept_features():
             os.path.dirname(os.path.abspath(__file__)),
             "research_registry.json"))
         return [n for n, e in reg.get("candidates", {}).items()
-                if e.get("kind") == "feature" and e.get("status") == "kept"]
+                if e.get("kind") == "feature" and e.get("status") == "kept"
+                and n not in ODDS_DERIVED_FEATURES]
     except Exception:
         return []
 
@@ -287,6 +298,24 @@ def _load_value_values():
         return {}
 
 
+FORM_FEATURE_KEYS = ("pts5_diff", "gd5_diff", "streak_diff")
+
+
+def _form_row(base_feats):
+    """从 features3 的逐场基础特征取球队自身状态三条（主减客，无前视）。
+
+    近 5 场积分差 / 净胜球差 / 连胜连败延续差，都是 build-features3 在
+    "这场比赛之前"算好的滚动量。缺失补 0（显式 missing，不掺噪声）。
+    """
+    out = {}
+    for k in FORM_FEATURE_KEYS:
+        try:
+            out[k] = float(base_feats.get(k) or 0.0)
+        except (TypeError, ValueError):
+            out[k] = 0.0
+    return out
+
+
 def load_cases(cases_path=CASES_PATH, features3_path=FEATURES3_PATH,
                extra_path=EXTRA_PATH, venue_path=VENUE_PATH,
                last5_path=LAST5_PATH, clubnames_path=CLUBNAMES_PATH,
@@ -358,6 +387,11 @@ def load_cases(cases_path=CASES_PATH, features3_path=FEATURES3_PATH,
             "features": feats,
             "h2h_gd": None if h2h_gd is None else float(h2h_gd),
             "fin5_diff": fin5_diff,
+            # 球队自身状态（2026-12-14）：近 5 场积分/净胜球/连胜延续的
+            # 主减客差，直接来自 features3 的同场基础特征（无前视）。全局
+            # LR 设计阵的 FORM_DESIGN_NAMES 四列从这里取；原来那三列读
+            # 的是 extra_feats 里不存在的键，训练 2183 场 1131 场是 0。
+            "form": _form_row(r["features"]),
         }
         # 研究层留下的新特征（原始值 + 训练集标准化统计），供基因组用
         if kept:
@@ -577,6 +611,16 @@ def upcoming_case(rp, home_en, away_en, ddate, league, home_zh=None,
     extra_stats["lineup_diff"] = [0.0, 1.0]
     extra_stats["redcard_diff"] = [0.0, 1.0]
     extra_stats["value_diff"] = [0.0, 1.0]
+    # 球队自身状态三条（2026-12-14）：与训练同口径——replay_features 输出
+    # 的 pts5_diff / gd5_diff / streak_diff 已经按 build-features3 逐位重放
+    # （predict-upcoming 自检 30/30 对得上）。h2h_gd 未来场次沿用 0（历史
+    # 交手净胜球要按"这一对主客"查最近三次，重放里没做，按 missing=0）。
+    form = {k: 0.0 for k in FORM_FEATURE_KEYS}
+    for k in FORM_FEATURE_KEYS:
+        try:
+            form[k] = float(_extra.get(k) or 0.0)
+        except (TypeError, ValueError):
+            form[k] = 0.0
     return {
         "idx": -1,
         "date": ddate,
@@ -588,6 +632,7 @@ def upcoming_case(rp, home_en, away_en, ddate, league, home_zh=None,
         "features": [float(v) for v in feats],
         "h2h_gd": 0.0,
         "fin5_diff": feat_map.get("simH_gd_diff", 0.0),
+        "form": form,
         "extra_feats": extra_feats,
         "extra_stats": extra_stats,
     }
@@ -624,6 +669,9 @@ def load_history_eval_pool(n=1600):
     for c in hist[-n:]:
         d = dict(c)
         d["features"] = list(c["features"][1:])  # 去掉 elo_diff_c
+        # 状态/交手四列（2026-12-14）：历史池没有 features3 的逐场滚动量，
+        # 显式按 missing=0 处理（与训练里缺哪场就算 0 同一口径）。
+        d.setdefault("form", {})
         # 2026-12-08 郝爷令删 Dixon-Coles 期望进球：历史场预建时 extra_feats
         # 里还带着 dyn_dc_gap（值是 live 均值，标准化后为 0，本来就不起作用），
         # 这里按加载时剥掉，胜平负层彻底读不到它；浅拷贝的 dict 要先复制再剥，

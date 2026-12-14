@@ -42,23 +42,20 @@ MIN_FILL = 0.60
 def _side_prob(item):
     """这一边（胜平负）的模型概率。
 
-    2026-12-10 修：未来场次的 p / side_prob 是下限整形后的数——病态输入
-    （主客极端、平局 max）会被压成 3%/3%/94% 这种同一组数，单看这张尺子
-    排序会塌成按日期。这里优先用 raw 概率排序（模型自己的置信度），raw
-    几乎全是 0/1 尖峰（也是病态输入），所以 raw 也并列时，用「raw 尖峰
-    被压回去多少」当次序：raw 越接近 0.5、这次预测越没有把握；同一批
-    1.0 里，只有真把两条边全压没的才排前。两步都不读赔率。
+    只用模型自己逐场给的概率（p_raw，全局设计阵 + 状态四列 + softmax
+    温度算出来的真实胜平负概率），不读任何赔率、不混市场概率。
     """
     fate = item.get("favored")
     pr = item.get("p_raw")
     idx = {"主胜": 0, "平局": 1, "客胜": 2}.get(fate)
+    # 2026-12-14：模型 raw 现在是逐场校准过的真实概率（全局设计阵 + 状态
+    # 四列 + softmax 温度），不再是 0/1 尖峰。排序与档位直接用这个数——
+    # 以前 "raw 是尖峰、优先用对数优势" 的老逻辑会把模型概率只用来看
+    # 尖峰间的次序，等于把已校准的概率又打回成一团。raw 不在时退回
+    # 存下来的 side_prob / favored_prob。
     if idx is not None and isinstance(pr, list) and len(pr) == 3:
         try:
-            # 用 raw 的对数优势：ln(本边) - ln(次高边)，越大越有把握；
-            # 并列的 1.0 之间由次高边的量级分先后。
-            a = max(float(pr[idx]), 1e-4)
-            b = sorted(float(x) for x in pr)[-2]
-            return a - max(b, 1e-4)
+            return float(pr[idx])
         except (TypeError, ValueError):
             pass
     return float(item.get("side_prob") or item.get("favored_prob") or 0.0)
@@ -104,27 +101,13 @@ def main():
         x["tier"] = nm
         x["recommended"] = (t <= 1)
 
-    # 分三组：重点/推荐（高把握） → 可补的低把握（>=MIN_FILL） → 太低的（不要）
+    # 分三组（只用于 meta 报数）：高把握 / 可补低把握 / 太低的
     good = [x for x in win if _tier(x)[0] <= 1]
     fill = [x for x in win if _tier(x)[0] == 2 and _side_prob(x) >= MIN_FILL]
     too_low = [x for x in win if _tier(x)[0] == 2 and _side_prob(x) < MIN_FILL]
+    good_cnt = len(good)
 
-    good.sort(key=lambda x: (-_side_prob(x), x["date"]))
-    fill.sort(key=lambda x: (-_side_prob(x), x["date"]))
-    # 高把握用完再用可补的
-    good = good + fill
-
-    # 2026-12-10 用户口径（最终版）：两个串子按档位分开，不混装。
-    #   串一 = 重点档 + 推荐档（高把握），有几场串几场
-    #   串二 = 低把握里概率高的那批（>=MIN_FILL），有几场串几场
-    # 两串互不挪用：串一不拿低把握补，串二也不往上蹭高把握的场。
     legs = args.legs
-    high = [x for x in win if _tier(x)[0] <= 1]
-    lowfill = [x for x in win if _tier(x)[0] == 2 and _side_prob(x) >= MIN_FILL]
-    high.sort(key=lambda x: (-_side_prob(x), x["date"]))
-    lowfill.sort(key=lambda x: (-_side_prob(x), x["date"]))
-    picked = high            # 串一用高把握
-    not_enough = len(high) < legs or len(lowfill) < legs
 
     def leg(item, no):
         t, name = _tier(item)
@@ -150,13 +133,14 @@ def main():
             "ev_verdict": ev.get("verdict"),
         }
 
-    # 2026-12-10 用户口径（最终）：**只有一个 10 串 1**。
+    # 2026-12-10 用户口径（最终，2026-12-14 收口）：**只有一个 10 串 1**。
     # 从能买的场次里，按模型给这一边（胜平负）的概率从高到低取前 10 场，
-    # 串成一串；不按档位拆两串、不拿低把握挑着凑。
+    # 串成一串；不按档位拆两串、不拿低把握挑着凑、不因凑不满就改场数。
     ten = sorted([x for x in win if x.get("favored") != "平局"],
-                 key=lambda x: (-_side_prob(x), x["date"]))[:max(legs, 10)]
+                 key=lambda x: (-_side_prob(x), x["date"]))[:legs]
     p1 = [leg(x, i + 1) for i, x in enumerate(ten)]
     p2 = []
+    not_enough = len(ten) < legs
 
     out = {
         "meta": {
@@ -164,9 +148,9 @@ def main():
             "rule": ("10串1：能买的未来场次里，按模型给这一边（胜平负）的"
                      "概率从高到低取前 10 场，串成一串"),
             "window_matches": len(win),
-            "good_matches": len(good),
-            "high_matches": len(good) - len(fill),
-            "fill_matches": len(fill),
+            "good_matches": good_cnt,
+            "high_matches": good_cnt,
+            "fill_matches": len(fill) + len(too_low),
             "excluded_low": len(too_low),
             "model": "蓝鱼 v15-global · 只用实力/xG/状态/首发/身价，不看赔率",
             "generated_at": datetime.now(timezone(timedelta(hours=8))).strftime(
@@ -180,10 +164,9 @@ def main():
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
 
-    print(f"窗口 {dfrom} ~ {dto}：{len(win)} 场")
-    print(f"  高把握 {len(good) - len(fill)} 场，可补低把握 {len(fill)} 场"
-          f"（>={MIN_FILL:.0%}），太低的排除 {len(too_low)} 场")
-    for name, arr in (("串一", p1), ("串二", p2)):
+    print(f"窗口 {dfrom} ~ {dto}：{len(win)} 场可买（非平局方向）")
+    print(f"  高把握 {good_cnt} 场，低把握 {len(fill) + len(too_low)} 场")
+    for name, arr in (("串一", p1),):
         if not arr:
             print(f"{name}：无场次")
             continue
@@ -197,8 +180,7 @@ def main():
                   f"买{l['pick']} {l['prob']:.1%} [{l['tier']}]"
                   f"  实测: 联赛{_pct(el.get('rate'))}({el.get('n') or 0}场)"
                   f" 该队{_pct(et.get('rate'))}({et.get('n') or 0}场)")
-    print(f"串一（重点/推荐）{len(p1)} 场；串二（低把握>= {MIN_FILL:.0%}）"
-          f"{len(p2)} 场 —— 各按各的，有几场串几场")
+    print(f"串一 {len(p1)} 场（一个 10 串 1，按模型概率前 {len(p1)} 场）")
     return 0
 
 

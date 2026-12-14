@@ -161,6 +161,14 @@ def main():
     # 矩阵挂好后立刻再清一次：上面 cases = load_cases() 之后若任何一行
     # 触发过 raw_probs（比如日志探针），缓存仍可能带着旧系数。
     _clear_glob()
+    # 训练矩阵挂好之后，标量路径要读的结果系数就是这份训练矩阵拟合出来的
+    # （2026-12-14）：原来标量路径读 results.json 里上一轮的系数，而这一轮
+    # 训练矩阵的 ref_design 多了状态/交手四列、beta 列数变了，读盘那份还是
+    # 旧列数——标量路径一碰就抛"列数与 8 特征口径对不上"。这里在训练矩阵
+    # 挂好后把"读盘全局 LR"直接指到训练矩阵这份拟合上（同一份数学、逐数
+    # 同源），两条路径从第一行报数起就是同一份系数。
+    from evolve import set_disk_global_from_matrix as _set_glob
+    _set_glob(train.matrix)
     train = attach_time_folds(train)  # 三折时序折（改法 A）：训练段按时间切 3 折
     print(f"数据：{len(cases)} 场（训练 {len(train)} / 测试 {len(test)}）"
           f"；训练三折：{[len(f) for f in train.folds]} 场"
@@ -179,6 +187,14 @@ def main():
         print(f"玩法训练数据已挂：{len(fp_feats)} 场特征，底数按训练集算")
     except Exception as e:
         print(f"玩法训练数据挂不上（跳过玩法项，主 GA 不看玩法）：{e}")
+
+    # 测试矩阵先挂训练矩阵的全局系数（2026-12-14）：默认基因组的"测试"
+    # 对照要在测试场上逐场报数，而 run.py 到这里还没挂测试矩阵——测试集
+    # 矩阵挂不上的话 evaluate_genome 退回逐场标量路径，用 results.json
+    # 上一轮的旧系数（与训练矩阵列数不一致）。现在拿训练矩阵当 ref 先挂上，
+    # 测试场从此和训练/GA 用同一份训练拟合系数。
+    from evolve import attach_matrix as _attach_te  # noqa: E402
+    test = _attach_te(test, train.matrix)
 
     # 1. 默认基因组（郝爷规则）
     # 接地闸门 tol 还没定（下面 on best 基因组上选），先按关闸口径给这两个
@@ -623,12 +639,23 @@ def main():
         _design_sd = _refdes[:, :VALUE_DESIGN_COL].std(axis=0).tolist()
         _valcol = np.asarray(_gm["X9"], dtype=float)[:, VALUE_DESIGN_COL]
         _value_sd = float(np.abs(_valcol).std()) or 1.0
+        # 状态/交手四列（2026-12-14）：标量路径 global_score_case 用同一份
+        # 联赛均值 + 训练 std 把这四列标准化，再乘 f_* 基因。
+        from evolve import FORM_DESIGN_NAMES as _FORM_NAMES
+        _form_means = {lg: np.asarray(v, dtype=float).tolist()
+                       for lg, v in (_gm.get("form_means") or {}).items()}
+        _form_sds = (np.asarray(_gm["form_sds"], dtype=float).tolist()
+                     if _gm.get("form_sds") is not None
+                     else [1.0] * len(_FORM_NAMES))
         global_lr = {"beta": np.asarray(_beta, dtype=float).tolist(), "means": _tmean,
                      "value_coef_col": VALUE_DESIGN_COL,
                      "design_sd": _design_sd,
                      "value_sd": _value_sd,
+                     "form_means": _form_means,
+                     "form_sds": _form_sds,
                      "features": ([_m for i, _m in enumerate(MODEL_FEATURES)
-                                   if i in _keep] + ["value_diff"]),
+                                   if i in _keep] + ["value_diff"]
+                                  + list(_FORM_NAMES)),
                      "fit_n": len(train)}
     except Exception as e:
         print(f"全局 LR 写出失败（跳过，现场场次退回各联赛系数）：{e}")

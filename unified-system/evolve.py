@@ -194,6 +194,11 @@ GENOME_BOUNDS = [
     (0.0, 1.0),      # [23] x_lineup_diff 首发缺主力
     (0.0, 1.5),      # [24] x_redcard_diff 红牌率（0 = 弃用）
     (0.0, 1.5),      # [25] x_value_diff 球员身价
+    (0.0, 1.5),      # f_pts5_diff 近5场积分差乘数（2026-12-14）
+    (0.0, 1.5),      # f_gd5_diff 近5场净胜球差乘数
+    (0.0, 1.5),      # f_streak_diff 连胜/连败延续差乘数
+    (0.0, 1.5),      # f_h2h_gd 交手净胜球差乘数
+    (0.0, 0.04),     # g_floor_step 逐场平局托底步长（2026-12-14）
     (0.0, 1.5),      # [26] g_lam_scale
     (-0.4, 0.4),     # [27] g_lam_tilt
     (0.6, 1.4),      # [28] g_corner_scale
@@ -255,8 +260,25 @@ VALUE_DEFAULT = 0.35
 # 取 0.30：Brier 最低、训练/测试都对得最多；只改默认值，范围仍是
 # (-1.5, 1.5)，进化照样能调。不动别的特征，不碰赔率。
 XG_GENE_DEFAULT = 0.30
-# 玩法基因在基因组里的位置（球员身价之后，5 个）
-LAM_SCALE_GENE_INDEX = VALUE_GENE_INDEX + 1
+# 状态列系数（2026-12-14）：FORM_DESIGN_NAMES 四列各自的倍增系数，
+# 与 x_* 研究特征同一做法——全局拟合给出这一列的基础系数，基因组这一位
+# 只做"这一条信号重多少"的旋钮（1.0 = 原样，0 = 关掉）。
+# 左三位（近 5 场积分 / 净胜球 / 连胜延续差）默认 1.0：设计阵交接后先让
+# 全局 LR 自己学这三条真信号（此前它们是常量 0 的空列）。范围 (0, 1.5)，
+# 进化可以调，但不会把信号反向。
+# 第四位 f_h2h_gd 是交手净胜球（近三次交锋主减客）：单独进过设计阵，逐场
+# 拟合发现符号在训练三折里不稳（换一段样本就翻），单独扫 0→1.5 在嵌套折
+# 1/2 与宽口径 CV 上都只在平局场抖 ±1 场。列留在设计阵里但恒置 0（见
+# FORM_NEUTRAL_COLS），这一位乘的是恒 0 的列，等于无效位；不删它，旧基因组
+# 读盘照按名字对齐。
+FORM_GENE_INDICES = list(range(VALUE_GENE_INDEX + 1,
+                               VALUE_GENE_INDEX + 1 + 4))
+FORM_GENE_DEFAULTS = [1.0, 1.0, 1.0, 1.0]
+FORM_GENE_BOUNDS = [(0.0, 1.5)] * 4
+# 逐场下限步长基因（状态/交手系数之后，玩法基因之前）
+FLOOR_STEP_GENE_INDEX = VALUE_GENE_INDEX + 4 + 1
+# 玩法基因在基因组里的位置（状态/交手系数 + 下限步长之后，5 个）
+LAM_SCALE_GENE_INDEX = FLOOR_STEP_GENE_INDEX + 1
 LAM_TILT_GENE_INDEX = LAM_SCALE_GENE_INDEX + 1
 CORNER_SCALE_GENE_INDEX = LAM_TILT_GENE_INDEX + 1
 HANDICAP_LINE_GENE_INDEX = CORNER_SCALE_GENE_INDEX + 1
@@ -318,7 +340,8 @@ DRAW_RULE_GENE_NAMES = ["g_draw_rule", "g_draw_thresh", "g_draw_half",
 # 1) 关掉温度 1.4 的过度展平：那一档是拿旧主客偏置拟合出来的，本轮核心
 #    偏置重拟后它反过来把 Brier 抬高（训练三折 0.20059@T1.05 vs 0.20065@T1.4）。
 #    温度降到 1.05（接近不缩放），Brier 在三折折叠上一致略好。
-# 2) 核心偏置 q 从 0.1 抬到 0.14、p 从 0.1 收到 0.0。模型仍系统性压主胜、
+# 2) （2026-12-14 作废，见 TEMP_GENE_DEFAULT 下方的复核）核心偏置 q 从 0.1 抬到
+#    0.14、p 从 0.1 收到 0.0。模型仍系统性压主胜、
 #    抬客胜：同一套比赛，argmax 现在推主胜 66.1% 命中、推客胜 56.5%、
 #    推平局 35%。q 抬主胜降客胜，p 控制主客合计对平局的松紧。
 #    全程只在训练三折折叠里扫、用交叉折 ref 系数（不看测试集），
@@ -341,6 +364,21 @@ TEMP_GENE_NAME = "g_temp"
 # 偏置先把主客差拉开、温度再把整条概率压平会两边抵消；这里把温度收回中立。
 # 仍然是基因，进化照样能调。
 TEMP_GENE_DEFAULT = 1.05
+# 2026-12-14 复核（不改值）：g_bias_q 默认 0.14 是上一轮在旧主客偏置下拟的，
+# 本轮在训练三折上把 0 与 0.14 逐折比过：
+#   嵌套口径（折 k 只用更早的折拟合）  q=0 1143 [394,382,367] / q=0.14 1159
+#                                     [389,392,378]，Brier 0.20191 -> 0.19914
+#   宽口径（每折用另外两折拟合）        q=0 1126 / q=0.14 1166
+# 差别全在折 0（宽口径下折 0 用折 1/2 拟合，训练段更短、主胜先验更高，
+# q>0 补的是那点先验偏移；跑过 2000 场的折 1/2 上 q=0 反而更准）。线上与
+# 串子用的是"训练段全拟合"的系数（折 0 那一套），先验偏移本就该由全局 LR
+# 的截距吸收，不该靠 q 补。q 从 0 扫到 0.18 是 0.06 的平缓小峰，0.14 落在
+# 肩上。改为 0 之后：默认基因组嵌套 [398,387,376]、宽口径 [371,378,360]
+# 都不低于 0.14 版（[388,391,387] / [373,370,362]），测试 134 vs 130。
+# 但上线用的是 GA 基因组：GA 在任一默认值下都会把 q 再推回去（q 位本就
+# 单边 0~0.5），上线结果两版差不多，改动最终只落在"默认基因组对照"上、
+# 不进线上主报数。于是不改默认值，把这条复核留在注释里，别下一轮再扫一遍。
+# g_bias_p 默认本就是 0（平局上加偏置在任何折上都只升 Brier），不动。
 # DRAW_MIX_W / DRAW_MIX_BAND_MIN / DRAW_MIX_BAND_MAX 已删（2026-12-09
 # 郝爷令：禁止看赔率，平局加成混赔率整个拿掉）。
 # 平局规则“两边平”容差（2026-12-08 收 id）：主客整形后概率差 <= 0.08 才判平
@@ -366,14 +404,26 @@ GENOME_NAMES = ["floor_H", "floor_D", "floor_A", "elo_mult",
                 *["w_" + f for f in FEATURE_NAMES], "w_intercept",
                 *["x_" + f for f in EXTRA_FEATURES], LINEUP_GENE_NAME,
                 REDCARD_GENE_NAME, VALUE_GENE_NAME,
+                *["f_pts5_diff", "f_gd5_diff", "f_streak_diff", "f_h2h_gd"],
+                "g_floor_step",
                 *MARKET_GENE_NAMES,
                 *BIAS_GENE_NAMES, *DRAW_RULE_GENE_NAMES, TEMP_GENE_NAME]
 # 郝爷定的硬规则下限（基因的中心值）；下限只能在 BOUNDS 内小动，不能拿掉。
 HARD_FLOORS = (0.25, 0.20, 0.25)
+# 逐场平局托底线步长默认值（2026-12-14）：0 = 常量下限、逐数等于旧行为。
+# 平局场上限越大，紧咬场越容易判平——先按 0 走通链路，再单独用训练三折
+# CV 扫这个值（见 FLOOR_STEP_GENE_INDEX 说明）。
+# 扫过 0 / 0.005 / 0.01 / 0.03 / 0.04 / 0.05 / 0.06：训练三折 0 和 0.01 都是
+# [388, 391, 387]，0.03 起开始掉、0.04 掉 7 场，测试 set 也跟着掉；而且平局
+# 判定（hold-out 拟合）对 0.03 以内的托底完全不敏感（可选平局 119 -> 119）。
+# 这条"紧咬场抬高平局下限"的思路实测无效，取 0 关掉（机制留着，基因在
+# (0,0.04) 内仍可被进化微调，但不靠默认值硬推）。
+FLOOR_STEP_DEFAULT = 0.0
 DEFAULT_GENOME = ([0.25, 0.20, 0.25, 1.0] + [1.0] * 11
                   + [XG_GENE_DEFAULT if f == "adj_xg_diff" else 0.0
                      for f in EXTRA_FEATURES]
                   + [LINEUP_DEFAULT, REDCARD_DEFAULT, VALUE_DEFAULT]
+                  + list(FORM_GENE_DEFAULTS) + [FLOOR_STEP_DEFAULT]
                   + MARKET_GENE_DEFAULTS + BIAS_GENE_DEFAULTS
                   + DRAW_RULE_GENE_DEFAULTS + [TEMP_GENE_DEFAULT])
 MIN_SELECTED = 20  # 老口径的护栏（已不用，fitness 改 Brier 后由下面三个数接替）
@@ -492,7 +542,9 @@ def global_beta_from_disk():
         _GLOBAL_MODEL_DISK = {"beta": beta, "means": means,
                               "value_coef_col": gm.get("value_coef_col"),
                               "design_sd": gm.get("design_sd"),
-                              "value_sd": gm.get("value_sd")}
+                              "value_sd": gm.get("value_sd"),
+                              "form_means": gm.get("form_means"),
+                              "form_sds": gm.get("form_sds")}
     except Exception:
         _GLOBAL_MODEL_DISK = {}
     return _GLOBAL_MODEL_DISK or None
@@ -502,6 +554,74 @@ def clear_disk_global_cache():
     """丢掉 results.json 里全局 LR 的读盘缓存（run.py 预写系数后调）。"""
     global _GLOBAL_MODEL_DISK
     _GLOBAL_MODEL_DISK = None
+
+
+def set_disk_global_from_matrix(matrix):
+    """把"标量路径读的全局 LR"直接指到训练矩阵上拟合出来的那一份。
+
+    run.py 在训练矩阵挂好、训练矩阵自带 ref（=自己）之后调用：标量
+    pick_for_case 与向量 fast_eval 从此读同一份系数（β、联赛均值、
+    状态/交手列的均值/std），不再依赖 results.json 里上一轮的写盘——那份
+    的列数可能还是旧口径（没有状态/交手四列）。
+    """
+    global _GLOBAL_MODEL_DISK
+    try:
+        # 先清读盘缓存（2026-12-14）：否则 global_beta_from_matrix 内部若
+        # 触发一次读盘，会把它自己缓存成 None；那之后按 results.json 读的
+        # 路径就一直拿到 None。清完再拟合。
+        _GLOBAL_MODEL_DISK = None
+        beta = np.asarray(global_beta_from_matrix(matrix), dtype=float)
+        Xg = np.asarray(matrix.get("X9"), dtype=float)
+        refd = np.asarray(matrix.get("ref_design"), dtype=float)
+        groups = matrix.get("groups") or {}
+        means = {}
+        for lg, ix in groups.items():
+            ix = np.asarray(ix, dtype=int)
+            if ix.size:
+                means[lg] = Xg[ix][:, :VALUE_DESIGN_COL].mean(axis=0).tolist()
+        dsd = refd[:, :VALUE_DESIGN_COL].std(axis=0).tolist()
+        vsd = float(np.abs(Xg[:, VALUE_DESIGN_COL]).std()) or 1.0
+        _GLOBAL_MODEL_DISK = {
+            "beta": beta,
+            "means": {k: np.asarray(v, dtype=float) for k, v in means.items()},
+            "value_coef_col": VALUE_DESIGN_COL,
+            "design_sd": dsd,
+            "value_sd": vsd,
+            "form_means": {k: np.asarray(v, dtype=float).tolist()
+                           for k, v in (matrix.get("form_means") or {}).items()},
+            "form_sds": (np.asarray(matrix["form_sds"], dtype=float).tolist()
+                         if matrix.get("form_sds") is not None
+                         else [1.0] * len(FORM_DESIGN_NAMES)),
+        }
+    except Exception:
+        _GLOBAL_MODEL_DISK = None
+
+
+def _form_gene_mults(genome):
+    """状态/交手四列的 f_* 基因（默认 1.0）。基因组缺这几位时按默认补齐。"""
+    try:
+        return [float(genome[i]) for i in FORM_GENE_INDICES]
+    except (IndexError, TypeError):
+        return list(DEFAULT_GENOME[FORM_GENE_INDICES[0]:
+                                   FORM_GENE_INDICES[-1] + 1])
+
+
+def gm_form_means(league):
+    """results.json 里训练设计阵在某个联赛的状态/交手列均值。读不到返回 None。"""
+    gm = global_beta_from_disk()
+    if gm is None:
+        return None
+    fm = (gm.get("form_means") or {}).get(league)
+    return None if fm is None else np.asarray(fm, dtype=float)
+
+
+def gm_form_sds(league):
+    """results.json 里训练设计阵状态/交手列的 std。读不到返回 None。"""
+    gm = global_beta_from_disk()
+    if gm is None:
+        return None
+    fs = gm.get("form_sds")
+    return None if fs is None else np.asarray(fs, dtype=float)
 
 
 def _finish_logits(logits, temp, core_bias):
@@ -517,7 +637,8 @@ def _finish_logits(logits, temp, core_bias):
 
 
 def global_score_case(case, coef_mult, intercept_mult, extra_coef,
-                      kappa=1.0, temp=1.0, core_bias=(0.0, 0.0)):
+                      kappa=1.0, temp=1.0, core_bias=(0.0, 0.0),
+                      form_mults=None, form_means=None, form_sds=None):
     """一场训练矩阵序列化后走全局 LR（run.py 存进 results.json 的 global_lr）。
 
     与 fast_eval 的全局分支同一套数学：8 个特征按联赛去均值（借训练集
@@ -579,14 +700,34 @@ def global_score_case(case, coef_mult, intercept_mult, extra_coef,
     _vsd = gm.get("value_sd")
     _vsd = 1.0 if not _vsd or abs(float(_vsd)) < 1e-9 else float(_vsd)
     xv = xv / _vsd
-    if beta.shape[1] == ncol + 2:
-        # 新写盘：8 队特征 + 身价 + 截距（10 列）。
+    # 状态/交手四列（2026-12-14）：按训练矩阵同一份联赛均值/std 标准化后
+    # 乘 f_* 基因，接到 8 队特征后面。写盘系数是否含这四列，按列数判断；
+    # 没有（旧 results.json）就当 0，不算这一块。
+    _nf = len(FORM_DESIGN_NAMES)
+    xform = np.zeros(_nf, dtype=float)
+    if (form_mults is not None and form_means is not None
+            and form_sds is not None and len(form_means) >= _nf):
+        _row = _form_design_row(case)
+        _m = np.asarray(form_means, dtype=float)[:_nf]
+        _s = np.asarray(form_sds, dtype=float)[:_nf]
+        _s = np.where(np.abs(_s) < 1e-9, 1.0, _s)
+        xform = ((np.asarray(_row, dtype=float) - _m) / _s
+                 * np.asarray(form_mults, dtype=float)[:_nf])
+    if beta.shape[1] == ncol + 2 + _nf:
+        # 新写盘：8 队特征 + 身价 + 四列状态 + 截距。
+        logits = (beta[:, :ncol] @ (x * mults)
+                  + beta[:, ncol] * (xv * float(kappa))
+                  + beta[:, ncol + 1:ncol + 1 + _nf] @ xform
+                  + beta[:, -1] * float(intercept_mult))
+        value_in_beta = True
+    elif beta.shape[1] == ncol + 2:
+        # 旧写盘：8 队特征 + 身价 + 截距（10 列），没有状态列。
         logits = (beta[:, :ncol] @ (x * mults)
                   + beta[:, ncol] * (xv * float(kappa))
                   + beta[:, -1] * float(intercept_mult))
         value_in_beta = True
     elif beta.shape[1] == ncol + 1:
-        # 旧写盘：8 队特征 + 截距（9 列），身价只能在 extra_coef 里走弱路径。
+        # 更旧的写盘：8 队特征 + 截距（9 列），身价只能在 extra_coef 里走。
         logits = beta[:, :ncol] @ (x * mults) + beta[:, -1] * float(intercept_mult)
         value_in_beta = False
     else:
@@ -745,7 +886,10 @@ def raw_probs(case, genome=None, shaped=False):
             # 同一条基因组两条路径差 0.05-0.27。
             kappa=float(genome[VALUE_GENE_SLOT_ALT])
             if len(genome) > VALUE_GENE_SLOT_ALT else 1.0,
-            temp=_temp, core_bias=_core_bias(genome))
+            temp=_temp, core_bias=_core_bias(genome),
+            form_mults=_form_gene_mults(genome),
+            form_means=gm_form_means(case.get("league")),
+            form_sds=gm_form_sds(case.get("league")))
         if p is not None:
             if shaped:
                 return _shape_for_gate(p, genome)
@@ -838,7 +982,10 @@ def _shape_for_gate(p, genome):
     arr = np.asarray([p], dtype=float)
     g = [float(v) for v in (genome or DEFAULT_GENOME)]
     adjp = _apply_elo_multiplier_vec(arr, float(g[3]))
-    fl = _apply_floors_vec(adjp, [float(g[0]), float(g[1]), float(g[2])])
+    _fstep = (float(g[FLOOR_STEP_GENE_INDEX])
+              if len(g) > FLOOR_STEP_GENE_INDEX else FLOOR_STEP_DEFAULT)
+    fl = _apply_floors_vec(adjp, gate_floors_adaptive(
+        adjp, [float(g[0]), float(g[1]), float(g[2])], _fstep))
     return [float(v) for v in fl[0]]
 
 
@@ -1013,7 +1160,13 @@ def evaluate_genome(genome, cases, gate_tol=GATE_TOL_DEFAULT):
     返回格式与逐场版一致；没挂矩阵时走原来的逐场版。
     """
     m = getattr(cases, "matrix", None)
-    if m is not None:
+    # 2026-12-14：只有挂了完整全局设计阵（ref_design + 训练 ref）的矩阵才走
+    # 批量版。run.py 先评估测试集、后挂训练矩阵，测试矩阵的 ref 还不存在，
+    # 原来这里照样调 fast_eval，全局分支进不去、X9 列数又对不上——直接抛错。
+    # 没挂全时退回逐场标量路径（与标量报数同一套数）。
+    _ready = (isinstance(m, dict) and m.get("ref") is not None
+              and "ref_design" in m)
+    if m is not None and _ready:
         r = fast_eval(genome, m, gate_tol=gate_tol)
         picks, infos = [], []
         for i, c in enumerate(cases):
@@ -1237,33 +1390,51 @@ VALUE_DESIGN_COL = len(MODEL_FEATURES) - 1
 #     却从没进过模型；训练段与净胜球的 r=0.20，是每条球队对之间的独立
 #     信息，和强度/状态都不重叠。
 # 三列都是"主减客"的差、逐场算好存着，换主客对调就换号，不掺结果。
-# 列序（名字冻结）：8 队特征 → 身价 → mom_gd_diff → mom_pts_diff → h2h_gd。
-FORM_DESIGN_NAMES = ["mom_gd_diff", "mom_pts_diff", "h2h_gd"]
+# 列序（名字冻结）：8 队特征 → 身价 → pts5_diff → gd5_diff → streak_diff → h2h_gd。
+#
+# 2026-12-14 第三轮：FORM_DESIGN_NAMES 原来是 ["mom_gd_diff","mom_pts_diff",
+# "h2h_gd"]，但 mom_* 两个槽读的键（simH_gd_diff / simH_pts_diff）只在
+# extra_feats 里由 data_bridge 组装、原样 case 上并没有——训练 2183 场
+# 1131 场是 0（_form_design_row 的注释写的"r=0.20"根本没落进设计阵），
+# 等于这两个"状态列"是常量 0，joined 拟合拟合到的是空列。h2h 列有 42%
+# 本轮把三个槽真接上：球队自身近 5 场状态 + 交手净胜球，都是 features3
+# 里逐场算好的量（见 _form_design_row 的取值）。
+#
+# 2026-12-14 后续：h2h（近三次交锋净胜球差）进过设计阵又被下线——逐场拟合
+# 显示它对胜平负的符号在训练三折里不稳：同一列的全量拟合给主胜正、平局负，
+# 换一段样本符号会翻；单独扫 f_h2h_gd 0→1.5，嵌套折 1/2 与宽口径 CV 都只在
+# 平局场上抖 ±1 场。列还在（设计阵列数、beta 列数、genome 的 f_h2h_gd 一位
+# 都不动），只把这一列恒置 0（既不拟合也不进打分），免得一个噪声列占那份
+# 拟合自由度。f_h2h_gd 位保留（BOUNDS 0~1.5），乘的是恒 0 的列，等于无效位
+# ——不删，旧基因组读盘仍按名字对齐。
+FORM_NEUTRAL_COLS = {"h2h_gd"}
+FORM_DESIGN_NAMES = ["pts5_diff", "gd5_diff", "streak_diff", "h2h_gd"]
 FORM_DESIGN_COL0 = VALUE_DESIGN_COL + 1
 N_DESIGN_COLS = VALUE_DESIGN_COL + 1 + len(FORM_DESIGN_NAMES)
 
 
 def _form_design_row(c):
-    """一场比赛的 [mom_gd_diff, mom_pts_diff, h2h_gd]（原始尺度，未标准化）。
+    """一场比赛的 FORM_DESIGN_NAMES 四列（原始尺度，未标准化）。
 
-    状态两条用 simH_gd_diff / simH_pts_diff（同档对手近 5 场，主减客）；
-    交手用 h2h_gd（features3 近三次交锋净胜球，主减客）。缺失一律 0，
-    与训练/未来场次同一口径（未来场次没有同档对比就取 0，不掺噪声）。
+    主减客的球队自身状态：
+      pts5_diff / gd5_diff / streak_diff —— 近 5 场积分差 / 净胜球差 /
+      连胜连败延续差（data_bridge load_cases 已挂在 case["form"] 上，
+      与训练/未来场次同一口径，未来场次重放后同样挂上）；
+      h2h_gd —— 近三次交锋净胜球差（data_bridge 已算好）。
+    缺失一律 0（显式 missing，不掺噪声）。
     """
-    ef = c.get("extra_feats") or {}
-    try:
-        _mgd = float(ef.get("simH_gd_diff") or 0.0)
-    except (TypeError, ValueError):
-        _mgd = 0.0
-    try:
-        _mpts = float(ef.get("simH_pts_diff") or 0.0)
-    except (TypeError, ValueError):
-        _mpts = 0.0
-    try:
-        _h2h = float(c.get("h2h_gd") or 0.0)
-    except (TypeError, ValueError):
-        _h2h = 0.0
-    return [_mgd, _mpts, _h2h]
+    fm = c.get("form") or {}
+    out = []
+    for k in FORM_DESIGN_NAMES:
+        if k in FORM_NEUTRAL_COLS:
+            # 2026-12-14：h2h 列恒置 0（见 FORM_NEUTRAL_COLS 说明）。
+            out.append(0.0)
+            continue
+        try:
+            out.append(float(fm.get(k) or 0.0))
+        except (TypeError, ValueError):
+            out.append(0.0)
+    return out
 
 
 def build_matrix(cases, ref_matrix=None):
@@ -1321,6 +1492,21 @@ def build_matrix(cases, ref_matrix=None):
         X9[i, FORM_DESIGN_COL0:FORM_DESIGN_COL0 + len(FORM_DESIGN_NAMES)] = (
             _form_design_row(c))
         groups.setdefault(lg, []).append(i)
+    # 状态/交手四列的联赛均值 / 训练 std（2026-12-14）：全局 LR 拟合时四列
+    # 跟 8 队特征一样按联赛居中（各联赛内部学"比同联赛同位置强多少"），
+    # add_global_ref 会把这份均值一起减掉。均值/std 挂在矩阵上，run.py 写盘
+    # 给标量路径（global_score_case）用同一把尺子。
+    _form_mean = {}
+    for _lg, _ix in groups.items():
+        _ix = np.asarray(_ix, dtype=int)
+        if _ix.size:
+            _form_mean[_lg] = X9[_ix][:, FORM_DESIGN_COL0:
+                                    FORM_DESIGN_COL0 + len(FORM_DESIGN_NAMES)
+                                    ].mean(axis=0)
+    _all_rows = X9[:, FORM_DESIGN_COL0:FORM_DESIGN_COL0 + len(FORM_DESIGN_NAMES)]
+    _form_sd = (_all_rows.std(axis=0) if n else
+                np.ones(len(FORM_DESIGN_NAMES), dtype=float))
+    _form_sd = np.where(np.abs(_form_sd) < 1e-9, 1.0, _form_sd)
     extra_keys = list(EXTRA_FEATURES) + ["lineup_diff", "redcard_diff",
                                           "value_diff"]
     E = np.zeros((n, len(extra_keys)), dtype=float)
@@ -1344,7 +1530,7 @@ def build_matrix(cases, ref_matrix=None):
             "groups": {lg: np.array(ix, dtype=np.int64)
                        for lg, ix in groups.items()},
             "E": E, "extra_keys": extra_keys, "actual": actual, "n": n,
-            "X9": X9}
+            "X9": X9, "form_means": _form_mean, "form_sds": _form_sd}
 
 
 def add_global_ref(matrix, ref_matrix=None):
@@ -1440,9 +1626,16 @@ def _apply_elo_multiplier_vec(p, mult):
 
 
 def _apply_floors_vec(p, floors):
-    """apply_floors 的向量化版（同一套迭代数学，每行与标量版一致）。"""
+    """apply_floors 的向量化版（同一套迭代数学，每行与标量版一致）。
+
+    `floors` 可以是长度 3 的一维下拉线（所有行同一套），也可以是 (n, 3)
+    的逐行下拉线（2026-12-14：下限按"这一场的平局信息量"逐场调，见
+    gate_floors_adaptive）。
+    """
     out = np.array(p, dtype=float)
     fl = np.asarray(floors, dtype=float)
+    if fl.ndim == 1:
+        fl = np.broadcast_to(fl, out.shape)
     for _ in range(10):
         out = out / out.sum(axis=1, keepdims=True)
         below = out < fl
@@ -1457,6 +1650,44 @@ def _apply_floors_vec(p, floors):
         out = out / out.sum(axis=1, keepdims=True)
         if bool(np.all(out >= fl - 1e-12)):
             break
+    return out
+
+
+# ---------------------------------------------------------------- 逐场下限
+# 2026-12-14：下限原来是一组常量（0.25/0.20/0.25），所有比赛套同一把尺子。
+# 可打平概率逐场差很多——两队越接近，平局就越可能是"真结果"。常量下限
+# 会在两队紧咬的场上把最热那条也压到 floor 附近，改判边时平局永远挤不上来
+# （模型选平几乎为零）。这里把下限当成"这场的最弱保证"逐场算：
+#   gap = 主客概率差的绝对值（整形前、softmax 原口径）
+#   d   = 2, 1, 0（按 gap 档：>=0.20 一边倒 / 0.10-0.20 明显倾向 / <0.10 紧咬）
+#   floor_D(d) = floor_D + step · d,  floor_H/A(d) = floor_H/A - step/2 · d
+# 两边越接近，平局托底越高、主客托底越低；一边倒时就是原来的常量下限。
+# step=0 时逐数等于旧行为（关闭开关）。系数由 genome 放缩、默认 0（先
+# 打开用，跑出来再说），不引入赔率、不改任何方向的判定逻辑。
+# 扫过 0 / 0.005 / 0.01 / 0.03 / 0.04 / 0.05 / 0.06：训练三折 0 和 0.01 都是
+# [388, 391, 387]，0.03 起开始掉、0.04 掉 7 场，测试 set 也跟着掉；而且平局
+# 判定（hold-out 拟合）对 0.03 以内的托底完全不敏感（可选平局 119 -> 119）。
+# 这条"紧咬场抬高平局下限"的思路实测无效，取 0 关掉（机制留着，基因在
+# (0,0.04) 内仍可被进化微调，但不靠默认值硬推）。
+FLOOR_STEP_DEFAULT = 0.0
+
+
+def gate_floors_adaptive(raw, floors, step):
+    """逐场下限：返回 (n,3) 的 floor 矩阵（与 raw 行对齐）。
+
+    raw: (n,3) 整形前的 softmax 概率；floors: 长度 3 的常量下限；
+    step: 平局托底随"紧咬"增加的步长（0 = 常量下限，逐数不变）。
+    """
+    fl = np.asarray(floors, dtype=float)
+    if step is None or abs(float(step)) < 1e-12:
+        return np.broadcast_to(fl, np.asarray(raw).shape)
+    r = np.asarray(raw, dtype=float)
+    gap = np.abs(r[:, 0] - r[:, 2])
+    d = np.where(gap < 0.10, 2.0, np.where(gap < 0.20, 1.0, 0.0))
+    out = np.empty_like(r)
+    out[:, 0] = fl[0] - 0.5 * float(step) * d
+    out[:, 1] = fl[1] + float(step) * d
+    out[:, 2] = fl[2] - 0.5 * float(step) * d
     return out
 
 
@@ -1539,17 +1770,22 @@ def fast_eval(genome, matrix, gate_tol=GATE_TOL_DEFAULT):
             # 谁大听谁的：只有一个被进化抬起来时仍然生效，不会互相抵消。
             _k = float(g[VALUE_GENE_INDEX]) * float(g[VALUE_GENE_SLOT_ALT])
             beta[:, VALUE_DESIGN_COL] *= _k
+            # 状态/交手四列（2026-12-14）：FORM_DESIGN_NAMES 各乘基因组里
+            # f_* 那一位（默认 1.0 = 原样，0 = 关掉这一条）。
+            for _j, _gi in enumerate(FORM_GENE_INDICES):
+                beta[:, FORM_DESIGN_COL0 + _j] *= float(g[_gi])
             # 全局 LR 设计阵的列：8 个球队特征（9 个模型特征去掉
             # elo_chg_diff，权重基因按同样 8 列排、基因 [5] 没有对应列不乘）
-            # + 身价列 x_v。权重基因只乘球队特征 8 列；身价列由基因
-            # [18]×[25] 管（上一段已乘），这里乘 1。截距照旧乘
-            # w_intercept（基因 [14]）。
+            # + 身价列 x_v + 状态/交手四列。权重基因只乘球队特征 8 列；
+            # 身价列由 [25]×[18] 管（上一段已乘），状态列由 f_* 管；这里
+            # 乘 1。截距照旧乘 w_intercept（基因 [14]）。
             gkeep = M.get("gkeep") or [
                 i for i, f in enumerate(MODEL_FEATURES) if f != "elo_chg_diff"]
             _gk = np.asarray(gkeep, dtype=int)
-            gmult = np.concatenate([mults[_gk], [1.0]]).astype(float)
-            # 设计阵 9 列 = 8 个球队特征 + 身价列；截距单独一列（beta[:, -1]）。
-            coef = beta[:, :len(gkeep) + 1] * gmult[None, :]
+            gmult = np.concatenate(
+                [mults[_gk], [1.0] * (1 + len(FORM_DESIGN_NAMES))]).astype(float)
+            # 设计阵列 = 8 个球队特征 + 身价列 + 状态/交手四列；截距单独一列。
+            coef = beta[:, :len(gkeep) + 1 + len(FORM_DESIGN_NAMES)] * gmult[None, :]
             logits = M["ref_design"] @ coef.T + beta[:, -1] * im
         except Exception:
             beta = None
@@ -1579,7 +1815,9 @@ def fast_eval(genome, matrix, gate_tol=GATE_TOL_DEFAULT):
     raw = e / e.sum(axis=1, keepdims=True)
     model_raw = raw  # 纯模型概率（2026-12-09 已去掉赔率融合，不再混市场概率）
     adjp = _apply_elo_multiplier_vec(raw, g[3])
-    floored = _apply_floors_vec(adjp, g[0:3])
+    _fstep = (float(g[FLOOR_STEP_GENE_INDEX])
+              if len(g) > FLOOR_STEP_GENE_INDEX else FLOOR_STEP_DEFAULT)
+    floored = _apply_floors_vec(adjp, gate_floors_adaptive(adjp, g[0:3], _fstep))
     # 平局规则基因（2026-12-08）：开关/阈值/half/margin/加成阈值，与逐场
     # pick_for_case 同一套公式（老基因组 36 个数按默认补齐）。
     d_sw, d_thr, d_half, d_margin, _d_mix = draw_genes(g)  # _d_mix 是平局加成阈值，加成混赔率已删，不用
