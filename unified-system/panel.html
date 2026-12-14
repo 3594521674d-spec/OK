@@ -111,7 +111,7 @@
     background: var(--success);
   }
 
-  /* ============ Hero：测试对场数主视觉 ============ */
+  /* ============ Hero：测试对场数主视觉（表面 1 级 + 顶部主色细线） ============ */
   .hero {
     position: relative;
     background: var(--surface-1);
@@ -171,7 +171,7 @@
   .parlay .sub.has-warn { color: var(--text-2); }
 
   /* 十行：序号 / 对阵 / 买哪边（等距网格，触控行高 ≥ 56px，ui.25） */
-  ol.legs { list-style: none; margin-top: var(--s-2); counter-reset: leg; }
+  ol.legs { list-style: none; margin-top: var(--s-2); }
   ol.legs li {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -274,11 +274,11 @@
 
 <section class="hero" aria-label="测试分数">
   <div class="big" id="hero-num" aria-live="polite">
-    <span class="n">134</span><span class="d">/ 225</span>
+    <span class="n">133</span><span class="d">/ 225</span>
   </div>
   <div class="meta">
     <div class="label">测试对场数</div>
-    <div class="line" id="hero-line">训练三折 390 / 390 / 386 场 · 测试 Brier 0.19074</div>
+    <div class="line" id="hero-line">训练三折 402 / 400 / 391 场 · 验证通过</div>
     <div class="line" id="hero-sub">只用球队实力、xG、状态、首发与身价，不看赔率</div>
   </div>
 </section>
@@ -296,10 +296,10 @@
 
 <section class="status" aria-label="系统状态">
   <h2>系统状态</h2>
-  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月14日 08:21</span></div>
-  <div class="kv"><span class="k">测试分数</span><span class="v num-cell" id="st-test">测试 225 场对 134 场</span></div>
-  <div class="kv"><span class="k">最近一次改动</span><span class="v" id="st-change">修好全局 LR 的状态特征：原设计阵两条状态列读不存在的键、训练 2183 场有 1131 场恒为 0；现接上近 5 场积分差 / 净胜球差 / 连胜延续差（各带一个可进化系数），交手净胜球复核后不单独进模型。顺带把标量与矩阵两条打分路径的全局系数对齐，修好旧系数列数不一致的崩溃；研究特征里的赔率派生列也加了硬过滤。</span></div>
-  <div class="kv"><span class="k">本轮验证</span><span class="v num-cell" id="st-check">测试 225 场对 134 场 · 三折 390/390/386 · 测试 Brier 0.19074</span></div>
+  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月14日 20:08</span></div>
+  <div class="kv"><span class="k">测试分数</span><span class="v num-cell" id="st-test">测试 225 场对 133 场</span></div>
+  <div class="kv"><span class="k">最近一次改动</span><span class="v" id="st-change">把默认基因组里一直为 0 的球队主场优势差（home_adv_diff）权重设为 0.30：三折 CV 388.7 → 397.7 场、CV Brier 0.19924 → 0.19858，测试 134 → 133（-1），CV 和 Brier 改善，保留。</span></div>
+  <div class="kv"><span class="k">本轮验证</span><span class="v num-cell" id="st-check">测试 225 场对 133 场 · 三折 402 / 400 / 391 场</span></div>
   <div class="kv"><span class="k">当前阶段</span><span class="v" id="st-stage">数据已更新，模型已改进，验证通过，待下次跑。</span></div>
 </section>
 
