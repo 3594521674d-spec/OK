@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-14 19:47:19 CST",
+ "generated_at": "2026-12-15 17:00:19 CST",
  "source": "openfootball/football.json",
- "from": "2026-12-14",
+ "from": "2026-12-15",
  "days": 14,
- "count": 49,
+ "count": 52,
  "fixtures": [
   {
    "date": "2026-12-19",
@@ -445,6 +445,33 @@
    "away": "切尔西",
    "homeEn": "Coventry City FC",
    "awayEn": "Chelsea FC"
+  },
+  {
+   "date": "2026-12-29",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "埃弗顿",
+   "away": "曼城",
+   "homeEn": "Everton FC",
+   "awayEn": "Manchester City FC"
+  },
+  {
+   "date": "2026-12-29",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "热刺",
+   "away": "布莱顿",
+   "homeEn": "Tottenham Hotspur FC",
+   "awayEn": "Brighton & Hove Albion FC"
+  },
+  {
+   "date": "2026-12-29",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "赫尔城",
+   "away": "利兹联",
+   "homeEn": "Hull City AFC",
+   "awayEn": "Leeds United FC"
   }
  ]
 }

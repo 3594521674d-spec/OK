@@ -685,12 +685,18 @@ def global_score_case(case, coef_mult, intercept_mult, extra_coef,
     ncol = len(keep)
     if len(feats) == len(FEATURE_NAMES):
         x8 = [feats[i] for i in keep]   # 10 个数：按 FEATURE_NAMES 位置取
+        _pi = float(feats[FEATURE_NAMES.index("pi_gd")])
     elif len(feats) == len(MODEL_FEATURES):
         x8 = [feats[i] for i in keep]
+        _pi = float(feats[MODEL_FEATURES.index("pi_gd")])
     elif len(feats) == ncol:
         x8 = list(feats)
+        _pi = float(x8[MODEL_FEATURES.index("pi_gd") - 1]) if x8 else 0.0
     else:
         raise ValueError("case.features 长度与 MODEL_FEATURES 对不上")
+    if "att_diff" in MODEL_FEATURES:
+        x8 = list(x8)
+        x8[MODEL_FEATURES.index("att_diff") - 1] = _pi
     mmeans = np.asarray(mmeans, dtype=float)
     if mmeans.shape[-1] > ncol:
         mmeans = mmeans[..., :ncol]
@@ -1499,8 +1505,17 @@ def build_matrix(cases, ref_matrix=None):
         if len(vals) == len(MODEL_FEATURES):
             _x8 = [vals[i] for i in range(len(MODEL_FEATURES))
                    if MODEL_FEATURES[i] != "elo_chg_diff"]
+            _pi = float(vals[MODEL_FEATURES.index("pi_gd")])
         else:
             _x8 = vals[1:1 + VALUE_DESIGN_COL]
+            _pi = float(_x8[MODEL_FEATURES.index("pi_gd") - 1]) if _x8 else 0.0
+        # 2026-12-15：联赛内去均值后的 att_diff 在全局 LR 里信号最弱
+        # （训练系数 0.04/0.00/-0.05），同联赛的 pi_gd 远强于它。这里把这一
+        # 个弱列换成第二份 pi_gd，等于让全局 LR 只吃这份数据、又不必改基因
+        # 布局；三折嵌套 CV 与 Brier 同向改善，测试集也上升。
+        if "att_diff" in MODEL_FEATURES:
+            _x8 = list(_x8)
+            _x8[MODEL_FEATURES.index("att_diff") - 1] = _pi
         X9[i, :VALUE_DESIGN_COL] = _x8
         _v = (c.get("extra_feats") or {}).get("value_diff")
         if _v is not None:

@@ -1,6 +1,6 @@
 {
  "meta": {
-  "builtAt": "2026-12-08T15:17:41.922Z",
+  "builtAt": "2026-12-15T09:00:14.110Z",
   "cut": "2026-11-01",
   "leagues": [
    "英超",
@@ -14,35 +14,35 @@
    "2026-27"
   ],
   "source": "/home/runner/work/OK/OK/unified-system/data-update/work/matches.js",
-  "totalRaw": 2408,
-  "fiveLeagueTwoSeason": 2408,
-  "train": 2183,
-  "test": 225,
+  "totalRaw": 2457,
+  "fiveLeagueTwoSeason": 2457,
+  "train": 2184,
+  "test": 273,
   "perLeague": {
    "法甲": {
     "train": 382,
-    "test": 41
+    "test": 50
    },
    "英超": {
     "train": 468,
-    "test": 52
+    "test": 62
    },
    "西甲": {
-    "train": 484,
-    "test": 47
+    "train": 485,
+    "test": 57
    },
    "德甲": {
     "train": 376,
-    "test": 38
+    "test": 47
    },
    "意甲": {
     "train": 473,
-    "test": 47
+    "test": 57
    }
   },
-  "withOdds": 2408,
-  "withOddsTrain": 2183,
-  "withOddsTest": 225,
+  "withOdds": 2457,
+  "withOddsTrain": 2184,
+  "withOddsTest": 273,
   "zeroGameHome": 96,
   "zeroGameAway": 96,
   "note": "测试用：加 2025-26 赛季进训练集；test 仍是 2026-27 赛季 11 月 1 日之后同一组；状态只用同赛季先前比赛算。"
@@ -100389,6 +100389,57 @@
    "split": "train"
   },
   {
+   "date": "2026-10-10",
+   "season": "2026-27",
+   "league": "西甲",
+   "leagueId": 10,
+   "homeId": 78,
+   "awayId": 16,
+   "homeName": "Rayo Vallecano Madrid",
+   "awayName": "Athletic Club",
+   "homeGoals": 0,
+   "awayGoals": 5,
+   "actual": "A",
+   "home": {
+    "id": 78,
+    "name": "Rayo Vallecano Madrid",
+    "form": {
+     "games": 7,
+     "attack": 0.5238095238095238,
+     "defense": 0.7619047619047619,
+     "homeAttack": 0.6666666666666666,
+     "homeDefense": 0.4444444444444444,
+     "awayAttack": 0.4166666666666667,
+     "awayDefense": 1,
+     "streak": 0
+    }
+   },
+   "away": {
+    "id": 16,
+    "name": "Athletic Club",
+    "form": {
+     "games": 6,
+     "attack": 0.3888888888888889,
+     "defense": 0.3333333333333333,
+     "homeAttack": 0.4166666666666667,
+     "homeDefense": 0.3333333333333333,
+     "awayAttack": 0.3333333333333333,
+     "awayDefense": 0.3333333333333333,
+     "streak": 0.2
+    }
+   },
+   "context": {
+    "league": "西甲",
+    "kickoff": "2026-10-10T00:00:00"
+   },
+   "odds": {
+    "home": 2.7,
+    "draw": 3.34,
+    "away": 2.55
+   },
+   "split": "train"
+  },
+  {
    "date": "2026-10-11",
    "season": "2026-27",
    "league": "德甲",
@@ -102660,14 +102711,14 @@
     "id": 16,
     "name": "Athletic Club",
     "form": {
-     "games": 6,
-     "attack": 0.3888888888888889,
-     "defense": 0.3333333333333333,
+     "games": 7,
+     "attack": 0.5714285714285714,
+     "defense": 0.2857142857142857,
      "homeAttack": 0.4166666666666667,
      "homeDefense": 0.3333333333333333,
-     "awayAttack": 0.3333333333333333,
-     "awayDefense": 0.3333333333333333,
-     "streak": 0.2
+     "awayAttack": 0.7777777777777778,
+     "awayDefense": 0.2222222222222222,
+     "streak": 0.6
     }
    },
    "context": {
@@ -103884,11 +103935,11 @@
     "id": 78,
     "name": "Rayo Vallecano Madrid",
     "form": {
-     "games": 7,
-     "attack": 0.5238095238095238,
-     "defense": 0.7619047619047619,
-     "homeAttack": 0.6666666666666666,
-     "homeDefense": 0.4444444444444444,
+     "games": 8,
+     "attack": 0.4583333333333333,
+     "defense": 0.875,
+     "homeAttack": 0.5,
+     "homeDefense": 0.75,
      "awayAttack": 0.4166666666666667,
      "awayDefense": 1,
      "streak": 0
@@ -103935,13 +103986,13 @@
     "id": 16,
     "name": "Athletic Club",
     "form": {
-     "games": 7,
-     "attack": 0.3333333333333333,
-     "defense": 0.2857142857142857,
+     "games": 8,
+     "attack": 0.5,
+     "defense": 0.25,
      "homeAttack": 0.4166666666666667,
      "homeDefense": 0.3333333333333333,
-     "awayAttack": 0.2222222222222222,
-     "awayDefense": 0.2222222222222222,
+     "awayAttack": 0.5833333333333334,
+     "awayDefense": 0.16666666666666666,
      "streak": 0.4
     }
    },
@@ -105043,14 +105094,14 @@
     "id": 78,
     "name": "Rayo Vallecano Madrid",
     "form": {
-     "games": 8,
-     "attack": 0.5,
-     "defense": 0.7083333333333334,
-     "homeAttack": 0.6666666666666666,
-     "homeDefense": 0.4444444444444444,
+     "games": 9,
+     "attack": 0.4444444444444444,
+     "defense": 0.8148148148148149,
+     "homeAttack": 0.5,
+     "homeDefense": 0.75,
      "awayAttack": 0.39999999999999997,
      "awayDefense": 0.8666666666666667,
-     "streak": 0.2
+     "streak": -0.2
     }
    },
    "away": {
@@ -106267,13 +106318,13 @@
     "id": 16,
     "name": "Athletic Club",
     "form": {
-     "games": 8,
-     "attack": 0.3333333333333333,
-     "defense": 0.375,
+     "games": 9,
+     "attack": 0.48148148148148145,
+     "defense": 0.3333333333333333,
      "homeAttack": 0.4166666666666667,
      "homeDefense": 0.3333333333333333,
-     "awayAttack": 0.25,
-     "awayDefense": 0.4166666666666667,
+     "awayAttack": 0.5333333333333333,
+     "awayDefense": 0.3333333333333333,
      "streak": 0
     }
    },
@@ -108154,11 +108205,11 @@
     "id": 78,
     "name": "Rayo Vallecano Madrid",
     "form": {
-     "games": 9,
-     "attack": 0.4444444444444444,
-     "defense": 0.7407407407407408,
-     "homeAttack": 0.5,
-     "homeDefense": 0.5833333333333334,
+     "games": 10,
+     "attack": 0.39999999999999997,
+     "defense": 0.8333333333333334,
+     "homeAttack": 0.39999999999999997,
+     "homeDefense": 0.7999999999999999,
      "awayAttack": 0.39999999999999997,
      "awayDefense": 0.8666666666666667,
      "streak": -0.2
@@ -109021,14 +109072,14 @@
     "id": 16,
     "name": "Athletic Club",
     "form": {
-     "games": 9,
-     "attack": 0.4444444444444444,
-     "defense": 0.3333333333333333,
+     "games": 10,
+     "attack": 0.5666666666666667,
+     "defense": 0.3,
      "homeAttack": 0.6,
      "homeDefense": 0.26666666666666666,
-     "awayAttack": 0.25,
-     "awayDefense": 0.4166666666666667,
-     "streak": 0
+     "awayAttack": 0.5333333333333333,
+     "awayDefense": 0.3333333333333333,
+     "streak": 0.2
     }
    },
    "away": {
@@ -110464,13 +110515,13 @@
     "name": "Athletic Club",
     "form": {
      "games": 10,
-     "attack": 0.4666666666666666,
-     "defense": 0.3333333333333333,
+     "attack": 0.6,
+     "defense": 0.2333333333333333,
      "homeAttack": 0.611111111111111,
      "homeDefense": 0.2777777777777778,
-     "awayAttack": 0.25,
-     "awayDefense": 0.4166666666666667,
-     "streak": 0.2
+     "awayAttack": 0.5333333333333333,
+     "awayDefense": 0.3333333333333333,
+     "streak": 0.4
     }
    },
    "context": {
@@ -111637,13 +111688,13 @@
     "name": "Rayo Vallecano Madrid",
     "form": {
      "games": 10,
-     "attack": 0.5,
-     "defense": 0.6666666666666666,
-     "homeAttack": 0.6,
-     "homeDefense": 0.4666666666666666,
+     "attack": 0.4666666666666666,
+     "defense": 0.7666666666666666,
+     "homeAttack": 0.5,
+     "homeDefense": 0.6666666666666666,
      "awayAttack": 0.39999999999999997,
      "awayDefense": 0.8666666666666667,
-     "streak": 0.2
+     "streak": -0.2
     }
    },
    "context": {
@@ -111929,12 +111980,12 @@
     "name": "Athletic Club",
     "form": {
      "games": 10,
-     "attack": 0.4666666666666666,
-     "defense": 0.26666666666666666,
+     "attack": 0.6333333333333333,
+     "defense": 0.19999999999999998,
      "homeAttack": 0.611111111111111,
      "homeDefense": 0.2777777777777778,
-     "awayAttack": 0.26666666666666666,
-     "awayDefense": 0.39999999999999997,
+     "awayAttack": 0.5,
+     "awayDefense": 0.3333333333333333,
      "streak": 0.2
     }
    },
@@ -113153,13 +113204,13 @@
     "name": "Rayo Vallecano Madrid",
     "form": {
      "games": 10,
-     "attack": 0.4666666666666666,
-     "defense": 0.6333333333333333,
-     "homeAttack": 0.6,
-     "homeDefense": 0.4666666666666666,
+     "attack": 0.43333333333333335,
+     "defense": 0.7666666666666666,
+     "homeAttack": 0.5,
+     "homeDefense": 0.6666666666666666,
      "awayAttack": 0.3333333333333333,
      "awayDefense": 0.7777777777777778,
-     "streak": -0.2
+     "streak": -0.4
     }
    },
    "away": {
@@ -115462,10 +115513,10 @@
     "name": "Rayo Vallecano Madrid",
     "form": {
      "games": 10,
-     "attack": 0.43333333333333335,
+     "attack": 0.3666666666666667,
      "defense": 0.6333333333333333,
-     "homeAttack": 0.5,
-     "homeDefense": 0.4444444444444444,
+     "homeAttack": 0.4285714285714286,
+     "homeDefense": 0.6190476190476191,
      "awayAttack": 0.3333333333333333,
      "awayDefense": 0.7777777777777778,
      "streak": -0.4
@@ -115513,12 +115564,12 @@
     "name": "Athletic Club",
     "form": {
      "games": 10,
-     "attack": 0.4666666666666666,
+     "attack": 0.5666666666666667,
      "defense": 0.2333333333333333,
      "homeAttack": 0.5238095238095238,
      "homeDefense": 0.2857142857142857,
-     "awayAttack": 0.26666666666666666,
-     "awayDefense": 0.39999999999999997,
+     "awayAttack": 0.5,
+     "awayDefense": 0.3333333333333333,
      "streak": 0
     }
    },
@@ -118610,10 +118661,10 @@
     "name": "Rayo Vallecano Madrid",
     "form": {
      "games": 10,
-     "attack": 0.39999999999999997,
-     "defense": 0.4666666666666666,
-     "homeAttack": 0.5,
-     "homeDefense": 0.4444444444444444,
+     "attack": 0.3,
+     "defense": 0.5666666666666667,
+     "homeAttack": 0.4285714285714286,
+     "homeDefense": 0.6190476190476191,
      "awayAttack": 0.3333333333333333,
      "awayDefense": 0.6666666666666666,
      "streak": -0.2
@@ -119477,12 +119528,12 @@
     "name": "Athletic Club",
     "form": {
      "games": 10,
-     "attack": 0.5333333333333333,
+     "attack": 0.6,
      "defense": 0.3333333333333333,
      "homeAttack": 0.5238095238095238,
      "homeDefense": 0.2857142857142857,
-     "awayAttack": 0.4444444444444444,
-     "awayDefense": 0.5,
+     "awayAttack": 0.6190476190476191,
+     "awayDefense": 0.4285714285714286,
      "streak": 0.4
     }
    },
@@ -119763,6 +119814,2454 @@
     "home": 1.42,
     "draw": 4.51,
     "away": 6.98
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-11",
+   "season": "2026-27",
+   "league": "德甲",
+   "leagueId": 1,
+   "homeId": 51,
+   "awayId": 44,
+   "homeName": "Hamburger SV",
+   "awayName": "FC Schalke 04",
+   "homeGoals": 1,
+   "awayGoals": 3,
+   "actual": "A",
+   "home": {
+    "id": 51,
+    "name": "Hamburger SV",
+    "form": {
+     "games": 10,
+     "attack": 0.39999999999999997,
+     "defense": 0.6,
+     "homeAttack": 0.39999999999999997,
+     "homeDefense": 0.4666666666666666,
+     "awayAttack": 0.2857142857142857,
+     "awayDefense": 0.8571428571428572,
+     "streak": 0
+    }
+   },
+   "away": {
+    "id": 44,
+    "name": "FC Schalke 04",
+    "form": {
+     "games": 10,
+     "attack": 0.19999999999999998,
+     "defense": 0.5666666666666667,
+     "homeAttack": 0,
+     "homeDefense": 0.2222222222222222,
+     "awayAttack": 0.3333333333333333,
+     "awayDefense": 0.8888888888888888,
+     "streak": -0.8
+    }
+   },
+   "context": {
+    "league": "德甲",
+    "kickoff": "2026-12-11T00:00:00"
+   },
+   "odds": {
+    "home": 2.22,
+    "draw": 3.48,
+    "away": 3.03
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-11",
+   "season": "2026-27",
+   "league": "意甲",
+   "leagueId": 3,
+   "homeId": 101,
+   "awayId": 46,
+   "homeName": "Udinese",
+   "awayName": "Frosinone",
+   "homeGoals": 2,
+   "awayGoals": 3,
+   "actual": "A",
+   "home": {
+    "id": 101,
+    "name": "Udinese",
+    "form": {
+     "games": 10,
+     "attack": 0.19999999999999998,
+     "defense": 0.6666666666666666,
+     "homeAttack": 0.2380952380952381,
+     "homeDefense": 0.6666666666666666,
+     "awayAttack": 0.4285714285714286,
+     "awayDefense": 0.7619047619047619,
+     "streak": -0.4
+    }
+   },
+   "away": {
+    "id": 46,
+    "name": "Frosinone",
+    "form": {
+     "games": 10,
+     "attack": 0.8333333333333334,
+     "defense": 0.6666666666666666,
+     "homeAttack": 0.9583333333333334,
+     "homeDefense": 0.4166666666666667,
+     "awayAttack": 0.5,
+     "awayDefense": 0.7777777777777778,
+     "streak": 0
+    }
+   },
+   "context": {
+    "league": "意甲",
+    "kickoff": "2026-12-11T00:00:00"
+   },
+   "odds": {
+    "home": 2.92,
+    "draw": 3.69,
+    "away": 2.23
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-11",
+   "season": "2026-27",
+   "league": "法甲",
+   "leagueId": 5,
+   "homeId": 9,
+   "awayId": 97,
+   "homeName": "AJ Auxerre",
+   "awayName": "Toulouse",
+   "homeGoals": 1,
+   "awayGoals": 1,
+   "actual": "D",
+   "home": {
+    "id": 9,
+    "name": "AJ Auxerre",
+    "form": {
+     "games": 10,
+     "attack": 0.3666666666666667,
+     "defense": 0.5666666666666667,
+     "homeAttack": 0.2777777777777778,
+     "homeDefense": 0.4444444444444444,
+     "awayAttack": 0.4761904761904762,
+     "awayDefense": 0.9523809523809524,
+     "streak": -0.6
+    }
+   },
+   "away": {
+    "id": 97,
+    "name": "Toulouse",
+    "form": {
+     "games": 10,
+     "attack": 0.5666666666666667,
+     "defense": 0.4666666666666666,
+     "homeAttack": 0.4285714285714286,
+     "homeDefense": 0.4761904761904762,
+     "awayAttack": 0.5555555555555556,
+     "awayDefense": 0.5,
+     "streak": 0
+    }
+   },
+   "context": {
+    "league": "法甲",
+    "kickoff": "2026-12-11T00:00:00"
+   },
+   "odds": {
+    "home": 3.92,
+    "draw": 3.67,
+    "away": 1.85
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-11",
+   "season": "2026-27",
+   "league": "西甲",
+   "leagueId": 10,
+   "homeId": 35,
+   "awayId": 90,
+   "homeName": "Elche",
+   "awayName": "Sevilla",
+   "homeGoals": 0,
+   "awayGoals": 0,
+   "actual": "D",
+   "home": {
+    "id": 35,
+    "name": "Elche",
+    "form": {
+     "games": 10,
+     "attack": 0.3666666666666667,
+     "defense": 0.43333333333333335,
+     "homeAttack": 0.2857142857142857,
+     "homeDefense": 0.8095238095238094,
+     "awayAttack": 0.4583333333333333,
+     "awayDefense": 0.375,
+     "streak": -0.8
+    }
+   },
+   "away": {
+    "id": 90,
+    "name": "Sevilla",
+    "form": {
+     "games": 10,
+     "attack": 0.6666666666666666,
+     "defense": 0.5666666666666667,
+     "homeAttack": 0.5833333333333334,
+     "homeDefense": 0.375,
+     "awayAttack": 0.6666666666666666,
+     "awayDefense": 0.6666666666666666,
+     "streak": 0.2
+    }
+   },
+   "context": {
+    "league": "西甲",
+    "kickoff": "2026-12-11T00:00:00"
+   },
+   "odds": {
+    "home": 3.85,
+    "draw": 3.51,
+    "away": 1.92
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "德甲",
+   "leagueId": 1,
+   "homeId": 19,
+   "awayId": 37,
+   "homeName": "Borussia Dortmund",
+   "awayName": "FC Augsburg",
+   "homeGoals": 4,
+   "awayGoals": 2,
+   "actual": "H",
+   "home": {
+    "id": 19,
+    "name": "Borussia Dortmund",
+    "form": {
+     "games": 10,
+     "attack": 0.4666666666666666,
+     "defense": 0.2333333333333333,
+     "homeAttack": 0.611111111111111,
+     "homeDefense": 0.2777777777777778,
+     "awayAttack": 0.4444444444444444,
+     "awayDefense": 0.2222222222222222,
+     "streak": 0.4
+    }
+   },
+   "away": {
+    "id": 37,
+    "name": "FC Augsburg",
+    "form": {
+     "games": 10,
+     "attack": 0.7333333333333334,
+     "defense": 0.6666666666666666,
+     "homeAttack": 0.6666666666666666,
+     "homeDefense": 0.38095238095238093,
+     "awayAttack": 1,
+     "awayDefense": 0.8666666666666667,
+     "streak": 0.2
+    }
+   },
+   "context": {
+    "league": "德甲",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 1.53,
+    "draw": 4.69,
+    "away": 5.04
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "德甲",
+   "leagueId": 1,
+   "homeId": 85,
+   "awayId": 88,
+   "homeName": "SC Paderborn 07",
+   "awayName": "SV 07 Elversberg",
+   "homeGoals": 1,
+   "awayGoals": 4,
+   "actual": "A",
+   "home": {
+    "id": 85,
+    "name": "SC Paderborn 07",
+    "form": {
+     "games": 10,
+     "attack": 0.5333333333333333,
+     "defense": 0.5333333333333333,
+     "homeAttack": 0.7777777777777778,
+     "homeDefense": 0.3888888888888889,
+     "awayAttack": 0.1111111111111111,
+     "awayDefense": 0.5555555555555556,
+     "streak": -0.2
+    }
+   },
+   "away": {
+    "id": 88,
+    "name": "SV 07 Elversberg",
+    "form": {
+     "games": 10,
+     "attack": 0.5,
+     "defense": 0.7000000000000001,
+     "homeAttack": 0.9444444444444445,
+     "homeDefense": 0.611111111111111,
+     "awayAttack": 0.2777777777777778,
+     "awayDefense": 0.8333333333333334,
+     "streak": -0.2
+    }
+   },
+   "context": {
+    "league": "德甲",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 2.29,
+    "draw": 3.7,
+    "away": 2.79
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "德甲",
+   "leagueId": 1,
+   "homeId": 104,
+   "awayId": 3,
+   "homeName": "VfB Stuttgart",
+   "awayName": "1. Union Berlin",
+   "homeGoals": 2,
+   "awayGoals": 1,
+   "actual": "H",
+   "home": {
+    "id": 104,
+    "name": "VfB Stuttgart",
+    "form": {
+     "games": 10,
+     "attack": 0.4666666666666666,
+     "defense": 0.5333333333333333,
+     "homeAttack": 0.6,
+     "homeDefense": 0.4666666666666666,
+     "awayAttack": 0.4761904761904762,
+     "awayDefense": 0.7142857142857143,
+     "streak": 0.2
+    }
+   },
+   "away": {
+    "id": 3,
+    "name": "1. Union Berlin",
+    "form": {
+     "games": 10,
+     "attack": 0.2333333333333333,
+     "defense": 0.7666666666666666,
+     "homeAttack": 0.38095238095238093,
+     "homeDefense": 0.6666666666666666,
+     "awayAttack": 0.13333333333333333,
+     "awayDefense": 1,
+     "streak": -0.8
+    }
+   },
+   "context": {
+    "league": "德甲",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 1.38,
+    "draw": 5.19,
+    "away": 6.61
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "德甲",
+   "leagueId": 1,
+   "homeId": 2,
+   "awayId": 72,
+   "homeName": "1. Köln",
+   "awayName": "RB Leipzig",
+   "homeGoals": 4,
+   "awayGoals": 1,
+   "actual": "H",
+   "home": {
+    "id": 2,
+    "name": "1. Köln",
+    "form": {
+     "games": 10,
+     "attack": 0.39999999999999997,
+     "defense": 0.3666666666666667,
+     "homeAttack": 0.6666666666666666,
+     "homeDefense": 0.3333333333333333,
+     "awayAttack": 0.2222222222222222,
+     "awayDefense": 0.611111111111111,
+     "streak": -0.2
+    }
+   },
+   "away": {
+    "id": 72,
+    "name": "RB Leipzig",
+    "form": {
+     "games": 10,
+     "attack": 1,
+     "defense": 0.5333333333333333,
+     "homeAttack": 1,
+     "homeDefense": 0.2777777777777778,
+     "awayAttack": 0.611111111111111,
+     "awayDefense": 0.7777777777777778,
+     "streak": 0.4
+    }
+   },
+   "context": {
+    "league": "德甲",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 3.54,
+    "draw": 4.04,
+    "away": 1.86
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "德甲",
+   "leagueId": 1,
+   "homeId": 20,
+   "awayId": 34,
+   "homeName": "Borussia Mönchengladbach",
+   "awayName": "Eintracht Frankfurt",
+   "homeGoals": 2,
+   "awayGoals": 2,
+   "actual": "D",
+   "home": {
+    "id": 20,
+    "name": "Borussia Mönchengladbach",
+    "form": {
+     "games": 10,
+     "attack": 0.43333333333333335,
+     "defense": 0.8333333333333334,
+     "homeAttack": 0.4666666666666666,
+     "homeDefense": 0.7333333333333334,
+     "awayAttack": 0.4285714285714286,
+     "awayDefense": 1,
+     "streak": -0.6
+    }
+   },
+   "away": {
+    "id": 34,
+    "name": "Eintracht Frankfurt",
+    "form": {
+     "games": 10,
+     "attack": 0.5333333333333333,
+     "defense": 0.5333333333333333,
+     "homeAttack": 0.5555555555555556,
+     "homeDefense": 0.4444444444444444,
+     "awayAttack": 0.5555555555555556,
+     "awayDefense": 0.8333333333333334,
+     "streak": 0.6
+    }
+   },
+   "context": {
+    "league": "德甲",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 2.88,
+    "draw": 3.84,
+    "away": 2.18
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "意甲",
+   "leagueId": 3,
+   "homeId": 25,
+   "awayId": 103,
+   "homeName": "Cagliari",
+   "awayName": "Venezia",
+   "homeGoals": 0,
+   "awayGoals": 0,
+   "actual": "D",
+   "home": {
+    "id": 25,
+    "name": "Cagliari",
+    "form": {
+     "games": 10,
+     "attack": 0.2333333333333333,
+     "defense": 0.6333333333333333,
+     "homeAttack": 0.16666666666666666,
+     "homeDefense": 0.2777777777777778,
+     "awayAttack": 0.3333333333333333,
+     "awayDefense": 0.6666666666666666,
+     "streak": -0.6
+    }
+   },
+   "away": {
+    "id": 103,
+    "name": "Venezia",
+    "form": {
+     "games": 10,
+     "attack": 0.19999999999999998,
+     "defense": 0.5,
+     "homeAttack": 0.2916666666666667,
+     "homeDefense": 0.5,
+     "awayAttack": 0.16666666666666666,
+     "awayDefense": 0.7777777777777778,
+     "streak": 0
+    }
+   },
+   "context": {
+    "league": "意甲",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 2.59,
+    "draw": 3.19,
+    "away": 2.74
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "意甲",
+   "leagueId": 3,
+   "homeId": 29,
+   "awayId": 18,
+   "homeName": "Como",
+   "awayName": "Bologna",
+   "homeGoals": 2,
+   "awayGoals": 1,
+   "actual": "H",
+   "home": {
+    "id": 29,
+    "name": "Como",
+    "form": {
+     "games": 10,
+     "attack": 0.4666666666666666,
+     "defense": 0.26666666666666666,
+     "homeAttack": 0.5555555555555556,
+     "homeDefense": 0.05555555555555555,
+     "awayAttack": 0.5416666666666666,
+     "awayDefense": 0.4583333333333333,
+     "streak": 0.2
+    }
+   },
+   "away": {
+    "id": 18,
+    "name": "Bologna",
+    "form": {
+     "games": 10,
+     "attack": 0.5333333333333333,
+     "defense": 0.3333333333333333,
+     "homeAttack": 0.38095238095238093,
+     "homeDefense": 0.4285714285714286,
+     "awayAttack": 0.4761904761904762,
+     "awayDefense": 0.2857142857142857,
+     "streak": 0.6
+    }
+   },
+   "context": {
+    "league": "意甲",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 1.59,
+    "draw": 3.95,
+    "away": 5.54
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "意甲",
+   "leagueId": 3,
+   "homeId": 99,
+   "awayId": 100,
+   "homeName": "US Lecce",
+   "awayName": "US Sassuolo",
+   "homeGoals": 0,
+   "awayGoals": 1,
+   "actual": "A",
+   "home": {
+    "id": 99,
+    "name": "US Lecce",
+    "form": {
+     "games": 10,
+     "attack": 0.3,
+     "defense": 0.6666666666666666,
+     "homeAttack": 0.3333333333333333,
+     "homeDefense": 0.7777777777777778,
+     "awayAttack": 0.3333333333333333,
+     "awayDefense": 0.5416666666666666,
+     "streak": -0.4
+    }
+   },
+   "away": {
+    "id": 100,
+    "name": "US Sassuolo",
+    "form": {
+     "games": 10,
+     "attack": 0.3,
+     "defense": 0.8666666666666667,
+     "homeAttack": 0.4761904761904762,
+     "homeDefense": 0.7619047619047619,
+     "awayAttack": 0.3333333333333333,
+     "awayDefense": 0.8095238095238094,
+     "streak": -0.8
+    }
+   },
+   "context": {
+    "league": "意甲",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 2.55,
+    "draw": 3.4,
+    "away": 2.64
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "法甲",
+   "leagueId": 5,
+   "homeId": 56,
+   "awayId": 57,
+   "homeName": "Le Havre",
+   "awayName": "Le Mans",
+   "homeGoals": 2,
+   "awayGoals": 0,
+   "actual": "H",
+   "home": {
+    "id": 56,
+    "name": "Le Havre",
+    "form": {
+     "games": 10,
+     "attack": 0.3333333333333333,
+     "defense": 0.7999999999999999,
+     "homeAttack": 0.19047619047619047,
+     "homeDefense": 0.7619047619047619,
+     "awayAttack": 0.4444444444444444,
+     "awayDefense": 0.6666666666666666,
+     "streak": -0.6
+    }
+   },
+   "away": {
+    "id": 57,
+    "name": "Le Mans",
+    "form": {
+     "games": 10,
+     "attack": 0.39999999999999997,
+     "defense": 0.5333333333333333,
+     "homeAttack": 0.5,
+     "homeDefense": 0.5555555555555556,
+     "awayAttack": 0.38095238095238093,
+     "awayDefense": 0.5714285714285714,
+     "streak": 0.2
+    }
+   },
+   "context": {
+    "league": "法甲",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 2.75,
+    "draw": 3.35,
+    "away": 2.46
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "法甲",
+   "leagueId": 5,
+   "homeId": 67,
+   "awayId": 74,
+   "homeName": "OGC Nice",
+   "awayName": "RC Lens",
+   "homeGoals": 1,
+   "awayGoals": 2,
+   "actual": "A",
+   "home": {
+    "id": 67,
+    "name": "OGC Nice",
+    "form": {
+     "games": 10,
+     "attack": 0.6666666666666666,
+     "defense": 0.43333333333333335,
+     "homeAttack": 0.7619047619047619,
+     "homeDefense": 0.4285714285714286,
+     "awayAttack": 0.2777777777777778,
+     "awayDefense": 0.4444444444444444,
+     "streak": 0.2
+    }
+   },
+   "away": {
+    "id": 74,
+    "name": "RC Lens",
+    "form": {
+     "games": 10,
+     "attack": 0.5666666666666667,
+     "defense": 0.4666666666666666,
+     "homeAttack": 0.5238095238095238,
+     "homeDefense": 0.4285714285714286,
+     "awayAttack": 0.6666666666666666,
+     "awayDefense": 0.5555555555555556,
+     "streak": -0.4
+    }
+   },
+   "context": {
+    "league": "法甲",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 2.31,
+    "draw": 3.59,
+    "away": 2.81
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "法甲",
+   "leagueId": 5,
+   "homeId": 70,
+   "awayId": 109,
+   "homeName": "Paris Saint-Germain",
+   "awayName": "巴黎FC",
+   "homeGoals": 2,
+   "awayGoals": 0,
+   "actual": "H",
+   "home": {
+    "id": 70,
+    "name": "Paris Saint-Germain",
+    "form": {
+     "games": 10,
+     "attack": 0.7999999999999999,
+     "defense": 0.19999999999999998,
+     "homeAttack": 0.6,
+     "homeDefense": 0.19999999999999998,
+     "awayAttack": 0.8333333333333334,
+     "awayDefense": 0.375,
+     "streak": 1
+    }
+   },
+   "away": {
+    "id": 109,
+    "name": "巴黎FC",
+    "form": {
+     "games": 10,
+     "attack": 0.5,
+     "defense": 0.3,
+     "homeAttack": 0.7619047619047619,
+     "homeDefense": 0.2380952380952381,
+     "awayAttack": 0.2777777777777778,
+     "awayDefense": 0.3333333333333333,
+     "streak": 0.4
+    }
+   },
+   "context": {
+    "league": "法甲",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 1.42,
+    "draw": 4.89,
+    "away": 6.29
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "法甲",
+   "leagueId": 5,
+   "homeId": 91,
+   "awayId": 33,
+   "homeName": "Stade Brestois 29",
+   "awayName": "ES Troyes",
+   "homeGoals": 0,
+   "awayGoals": 1,
+   "actual": "A",
+   "home": {
+    "id": 91,
+    "name": "Stade Brestois 29",
+    "form": {
+     "games": 10,
+     "attack": 0.5666666666666667,
+     "defense": 0.3666666666666667,
+     "homeAttack": 0.611111111111111,
+     "homeDefense": 0.3333333333333333,
+     "awayAttack": 0.5714285714285714,
+     "awayDefense": 0.4761904761904762,
+     "streak": 0.6
+    }
+   },
+   "away": {
+    "id": 33,
+    "name": "ES Troyes",
+    "form": {
+     "games": 10,
+     "attack": 0.26666666666666666,
+     "defense": 0.5666666666666667,
+     "homeAttack": 0.4285714285714286,
+     "homeDefense": 0.6666666666666666,
+     "awayAttack": 0.16666666666666666,
+     "awayDefense": 0.5555555555555556,
+     "streak": -0.2
+    }
+   },
+   "context": {
+    "league": "法甲",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 1.75,
+    "draw": 3.74,
+    "away": 4.37
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "法甲",
+   "leagueId": 5,
+   "homeId": 12,
+   "awayId": 75,
+   "homeName": "Angers SCO",
+   "awayName": "RC Strasbourg",
+   "homeGoals": 1,
+   "awayGoals": 0,
+   "actual": "H",
+   "home": {
+    "id": 12,
+    "name": "Angers SCO",
+    "form": {
+     "games": 10,
+     "attack": 0.26666666666666666,
+     "defense": 0.8333333333333334,
+     "homeAttack": 0.3333333333333333,
+     "homeDefense": 0.7619047619047619,
+     "awayAttack": 0.2777777777777778,
+     "awayDefense": 0.7777777777777778,
+     "streak": -1
+    }
+   },
+   "away": {
+    "id": 75,
+    "name": "RC Strasbourg",
+    "form": {
+     "games": 10,
+     "attack": 0.43333333333333335,
+     "defense": 0.6333333333333333,
+     "homeAttack": 0.5,
+     "homeDefense": 0.5,
+     "awayAttack": 0.5714285714285714,
+     "awayDefense": 0.8095238095238094,
+     "streak": -0.2
+    }
+   },
+   "context": {
+    "league": "法甲",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 3.74,
+    "draw": 3.69,
+    "away": 1.89
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "英超",
+   "leagueId": 6,
+   "homeId": 54,
+   "awayId": 65,
+   "homeName": "Ipswich Town",
+   "awayName": "Newcastle United",
+   "homeGoals": 0,
+   "awayGoals": 3,
+   "actual": "A",
+   "home": {
+    "id": 54,
+    "name": "Ipswich Town",
+    "form": {
+     "games": 10,
+     "attack": 0.3666666666666667,
+     "defense": 0.6,
+     "homeAttack": 0.4444444444444444,
+     "homeDefense": 0.5,
+     "awayAttack": 0.4166666666666667,
+     "awayDefense": 0.7916666666666666,
+     "streak": -0.8
+    }
+   },
+   "away": {
+    "id": 65,
+    "name": "Newcastle United",
+    "form": {
+     "games": 10,
+     "attack": 0.3666666666666667,
+     "defense": 0.39999999999999997,
+     "homeAttack": 0.4166666666666667,
+     "homeDefense": 0.4583333333333333,
+     "awayAttack": 0.4444444444444444,
+     "awayDefense": 0.5,
+     "streak": 0.2
+    }
+   },
+   "context": {
+    "league": "英超",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 3.51,
+    "draw": 3.57,
+    "away": 2
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "英超",
+   "leagueId": 6,
+   "homeId": 61,
+   "awayId": 58,
+   "homeName": "Liverpool",
+   "awayName": "Leeds United",
+   "homeGoals": 0,
+   "awayGoals": 0,
+   "actual": "D",
+   "home": {
+    "id": 61,
+    "name": "Liverpool",
+    "form": {
+     "games": 10,
+     "attack": 0.5,
+     "defense": 0.3666666666666667,
+     "homeAttack": 0.4761904761904762,
+     "homeDefense": 0.3333333333333333,
+     "awayAttack": 0.5238095238095238,
+     "awayDefense": 0.38095238095238093,
+     "streak": 0.4
+    }
+   },
+   "away": {
+    "id": 58,
+    "name": "Leeds United",
+    "form": {
+     "games": 10,
+     "attack": 0.39999999999999997,
+     "defense": 0.3,
+     "homeAttack": 0.5714285714285714,
+     "homeDefense": 0.19047619047619047,
+     "awayAttack": 0.3333333333333333,
+     "awayDefense": 0.38095238095238093,
+     "streak": 0.6
+    }
+   },
+   "context": {
+    "league": "英超",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 1.83,
+    "draw": 3.71,
+    "away": 3.96
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "英超",
+   "leagueId": 6,
+   "homeId": 47,
+   "awayId": 21,
+   "homeName": "Fulham",
+   "awayName": "Brentford",
+   "homeGoals": 0,
+   "awayGoals": 2,
+   "actual": "A",
+   "home": {
+    "id": 47,
+    "name": "Fulham",
+    "form": {
+     "games": 10,
+     "attack": 0.3666666666666667,
+     "defense": 0.3666666666666667,
+     "homeAttack": 0.4444444444444444,
+     "homeDefense": 0.5555555555555556,
+     "awayAttack": 0.2916666666666667,
+     "awayDefense": 0.3333333333333333,
+     "streak": -0.2
+    }
+   },
+   "away": {
+    "id": 21,
+    "name": "Brentford",
+    "form": {
+     "games": 10,
+     "attack": 0.6333333333333333,
+     "defense": 0.3,
+     "homeAttack": 0.6666666666666666,
+     "homeDefense": 0.20833333333333334,
+     "awayAttack": 0.5555555555555556,
+     "awayDefense": 0.4444444444444444,
+     "streak": 0.2
+    }
+   },
+   "context": {
+    "league": "英超",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 3.01,
+    "draw": 3.48,
+    "away": 2.25
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "英超",
+   "leagueId": 6,
+   "homeId": 63,
+   "awayId": 27,
+   "homeName": "Manchester City",
+   "awayName": "Chelsea",
+   "homeGoals": 3,
+   "awayGoals": 3,
+   "actual": "D",
+   "home": {
+    "id": 63,
+    "name": "Manchester City",
+    "form": {
+     "games": 10,
+     "attack": 0.6333333333333333,
+     "defense": 0.5,
+     "homeAttack": 0.6666666666666666,
+     "homeDefense": 0.38095238095238093,
+     "awayAttack": 0.6190476190476191,
+     "awayDefense": 0.4285714285714286,
+     "streak": 0
+    }
+   },
+   "away": {
+    "id": 27,
+    "name": "Chelsea",
+    "form": {
+     "games": 10,
+     "attack": 0.5666666666666667,
+     "defense": 0.5,
+     "homeAttack": 0.7916666666666666,
+     "homeDefense": 0.5416666666666666,
+     "awayAttack": 0.4444444444444444,
+     "awayDefense": 0.611111111111111,
+     "streak": -0.2
+    }
+   },
+   "context": {
+    "league": "英超",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 1.59,
+    "draw": 4.43,
+    "away": 4.77
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "西甲",
+   "leagueId": 10,
+   "homeId": 106,
+   "awayId": 78,
+   "homeName": "Villarreal",
+   "awayName": "Rayo Vallecano Madrid",
+   "homeGoals": 2,
+   "awayGoals": 0,
+   "actual": "H",
+   "home": {
+    "id": 106,
+    "name": "Villarreal",
+    "form": {
+     "games": 10,
+     "attack": 0.5666666666666667,
+     "defense": 0.3333333333333333,
+     "homeAttack": 0.5238095238095238,
+     "homeDefense": 0.38095238095238093,
+     "awayAttack": 0.5416666666666666,
+     "awayDefense": 0.5,
+     "streak": 0.2
+    }
+   },
+   "away": {
+    "id": 78,
+    "name": "Rayo Vallecano Madrid",
+    "form": {
+     "games": 10,
+     "attack": 0.3333333333333333,
+     "defense": 0.4666666666666666,
+     "homeAttack": 0.4583333333333333,
+     "homeDefense": 0.5833333333333334,
+     "awayAttack": 0.3333333333333333,
+     "awayDefense": 0.6666666666666666,
+     "streak": 0.2
+    }
+   },
+   "context": {
+    "league": "西甲",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 1.63,
+    "draw": 4.16,
+    "away": 4.72
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "西甲",
+   "leagueId": 10,
+   "homeId": 59,
+   "awayId": 32,
+   "homeName": "Levante",
+   "awayName": "Deportivo Alavés",
+   "homeGoals": 3,
+   "awayGoals": 3,
+   "actual": "D",
+   "home": {
+    "id": 59,
+    "name": "Levante",
+    "form": {
+     "games": 10,
+     "attack": 0.39999999999999997,
+     "defense": 0.6,
+     "homeAttack": 0.7142857142857143,
+     "homeDefense": 0.7619047619047619,
+     "awayAttack": 0.16666666666666666,
+     "awayDefense": 0.4583333333333333,
+     "streak": -0.6
+    }
+   },
+   "away": {
+    "id": 32,
+    "name": "Deportivo Alavés",
+    "form": {
+     "games": 10,
+     "attack": 0.3666666666666667,
+     "defense": 0.5333333333333333,
+     "homeAttack": 0.6666666666666666,
+     "homeDefense": 0.375,
+     "awayAttack": 0.2857142857142857,
+     "awayDefense": 0.5714285714285714,
+     "streak": 0.2
+    }
+   },
+   "context": {
+    "league": "西甲",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 2.62,
+    "draw": 3.32,
+    "away": 2.62
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "西甲",
+   "leagueId": 10,
+   "homeId": 79,
+   "awayId": 82,
+   "homeName": "Real Betis",
+   "awayName": "Real Racing Club Santander",
+   "homeGoals": 1,
+   "awayGoals": 1,
+   "actual": "D",
+   "home": {
+    "id": 79,
+    "name": "Real Betis",
+    "form": {
+     "games": 10,
+     "attack": 0.6666666666666666,
+     "defense": 0.5333333333333333,
+     "homeAttack": 0.5714285714285714,
+     "homeDefense": 0.4285714285714286,
+     "awayAttack": 0.625,
+     "awayDefense": 0.5416666666666666,
+     "streak": 0.4
+    }
+   },
+   "away": {
+    "id": 82,
+    "name": "Real Racing Club Santander",
+    "form": {
+     "games": 10,
+     "attack": 0.5,
+     "defense": 0.8666666666666667,
+     "homeAttack": 0.625,
+     "homeDefense": 0.625,
+     "awayAttack": 0.4285714285714286,
+     "awayDefense": 0.9523809523809524,
+     "streak": 0.2
+    }
+   },
+   "context": {
+    "league": "西甲",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 1.42,
+    "draw": 5.15,
+    "away": 5.94
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-12",
+   "season": "2026-27",
+   "league": "西甲",
+   "leagueId": 10,
+   "homeId": 62,
+   "awayId": 38,
+   "homeName": "Malaga",
+   "awayName": "FC Barcelona",
+   "homeGoals": 0,
+   "awayGoals": 6,
+   "actual": "A",
+   "home": {
+    "id": 62,
+    "name": "Malaga",
+    "form": {
+     "games": 10,
+     "attack": 0.3666666666666667,
+     "defense": 0.8666666666666667,
+     "homeAttack": 0.4285714285714286,
+     "homeDefense": 0.7619047619047619,
+     "awayAttack": 0.16666666666666666,
+     "awayDefense": 0.75,
+     "streak": -1
+    }
+   },
+   "away": {
+    "id": 38,
+    "name": "FC Barcelona",
+    "form": {
+     "games": 10,
+     "attack": 1,
+     "defense": 0.39999999999999997,
+     "homeAttack": 1,
+     "homeDefense": 0.4583333333333333,
+     "awayAttack": 1,
+     "awayDefense": 0.3333333333333333,
+     "streak": 1
+    }
+   },
+   "context": {
+    "league": "西甲",
+    "kickoff": "2026-12-12T00:00:00"
+   },
+   "odds": {
+    "home": 16.94,
+    "draw": 10.13,
+    "away": 1.11
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "德甲",
+   "leagueId": 1,
+   "homeId": 89,
+   "awayId": 17,
+   "homeName": "SV Werder Bremen",
+   "awayName": "Bayer 04 Leverkusen",
+   "homeGoals": 0,
+   "awayGoals": 3,
+   "actual": "A",
+   "home": {
+    "id": 89,
+    "name": "SV Werder Bremen",
+    "form": {
+     "games": 10,
+     "attack": 0.7000000000000001,
+     "defense": 0.5,
+     "homeAttack": 0.9444444444444445,
+     "homeDefense": 0.4444444444444444,
+     "awayAttack": 0.4444444444444444,
+     "awayDefense": 0.6666666666666666,
+     "streak": 0
+    }
+   },
+   "away": {
+    "id": 17,
+    "name": "Bayer 04 Leverkusen",
+    "form": {
+     "games": 10,
+     "attack": 0.7666666666666666,
+     "defense": 0.5333333333333333,
+     "homeAttack": 0.9444444444444445,
+     "homeDefense": 0.3333333333333333,
+     "awayAttack": 0.6666666666666666,
+     "awayDefense": 0.7222222222222222,
+     "streak": 0.6
+    }
+   },
+   "context": {
+    "league": "德甲",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 3.6,
+    "draw": 4.17,
+    "away": 1.82
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "德甲",
+   "leagueId": 1,
+   "homeId": 0,
+   "awayId": 84,
+   "homeName": "1. FSV Mainz",
+   "awayName": "SC Freiburg",
+   "homeGoals": 1,
+   "awayGoals": 4,
+   "actual": "A",
+   "home": {
+    "id": 0,
+    "name": "1. FSV Mainz",
+    "form": {
+     "games": 10,
+     "attack": 0.6333333333333333,
+     "defense": 0.7999999999999999,
+     "homeAttack": 0.5,
+     "homeDefense": 0.7222222222222222,
+     "awayAttack": 0.8333333333333334,
+     "awayDefense": 0.611111111111111,
+     "streak": -0.2
+    }
+   },
+   "away": {
+    "id": 84,
+    "name": "SC Freiburg",
+    "form": {
+     "games": 10,
+     "attack": 0.6333333333333333,
+     "defense": 0.39999999999999997,
+     "homeAttack": 0.8095238095238094,
+     "homeDefense": 0.38095238095238093,
+     "awayAttack": 0.4666666666666666,
+     "awayDefense": 0.3333333333333333,
+     "streak": 0.6
+    }
+   },
+   "context": {
+    "league": "德甲",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 2.35,
+    "draw": 3.48,
+    "away": 2.81
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "德甲",
+   "leagueId": 1,
+   "homeId": 94,
+   "awayId": 39,
+   "homeName": "TSG 1899 Hoffenheim",
+   "awayName": "FC Bayern München",
+   "homeGoals": 3,
+   "awayGoals": 1,
+   "actual": "H",
+   "home": {
+    "id": 94,
+    "name": "TSG 1899 Hoffenheim",
+    "form": {
+     "games": 10,
+     "attack": 0.43333333333333335,
+     "defense": 0.5666666666666667,
+     "homeAttack": 0.611111111111111,
+     "homeDefense": 0.6666666666666666,
+     "awayAttack": 0.3333333333333333,
+     "awayDefense": 0.611111111111111,
+     "streak": -0.4
+    }
+   },
+   "away": {
+    "id": 39,
+    "name": "FC Bayern München",
+    "form": {
+     "games": 10,
+     "attack": 0.8666666666666667,
+     "defense": 0.3,
+     "homeAttack": 1,
+     "homeDefense": 0.2777777777777778,
+     "awayAttack": 0.5,
+     "awayDefense": 0.2777777777777778,
+     "streak": 0.4
+    }
+   },
+   "context": {
+    "league": "德甲",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 3.84,
+    "draw": 4.27,
+    "away": 1.74
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "意甲",
+   "leagueId": 3,
+   "homeId": 40,
+   "awayId": 95,
+   "homeName": "FC Internazionale Milano",
+   "awayName": "Torino",
+   "homeGoals": 3,
+   "awayGoals": 3,
+   "actual": "D",
+   "home": {
+    "id": 40,
+    "name": "FC Internazionale Milano",
+    "form": {
+     "games": 10,
+     "attack": 0.9,
+     "defense": 0.5,
+     "homeAttack": 1,
+     "homeDefense": 0.3333333333333333,
+     "awayAttack": 0.8095238095238094,
+     "awayDefense": 0.6666666666666666,
+     "streak": 0.2
+    }
+   },
+   "away": {
+    "id": 95,
+    "name": "Torino",
+    "form": {
+     "games": 10,
+     "attack": 0.4666666666666666,
+     "defense": 0.5,
+     "homeAttack": 0.4285714285714286,
+     "homeDefense": 0.6190476190476191,
+     "awayAttack": 0.4285714285714286,
+     "awayDefense": 0.4285714285714286,
+     "streak": -0.6
+    }
+   },
+   "context": {
+    "league": "意甲",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 1.23,
+    "draw": 6.56,
+    "away": 10.11
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "意甲",
+   "leagueId": 3,
+   "homeId": 71,
+   "awayId": 7,
+   "homeName": "Parma",
+   "awayName": "ACF Fiorentina",
+   "homeGoals": 1,
+   "awayGoals": 0,
+   "actual": "H",
+   "home": {
+    "id": 71,
+    "name": "Parma",
+    "form": {
+     "games": 10,
+     "attack": 0.26666666666666666,
+     "defense": 0.6666666666666666,
+     "homeAttack": 0.2380952380952381,
+     "homeDefense": 0.6190476190476191,
+     "awayAttack": 0.2380952380952381,
+     "awayDefense": 0.6190476190476191,
+     "streak": -0.6
+    }
+   },
+   "away": {
+    "id": 7,
+    "name": "ACF Fiorentina",
+    "form": {
+     "games": 10,
+     "attack": 0.5,
+     "defense": 0.6333333333333333,
+     "homeAttack": 0.4761904761904762,
+     "homeDefense": 0.6666666666666666,
+     "awayAttack": 0.4761904761904762,
+     "awayDefense": 0.7619047619047619,
+     "streak": 0
+    }
+   },
+   "context": {
+    "league": "意甲",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 5.45,
+    "draw": 4.15,
+    "away": 1.56
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "意甲",
+   "leagueId": 3,
+   "homeId": 86,
+   "awayId": 11,
+   "homeName": "SS Lazio",
+   "awayName": "AS Roma",
+   "homeGoals": 2,
+   "awayGoals": 1,
+   "actual": "H",
+   "home": {
+    "id": 86,
+    "name": "SS Lazio",
+    "form": {
+     "games": 10,
+     "attack": 0.8666666666666667,
+     "defense": 0.3,
+     "homeAttack": 0.7142857142857143,
+     "homeDefense": 0.3333333333333333,
+     "awayAttack": 0.8095238095238094,
+     "awayDefense": 0.2380952380952381,
+     "streak": 0.6
+    }
+   },
+   "away": {
+    "id": 11,
+    "name": "AS Roma",
+    "form": {
+     "games": 10,
+     "attack": 0.9333333333333332,
+     "defense": 0.3666666666666667,
+     "homeAttack": 1,
+     "homeDefense": 0.2380952380952381,
+     "awayAttack": 0.9047619047619048,
+     "awayDefense": 0.3333333333333333,
+     "streak": 0.6
+    }
+   },
+   "context": {
+    "league": "意甲",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 3.44,
+    "draw": 3.58,
+    "away": 2.02
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "意甲",
+   "leagueId": 3,
+   "homeId": 87,
+   "awayId": 4,
+   "homeName": "SSC Napoli",
+   "awayName": "AC Milan",
+   "homeGoals": 1,
+   "awayGoals": 1,
+   "actual": "D",
+   "home": {
+    "id": 87,
+    "name": "SSC Napoli",
+    "form": {
+     "games": 10,
+     "attack": 0.43333333333333335,
+     "defense": 0.3333333333333333,
+     "homeAttack": 0.4761904761904762,
+     "homeDefense": 0.3333333333333333,
+     "awayAttack": 0.4285714285714286,
+     "awayDefense": 0.38095238095238093,
+     "streak": -0.2
+    }
+   },
+   "away": {
+    "id": 4,
+    "name": "AC Milan",
+    "form": {
+     "games": 10,
+     "attack": 0.7666666666666666,
+     "defense": 0.3333333333333333,
+     "homeAttack": 0.9047619047619048,
+     "homeDefense": 0.38095238095238093,
+     "awayAttack": 0.5238095238095238,
+     "awayDefense": 0.2857142857142857,
+     "streak": 1
+    }
+   },
+   "context": {
+    "league": "意甲",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 2.25,
+    "draw": 3.37,
+    "away": 3.1
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "法甲",
+   "leagueId": 5,
+   "homeId": 41,
+   "awayId": 60,
+   "homeName": "FC Lorient",
+   "awayName": "Lille OSC",
+   "homeGoals": 2,
+   "awayGoals": 0,
+   "actual": "H",
+   "home": {
+    "id": 41,
+    "name": "FC Lorient",
+    "form": {
+     "games": 10,
+     "attack": 0.3333333333333333,
+     "defense": 0.3,
+     "homeAttack": 0.3333333333333333,
+     "homeDefense": 0.3888888888888889,
+     "awayAttack": 0.2857142857142857,
+     "awayDefense": 0.19047619047619047,
+     "streak": 0
+    }
+   },
+   "away": {
+    "id": 60,
+    "name": "Lille OSC",
+    "form": {
+     "games": 10,
+     "attack": 0.3666666666666667,
+     "defense": 0.3,
+     "homeAttack": 0.38095238095238093,
+     "homeDefense": 0.2380952380952381,
+     "awayAttack": 0.4444444444444444,
+     "awayDefense": 0.3333333333333333,
+     "streak": 0
+    }
+   },
+   "context": {
+    "league": "法甲",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 2.95,
+    "draw": 3.11,
+    "away": 2.45
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "法甲",
+   "leagueId": 5,
+   "homeId": 68,
+   "awayId": 69,
+   "homeName": "Olympique Lyonnais",
+   "awayName": "Olympique Marseille",
+   "homeGoals": 1,
+   "awayGoals": 2,
+   "actual": "A",
+   "home": {
+    "id": 68,
+    "name": "Olympique Lyonnais",
+    "form": {
+     "games": 10,
+     "attack": 0.43333333333333335,
+     "defense": 0.3666666666666667,
+     "homeAttack": 0.7222222222222222,
+     "homeDefense": 0.3333333333333333,
+     "awayAttack": 0.2857142857142857,
+     "awayDefense": 0.3333333333333333,
+     "streak": 0.2
+    }
+   },
+   "away": {
+    "id": 69,
+    "name": "Olympique Marseille",
+    "form": {
+     "games": 10,
+     "attack": 0.7000000000000001,
+     "defense": 0.39999999999999997,
+     "homeAttack": 0.7619047619047619,
+     "homeDefense": 0.5238095238095238,
+     "awayAttack": 0.611111111111111,
+     "awayDefense": 0.3333333333333333,
+     "streak": 0.6
+    }
+   },
+   "context": {
+    "league": "法甲",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 2.15,
+    "draw": 3.54,
+    "away": 3.1
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "法甲",
+   "leagueId": 5,
+   "homeId": 92,
+   "awayId": 10,
+   "homeName": "Stade Rennais",
+   "awayName": "AS Monaco",
+   "homeGoals": 4,
+   "awayGoals": 2,
+   "actual": "H",
+   "home": {
+    "id": 92,
+    "name": "Stade Rennais",
+    "form": {
+     "games": 10,
+     "attack": 0.7000000000000001,
+     "defense": 0.7666666666666666,
+     "homeAttack": 0.8571428571428572,
+     "homeDefense": 0.4761904761904762,
+     "awayAttack": 0.5555555555555556,
+     "awayDefense": 1,
+     "streak": -0.4
+    }
+   },
+   "away": {
+    "id": 10,
+    "name": "AS Monaco",
+    "form": {
+     "games": 10,
+     "attack": 0.4666666666666666,
+     "defense": 0.43333333333333335,
+     "homeAttack": 0.5555555555555556,
+     "homeDefense": 0.3333333333333333,
+     "awayAttack": 0.4285714285714286,
+     "awayDefense": 0.38095238095238093,
+     "streak": 0.2
+    }
+   },
+   "context": {
+    "league": "法甲",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 2.35,
+    "draw": 3.55,
+    "away": 2.76
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "英超",
+   "leagueId": 6,
+   "homeId": 22,
+   "awayId": 36,
+   "homeName": "Brighton & Hove Albion",
+   "awayName": "Everton",
+   "homeGoals": 2,
+   "awayGoals": 1,
+   "actual": "H",
+   "home": {
+    "id": 22,
+    "name": "Brighton & Hove Albion",
+    "form": {
+     "games": 10,
+     "attack": 0.43333333333333335,
+     "defense": 0.16666666666666666,
+     "homeAttack": 0.8333333333333334,
+     "homeDefense": 0.1111111111111111,
+     "awayAttack": 0.4583333333333333,
+     "awayDefense": 0.3333333333333333,
+     "streak": -0.2
+    }
+   },
+   "away": {
+    "id": 36,
+    "name": "Everton",
+    "form": {
+     "games": 10,
+     "attack": 0.3666666666666667,
+     "defense": 0.5333333333333333,
+     "homeAttack": 0.5238095238095238,
+     "homeDefense": 0.38095238095238093,
+     "awayAttack": 0.2380952380952381,
+     "awayDefense": 0.5238095238095238,
+     "streak": -0.2
+    }
+   },
+   "context": {
+    "league": "英超",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 1.69,
+    "draw": 3.92,
+    "away": 4.6
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "英超",
+   "leagueId": 6,
+   "homeId": 93,
+   "awayId": 66,
+   "homeName": "Sunderland",
+   "awayName": "Nottingham Forest",
+   "homeGoals": 2,
+   "awayGoals": 2,
+   "actual": "D",
+   "home": {
+    "id": 93,
+    "name": "Sunderland",
+    "form": {
+     "games": 10,
+     "attack": 0.2333333333333333,
+     "defense": 0.5333333333333333,
+     "homeAttack": 0.1111111111111111,
+     "homeDefense": 0.3333333333333333,
+     "awayAttack": 0.3333333333333333,
+     "awayDefense": 0.625,
+     "streak": 0
+    }
+   },
+   "away": {
+    "id": 66,
+    "name": "Nottingham Forest",
+    "form": {
+     "games": 10,
+     "attack": 0.3,
+     "defense": 0.4666666666666666,
+     "homeAttack": 0.2857142857142857,
+     "homeDefense": 0.2857142857142857,
+     "awayAttack": 0.3333333333333333,
+     "awayDefense": 0.5714285714285714,
+     "streak": 0.2
+    }
+   },
+   "context": {
+    "league": "英超",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 3.68,
+    "draw": 3.11,
+    "away": 2.12
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "英超",
+   "leagueId": 6,
+   "homeId": 31,
+   "awayId": 64,
+   "homeName": "Crystal Palace",
+   "awayName": "Manchester United",
+   "homeGoals": 2,
+   "awayGoals": 1,
+   "actual": "H",
+   "home": {
+    "id": 31,
+    "name": "Crystal Palace",
+    "form": {
+     "games": 10,
+     "attack": 0.39999999999999997,
+     "defense": 0.7999999999999999,
+     "homeAttack": 0.5,
+     "homeDefense": 0.8888888888888888,
+     "awayAttack": 0.375,
+     "awayDefense": 0.7916666666666666,
+     "streak": -0.8
+    }
+   },
+   "away": {
+    "id": 64,
+    "name": "Manchester United",
+    "form": {
+     "games": 10,
+     "attack": 0.3666666666666667,
+     "defense": 0.7666666666666666,
+     "homeAttack": 0.6190476190476191,
+     "homeDefense": 0.7619047619047619,
+     "awayAttack": 0.2380952380952381,
+     "awayDefense": 0.6666666666666666,
+     "streak": -0.4
+    }
+   },
+   "context": {
+    "league": "英超",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 3.08,
+    "draw": 3.74,
+    "away": 2.11
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "英超",
+   "leagueId": 6,
+   "homeId": 30,
+   "awayId": 14,
+   "homeName": "Coventry City",
+   "awayName": "Aston Villa",
+   "homeGoals": 0,
+   "awayGoals": 6,
+   "actual": "A",
+   "home": {
+    "id": 30,
+    "name": "Coventry City",
+    "form": {
+     "games": 10,
+     "attack": 0.5333333333333333,
+     "defense": 0.5666666666666667,
+     "homeAttack": 0.5714285714285714,
+     "homeDefense": 0.5238095238095238,
+     "awayAttack": 0.19047619047619047,
+     "awayDefense": 0.7619047619047619,
+     "streak": -0.2
+    }
+   },
+   "away": {
+    "id": 14,
+    "name": "Aston Villa",
+    "form": {
+     "games": 10,
+     "attack": 0.6666666666666666,
+     "defense": 0.5333333333333333,
+     "homeAttack": 0.4583333333333333,
+     "homeDefense": 0.4583333333333333,
+     "awayAttack": 0.5555555555555556,
+     "awayDefense": 0.6666666666666666,
+     "streak": 0.2
+    }
+   },
+   "context": {
+    "league": "英超",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 3.63,
+    "draw": 3.56,
+    "away": 1.96
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "英超",
+   "leagueId": 6,
+   "homeId": 13,
+   "awayId": 8,
+   "homeName": "Arsenal",
+   "awayName": "AFC Bournemouth",
+   "homeGoals": 4,
+   "awayGoals": 1,
+   "actual": "H",
+   "home": {
+    "id": 13,
+    "name": "Arsenal",
+    "form": {
+     "games": 10,
+     "attack": 0.43333333333333335,
+     "defense": 0.3333333333333333,
+     "homeAttack": 0.6666666666666666,
+     "homeDefense": 0.2222222222222222,
+     "awayAttack": 0.375,
+     "awayDefense": 0.2916666666666667,
+     "streak": 0.2
+    }
+   },
+   "away": {
+    "id": 8,
+    "name": "AFC Bournemouth",
+    "form": {
+     "games": 10,
+     "attack": 0.4666666666666666,
+     "defense": 0.3333333333333333,
+     "homeAttack": 0.375,
+     "homeDefense": 0.25,
+     "awayAttack": 0.611111111111111,
+     "awayDefense": 0.611111111111111,
+     "streak": 0.4
+    }
+   },
+   "context": {
+    "league": "英超",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 1.58,
+    "draw": 4.03,
+    "away": 5.42
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "西甲",
+   "leagueId": 10,
+   "homeId": 73,
+   "awayId": 16,
+   "homeName": "RC Deportivo La Coruña",
+   "awayName": "Athletic Club",
+   "homeGoals": 1,
+   "awayGoals": 1,
+   "actual": "D",
+   "home": {
+    "id": 73,
+    "name": "RC Deportivo La Coruña",
+    "form": {
+     "games": 10,
+     "attack": 0.3333333333333333,
+     "defense": 0.5666666666666667,
+     "homeAttack": 0.4285714285714286,
+     "homeDefense": 0.5238095238095238,
+     "awayAttack": 0.4166666666666667,
+     "awayDefense": 0.5,
+     "streak": 0
+    }
+   },
+   "away": {
+    "id": 16,
+    "name": "Athletic Club",
+    "form": {
+     "games": 10,
+     "attack": 0.6,
+     "defense": 0.3333333333333333,
+     "homeAttack": 0.5,
+     "homeDefense": 0.2916666666666667,
+     "awayAttack": 0.6190476190476191,
+     "awayDefense": 0.4285714285714286,
+     "streak": 0.2
+    }
+   },
+   "context": {
+    "league": "西甲",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 3.26,
+    "draw": 3.36,
+    "away": 2.15
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "西甲",
+   "leagueId": 10,
+   "homeId": 83,
+   "awayId": 49,
+   "homeName": "Real Sociedad Fútbol",
+   "awayName": "Getafe",
+   "homeGoals": 2,
+   "awayGoals": 0,
+   "actual": "H",
+   "home": {
+    "id": 83,
+    "name": "Real Sociedad Fútbol",
+    "form": {
+     "games": 10,
+     "attack": 0.6666666666666666,
+     "defense": 0.7666666666666666,
+     "homeAttack": 0.4166666666666667,
+     "homeDefense": 0.625,
+     "awayAttack": 0.6666666666666666,
+     "awayDefense": 0.7916666666666666,
+     "streak": -0.6
+    }
+   },
+   "away": {
+    "id": 49,
+    "name": "Getafe",
+    "form": {
+     "games": 10,
+     "attack": 0.16666666666666666,
+     "defense": 0.6,
+     "homeAttack": 0.3333333333333333,
+     "homeDefense": 0.4166666666666667,
+     "awayAttack": 0,
+     "awayDefense": 0.6666666666666666,
+     "streak": -0.4
+    }
+   },
+   "context": {
+    "league": "西甲",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 1.53,
+    "draw": 4.17,
+    "away": 5.81
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "西甲",
+   "leagueId": 10,
+   "homeId": 80,
+   "awayId": 24,
+   "homeName": "Real Madrid",
+   "awayName": "CA Osasuna",
+   "homeGoals": 5,
+   "awayGoals": 0,
+   "actual": "H",
+   "home": {
+    "id": 80,
+    "name": "Real Madrid",
+    "form": {
+     "games": 10,
+     "attack": 0.7333333333333334,
+     "defense": 0.26666666666666666,
+     "homeAttack": 0.9523809523809524,
+     "homeDefense": 0.2857142857142857,
+     "awayAttack": 0.7083333333333334,
+     "awayDefense": 0.2916666666666667,
+     "streak": 0.4
+    }
+   },
+   "away": {
+    "id": 24,
+    "name": "CA Osasuna",
+    "form": {
+     "games": 10,
+     "attack": 0.3666666666666667,
+     "defense": 0.5333333333333333,
+     "homeAttack": 0.3333333333333333,
+     "homeDefense": 0.16666666666666666,
+     "awayAttack": 0.38095238095238093,
+     "awayDefense": 0.9523809523809524,
+     "streak": 0.2
+    }
+   },
+   "context": {
+    "league": "西甲",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 1.12,
+    "draw": 9.04,
+    "away": 16.13
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-13",
+   "season": "2026-27",
+   "league": "西甲",
+   "leagueId": 10,
+   "homeId": 28,
+   "awayId": 102,
+   "homeName": "Club Atlético Madrid",
+   "awayName": "Valencia",
+   "homeGoals": 2,
+   "awayGoals": 2,
+   "actual": "D",
+   "home": {
+    "id": 28,
+    "name": "Club Atlético Madrid",
+    "form": {
+     "games": 10,
+     "attack": 0.7000000000000001,
+     "defense": 0.4666666666666666,
+     "homeAttack": 0.8095238095238094,
+     "homeDefense": 0.5238095238095238,
+     "awayAttack": 0.625,
+     "awayDefense": 0.3333333333333333,
+     "streak": -0.2
+    }
+   },
+   "away": {
+    "id": 102,
+    "name": "Valencia",
+    "form": {
+     "games": 10,
+     "attack": 0.39999999999999997,
+     "defense": 0.3666666666666667,
+     "homeAttack": 0.16666666666666666,
+     "homeDefense": 0.625,
+     "awayAttack": 0.4285714285714286,
+     "awayDefense": 0.2857142857142857,
+     "streak": 0.4
+    }
+   },
+   "context": {
+    "league": "西甲",
+    "kickoff": "2026-12-13T00:00:00"
+   },
+   "odds": {
+    "home": 1.31,
+    "draw": 5.23,
+    "away": 8.92
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-14",
+   "season": "2026-27",
+   "league": "意甲",
+   "leagueId": 3,
+   "homeId": 15,
+   "awayId": 48,
+   "homeName": "Atalanta BC",
+   "awayName": "Genoa",
+   "homeGoals": 3,
+   "awayGoals": 0,
+   "actual": "H",
+   "home": {
+    "id": 15,
+    "name": "Atalanta BC",
+    "form": {
+     "games": 10,
+     "attack": 0.6666666666666666,
+     "defense": 0.7333333333333334,
+     "homeAttack": 0.7142857142857143,
+     "homeDefense": 0.7142857142857143,
+     "awayAttack": 0.4761904761904762,
+     "awayDefense": 0.5714285714285714,
+     "streak": 0.2
+    }
+   },
+   "away": {
+    "id": 48,
+    "name": "Genoa",
+    "form": {
+     "games": 10,
+     "attack": 0.43333333333333335,
+     "defense": 0.4666666666666666,
+     "homeAttack": 0.4166666666666667,
+     "homeDefense": 0.5,
+     "awayAttack": 0.2777777777777778,
+     "awayDefense": 0.5555555555555556,
+     "streak": 0
+    }
+   },
+   "context": {
+    "league": "意甲",
+    "kickoff": "2026-12-14T00:00:00"
+   },
+   "odds": {
+    "home": 1.79,
+    "draw": 3.81,
+    "away": 4.09
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-14",
+   "season": "2026-27",
+   "league": "意甲",
+   "leagueId": 3,
+   "homeId": 55,
+   "awayId": 5,
+   "homeName": "Juventus",
+   "awayName": "AC Monza",
+   "homeGoals": 1,
+   "awayGoals": 2,
+   "actual": "A",
+   "home": {
+    "id": 55,
+    "name": "Juventus",
+    "form": {
+     "games": 10,
+     "attack": 0.5666666666666667,
+     "defense": 0.3666666666666667,
+     "homeAttack": 0.7142857142857143,
+     "homeDefense": 0.19047619047619047,
+     "awayAttack": 0.38095238095238093,
+     "awayDefense": 0.5238095238095238,
+     "streak": 0.4
+    }
+   },
+   "away": {
+    "id": 5,
+    "name": "AC Monza",
+    "form": {
+     "games": 10,
+     "attack": 0.5333333333333333,
+     "defense": 0.6,
+     "homeAttack": 0.6666666666666666,
+     "homeDefense": 0.4285714285714286,
+     "awayAttack": 0.38095238095238093,
+     "awayDefense": 0.9523809523809524,
+     "streak": -0.2
+    }
+   },
+   "context": {
+    "league": "意甲",
+    "kickoff": "2026-12-14T00:00:00"
+   },
+   "odds": {
+    "home": 1.41,
+    "draw": 4.73,
+    "away": 7.09
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-14",
+   "season": "2026-27",
+   "league": "英超",
+   "leagueId": 6,
+   "homeId": 53,
+   "awayId": 96,
+   "homeName": "Hull City",
+   "awayName": "Tottenham Hotspur",
+   "homeGoals": 2,
+   "awayGoals": 0,
+   "actual": "H",
+   "home": {
+    "id": 53,
+    "name": "Hull City",
+    "form": {
+     "games": 10,
+     "attack": 0.4666666666666666,
+     "defense": 0.39999999999999997,
+     "homeAttack": 0.4761904761904762,
+     "homeDefense": 0.2857142857142857,
+     "awayAttack": 0.4285714285714286,
+     "awayDefense": 0.38095238095238093,
+     "streak": 0.4
+    }
+   },
+   "away": {
+    "id": 96,
+    "name": "Tottenham Hotspur",
+    "form": {
+     "games": 10,
+     "attack": 0.5333333333333333,
+     "defense": 0.26666666666666666,
+     "homeAttack": 0.4583333333333333,
+     "homeDefense": 0.3333333333333333,
+     "awayAttack": 0.2777777777777778,
+     "awayDefense": 0.2777777777777778,
+     "streak": 0.2
+    }
+   },
+   "context": {
+    "league": "英超",
+    "kickoff": "2026-12-14T00:00:00"
+   },
+   "odds": {
+    "home": 4.51,
+    "draw": 3.69,
+    "away": 1.74
+   },
+   "split": "test"
+  },
+  {
+   "date": "2026-12-14",
+   "season": "2026-27",
+   "league": "西甲",
+   "leagueId": 10,
+   "homeId": 76,
+   "awayId": 26,
+   "homeName": "RCD Espanyol Barcelona",
+   "awayName": "Celta Vigo",
+   "homeGoals": 1,
+   "awayGoals": 1,
+   "actual": "D",
+   "home": {
+    "id": 76,
+    "name": "RCD Espanyol Barcelona",
+    "form": {
+     "games": 10,
+     "attack": 0.26666666666666666,
+     "defense": 0.3666666666666667,
+     "homeAttack": 0.2857142857142857,
+     "homeDefense": 0.3333333333333333,
+     "awayAttack": 0.4166666666666667,
+     "awayDefense": 0.375,
+     "streak": 0.4
+    }
+   },
+   "away": {
+    "id": 26,
+    "name": "Celta Vigo",
+    "form": {
+     "games": 10,
+     "attack": 0.3666666666666667,
+     "defense": 0.43333333333333335,
+     "homeAttack": 0.4166666666666667,
+     "homeDefense": 0.3333333333333333,
+     "awayAttack": 0.14285714285714285,
+     "awayDefense": 0.4761904761904762,
+     "streak": -0.8
+    }
+   },
+   "context": {
+    "league": "西甲",
+    "kickoff": "2026-12-14T00:00:00"
+   },
+   "odds": {
+    "home": 2.55,
+    "draw": 3.15,
+    "away": 2.8
    },
    "split": "test"
   }
