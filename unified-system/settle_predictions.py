@@ -40,6 +40,8 @@
 import argparse
 import json
 import os
+import re
+import unicodedata
 from datetime import datetime, timedelta, timezone
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -48,6 +50,7 @@ CASES = os.path.join(_HERE, "five-leagues-cases-2season.json")
 LEDGER = os.path.join(_HERE, "prediction_ledger.json")
 
 MAX_SETTLED = 300      # 结算记录最多留这么多条
+SETTLE_DATE_WINDOW_DAYS = 5  # 赛程源与账本日期可能相差 1-3 天；用窄窗口配对
 CST = timezone(timedelta(hours=8))
 
 
@@ -65,8 +68,21 @@ def _load(path, default):
         return default
 
 
+def _norm_name(s):
+    """队名匹配用的归一化：大小写、重音、标点和空白都不算差异。"""
+    s = unicodedata.normalize("NFKD", str(s).strip().lower())
+    s = "".join(ch for ch in s if not unicodedata.combining(ch))
+    return re.sub(r"[^a-z0-9]+", "", s)
+
+
 def _actual_map():
-    """从 cases 里拿全年已完赛比赛的比分：key -> (actual, '2-1')。"""
+    """从 cases 里拿全年已完赛比赛的比分。
+
+    账本 key 是「源赛程日期|英文主队|英文客队」，但同一场比赛在源数据和
+    账本里的日期可能差 1-3 天（2026-12-12/13 有一批对不上的）。所以索引
+    同时保留原日期和归一化队名，并允许结算时在窄日期窗内配对；英文/中文
+    队名都入索引，避免未来场次只存中文名时漏掉。
+    """
     out = {}
     data = _load(CASES, {})
     for c in data.get("cases", []):
@@ -79,8 +95,45 @@ def _actual_map():
         if hg is None or ag is None:
             continue
         actual = "H" if hg > ag else ("D" if hg == ag else "A")
-        out["%s|%s|%s" % (d, h, a)] = (actual, "%d-%d" % (hg, ag))
+        score = "%d-%d" % (hg, ag)
+        # 原始精确键（最快路径）
+        out["%s|%s|%s" % (d, h, a)] = (actual, score)
+        names = ((h, a), (c.get("homeNameZh"), c.get("awayNameZh")))
+        for hn, an in names:
+            if hn and an:
+                out.setdefault(("~", _norm_name(hn), _norm_name(an)), []).append(
+                    (d, actual, score))
     return out
+
+
+def _find_actual(row, actuals):
+    """先按精确 key，再按归一化队名 + 窄日期窗匹配一场已完赛比赛。"""
+    hit = actuals.get(row.get("key"))
+    if hit and len(hit) == 2:
+        return hit
+    try:
+        d, h, a = str(row.get("key") or "").split("|", 2)
+        want_date = datetime.strptime(d, "%Y-%m-%d").date()
+    except Exception:
+        return None
+    cands = actuals.get(("~", _norm_name(h), _norm_name(a))) or []
+    near = []
+    for cd, actual, score in cands:
+        try:
+            delta = abs((datetime.strptime(cd, "%Y-%m-%d").date()
+                         - want_date).days)
+        except Exception:
+            continue
+        if delta <= SETTLE_DATE_WINDOW_DAYS:
+            near.append((delta, cd, actual, score))
+    if not near:
+        return None
+    near.sort(key=lambda x: (x[0], x[1]))
+    # 同一队对在窗口内出现两次且赛果不同就不猜，留账本等人工处理。
+    if len(near) > 1 and len({(x[1], x[2], x[3]) for x in near}) > 1:
+        return None
+    _, cd, actual, score = near[0]
+    return actual, score
 
 
 def _pick_side(pick_zh):
@@ -126,8 +179,7 @@ def main():
 
     # ---- 1. 对账：把踢完的结清 ----
     for row in ledger["open"]:
-        key = row.get("key")
-        hit = actuals.get(key)
+        hit = _find_actual(row, actuals)
         if not hit:
             still_open.append(row)
             continue

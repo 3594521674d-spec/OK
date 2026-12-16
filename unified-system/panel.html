@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>统一系统 · 足球版</title>
 <style>
@@ -26,7 +26,7 @@
     --text-3: rgba(255,255,255,.44);
     --text-4: rgba(255,255,255,.28);
 
-    /* 一个品牌主色 + 深色面专用提亮版；只给交互/焦点信号 */
+    /* 一个品牌主色，只给交互与焦点信号 */
     --primary: #4b8dff;
     --primary-bright: #86b3ff;
     --primary-soft: rgba(75,141,255,.14);
@@ -41,7 +41,7 @@
     --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
 
     /* 三档圆角：小控件 / 卡片 / 胶囊 */
-    --r-sm: 6px; --r-md: 14px; --r-pill: 9999px;
+    --r-sm: 8px; --r-md: 16px; --r-pill: 9999px;
 
     /* 字阶：17px 正文、标题负字距 */
     --fs-display: 2rem; --fs-title: 1.1875rem; --fs-body: 1.0625rem;
@@ -57,28 +57,28 @@
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
   }
-  /* 顶部一层很淡的渐变网格做氛围，只铺背景不碰组件 */
   body::before {
     content: ""; position: fixed; inset: 0 0 auto 0; height: 38vh; z-index: -1; pointer-events: none;
     background:
-      radial-gradient(52% 68% at 12% 0%, rgba(75,141,255,.16), transparent 72%),
-      radial-gradient(44% 54% at 94% 6%, rgba(69,201,138,.08), transparent 74%);
+      radial-gradient(52% 68% at 12% 0%, rgba(75,141,255,.15), transparent 72%),
+      radial-gradient(44% 54% at 94% 6%, rgba(69,201,138,.07), transparent 74%);
   }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
   /* ---------- 顶栏 ---------- */
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-5); }
   .brand { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
   .brand .logo {
-    flex: none; width: 40px; height: 40px; display: grid; place-items: center;
+    flex: none; width: 44px; height: 44px; display: grid; place-items: center;
     border-radius: var(--r-sm); border: 1px solid var(--hairline-strong);
     background: var(--surface-2); color: var(--primary-bright);
-    font-size: 17px; font-weight: 800;
+    font-size: 18px; font-weight: 800;
   }
   .brand h1 { font-size: var(--fs-title); font-weight: 650; letter-spacing: -.3px; }
   .brand p { margin-top: 2px; color: var(--text-3); font-size: var(--fs-micro); }
   .pill {
     flex: none; display: inline-flex; align-items: center; gap: 6px;
-    min-height: 30px; padding: 5px 12px;
+    min-height: 32px; padding: 5px 12px;
     border: 1px solid var(--success-line); border-radius: var(--r-pill);
     background: var(--success-soft); color: var(--success);
     font-size: var(--fs-micro); font-weight: 600; white-space: nowrap;
@@ -98,7 +98,7 @@
   }
   .status h2 {
     margin-bottom: var(--s-3); color: var(--text-3); font-size: var(--fs-micro);
-    font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    font-weight: 600; letter-spacing: .08em;
   }
   .score {
     display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3);
@@ -136,13 +136,15 @@
   .sub.has-warn { color: var(--success); }
   ol.legs { list-style: none; }
   ol.legs li {
-    display: grid; grid-template-columns: 28px minmax(0,1fr) auto; align-items: center;
+    display: grid; grid-template-columns: 32px minmax(0,1fr) auto; align-items: center;
     gap: var(--s-3); min-height: 56px; padding: var(--s-3) 0;
     border-top: 1px solid var(--hairline);
+    transition: background .15s ease;
   }
   ol.legs li:first-child { border-top: none; }
+  @media (hover: hover) { ol.legs li:hover { background: var(--surface-2); } }
   .no {
-    display: inline-grid; place-items: center; width: 26px; height: 26px;
+    display: inline-grid; place-items: center; width: 28px; height: 28px;
     border: 1px solid var(--hairline-strong); border-radius: var(--r-sm);
     background: var(--surface-2); color: var(--text-3);
     font-size: var(--fs-micro); font-weight: 600;
@@ -152,7 +154,7 @@
   .teams .vs { margin: 0 6px; color: var(--text-4); font-size: var(--fs-micro); font-weight: 400; }
   .teams small { display: block; margin-top: 3px; color: var(--text-3); font-size: var(--fs-micro); }
   .pick {
-    display: inline-block; padding: 7px 13px; border: 1px solid var(--primary-line);
+    display: inline-block; padding: 8px 14px; border: 1px solid var(--primary-line);
     border-radius: var(--r-sm); background: var(--primary-soft); color: var(--primary-bright);
     font-size: var(--fs-small); font-weight: 650; white-space: nowrap;
   }
@@ -180,10 +182,10 @@
 
 <section class="status" aria-label="系统状态">
   <h2>系统状态</h2>
-  <div class="score"><span class="label">测试分数</span><span class="num" id="st-test">273 场对 139 场</span></div>
-  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月16日 23:43</span></div>
-  <div class="kv"><span class="k">最近一次改动</span><span class="v strong">修好未来场次状态三特征（近5场积分/净胜球/连胜延续），线上与训练同口径；测试 139 场不变、CV 与 Brier 不变，保留。</span></div>
-  <div class="kv"><span class="k">当前阶段</span><span class="v" id="st-stage">数据已更新，模型已改进，10串1 已重排，验证通过。</span></div>
+  <div class="score"><span class="label">测试分数</span><span class="num" id="st-test">测试 273 场对 138 场</span></div>
+  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月17日 06:58</span></div>
+  <div class="kv"><span class="k">最近一次改动</span><span class="v strong">修好账本结算配对（队名归一化 + 5 日窗口，补齐 25 场历史结算），模型概率未改。</span></div>
+  <div class="kv"><span class="k">当前阶段</span><span class="v" id="st-stage">数据已更新，10串1 已重排，账本已补齐，待下次跑。</span></div>
 </section>
 
 <section class="parlay" aria-label="10串1 串子">
