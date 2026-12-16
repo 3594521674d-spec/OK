@@ -1385,6 +1385,114 @@
     "kind": "主场"
    },
    "recorded_at": "2026-12-15 17:00:21 CST"
+  },
+  {
+   "key": "2026-12-30|Newcastle United|Nottingham Forest",
+   "date": "2026-12-30",
+   "league": "英超",
+   "home": "纽卡斯尔",
+   "away": "诺丁汉森林",
+   "pick": "主胜",
+   "prob": 0.5212,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "纽卡斯尔",
+    "rate": 0.0,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-16 12:09:41 CST"
+  },
+  {
+   "key": "2026-12-30|Aston Villa|Liverpool",
+   "date": "2026-12-30",
+   "league": "英超",
+   "home": "阿斯顿维拉",
+   "away": "利物浦",
+   "pick": "主胜",
+   "prob": 0.4741,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "阿斯顿维拉",
+    "rate": 0.333,
+    "n": 6,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-16 12:09:41 CST"
+  },
+  {
+   "key": "2026-12-30|Manchester United|Sunderland",
+   "date": "2026-12-30",
+   "league": "英超",
+   "home": "曼联",
+   "away": "桑德兰",
+   "pick": "主胜",
+   "prob": 0.4453,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "曼联",
+    "rate": 0.5,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-16 12:09:41 CST"
+  },
+  {
+   "key": "2026-12-30|Ipswich Town|Chelsea",
+   "date": "2026-12-30",
+   "league": "英超",
+   "home": "伊普斯维奇",
+   "away": "切尔西",
+   "pick": "主胜",
+   "prob": 0.4435,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "伊普斯维奇",
+    "rate": null,
+    "n": 2,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-16 12:09:41 CST"
+  },
+  {
+   "key": "2026-12-30|Coventry City|Brentford",
+   "date": "2026-12-30",
+   "league": "英超",
+   "home": "考文垂",
+   "away": "布伦特福德",
+   "pick": "主胜",
+   "prob": 0.4398,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "考文垂",
+    "rate": 0.571,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-16 12:09:41 CST"
+  },
+  {
+   "key": "2026-12-30|Crystal Palace|AFC Bournemouth",
+   "date": "2026-12-30",
+   "league": "英超",
+   "home": "水晶宫",
+   "away": "伯恩茅斯",
+   "pick": "主胜",
+   "prob": 0.4083,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "水晶宫",
+    "rate": 0.25,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-16 12:09:41 CST"
   }
  ],
  "settled": [
@@ -1938,6 +2046,6 @@
     "ok": 2
    }
   },
-  "last_updated": "2026-12-15 17:00:21 CST"
+  "last_updated": "2026-12-16 12:09:41 CST"
  }
 }

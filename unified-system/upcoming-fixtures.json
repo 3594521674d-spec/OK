@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-15 17:00:19 CST",
+ "generated_at": "2026-12-16 12:09:38 CST",
  "source": "openfootball/football.json",
- "from": "2026-12-15",
+ "from": "2026-12-16",
  "days": 14,
- "count": 52,
+ "count": 59,
  "fixtures": [
   {
    "date": "2026-12-19",
@@ -472,6 +472,69 @@
    "away": "利兹联",
    "homeEn": "Hull City AFC",
    "awayEn": "Leeds United FC"
+  },
+  {
+   "date": "2026-12-30",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "伊普斯维奇",
+   "away": "切尔西",
+   "homeEn": "Ipswich Town FC",
+   "awayEn": "Chelsea FC"
+  },
+  {
+   "date": "2026-12-30",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "富勒姆",
+   "away": "阿森纳",
+   "homeEn": "Fulham FC",
+   "awayEn": "Arsenal FC"
+  },
+  {
+   "date": "2026-12-30",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "曼联",
+   "away": "桑德兰",
+   "homeEn": "Manchester United FC",
+   "awayEn": "Sunderland AFC"
+  },
+  {
+   "date": "2026-12-30",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "水晶宫",
+   "away": "伯恩茅斯",
+   "homeEn": "Crystal Palace FC",
+   "awayEn": "AFC Bournemouth"
+  },
+  {
+   "date": "2026-12-30",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "纽卡斯尔",
+   "away": "诺丁汉森林",
+   "homeEn": "Newcastle United FC",
+   "awayEn": "Nottingham Forest FC"
+  },
+  {
+   "date": "2026-12-30",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "考文垂",
+   "away": "布伦特福德",
+   "homeEn": "Coventry City FC",
+   "awayEn": "Brentford FC"
+  },
+  {
+   "date": "2026-12-30",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "阿斯顿维拉",
+   "away": "利物浦",
+   "homeEn": "Aston Villa FC",
+   "awayEn": "Liverpool FC"
   }
  ]
 }

@@ -288,12 +288,20 @@ def _load_value_values():
     球衣号）对上德转阵容页。一边少于 9 人对上号就标 missing，值 0。
     没这文件时返回 {}（特征全按 missing 处理，值 0，不调整）。
     """
+    # 训练集已扩到 2457 场，但首发身价表仍停在 2360 场；后半段（含全部
+    # 2026-27 赛季）此前让 value_diff 静默归零，等于关掉了这一路信号。
+    # Transfermarkt 全队身价表（tm-features.json）由同一更新链产出且覆盖
+    # 全部 2457 场，这里统一改用它，训练、回测、未来预测保持同一口径。
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                     "player-value-features.json")
+                     "tm-features.json")
     try:
         with open(p, encoding="utf-8") as f:
             d = json.load(f)
-        return {int(k): v for k, v in d.items()}
+        return {int(k): {"value_diff": float(v.get("tm_logratio", 0.0)),
+                         "home_sum_m": float(v.get("tm_vh", 0.0)),
+                         "away_sum_m": float(v.get("tm_va", 0.0)),
+                         "missing": not v.get("tm_logratio")}
+                for k, v in d.items()}
     except Exception:
         return {}
 
@@ -422,8 +430,8 @@ def load_cases(cases_path=CASES_PATH, features3_path=FEATURES3_PATH,
         case["redcard_missing"] = True if not rv else bool(rv.get("missing"))
         case["redcard_hr_rate"] = float(rv.get("hr_rate", 0.0)) if rv else 0.0
         case["redcard_ar_rate"] = float(rv.get("ar_rate", 0.0)) if rv else 0.0
-        # 球员身价差（player-value-features.json 算的）：对数比
-        # ln(主队首发 11 人身价和) - ln(客队首发 11 人身价和），不标准化——
+        # 球队身价差（tm-features.json 算的）：对数比
+        # ln(主队全队身价) - ln(客队全队身价），不标准化——
         # 标准化统计固定 [0.0, 1.0]，0 是天然中点（两边一样贵 / 没数据）。
         # 没对上号的场值 0 并显式标 value_missing=True，不调整。
         vv = value_vals.get(idx)

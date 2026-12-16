@@ -24,7 +24,7 @@
     --success-line: rgba(71,201,140,.30);
     --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
     --r-sm: 7px; --r-md: 14px; --r-pill: 9999px;
-    --fs-hero: 3.5rem; --fs-title: 1.125rem; --fs-body: 1.0625rem;
+    --fs-title: 1.125rem; --fs-body: 1.0625rem;
     --fs-small: .8125rem; --fs-micro: .6875rem;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,59 +38,88 @@
     -webkit-font-smoothing: antialiased;
   }
   body::before {
-    content: ""; position: fixed; inset: 0 0 auto 0; height: 46vh; z-index: -1; pointer-events: none;
-    background: radial-gradient(58% 70% at 18% 0%, rgba(59,130,246,.16), transparent 70%),
-                radial-gradient(50% 60% at 88% 8%, rgba(120,90,220,.10), transparent 72%);
+    content: ""; position: fixed; inset: 0 0 auto 0; height: 42vh; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(55% 70% at 15% 0%, rgba(59,130,246,.18), transparent 72%),
+      radial-gradient(45% 55% at 92% 4%, rgba(71,201,140,.10), transparent 72%);
   }
-  a { color: var(--primary-bright); text-decoration: none; }
-  a:focus-visible, button:focus-visible { outline: 2px solid var(--primary-bright); outline-offset: 2px; border-radius: var(--r-sm); }
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-5); }
   .brand { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
-  .brand .logo { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: var(--r-sm); border: 1px solid var(--hairline-strong); background: var(--surface-2); color: var(--primary-bright); font-size: 17px; font-weight: 800; }
+  .brand .logo {
+    flex: none; width: 38px; height: 38px; display: grid; place-items: center;
+    border-radius: var(--r-sm); border: 1px solid var(--hairline-strong);
+    background: var(--surface-2); color: var(--primary-bright); font-size: 17px; font-weight: 800;
+  }
   .brand h1 { font-size: var(--fs-title); font-weight: 650; letter-spacing: -.3px; }
   .brand p { margin-top: 1px; color: var(--text-3); font-size: var(--fs-micro); }
-  .pill { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--success-line); border-radius: var(--r-pill); background: var(--success-soft); color: var(--success); font-size: var(--fs-micro); font-weight: 600; white-space: nowrap; }
+  .pill {
+    flex: none; display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border: 1px solid var(--success-line); border-radius: var(--r-pill);
+    background: var(--success-soft); color: var(--success); font-size: var(--fs-micro);
+    font-weight: 600; white-space: nowrap;
+  }
   .pill::before { content: ""; width: 6px; height: 6px; border-radius: var(--r-pill); background: var(--success); }
-  .hero { position: relative; display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: var(--s-5); padding: var(--s-5); margin-bottom: var(--s-4); overflow: hidden; border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface-1); }
-  .hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, var(--primary-bright), transparent 72%); }
-  .hero .big { display: flex; align-items: baseline; gap: var(--s-1); color: var(--text-1); }
-  .hero .big .n { font-size: var(--fs-hero); font-weight: 700; letter-spacing: -.055em; line-height: 1; }
-  .hero .big .d { font-size: 1.4rem; font-weight: 600; color: var(--text-3); }
-  .hero .label { color: var(--text-3); font-size: var(--fs-micro); letter-spacing: .08em; text-transform: uppercase; }
-  .hero .line { margin-top: var(--s-1); color: var(--text-2); font-size: var(--fs-small); }
-  .hero .line.ok { color: var(--success); }
-  .parlay { margin-bottom: var(--s-4); padding: var(--s-4) var(--s-4) var(--s-1); border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface-1); }
-  .parlay-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
-  .parlay-head h2 { font-size: var(--fs-title); font-weight: 650; letter-spacing: -.3px; }
-  .count { padding: 3px 10px; border: 1px solid var(--hairline-strong); border-radius: var(--r-pill); background: var(--surface-2); color: var(--text-2); font-size: var(--fs-small); font-weight: 600; white-space: nowrap; }
-  .sub { margin: var(--s-2) 0 var(--s-1); color: var(--text-3); font-size: var(--fs-small); }
-  .sub.has-warn { color: var(--text-2); }
-  ol.legs { list-style: none; margin-top: var(--s-2); }
-  ol.legs li { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: var(--s-3); min-height: 56px; margin: 0 calc(-1 * var(--s-3)); padding: var(--s-3); border-top: 1px solid var(--hairline); border-radius: var(--r-sm); transition: background 120ms ease; }
-  ol.legs li:first-child { border-top: none; }
-  @media (hover: hover) { ol.legs li:hover { background: var(--surface-2); } }
-  ol.legs li:active { background: var(--surface-3); }
-  .teams { min-width: 0; }
-  .teams .names { display: block; font-weight: 600; letter-spacing: -.2px; overflow-wrap: anywhere; }
-  .teams .idx { display: inline-block; min-width: 24px; color: var(--text-3); font-size: var(--fs-small); font-weight: 600; }
-  .teams .vs { margin: 0 6px; color: var(--text-3); font-size: var(--fs-small); font-weight: 400; }
-  .teams small { display: block; margin-top: 3px; padding-left: 24px; color: var(--text-3); font-size: var(--fs-micro); }
-  .pick { display: inline-block; padding: 6px 12px; border: 1px solid var(--hairline-strong); border-radius: var(--r-sm); background: var(--surface-3); color: var(--text-1); font-size: var(--fs-small); font-weight: 650; white-space: nowrap; }
-  .status { padding: var(--s-4); border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface-2); }
-  .status h2 { margin-bottom: var(--s-2); color: var(--text-3); font-size: var(--fs-micro); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
-  .kv { display: grid; grid-template-columns: 96px minmax(0,1fr); gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--hairline); font-size: var(--fs-small); line-height: 1.55; }
-  .kv:first-of-type { border-top: none; padding-top: var(--s-1); }
+  .status {
+    position: relative; overflow: hidden; margin-bottom: var(--s-4); padding: var(--s-4);
+    border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface-1);
+  }
+  .status::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
+    background: linear-gradient(90deg, var(--primary-bright), transparent 70%);
+  }
+  .status h2 {
+    margin-bottom: var(--s-2); color: var(--text-3); font-size: var(--fs-micro);
+    font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  }
+  .score {
+    display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3);
+    padding-bottom: var(--s-3); margin-bottom: var(--s-1); border-bottom: 1px solid var(--hairline);
+  }
+  .score .label { color: var(--text-2); font-size: var(--fs-small); }
+  .score .num { color: var(--text-1); font-size: 1.55rem; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; }
+  .kv {
+    display: grid; grid-template-columns: 96px minmax(0,1fr); gap: var(--s-3);
+    padding: var(--s-3) 0; border-top: 1px solid var(--hairline);
+    font-size: var(--fs-small); line-height: 1.55;
+  }
+  .score + .kv { border-top: none; padding-top: var(--s-1); }
   .kv .k { color: var(--text-3); white-space: nowrap; }
   .kv .v { color: var(--text-2); overflow-wrap: anywhere; }
-  .kv .v.num-cell { color: var(--text-1); font-weight: 600; }
+  .kv .v.strong { color: var(--text-1); font-weight: 600; }
+  .parlay {
+    margin-bottom: var(--s-4); padding: var(--s-4) var(--s-4) var(--s-1);
+    border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface-1);
+  }
+  .parlay-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+  .parlay-head h2 { font-size: var(--fs-title); font-weight: 650; letter-spacing: -.3px; }
+  .count {
+    padding: 3px 10px; border: 1px solid var(--hairline-strong); border-radius: var(--r-pill);
+    background: var(--surface-2); color: var(--text-2); font-size: var(--fs-small);
+    font-weight: 600; white-space: nowrap;
+  }
+  .sub { margin: var(--s-2) 0 var(--s-1); color: var(--text-3); font-size: var(--fs-small); }
+  .sub.has-warn { color: var(--success); }
+  ol.legs { list-style: none; }
+  ol.legs li {
+    display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center;
+    gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--hairline);
+  }
+  ol.legs li:first-child { border-top: none; }
+  .teams { min-width: 0; }
+  .names { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); font-weight: 600; }
+  .teams .vs { margin: 0 6px; color: var(--text-3); font-size: var(--fs-micro); font-weight: 400; }
+  .teams small { display: block; margin-top: 3px; color: var(--text-3); font-size: var(--fs-micro); }
+  .pick {
+    display: inline-block; padding: 6px 12px; border: 1px solid var(--hairline-strong);
+    border-radius: var(--r-sm); background: var(--surface-3); color: var(--text-1);
+    font-size: var(--fs-small); font-weight: 650; white-space: nowrap;
+  }
   footer { margin-top: var(--s-5); color: var(--text-3); font-size: var(--fs-micro); line-height: 1.65; text-align: center; }
   @media (max-width: 419px) {
     body { padding-left: var(--s-3); padding-right: var(--s-3); }
-    .hero { grid-template-columns: 1fr; gap: var(--s-3); padding: var(--s-4); }
-    .hero .big .n { font-size: 2.9rem; }
+    .status, .parlay { padding-left: var(--s-3); padding-right: var(--s-3); }
     .kv { grid-template-columns: 84px minmax(0,1fr); }
   }
-  @media (prefers-reduced-motion: reduce) { ol.legs li { transition: none; } }
 </style>
 </head>
 <body>
@@ -102,27 +131,18 @@
   <span class="pill" id="pill">验证通过</span>
 </div>
 
-<section class="hero" aria-label="测试分数">
-  <div class="big" id="hero-num"><span class="n">130</span><span class="d">/ 273</span></div>
-  <div>
-    <div class="label">测试对场数</div>
-    <div class="line" id="hero-line">三折嵌套 CV 400 / 389 / 362 · 验证通过</div>
-    <div class="line" id="hero-sub">只用球队实力、xG、状态、首发与身价，不看赔率</div>
-  </div>
+<section class="status" aria-label="系统状态">
+  <h2>系统状态</h2>
+  <div class="score"><span class="label">测试分数</span><span class="num" id="st-test">273 场对 140 场</span></div>
+  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月16日 12:19</span></div>
+  <div class="kv"><span class="k">最近一次改动</span><span class="v strong">身价差改用覆盖全量 2457 场的身价对数比，补回 2026-27 赛季缺失信号；测试 128→140。</span></div>
+  <div class="kv"><span class="k">当前阶段</span><span class="v" id="st-stage">数据已更新，模型已改进，10串1 已重排，验证通过。</span></div>
 </section>
 
 <section class="parlay" aria-label="10串1 串子">
   <div class="parlay-head"><h2>10串1</h2><span class="count" id="count">10 场</span></div>
   <div class="sub" id="meta">正在读取串子…</div>
   <ol class="legs" id="legs"></ol>
-</section>
-
-<section class="status" aria-label="系统状态">
-  <h2>系统状态</h2>
-  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月15日 17:12</span></div>
-  <div class="kv"><span class="k">测试分数</span><span class="v num-cell" id="st-test">测试 273 场对 130 场</span></div>
-  <div class="kv"><span class="k">最近一次改动</span><span class="v">全局 LR 用更强的 pi 实力差替代最弱的 att_diff 列；测试 126→130（+4），嵌套 CV 383.0→383.7，保留。</span></div>
-  <div class="kv"><span class="k">当前阶段</span><span class="v" id="st-stage">数据已更新，模型已改进，串子已重排，验证通过。</span></div>
 </section>
 
 <footer>只做模拟预测，不构成任何投注建议<br>预测只用球队实力、xG、状态、首发与身价，不看赔率</footer>
@@ -135,13 +155,12 @@
   var dataEl = document.getElementById('st-data');
   var pillEl = document.getElementById('pill');
   function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-  function zero(n) { return n < 10 ? '0' + n : String(n); }
   function fmtDate(d) { var p = String(d || '').split('-'); return p.length < 3 ? d : (+p[1] || '') + '月' + (+p[2] || '') + '日'; }
   function fmtStamp(s) { if (!s) return ''; var p = String(s).split(' '), d = p[0].split('-'), t = (p[1] || '').slice(0,5); return d.length < 3 ? s : (+d[1] || '') + '月' + (+d[2] || '') + (t ? ' ' + t : ''); }
   function legHtml(m, i) {
     var buy = String(m.pick || '').replace(/^买/, '');
     var when = [fmtDate(m.date), m.league].filter(Boolean).join(' · ');
-    return '<li><span class="teams"><span class="names"><span class="idx">' + zero(i + 1) + '</span>' + esc(m.home) + '<span class="vs">vs</span>' + esc(m.away) + '</span><small>' + esc(when) + '</small></span><span class="pick">买' + esc(buy) + '</span></li>';
+    return '<li><span class="teams"><span class="names">' + esc(m.home) + '<span class="vs">vs</span>' + esc(m.away) + '</span><small>' + esc(when) + '</small></span><span class="pick">买' + esc(buy) + '</span></li>';
   }
   function render(d) {
     var p1 = d.parlay1 || [], n = p1.length;
