@@ -180,19 +180,40 @@ class Replayer:
                 "defense": _clamp01(dfn / 3.0),
                 "games": len(last10)}
 
-    def last5(self, team, d0, home_only=None):
-        ms = [m for m in self.hist.get(team, []) if m[0] < d0]
+    def last5(self, team, d0, home_only=None, season=None):
+        """该队近 5 场（日期 < d0，可选只算同赛季）：积分、净胜球、进球、场数。"""
+        rows = self.hist.get(team, [])
+        ms = [m for m in rows if m[0] < d0]
+        if season is not None:
+            ms = [m for m in ms if m[4] == season]
         if home_only is True:
             ms = [m for m in ms if m[3]]
         elif home_only is False:
             ms = [m for m in ms if not m[3]]
         ms = ms[-5:]
         pts = gd = gf = 0
-        for (_d, f, a, _h) in ms:
+        for m in ms:
+            f, a = m[1], m[2]
             pts += 3 if f > a else (1 if f == a else 0)
             gd += f - a
             gf += f
         return pts, gd, gf, len(ms)
+
+    def last5_streak(self, team, d0, season=None):
+        """近 5 场连胜-连败延续：(w - l) / 5，与 lanyu/adapter.js teamForm 同一口径
+        （同赛季、日期 < d0，取最后 5 场；分母固定 5）。"""
+        rows = self.hist.get(team, [])
+        ms = [m for m in rows if m[0] < d0]
+        if season is not None:
+            ms = [m for m in ms if m[4] == season]
+        last5 = ms[-5:]
+        w = l = 0
+        for m in last5:
+            if m[1] > m[2]:
+                w += 1
+            elif m[1] < m[2]:
+                l += 1
+        return (w - l) / 5.0
 
     # ---------- 重放 ----------
     def step(self, c):
@@ -416,7 +437,23 @@ class Replayer:
             round(hppg - appg, 3),               # simH_pts_diff
             round(hgd - agd, 3),                 # simH_gd_diff
         ]
+        # 2026-12-16：状态三列（pts5_diff / gd5_diff / streak_diff）在训练矩阵
+        # 的全局 LR 里是真实信号（streak 的系数 -0.26/+0.21 各一档），但未来
+        # 场次这条重放路径原来只返回 9 个主特征，data_bridge.upcoming_case 里
+        # 状态三列一律写 0——线上/面板/串子等于把这三条信号关掉。这里按
+        # 训练时的同一口径重放（两个口径不一样，别混）：
+        #   pts5_diff / gd5_diff —— build-features3.py 的 last5_stats：该队
+        #     最近 5 场（不限赛季、日期 < 本场）积分 / 净胜球；
+        #   streak_diff —— lanyu/adapter.js teamForm：同赛季最近 5 场的
+        #     (胜 - 负) / 5（分母固定 5）。
+        pts5_h, gd5_h, _gf5_h, _n5h = self.last5(home, d0)
+        pts5_a, gd5_a, _gf5_a, _n5a = self.last5(away, d0)
+        stk_h = self.last5_streak(home, d0, season=sea)
+        stk_a = self.last5_streak(away, d0, season=sea)
         extra = {"elo_diff": eh - ea,
                  "gF_h": gf_h, "gA_h": ga_h, "gF_a": gf_a, "gA_a": ga_a,
-                 "decay_weight_h": gw_h, "decay_weight_a": gw_a}
+                 "decay_weight_h": gw_h, "decay_weight_a": gw_a,
+                 "pts5_diff": pts5_h - pts5_a,
+                 "gd5_diff": gd5_h - gd5_a,
+                 "streak_diff": stk_h - stk_a}
         return feats, extra

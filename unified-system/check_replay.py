@@ -35,6 +35,10 @@ CHECK_IDX = {
     8: "simH_gd_diff",
 }
 
+# 状态三列不在 features9 里，走 extra 返回（2026-12-16）：重放出来的
+# pts5_diff / gd5_diff / streak_diff 必须跟训练时 features3 存的那三列同口径。
+CHECK_EXTRA = ("pts5_diff", "gd5_diff", "streak_diff")
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -62,8 +66,8 @@ def main():
             and c["awayName"] == t["awayName"])]
         rp = Replayer(rest)
         rp.run_until(t["date"])
-        feats, _ = rp.features(t["homeName"], t["awayName"],
-                               t["date"], t["league"])
+        feats, extra = rp.features(t["homeName"], t["awayName"],
+                                   t["date"], t["league"])
         if feats is None:
             bad.append((t, "重放无结果"))
             continue
@@ -75,6 +79,15 @@ def main():
                 continue
             if abs(float(got) - float(real[i])) > args.tol:
                 diff.append(f"{name}: 重放 {got:.4f} vs 真实 {real[i]:.4f}")
+        for name in CHECK_EXTRA:
+            got = (extra or {}).get(name)
+            if got is None:
+                continue
+            ref = (t.get("form") or {}).get(name)
+            if ref is None:
+                continue
+            if abs(float(got) - float(ref)) > args.tol:
+                diff.append(f"{name}: 重放 {got:.4f} vs 真实 {ref:.4f}")
         if diff:
             bad.append((t, "; ".join(diff)))
 

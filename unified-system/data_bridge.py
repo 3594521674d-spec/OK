@@ -619,10 +619,12 @@ def upcoming_case(rp, home_en, away_en, ddate, league, home_zh=None,
     extra_stats["lineup_diff"] = [0.0, 1.0]
     extra_stats["redcard_diff"] = [0.0, 1.0]
     extra_stats["value_diff"] = [0.0, 1.0]
-    # 球队自身状态三条（2026-12-14）：与训练同口径——replay_features 输出
-    # 的 pts5_diff / gd5_diff / streak_diff 已经按 build-features3 逐位重放
-    # （predict-upcoming 自检 30/30 对得上）。h2h_gd 未来场次沿用 0（历史
-    # 交手净胜球要按"这一对主客"查最近三次，重放里没做，按 missing=0）。
+    # 球队自身状态三条（2026-12-14；2026-12-16 补上重放值）：replay_features
+    # 现在按训练时的同一口径返回 pts5_diff / gd5_diff / streak_diff
+    # （pts5/gd5 = 不限赛季最近 5 场积分/净胜球差；streak = 同赛季最近 5 场
+    # (胜-负)/5 差）。原来 _extra 里没有这三个键，这一路未来场次状态列恒为
+    # 0 = 线上面板把训练里学到的状态信号关掉了。h2h_gd 未来场次沿用 0
+    # （按"这一对主客"查最近三次，重放里没做，按 missing=0）。
     form = {k: 0.0 for k in FORM_FEATURE_KEYS}
     for k in FORM_FEATURE_KEYS:
         try:

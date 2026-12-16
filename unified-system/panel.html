@@ -8,92 +8,127 @@
 <style>
   :root {
     color-scheme: dark;
+
+    /* Linear 四级表面阶梯：画布 → 抬升 → 卡片 → 悬停，逐级只差一级亮度 */
     --surface-0: #08090c;
-    --surface-1: #101217;
-    --surface-2: #171a20;
-    --surface-3: #1f2329;
-    --hairline: #23272f;
-    --hairline-strong: #333943;
-    --text-1: rgba(255,255,255,.94);
-    --text-2: rgba(255,255,255,.66);
-    --text-3: rgba(255,255,255,.42);
-    --primary: #3b82f6;
-    --primary-bright: #6aa6ff;
-    --success: #47c98c;
-    --success-soft: rgba(71,201,140,.12);
-    --success-line: rgba(71,201,140,.30);
-    --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
-    --r-sm: 7px; --r-md: 14px; --r-pill: 9999px;
-    --fs-title: 1.125rem; --fs-body: 1.0625rem;
+    --surface-1: #0e1014;
+    --surface-2: #15181e;
+    --surface-3: #1c2028;
+    --surface-4: #242933;
+
+    /* 1px 细线取代阴影做层级 */
+    --hairline: #22262e;
+    --hairline-strong: #303643;
+
+    /* 中性色用透明度叠加，亮暗面同一套 */
+    --text-1: rgba(255,255,255,.95);
+    --text-2: rgba(255,255,255,.68);
+    --text-3: rgba(255,255,255,.44);
+    --text-4: rgba(255,255,255,.28);
+
+    /* 一个品牌主色 + 深色面专用提亮版；只给交互/焦点信号 */
+    --primary: #4b8dff;
+    --primary-bright: #86b3ff;
+    --primary-soft: rgba(75,141,255,.14);
+    --primary-line: rgba(75,141,255,.42);
+
+    /* 只留一个语义色：成功绿（状态胶囊） */
+    --success: #45c98a;
+    --success-soft: rgba(69,201,138,.12);
+    --success-line: rgba(69,201,138,.30);
+
+    /* 8px 间距基数 */
+    --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
+
+    /* 三档圆角：小控件 / 卡片 / 胶囊 */
+    --r-sm: 6px; --r-md: 14px; --r-pill: 9999px;
+
+    /* 字阶：17px 正文、标题负字距 */
+    --fs-display: 2rem; --fs-title: 1.1875rem; --fs-body: 1.0625rem;
     --fs-small: .8125rem; --fs-micro: .6875rem;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     min-height: 100vh; max-width: 640px; margin: 0 auto;
-    padding: var(--s-5) var(--s-4) var(--s-6);
+    padding: var(--s-5) var(--s-4) var(--s-7);
     background: var(--surface-0); color: var(--text-1);
     font: var(--fs-body)/1.47 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
   }
+  /* 顶部一层很淡的渐变网格做氛围，只铺背景不碰组件 */
   body::before {
-    content: ""; position: fixed; inset: 0 0 auto 0; height: 42vh; z-index: -1; pointer-events: none;
+    content: ""; position: fixed; inset: 0 0 auto 0; height: 38vh; z-index: -1; pointer-events: none;
     background:
-      radial-gradient(55% 70% at 15% 0%, rgba(59,130,246,.18), transparent 72%),
-      radial-gradient(45% 55% at 92% 4%, rgba(71,201,140,.10), transparent 72%);
+      radial-gradient(52% 68% at 12% 0%, rgba(75,141,255,.16), transparent 72%),
+      radial-gradient(44% 54% at 94% 6%, rgba(69,201,138,.08), transparent 74%);
   }
+
+  /* ---------- 顶栏 ---------- */
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-5); }
   .brand { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
   .brand .logo {
-    flex: none; width: 38px; height: 38px; display: grid; place-items: center;
+    flex: none; width: 40px; height: 40px; display: grid; place-items: center;
     border-radius: var(--r-sm); border: 1px solid var(--hairline-strong);
-    background: var(--surface-2); color: var(--primary-bright); font-size: 17px; font-weight: 800;
+    background: var(--surface-2); color: var(--primary-bright);
+    font-size: 17px; font-weight: 800;
   }
   .brand h1 { font-size: var(--fs-title); font-weight: 650; letter-spacing: -.3px; }
-  .brand p { margin-top: 1px; color: var(--text-3); font-size: var(--fs-micro); }
+  .brand p { margin-top: 2px; color: var(--text-3); font-size: var(--fs-micro); }
   .pill {
     flex: none; display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 11px; border: 1px solid var(--success-line); border-radius: var(--r-pill);
-    background: var(--success-soft); color: var(--success); font-size: var(--fs-micro);
-    font-weight: 600; white-space: nowrap;
+    min-height: 30px; padding: 5px 12px;
+    border: 1px solid var(--success-line); border-radius: var(--r-pill);
+    background: var(--success-soft); color: var(--success);
+    font-size: var(--fs-micro); font-weight: 600; white-space: nowrap;
   }
   .pill::before { content: ""; width: 6px; height: 6px; border-radius: var(--r-pill); background: var(--success); }
+
+  /* ---------- 状态区 ---------- */
   .status {
-    position: relative; overflow: hidden; margin-bottom: var(--s-4); padding: var(--s-4);
-    border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface-1);
+    position: relative; overflow: hidden; margin-bottom: var(--s-4);
+    padding: var(--s-4) var(--s-4) var(--s-2);
+    border: 1px solid var(--hairline); border-radius: var(--r-md);
+    background: var(--surface-1);
   }
   .status::before {
     content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
-    background: linear-gradient(90deg, var(--primary-bright), transparent 70%);
+    background: linear-gradient(90deg, var(--primary-bright), transparent 72%);
   }
   .status h2 {
-    margin-bottom: var(--s-2); color: var(--text-3); font-size: var(--fs-micro);
+    margin-bottom: var(--s-3); color: var(--text-3); font-size: var(--fs-micro);
     font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
   }
   .score {
     display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3);
-    padding-bottom: var(--s-3); margin-bottom: var(--s-1); border-bottom: 1px solid var(--hairline);
+    padding-bottom: var(--s-3); margin-bottom: var(--s-2); border-bottom: 1px solid var(--hairline);
   }
   .score .label { color: var(--text-2); font-size: var(--fs-small); }
-  .score .num { color: var(--text-1); font-size: 1.55rem; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; }
+  .score .num {
+    color: var(--text-1); font-size: var(--fs-display); font-weight: 700;
+    letter-spacing: -.045em; line-height: 1.05; white-space: nowrap;
+  }
   .kv {
     display: grid; grid-template-columns: 96px minmax(0,1fr); gap: var(--s-3);
     padding: var(--s-3) 0; border-top: 1px solid var(--hairline);
     font-size: var(--fs-small); line-height: 1.55;
   }
-  .score + .kv { border-top: none; padding-top: var(--s-1); }
+  .score + .kv { border-top: none; }
   .kv .k { color: var(--text-3); white-space: nowrap; }
   .kv .v { color: var(--text-2); overflow-wrap: anywhere; }
   .kv .v.strong { color: var(--text-1); font-weight: 600; }
+
+  /* ---------- 10串1 ---------- */
   .parlay {
     margin-bottom: var(--s-4); padding: var(--s-4) var(--s-4) var(--s-1);
-    border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface-1);
+    border: 1px solid var(--hairline); border-radius: var(--r-md);
+    background: var(--surface-1);
   }
   .parlay-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
   .parlay-head h2 { font-size: var(--fs-title); font-weight: 650; letter-spacing: -.3px; }
   .count {
-    padding: 3px 10px; border: 1px solid var(--hairline-strong); border-radius: var(--r-pill);
+    padding: 4px 12px; border: 1px solid var(--hairline-strong); border-radius: var(--r-pill);
     background: var(--surface-2); color: var(--text-2); font-size: var(--fs-small);
     font-weight: 600; white-space: nowrap;
   }
@@ -101,24 +136,36 @@
   .sub.has-warn { color: var(--success); }
   ol.legs { list-style: none; }
   ol.legs li {
-    display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center;
-    gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--hairline);
+    display: grid; grid-template-columns: 28px minmax(0,1fr) auto; align-items: center;
+    gap: var(--s-3); min-height: 56px; padding: var(--s-3) 0;
+    border-top: 1px solid var(--hairline);
   }
   ol.legs li:first-child { border-top: none; }
+  .no {
+    display: inline-grid; place-items: center; width: 26px; height: 26px;
+    border: 1px solid var(--hairline-strong); border-radius: var(--r-sm);
+    background: var(--surface-2); color: var(--text-3);
+    font-size: var(--fs-micro); font-weight: 600;
+  }
   .teams { min-width: 0; }
   .names { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); font-weight: 600; }
-  .teams .vs { margin: 0 6px; color: var(--text-3); font-size: var(--fs-micro); font-weight: 400; }
+  .teams .vs { margin: 0 6px; color: var(--text-4); font-size: var(--fs-micro); font-weight: 400; }
   .teams small { display: block; margin-top: 3px; color: var(--text-3); font-size: var(--fs-micro); }
   .pick {
-    display: inline-block; padding: 6px 12px; border: 1px solid var(--hairline-strong);
-    border-radius: var(--r-sm); background: var(--surface-3); color: var(--text-1);
+    display: inline-block; padding: 7px 13px; border: 1px solid var(--primary-line);
+    border-radius: var(--r-sm); background: var(--primary-soft); color: var(--primary-bright);
     font-size: var(--fs-small); font-weight: 650; white-space: nowrap;
   }
   footer { margin-top: var(--s-5); color: var(--text-3); font-size: var(--fs-micro); line-height: 1.65; text-align: center; }
+
+  /* 断点逐档收字阶，不跳档 */
+  @media (max-width: 833px) { :root { --fs-display: 1.75rem; } }
   @media (max-width: 419px) {
+    :root { --fs-display: 1.5rem; --fs-title: 1.0625rem; }
     body { padding-left: var(--s-3); padding-right: var(--s-3); }
     .status, .parlay { padding-left: var(--s-3); padding-right: var(--s-3); }
     .kv { grid-template-columns: 84px minmax(0,1fr); }
+    ol.legs li { grid-template-columns: 26px minmax(0,1fr) auto; gap: var(--s-2); }
   }
 </style>
 </head>
@@ -133,9 +180,9 @@
 
 <section class="status" aria-label="系统状态">
   <h2>系统状态</h2>
-  <div class="score"><span class="label">测试分数</span><span class="num" id="st-test">273 场对 140 场</span></div>
-  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月16日 12:19</span></div>
-  <div class="kv"><span class="k">最近一次改动</span><span class="v strong">身价差改用覆盖全量 2457 场的身价对数比，补回 2026-27 赛季缺失信号；测试 128→140。</span></div>
+  <div class="score"><span class="label">测试分数</span><span class="num" id="st-test">273 场对 139 场</span></div>
+  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月16日 23:43</span></div>
+  <div class="kv"><span class="k">最近一次改动</span><span class="v strong">修好未来场次状态三特征（近5场积分/净胜球/连胜延续），线上与训练同口径；测试 139 场不变、CV 与 Brier 不变，保留。</span></div>
   <div class="kv"><span class="k">当前阶段</span><span class="v" id="st-stage">数据已更新，模型已改进，10串1 已重排，验证通过。</span></div>
 </section>
 
@@ -160,7 +207,9 @@
   function legHtml(m, i) {
     var buy = String(m.pick || '').replace(/^买/, '');
     var when = [fmtDate(m.date), m.league].filter(Boolean).join(' · ');
-    return '<li><span class="teams"><span class="names">' + esc(m.home) + '<span class="vs">vs</span>' + esc(m.away) + '</span><small>' + esc(when) + '</small></span><span class="pick">买' + esc(buy) + '</span></li>';
+    return '<li><span class="no" aria-hidden="true">' + (i + 1) + '</span>' +
+      '<span class="teams"><span class="names">' + esc(m.home) + '<span class="vs">vs</span>' + esc(m.away) + '</span>' +
+      '<small>' + esc(when) + '</small></span><span class="pick">买' + esc(buy) + '</span></li>';
   }
   function render(d) {
     var p1 = d.parlay1 || [], n = p1.length;
