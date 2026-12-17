@@ -630,6 +630,12 @@ def main():
             ix = np.asarray(ix)
             _tmean[lg] = np.asarray(_gm["X9"])[ix][
                 :, :VALUE_DESIGN_COL].mean(axis=0).tolist()
+        # 2026-12-17：身价列的联赛均值（标量路径要和 ref_design 的「身价列 −
+        # 联赛均值」对齐，否则标量/矩阵两条路径的身价项差一截）。
+        _vmean = {}
+        for lg, ix in _gm["groups"].items():
+            ix = np.asarray(ix)
+            _vmean[lg] = float(np.asarray(_gm["X9"])[ix, VALUE_DESIGN_COL].mean())
         # 2026-12-12：β 是"标准化设计阵"上的系数。标量路径（global_score_case）
         # 必须把列除回训练设计阵的 std，否则量纲大的列（射门链 ±50）被压扁，
         # 与矩阵路径差 0.05-0.3。这里把两列 std 一起写进 results.json：
@@ -651,6 +657,7 @@ def main():
                      "value_coef_col": VALUE_DESIGN_COL,
                      "design_sd": _design_sd,
                      "value_sd": _value_sd,
+                     "value_means": _vmean,
                      "form_means": _form_means,
                      "form_sds": _form_sds,
                      "features": ([_m for i, _m in enumerate(MODEL_FEATURES)

@@ -560,6 +560,7 @@ def global_beta_from_disk():
                               "value_coef_col": gm.get("value_coef_col"),
                               "design_sd": gm.get("design_sd"),
                               "value_sd": gm.get("value_sd"),
+                              "value_means": gm.get("value_means"),
                               "form_means": gm.get("form_means"),
                               "form_sds": gm.get("form_sds")}
     except Exception:
@@ -592,10 +593,12 @@ def set_disk_global_from_matrix(matrix):
         refd = np.asarray(matrix.get("ref_design"), dtype=float)
         groups = matrix.get("groups") or {}
         means = {}
+        value_means = {}
         for lg, ix in groups.items():
             ix = np.asarray(ix, dtype=int)
             if ix.size:
                 means[lg] = Xg[ix][:, :VALUE_DESIGN_COL].mean(axis=0).tolist()
+                value_means[lg] = float(Xg[ix, VALUE_DESIGN_COL].mean())
         dsd = refd[:, :VALUE_DESIGN_COL].std(axis=0).tolist()
         vsd = float(np.abs(Xg[:, VALUE_DESIGN_COL]).std()) or 1.0
         _GLOBAL_MODEL_DISK = {
@@ -604,6 +607,7 @@ def set_disk_global_from_matrix(matrix):
             "value_coef_col": VALUE_DESIGN_COL,
             "design_sd": dsd,
             "value_sd": vsd,
+            "value_means": value_means,
             "form_means": {k: np.asarray(v, dtype=float).tolist()
                            for k, v in (matrix.get("form_means") or {}).items()},
             "form_sds": (np.asarray(matrix["form_sds"], dtype=float).tolist()
@@ -700,53 +704,59 @@ def global_score_case(case, coef_mult, intercept_mult, extra_coef,
     mmeans = np.asarray(mmeans, dtype=float)
     if mmeans.shape[-1] > ncol:
         mmeans = mmeans[..., :ncol]
-    # 2026-12-12：写盘系数是"标准化设计阵"上的系数——列要再除训练设计阵
-    # 的 std（results.json 存的 design_sd），否则量纲大的列（射门链 ±50）
-    # 被压扁、量纲小的列（pi_gd ±1）被放大，标量路径和矩阵路径各算各的。
-    _dsd = gm.get("design_sd")
-    if _dsd is not None and len(_dsd) >= ncol:
-        _dsd = np.asarray(_dsd, dtype=float)[:ncol]
-        _dsd = np.where(np.abs(_dsd) < 1e-9, 1.0, _dsd)
-    else:
-        _dsd = np.ones(ncol, dtype=float)
-    x = (np.asarray(x8, dtype=float) - mmeans) / _dsd
+    # 2026-12-17 修（标量/矩阵两条路径对不上）：β 本身已经是原始尺度上的
+    # 系数——_fit_softmax_raw 拟合完把 W 除回 sd 了，矩阵路径
+    # fast_eval 直接拿 ref_design（原始单位、联赛内去均值）乘 β。
+    # 这里上一版又把列除了一次 design_sd/value_sd/form_sds，等于二次
+    # 标准化：量纲大的列（g_att_diff sd≈14）乘出来的贡献被压到 1/14，
+    # pi_gd（sd≈0.31）被放大 3 倍，标量路径（面板/串子/账本）打出的
+    # 概率不是被验证的那个模型（测试 130 vs 矩阵 137）。现在逐项对齐：
+    #   x      = x8 − 联赛均值            （不再除 design_sd）
+    #   xv     = 身价（标准差归一后）− 联赛身价均值（不再除 value_sd）
+    #   xform  = (状态列 − 联赛状态均值) × f_* 基因（不再除 form_sds）
+    #   extra  = 身价列也进 adj（与矩阵 E@cvec 的 value 列同一项）
+    x = np.asarray(x8, dtype=float) - mmeans
+    # 2026-12-17 修（权基因错位一位）：coef_mult 就是基因组 [5..13]，按
+    # MODEL_FEATURES 的下标 i（0..8）取 coef_mult[i]。旧代码取的是 [i-1]，
+    # 每个基因整体左移一位：w_elo_chg_diff[5] 乘到 pi_gd 上、w_pi_gd[6] 乘到
+    # att_diff 列、…、w_simH_gd_diff[13] 落空。矩阵路径 fast_eval 是按
+    # mults[gkeep] 取的（[1..8]，不含 elo_chg_diff 的 0 号），两边对不上。
     mults = np.array([0.0 if MODEL_FEATURES[i] in ABLATE_FEATURES
-                      else float(coef_mult[i - 1]) for i in keep], dtype=float)
+                      else float(coef_mult[i]) for i in keep], dtype=float)
     beta = np.asarray(gm["beta"], dtype=float).copy()
-    # 身价列：按训练集 extra_stats 标准化，再乘基因 [25]（kappa）。
-    xv = 0.0
+    # 身价列（2026-12-17 对齐矩阵）：矩阵路径把身价列系数乘 _k =
+    # g[VALUE_GENE_INDEX] × g[VALUE_GENE_SLOT_ALT]（同一个位 → g²），
+    # 这里之前只乘了 g 一次（kappa），也少了 E 里的那条身价 adj。
+    # 联赛身价均值（value_means）用来和 ref_design 的「身价列 − 联赛均值」
+    # 对齐；没有这个字段（旧 results.json）就当 0 不居中。
+    _vm = (gm.get("value_means") or {}).get(case.get("league"))
+    xv_raw = 0.0
     _vv = (case.get("extra_feats") or {}).get("value_diff")
     if _vv is not None:
-        _vm, _vs = (case.get("extra_stats") or {}).get("value_diff", (0.0, 1.0))
-        xv = (float(_vv) - float(_vm)) / (float(_vs) or 1.0)
-    # 身价列同样是标准化过的：按设计阵里身价列的 std（value_sd）折回。
-    _vsd = gm.get("value_sd")
-    _vsd = 1.0 if not _vsd or abs(float(_vsd)) < 1e-9 else float(_vsd)
-    xv = xv / _vsd
-    # 状态/交手四列（2026-12-14）：按训练矩阵同一份联赛均值/std 标准化后
-    # 乘 f_* 基因，接到 8 队特征后面。写盘系数是否含这四列，按列数判断；
-    # 没有（旧 results.json）就当 0，不算这一块。
+        _vm0, _vs0 = (case.get("extra_stats") or {}).get("value_diff", (0.0, 1.0))
+        xv_raw = (float(_vv) - float(_vm0)) / (float(_vs0) or 1.0)
+    xv = xv_raw - (float(_vm) if _vm is not None else 0.0)
+    # 状态/交手四列（2026-12-14）：按训练矩阵同一份联赛均值、乘 f_* 基因，
+    # 接到 8 队特征后面（不再除训练 std——β 已经是原始尺度上的系数）。
     _nf = len(FORM_DESIGN_NAMES)
     xform = np.zeros(_nf, dtype=float)
     if (form_mults is not None and form_means is not None
-            and form_sds is not None and len(form_means) >= _nf):
+            and len(form_means) >= _nf):
         _row = _form_design_row(case)
         _m = np.asarray(form_means, dtype=float)[:_nf]
-        _s = np.asarray(form_sds, dtype=float)[:_nf]
-        _s = np.where(np.abs(_s) < 1e-9, 1.0, _s)
-        xform = ((np.asarray(_row, dtype=float) - _m) / _s
+        xform = ((np.asarray(_row, dtype=float) - _m)
                  * np.asarray(form_mults, dtype=float)[:_nf])
     if beta.shape[1] == ncol + 2 + _nf:
         # 新写盘：8 队特征 + 身价 + 四列状态 + 截距。
         logits = (beta[:, :ncol] @ (x * mults)
-                  + beta[:, ncol] * (xv * float(kappa))
+                  + beta[:, ncol] * (xv * float(kappa) * float(kappa))
                   + beta[:, ncol + 1:ncol + 1 + _nf] @ xform
                   + beta[:, -1] * float(intercept_mult))
         value_in_beta = True
     elif beta.shape[1] == ncol + 2:
         # 旧写盘：8 队特征 + 身价 + 截距（10 列），没有状态列。
         logits = (beta[:, :ncol] @ (x * mults)
-                  + beta[:, ncol] * (xv * float(kappa))
+                  + beta[:, ncol] * (xv * float(kappa) * float(kappa))
                   + beta[:, -1] * float(intercept_mult))
         value_in_beta = True
     elif beta.shape[1] == ncol + 1:
@@ -758,8 +768,9 @@ def global_score_case(case, coef_mult, intercept_mult, extra_coef,
     adj = 0.0
     for k, c in (extra_coef or {}).items():
         try:
-            if k == "value_diff" and value_in_beta:
-                continue  # 已进全局设计阵的身价列，别重复加
+            # 2026-12-17：矩阵路径的身价是两块（设计阵身价列 + 附加特征 E
+            # 的 value_diff 列，见 fast_eval 的 adj = E @ cvec），这里照
+            # 同一套都加，不再跳过 value_diff。
             adj += float(c)
         except (TypeError, ValueError):
             continue
@@ -894,11 +905,14 @@ def raw_probs(case, genome=None, shaped=False):
             _v = _raw_extra.get(_name)
             if _v is not None:
                 extra_n[_name] = float(genome[_gi]) * float(_v)
-        # 身价改成全局 LR 设计阵里的一列（2026-12-10）：矩阵路径的身价
-        # 信号走 ref_design 身价列 × 基因 [18]，标量路径 global_score_case
-        # 也按同一列算（已乘基因），这里不再额外塞进 extra_coef，
-        # 否则同一份身价会被算两次。
-        extra_n.pop("value_diff", None)
+        # 2026-12-17 修：矩阵路径的身价信号是两份——(a) 设计阵身价列
+        # （beta 列 × g[25]²）、(b) 附加特征 E 的 value_diff 列（g[25]×
+        # 标准化身价，进 adj）。旧代码只做 (a) 还把 extra_coef 里那份删了，
+        # 于是「身价」在标量路径只有矩阵的零头。现在两份都照 fast_eval 做：
+        # value_diff 留在 extra_n 里（extra_coef 不跳过身价列），
+        # global_score_case 按 value_in_beta 决定是否跳过。
+        extra_n["value_diff"] = (float(genome[VALUE_GENE_INDEX])
+                                 * float(_raw_extra.get("value_diff") or 0.0))
         _temp = (float(genome[TEMP_GENE_INDEX])
                  if len(genome) > TEMP_GENE_INDEX else 1.0)
         p = global_score_case(

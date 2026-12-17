@@ -71,7 +71,8 @@
   .brand .logo {
     flex: none; width: 44px; height: 44px; display: grid; place-items: center;
     border-radius: var(--r-sm); border: 1px solid var(--hairline-strong);
-    background: var(--surface-2); color: var(--primary-bright);
+    background: linear-gradient(180deg, var(--surface-3), var(--surface-2));
+    color: var(--primary-bright);
     font-size: 18px; font-weight: 800;
   }
   .brand h1 { font-size: var(--fs-title); font-weight: 650; letter-spacing: -.3px; }
@@ -97,9 +98,11 @@
     background: linear-gradient(90deg, var(--primary-bright), transparent 72%);
   }
   .status h2 {
+    display: flex; align-items: center; gap: var(--s-2);
     margin-bottom: var(--s-3); color: var(--text-3); font-size: var(--fs-micro);
     font-weight: 600; letter-spacing: .08em;
   }
+  .status h2::after { content: ""; flex: 1; height: 1px; background: var(--hairline); }
   .score {
     display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3);
     padding-bottom: var(--s-3); margin-bottom: var(--s-2); border-bottom: 1px solid var(--hairline);
@@ -108,6 +111,8 @@
   .score .num {
     color: var(--text-1); font-size: var(--fs-display); font-weight: 700;
     letter-spacing: -.045em; line-height: 1.05; white-space: nowrap;
+    background: linear-gradient(180deg, var(--text-1), var(--primary-bright));
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   }
   .kv {
     display: grid; grid-template-columns: 96px minmax(0,1fr); gap: var(--s-3);
@@ -118,6 +123,7 @@
   .kv .k { color: var(--text-3); white-space: nowrap; }
   .kv .v { color: var(--text-2); overflow-wrap: anywhere; }
   .kv .v.strong { color: var(--text-1); font-weight: 600; }
+  .kv .v.lead { color: var(--primary-bright); font-weight: 600; }
 
   /* ---------- 10串1 ---------- */
   .parlay {
@@ -126,7 +132,11 @@
     background: var(--surface-1);
   }
   .parlay-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
-  .parlay-head h2 { font-size: var(--fs-title); font-weight: 650; letter-spacing: -.3px; }
+  .parlay-head h2 { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-title); font-weight: 650; letter-spacing: -.3px; }
+  .parlay-head h2::before {
+    content: ""; width: 6px; height: 6px; border-radius: var(--r-pill);
+    background: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft);
+  }
   .count {
     padding: 4px 12px; border: 1px solid var(--hairline-strong); border-radius: var(--r-pill);
     background: var(--surface-2); color: var(--text-2); font-size: var(--fs-small);
@@ -134,7 +144,7 @@
   }
   .sub { margin: var(--s-2) 0 var(--s-1); color: var(--text-3); font-size: var(--fs-small); }
   .sub.has-warn { color: var(--success); }
-  ol.legs { list-style: none; }
+  ol.legs { list-style: none; position: relative; }
   ol.legs li {
     display: grid; grid-template-columns: 32px minmax(0,1fr) auto; align-items: center;
     gap: var(--s-3); min-height: 56px; padding: var(--s-3) 0;
@@ -146,9 +156,10 @@
   .no {
     display: inline-grid; place-items: center; width: 28px; height: 28px;
     border: 1px solid var(--hairline-strong); border-radius: var(--r-sm);
-    background: var(--surface-2); color: var(--text-3);
-    font-size: var(--fs-micro); font-weight: 600;
+    background: linear-gradient(180deg, var(--surface-3), var(--surface-2));
+    color: var(--text-3); font-size: var(--fs-micro); font-weight: 600;
   }
+  ol.legs li:first-child .no { border-color: var(--primary-line); color: var(--primary-bright); background: var(--primary-soft); }
   .teams { min-width: 0; }
   .names { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); font-weight: 600; }
   .teams .vs { margin: 0 6px; color: var(--text-4); font-size: var(--fs-micro); font-weight: 400; }
@@ -184,10 +195,10 @@
 
 <section class="status" aria-label="系统状态">
   <h2>系统状态</h2>
-  <div class="score"><span class="label">测试分数</span><span class="num" id="st-test">测试 273 场对 138 场</span></div>
-  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月17日 11:10</span></div>
-  <div class="kv"><span class="k">最近一次改动</span><span class="v strong">重校准首发缺主力系数 0.10→0.03、近5场净胜球差系数 1.0→0.15，训练三折 CV 381.3→386.0、Brier 0.19977→0.19951，测试未降（138 场）保留。</span></div>
-  <div class="kv"><span class="k">当前阶段</span><span class="v" id="st-stage">模型参数已重校准并通过两向验证，10串1 已按新概率重排，待下次跑。</span></div>
+  <div class="score"><span class="label">测试分数</span><span class="num" id="st-test">测试 273 场对 137 场</span></div>
+  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月17日 17:42</span></div>
+  <div class="kv"><span class="k">最近一次改动</span><span class="v strong">修好标量/矩阵两条打分路径不一致（身价项、权重位错位、二次标准化），面板与串子换成与验证同一套概率；测试 137 场未降、CV 不变，保留。</span></div>
+  <div class="kv"><span class="k">当前阶段</span><span class="v lead" id="st-stage">线上概率已与验证口径对齐，10串1 按新概率重排，待下次跑。</span></div>
   <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 58 场，2026-12-19 至 2026-12-30</span></div>
   <div class="kv"><span class="k">实盘账本</span><span class="v" id="st-ledger">已结 48 场对 20 场</span></div>
 </section>
