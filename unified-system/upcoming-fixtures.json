@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-17 23:37:10 CST",
+ "generated_at": "2026-12-18 04:05:31 CST",
  "source": "openfootball/football.json",
- "from": "2026-12-17",
+ "from": "2026-12-18",
  "days": 14,
- "count": 59,
+ "count": 60,
  "fixtures": [
   {
    "date": "2026-12-19",
@@ -535,6 +535,15 @@
    "away": "利物浦",
    "homeEn": "Aston Villa FC",
    "awayEn": "Liverpool FC"
+  },
+  {
+   "date": "2027-01-01",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "利兹联",
+   "away": "埃弗顿",
+   "homeEn": "Leeds United FC",
+   "awayEn": "Everton FC"
   }
  ]
 }

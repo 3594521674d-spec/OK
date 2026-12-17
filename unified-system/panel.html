@@ -109,11 +109,14 @@
   }
   .score .label { color: var(--text-2); font-size: var(--fs-small); }
   .score .num {
+    display: inline-flex; align-items: baseline; gap: 6px;
     color: var(--text-1); font-size: var(--fs-display); font-weight: 700;
     letter-spacing: -.045em; line-height: 1.05; white-space: nowrap;
     background: linear-gradient(180deg, var(--text-1), var(--primary-bright));
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   }
+  .score .num b { font-weight: 700; }
+  .score .num small { font-size: var(--fs-small); font-weight: 600; letter-spacing: 0; -webkit-text-fill-color: var(--text-3); background: none; }
   .kv {
     display: grid; grid-template-columns: 96px minmax(0,1fr); gap: var(--s-3);
     padding: var(--s-3) 0; border-top: 1px solid var(--hairline);
@@ -152,6 +155,8 @@
     transition: background .15s ease;
   }
   ol.legs li:first-child { border-top: none; }
+  ol.legs li.hot { background: var(--surface-2); border-radius: var(--r-sm); margin: 0 calc(var(--s-2) * -1); padding-left: var(--s-2); padding-right: var(--s-2); }
+  ol.legs li.hot + li { border-top-color: transparent; }
   @media (hover: hover) { ol.legs li:hover { background: var(--surface-2); } }
   .no {
     display: inline-grid; place-items: center; width: 28px; height: 28px;
@@ -195,10 +200,10 @@
 
 <section class="status" aria-label="系统状态">
   <h2>系统状态</h2>
-  <div class="score"><span class="label">测试分数</span><span class="num" id="st-test">测试 273 场对 137 场</span></div>
-  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月17日 17:42</span></div>
-  <div class="kv"><span class="k">最近一次改动</span><span class="v strong">修好标量/矩阵两条打分路径不一致（身价项、权重位错位、二次标准化），面板与串子换成与验证同一套概率；测试 137 场未降、CV 不变，保留。</span></div>
-  <div class="kv"><span class="k">当前阶段</span><span class="v lead" id="st-stage">线上概率已与验证口径对齐，10串1 按新概率重排，待下次跑。</span></div>
+  <div class="score"><span class="label">测试分数</span><span class="num"><b id="st-test-n">139</b><small id="st-test-of">/ 273 场</small></span></div>
+  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月18日 04:35</span></div>
+  <div class="kv"><span class="k">最近一次改动</span><span class="v strong">把 xG 差默认系数 x_adj_xg_diff 从 0.30 降到 0.05（训练折里扫出来的）：上线基因组嵌套 CV 388.0→390.3、Brier 0.19994→0.19903，测试 139 场（+1），保留。</span></div>
+  <div class="kv"><span class="k">当前阶段</span><span class="v lead" id="st-stage">xG 系数已按训练折校准，10串1 按新概率重排（前 5 场重点/推荐、后 5 场低把握），待下次跑。</span></div>
   <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 58 场，2026-12-19 至 2026-12-30</span></div>
   <div class="kv"><span class="k">实盘账本</span><span class="v" id="st-ledger">已结 48 场对 20 场</span></div>
 </section>
@@ -225,7 +230,8 @@
     var buy = String(m.pick || '').replace(/^买/, '');
     var when = [fmtDate(m.date), m.league].filter(Boolean).join(' · ');
     var tier = m.tier ? '<span class="tag' + (m.tier === '重点' ? ' hot' : '') + '">' + esc(m.tier) + '</span>' : '';
-    return '<li><span class="no" aria-hidden="true">' + (i + 1) + '</span>' +
+    var hot = (m.tier === '重点' || m.tier === '推荐');
+    return '<li' + (hot ? ' class="hot"' : '') + '><span class="no" aria-hidden="true">' + (i + 1) + '</span>' +
       '<span class="teams"><span class="names">' + esc(m.home) + '<span class="vs">vs</span>' + esc(m.away) + '</span>' +
       '<small>' + esc(when) + tier + '</small></span><span class="pick">买' + esc(buy) + '</span></li>';
   }

@@ -1061,6 +1061,24 @@
     "kind": "客场"
    },
    "recorded_at": "2026-12-17 23:37:12 CST"
+  },
+  {
+   "key": "2027-01-01|Leeds United|Everton",
+   "date": "2027-01-01",
+   "league": "英超",
+   "home": "利兹联",
+   "away": "埃弗顿",
+   "pick": "主胜",
+   "prob": 0.5484,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "利兹联",
+    "rate": 0.571,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-18 04:05:33 CST"
   }
  ],
  "settled": [
@@ -2164,6 +2182,6 @@
     "ok": 7
    }
   },
-  "last_updated": "2026-12-17 23:37:12 CST"
+  "last_updated": "2026-12-18 04:05:33 CST"
  }
 }
