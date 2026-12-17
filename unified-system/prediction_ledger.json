@@ -1043,6 +1043,24 @@
     "kind": "主场"
    },
    "recorded_at": "2026-12-16 12:09:41 CST"
+  },
+  {
+   "key": "2026-12-30|Fulham|Arsenal",
+   "date": "2026-12-30",
+   "league": "英超",
+   "home": "富勒姆",
+   "away": "阿森纳",
+   "pick": "客胜",
+   "prob": 0.4814,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "阿森纳",
+    "rate": 0.5,
+    "n": 6,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-17 23:37:12 CST"
   }
  ],
  "settled": [
@@ -2146,6 +2164,6 @@
     "ok": 7
    }
   },
-  "last_updated": "2026-12-17 16:59:28 CST"
+  "last_updated": "2026-12-17 23:37:12 CST"
  }
 }
