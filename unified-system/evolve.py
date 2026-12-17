@@ -224,7 +224,7 @@ GENOME_BOUNDS = [
 # 首发缺主力基因在基因组里的位置（研究特征之后）
 LINEUP_GENE_INDEX = 15 + len(EXTRA_FEATURES)
 LINEUP_GENE_NAME = "x_lineup_diff"
-LINEUP_DEFAULT = 0.10  # 见 GENOME_BOUNDS 里的说明：logit 层实测最优 0.08-0.10
+LINEUP_DEFAULT = 0.03  # 2026-12-17 重校准：训练三折 CV 与 Brier 均优于 0.10
 # 红牌率基因在基因组里的位置（缺主力之后，最后一个）
 REDCARD_GENE_INDEX = LINEUP_GENE_INDEX + 1
 REDCARD_GENE_NAME = "x_redcard_diff"
@@ -288,7 +288,7 @@ HOME_ADV_GENE_DEFAULT = 0.30
 # 读盘照按名字对齐。
 FORM_GENE_INDICES = list(range(VALUE_GENE_INDEX + 1,
                                VALUE_GENE_INDEX + 1 + 4))
-FORM_GENE_DEFAULTS = [1.0, 1.0, 1.0, 1.0]
+FORM_GENE_DEFAULTS = [1.0, 0.15, 1.0, 1.0]
 FORM_GENE_BOUNDS = [(0.0, 1.5)] * 4
 # 逐场下限步长基因（状态/交手系数之后，玩法基因之前）
 FLOOR_STEP_GENE_INDEX = VALUE_GENE_INDEX + 4 + 1

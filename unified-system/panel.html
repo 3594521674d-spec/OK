@@ -153,6 +153,8 @@
   .names { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); font-weight: 600; }
   .teams .vs { margin: 0 6px; color: var(--text-4); font-size: var(--fs-micro); font-weight: 400; }
   .teams small { display: block; margin-top: 3px; color: var(--text-3); font-size: var(--fs-micro); }
+  .tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border: 1px solid var(--hairline-strong); border-radius: var(--r-pill); color: var(--text-3); font-size: var(--fs-micro); vertical-align: 1px; }
+  .tag.hot { border-color: var(--primary-line); color: var(--primary-bright); background: var(--primary-soft); }
   .pick {
     display: inline-block; padding: 8px 14px; border: 1px solid var(--primary-line);
     border-radius: var(--r-sm); background: var(--primary-soft); color: var(--primary-bright);
@@ -183,9 +185,11 @@
 <section class="status" aria-label="系统状态">
   <h2>系统状态</h2>
   <div class="score"><span class="label">测试分数</span><span class="num" id="st-test">测试 273 场对 138 场</span></div>
-  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月17日 06:58</span></div>
-  <div class="kv"><span class="k">最近一次改动</span><span class="v strong">修好账本结算配对（队名归一化 + 5 日窗口，补齐 25 场历史结算），模型概率未改。</span></div>
-  <div class="kv"><span class="k">当前阶段</span><span class="v" id="st-stage">数据已更新，10串1 已重排，账本已补齐，待下次跑。</span></div>
+  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月17日 11:10</span></div>
+  <div class="kv"><span class="k">最近一次改动</span><span class="v strong">重校准首发缺主力系数 0.10→0.03、近5场净胜球差系数 1.0→0.15，训练三折 CV 381.3→386.0、Brier 0.19977→0.19951，测试未降（138 场）保留。</span></div>
+  <div class="kv"><span class="k">当前阶段</span><span class="v" id="st-stage">模型参数已重校准并通过两向验证，10串1 已按新概率重排，待下次跑。</span></div>
+  <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 58 场，2026-12-19 至 2026-12-30</span></div>
+  <div class="kv"><span class="k">实盘账本</span><span class="v" id="st-ledger">已结 48 场对 20 场</span></div>
 </section>
 
 <section class="parlay" aria-label="10串1 串子">
@@ -209,9 +213,21 @@
   function legHtml(m, i) {
     var buy = String(m.pick || '').replace(/^买/, '');
     var when = [fmtDate(m.date), m.league].filter(Boolean).join(' · ');
+    var tier = m.tier ? '<span class="tag' + (m.tier === '重点' ? ' hot' : '') + '">' + esc(m.tier) + '</span>' : '';
     return '<li><span class="no" aria-hidden="true">' + (i + 1) + '</span>' +
       '<span class="teams"><span class="names">' + esc(m.home) + '<span class="vs">vs</span>' + esc(m.away) + '</span>' +
-      '<small>' + esc(when) + '</small></span><span class="pick">买' + esc(buy) + '</span></li>';
+      '<small>' + esc(when) + tier + '</small></span><span class="pick">买' + esc(buy) + '</span></li>';
+  }
+  function renderOpen(o) {
+    var el = document.getElementById('st-open');
+    if (!el || !o) return;
+    if (!o.n) { el.textContent = '暂无待开赛'; return; }
+    el.textContent = '共 ' + o.n + ' 场，' + (o.from || '') + (o.to && o.to !== o.from ? ' 至 ' + o.to : '');
+  }
+  function renderLedger(st) {
+    var el = document.getElementById('st-ledger');
+    if (!el || !st || !st.total) return;
+    el.textContent = '已结 ' + st.total + ' 场对 ' + st.correct + ' 场';
   }
   function render(d) {
     var p1 = d.parlay1 || [], n = p1.length;
@@ -223,6 +239,12 @@
     metaEl.classList.toggle('has-warn', n < 10);
     legsEl.innerHTML = p1.map(legHtml).join('');
   }
+  fetch('./prediction_ledger.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (l) {
+    var open = l.open || [];
+    var dates = open.map(function (x) { return x.date; }).sort();
+    renderOpen({ n: open.length, from: fmtDate(dates[0]), to: fmtDate(dates[dates.length - 1]) });
+    renderLedger(l.stats || {});
+  }).catch(function () {});
   fetch('./parlays.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(render).catch(function (e) {
     metaEl.textContent = '串子没读到：' + e.message; metaEl.classList.add('has-warn'); countEl.textContent = '—'; if (pillEl) pillEl.textContent = '串子没读到';
   });
