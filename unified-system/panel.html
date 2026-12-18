@@ -10,13 +10,14 @@
   :root {
     color-scheme: dark;
 
-    --surface-0: #08090c;   /* 画布 */
-    --surface-1: #0e1014;   /* 抬升面板 */
-    --surface-2: #15181e;   /* 卡片 */
-    --surface-3: #1c2028;   /* 悬停 */
+    /* 四级表面阶梯：画布 → 面板 → 卡片 → 悬停 */
+    --surface-0: #08090c;
+    --surface-1: #0e1014;
+    --surface-2: #15181e;
+    --surface-3: #1c2028;
     --surface-4: #242933;
 
-    --hairline: #22262e;        /* 1px 细线代替阴影 */
+    --hairline: #22262e;          /* 1px 细线代替阴影 */
     --hairline-strong: #303643;
 
     --text-1: rgba(255,255,255,.95);
@@ -24,23 +25,23 @@
     --text-3: rgba(255,255,255,.44);
     --text-4: rgba(255,255,255,.28);
 
-    --primary: #4b8dff;
-    --primary-bright: #86b3ff;       /* 深色面上的提亮主色 */
+    --primary: #4b8dff;           /* 唯一品牌主色，承载全部交互信号 */
+    --primary-bright: #86b3ff;    /* 深色面上的提亮版 */
     --primary-soft: rgba(75,141,255,.14);
     --primary-line: rgba(75,141,255,.42);
 
-    --success: #45c98a;               /* 唯一语义色：成功绿，只给状态胶囊 */
+    --success: #45c98a;           /* 唯一语义色：成功绿，只给状态胶囊 */
     --success-soft: rgba(69,201,138,.12);
     --success-line: rgba(69,201,138,.30);
 
-    /* 间距 8px 一单位 */
+    /* 间距 8px 一单位（4/8/12/16/24/32/48） */
     --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
 
-    /* 圆角：控件 8 / 卡片 16 / 胶囊 9999 */
+    /* 圆角三档：控件 8 / 卡片 16 / 胶囊 9999 */
     --r-sm: 8px; --r-md: 16px; --r-pill: 9999px;
 
-    /* 字号用 rem，断点逐档缩一级 */
-    --fs-display: 2rem; --fs-title: 1.1875rem; --fs-body: 1.0625rem;
+    /* 字号 rem，断点逐档缩一级 */
+    --fs-display: 2.25rem; --fs-title: 1.1875rem; --fs-body: 1.0625rem;
     --fs-small: .8125rem; --fs-micro: .6875rem;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -50,14 +51,14 @@
     padding: var(--sp-5) var(--sp-4) var(--sp-7);
     background: var(--surface-0); color: var(--text-1);
     font: var(--fs-body)/1.47 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-    font-variant-numeric: tabular-nums;           /* 等宽数字：数字纵向对齐 */
+    font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
   }
   body::before {
-    content: ""; position: fixed; inset: 0 0 auto 0; height: 42vh; z-index: -1; pointer-events: none;
+    content: ""; position: fixed; inset: 0 0 auto 0; height: 44vh; z-index: -1; pointer-events: none;
     background:
-      radial-gradient(54% 70% at 10% 0%, rgba(75,141,255,.17), transparent 70%),
-      radial-gradient(46% 58% at 96% 4%, rgba(69,201,138,.08), transparent 72%);
+      radial-gradient(56% 72% at 8% 0%, rgba(75,141,255,.16), transparent 70%),
+      radial-gradient(44% 56% at 96% 2%, rgba(69,201,138,.07), transparent 72%);
   }
   :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -69,8 +70,7 @@
     flex: none; width: 44px; height: 44px; display: grid; place-items: center;
     border-radius: var(--r-sm); border: 1px solid var(--hairline-strong);
     background: linear-gradient(180deg, var(--surface-3), var(--surface-2));
-    color: var(--primary-bright);
-    font-size: 17px; font-weight: 800;
+    color: var(--primary-bright); font-size: 17px; font-weight: 800;
   }
   .brand h1 { font-size: var(--fs-title); font-weight: 650; letter-spacing: -.3px; }
   .brand p { margin-top: 2px; color: var(--text-3); font-size: var(--fs-micro); }
@@ -83,43 +83,55 @@
   }
   .pill::before { content: ""; width: 6px; height: 6px; border-radius: var(--r-pill); background: var(--success); }
 
-  /* ---------- 状态区 ---------- */
+  /* ---------- 状态区：成绩单 + 版本说明 ---------- */
   .status {
     position: relative; overflow: hidden; margin-bottom: var(--sp-4);
-    padding: var(--sp-5) var(--sp-4) var(--sp-2);
     border: 1px solid var(--hairline); border-radius: var(--r-md);
     background: var(--surface-1);
   }
   .status::before {
     content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
-    background: linear-gradient(90deg, var(--primary-bright), transparent 70%);
+    background: linear-gradient(90deg, var(--primary-bright), transparent 72%);
   }
-  .status h2 {
+  .status-head {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+    padding: var(--sp-4) var(--sp-4) var(--sp-3);
+  }
+  .status-head h2 {
     display: flex; align-items: center; gap: var(--sp-2);
-    margin-bottom: var(--sp-3); color: var(--text-3); font-size: var(--fs-micro);
-    font-weight: 600; letter-spacing: .08em;
+    color: var(--text-3); font-size: var(--fs-micro); font-weight: 600; letter-spacing: .08em;
   }
-  .status h2::after { content: ""; flex: 1; height: 1px; background: var(--hairline); }
+  .status-head h2::before {
+    content: ""; width: 5px; height: 5px; border-radius: var(--r-pill); background: var(--primary);
+  }
+  .stamp { color: var(--text-3); font-size: var(--fs-micro); white-space: nowrap; }
+
   .score {
     display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3);
-    padding-bottom: var(--sp-4); margin-bottom: var(--sp-2); border-bottom: 1px solid var(--hairline);
+    margin: 0 var(--sp-4); padding: var(--sp-4) 0 var(--sp-4);
+    border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
   }
   .score .label { color: var(--text-2); font-size: var(--fs-small); }
   .score .num {
     display: inline-flex; align-items: baseline; gap: 6px;
-    color: var(--text-1); font-size: var(--fs-display); font-weight: 700;
-    letter-spacing: -.045em; line-height: 1.05; white-space: nowrap;
-    background: linear-gradient(180deg, var(--text-1), var(--primary-bright));
+    font-size: var(--fs-display); font-weight: 700;
+    letter-spacing: -.04em; line-height: 1; white-space: nowrap;
+    background: linear-gradient(180deg, var(--text-1) 30%, var(--primary-bright));
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   }
   .score .num b { font-weight: 700; }
-  .score .num small { font-size: var(--fs-small); font-weight: 600; letter-spacing: 0; -webkit-text-fill-color: var(--text-3); background: none; }
+  .score .num small {
+    font-size: var(--fs-small); font-weight: 600; letter-spacing: 0;
+    -webkit-text-fill-color: var(--text-3); background: none;
+  }
+
+  .kvs { padding: 0 var(--sp-4) var(--sp-2); }
   .kv {
-    display: grid; grid-template-columns: 96px minmax(0,1fr); gap: var(--sp-3);
-    padding: var(--sp-3) 0; border-top: 1px solid var(--hairline);
+    display: grid; grid-template-columns: 88px minmax(0,1fr); gap: var(--sp-3);
+    padding: var(--sp-3) 0; border-bottom: 1px solid var(--hairline);
     font-size: var(--fs-small); line-height: 1.55;
   }
-  .score + .kv { border-top: none; }
+  .kv:last-child { border-bottom: none; }
   .kv .k { color: var(--text-3); white-space: nowrap; }
   .kv .v { color: var(--text-2); overflow-wrap: anywhere; }
   .kv .v.strong { color: var(--text-1); font-weight: 600; }
@@ -127,7 +139,7 @@
 
   /* ---------- 10串1 ---------- */
   .parlay {
-    margin-bottom: var(--sp-4); padding: var(--sp-5) var(--sp-4) var(--sp-1);
+    margin-bottom: var(--sp-4); padding: var(--sp-5) var(--sp-4) var(--sp-2);
     border: 1px solid var(--hairline); border-radius: var(--r-md);
     background: var(--surface-1);
   }
@@ -142,46 +154,48 @@
     background: var(--surface-2); color: var(--text-2); font-size: var(--fs-small);
     font-weight: 600; white-space: nowrap;
   }
-  .sub { margin: var(--sp-2) 0 var(--sp-1); color: var(--text-3); font-size: var(--fs-small); }
+  .sub { margin: var(--sp-2) 0 var(--sp-2); color: var(--text-3); font-size: var(--fs-small); }
   .sub.has-warn { color: var(--success); }
   ol.legs { list-style: none; position: relative; }
   ol.legs li {
-    display: grid; grid-template-columns: 32px minmax(0,1fr) auto; align-items: center;
-    gap: var(--sp-3); min-height: 56px; padding: var(--sp-3) 0;
+    display: grid; grid-template-columns: 28px minmax(0,1fr) auto; align-items: center;
+    gap: var(--sp-3); min-height: 56px; padding: var(--sp-3) var(--sp-2);
+    margin: 0 calc(var(--sp-2) * -1);
+    border-radius: var(--r-sm);
     border-top: 1px solid var(--hairline);
     transition: background .15s ease;
   }
   ol.legs li:first-child { border-top: none; }
-  ol.legs li.hot { background: var(--surface-2); border-radius: var(--r-sm); margin: 0 calc(var(--sp-2) * -1); padding-left: var(--sp-2); padding-right: var(--sp-2); }
-  ol.legs li.hot + li { border-top-color: transparent; }
-  @media (hover: hover) { ol.legs li:hover { background: var(--surface-2); } }
+  ol.legs li.hot { background: var(--surface-2); }
+  @media (hover: hover) { ol.legs li:hover { background: var(--surface-3); } }
   .no {
-    display: inline-grid; place-items: center; width: 28px; height: 28px;
+    display: inline-grid; place-items: center; width: 26px; height: 26px;
     border: 1px solid var(--hairline-strong); border-radius: var(--r-sm);
-    background: linear-gradient(180deg, var(--surface-3), var(--surface-2));
-    color: var(--text-3); font-size: var(--fs-micro); font-weight: 600;
+    background: var(--surface-2); color: var(--text-3);
+    font-size: var(--fs-micro); font-weight: 600;
   }
   ol.legs li:first-child .no { border-color: var(--primary-line); color: var(--primary-bright); background: var(--primary-soft); }
   .teams { min-width: 0; }
   .names { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); font-weight: 600; }
   .teams .vs { margin: 0 6px; color: var(--text-4); font-size: var(--fs-micro); font-weight: 400; }
-  .teams small { display: block; margin-top: 3px; color: var(--text-3); font-size: var(--fs-micro); }
+  .teams small { display: block; margin-top: 2px; color: var(--text-3); font-size: var(--fs-micro); }
   .tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border: 1px solid var(--hairline-strong); border-radius: var(--r-pill); color: var(--text-3); font-size: var(--fs-micro); vertical-align: 1px; }
   .tag.hot { border-color: var(--primary-line); color: var(--primary-bright); background: var(--primary-soft); }
   .pick {
-    display: inline-block; padding: 8px 14px; border: 1px solid var(--primary-line);
+    display: inline-block; padding: 7px 12px; border: 1px solid var(--primary-line);
     border-radius: var(--r-sm); background: var(--primary-soft); color: var(--primary-bright);
     font-size: var(--fs-small); font-weight: 650; white-space: nowrap;
   }
   footer { margin-top: var(--sp-5); color: var(--text-3); font-size: var(--fs-micro); line-height: 1.65; text-align: center; }
 
-  /* 断点：标题字阶逐档缩一级，网格逐档收列 */
-  @media (max-width: 833px) { :root { --fs-display: 1.75rem; } }
+  /* 断点：字阶逐档缩一级 */
+  @media (max-width: 833px) { :root { --fs-display: 1.9rem; } }
   @media (max-width: 419px) {
-    :root { --fs-display: 1.5rem; --fs-title: 1.0625rem; }
+    :root { --fs-display: 1.65rem; --fs-title: 1.0625rem; }
     body { padding-left: var(--sp-3); padding-right: var(--sp-3); }
-    .status, .parlay { padding-left: var(--sp-3); padding-right: var(--sp-3); }
-    .kv { grid-template-columns: 84px minmax(0,1fr); }
+    .status-head, .parlay { padding-left: var(--sp-3); padding-right: var(--sp-3); }
+    .score, .kvs { margin-left: 0; margin-right: 0; padding-left: var(--sp-3); padding-right: var(--sp-3); }
+    .kv { grid-template-columns: 76px minmax(0,1fr); gap: var(--sp-2); }
     ol.legs li { grid-template-columns: 26px minmax(0,1fr) auto; gap: var(--sp-2); }
   }
 </style>
@@ -196,13 +210,15 @@
 </div>
 
 <section class="status" aria-label="系统状态">
-  <h2>系统状态</h2>
+  <div class="status-head"><h2>系统状态</h2><span class="stamp" id="st-stamp">数据 12月18日 23:30</span></div>
   <div class="score"><span class="label">测试分数</span><span class="num"><b id="st-test-n">146</b><small id="st-test-of">/ 273 场</small></span></div>
-  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月18日 17:09</span></div>
-  <div class="kv"><span class="k">最近一次改动</span><span class="v strong">补齐射门快照截止后的线上特征：未来场次用近5场射门/射正滚动量回退生成射门强度差与射正差，测试 146 场、候选验证与 Brier 均持平，保留。</span></div>
-  <div class="kv"><span class="k">当前阶段</span><span class="v lead" id="st-stage">模型与未来 60 场已重算，10串1 已按新概率排序，待下次跑。</span></div>
-  <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 60 场，12月19日 至 1月5日</span></div>
-  <div class="kv"><span class="k">实盘账本</span><span class="v" id="st-ledger">已结 48 场对 20 场</span></div>
+  <div class="kvs">
+    <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月18日 23:30</span></div>
+    <div class="kv"><span class="k">最近一次改动</span><span class="v strong">默认基因组两条权重 1.0→0.9：同场地历史积分差、防守差；测试 273 场对 146 场不降，嵌套 CV 397.0→397.3、Brier 持平，保留。</span></div>
+    <div class="kv"><span class="k">当前阶段</span><span class="v lead" id="st-stage">模型已改进并重算，未来 60 场已打分，10串1 按新概率取前 10 场，待下次跑。</span></div>
+    <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 60 场，12月19日 至 1月5日</span></div>
+    <div class="kv"><span class="k">实盘账本</span><span class="v" id="st-ledger">已结 48 场对 20 场</span></div>
+  </div>
 </section>
 
 <section class="parlay" aria-label="10串1 串子">
@@ -219,6 +235,7 @@
   var metaEl = document.getElementById('meta');
   var countEl = document.getElementById('count');
   var dataEl = document.getElementById('st-data');
+  var stampEl = document.getElementById('st-stamp');
   var pillEl = document.getElementById('pill');
   function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function fmtDate(d) { var p = String(d || '').split('-'); return p.length < 3 ? d : (+p[1] || '') + '月' + (+p[2] || '') + '日'; }
@@ -243,10 +260,16 @@
     if (!el || !st || !st.total) return;
     el.textContent = '已结 ' + st.total + ' 场对 ' + st.correct + ' 场';
   }
+  function setData(s) {
+    if (!s || !dataEl) return;
+    var t = fmtStamp(s);
+    dataEl.textContent = t;
+    if (stampEl) stampEl.textContent = '数据 ' + t;
+  }
   function render(d) {
     var p1 = d.parlay1 || [], n = p1.length;
     pillEl.textContent = n >= 10 ? '验证通过' : '串子只有 ' + n + ' 场';
-    if (d.meta && d.meta.generated_at && dataEl) dataEl.textContent = fmtStamp(d.meta.generated_at);
+    if (d.meta && d.meta.generated_at) setData(d.meta.generated_at);
     countEl.textContent = n + ' 场';
     var win = (d.meta && d.meta.window) ? d.meta.window : '';
     metaEl.textContent = (win ? win + ' · ' : '') + '按模型概率从高到低取前 ' + n + ' 场，串成一串';

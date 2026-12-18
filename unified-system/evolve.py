@@ -474,6 +474,15 @@ FLOOR_STEP_DEFAULT = 0.0
 # 397.0（[410,385,396]）Brier 0.19854（见 模型能力边界.md 本轮）。
 WEIGHT_GENE_DEFAULTS = ([1.0] * 11)
 WEIGHT_GENE_DEFAULTS[10 - 4] = 1.5  # w_sp_diff 位（基因 [10]；这一列表对应基因 [4..14]）
+# 2026-12-18 本轮：近况/同场地两点权重默认重扫（训练段嵌套三折 CV，不看测试）：
+# w_simH_pts_diff（基因 [12]，同场地历史积分差）1.0 -> 0.9；
+# w_def_diff（基因 [8]，防守差）1.0 -> 0.9。
+# 嵌套 CV 396.67 -> 397.33（[409,388,395]），Brier 0.19879 -> 0.19877；
+# 宽口径 CV 持平（[401,377,381] vs [400,377,382]），测试 146 不降。
+# 单扫：simH 0.7/0.8/0.9/1.0/1.1 -> 396.0/397.0/397.0/396.7/396.3；
+# def 0.7/0.8/0.9/1.0/1.1 -> 394.3/396.7/397.0/396.7/394.0 —— 0.9 都在平台上。
+WEIGHT_GENE_DEFAULTS[12 - 4] = 0.9  # w_simH_pts_diff 位（基因 [12]）
+WEIGHT_GENE_DEFAULTS[8 - 4] = 0.9   # w_def_diff 位（基因 [8]）
 DEFAULT_GENOME = ([0.25, 0.20, 0.25, 1.0] + list(WEIGHT_GENE_DEFAULTS)
                   + [XG_GENE_DEFAULT if f == "adj_xg_diff"
                      else HOME_ADV_GENE_DEFAULT if f == "home_adv_diff"
