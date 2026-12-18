@@ -200,11 +200,11 @@
 
 <section class="status" aria-label="系统状态">
   <h2>系统状态</h2>
-  <div class="score"><span class="label">测试分数</span><span class="num"><b id="st-test-n">139</b><small id="st-test-of">/ 273 场</small></span></div>
-  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月18日 04:35</span></div>
-  <div class="kv"><span class="k">最近一次改动</span><span class="v strong">把 xG 差默认系数 x_adj_xg_diff 从 0.30 降到 0.05（训练折里扫出来的）：上线基因组嵌套 CV 388.0→390.3、Brier 0.19994→0.19903，测试 139 场（+1），保留。</span></div>
-  <div class="kv"><span class="k">当前阶段</span><span class="v lead" id="st-stage">xG 系数已按训练折校准，10串1 按新概率重排（前 5 场重点/推荐、后 5 场低把握），待下次跑。</span></div>
-  <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 58 场，2026-12-19 至 2026-12-30</span></div>
+  <div class="score"><span class="label">测试分数</span><span class="num"><b id="st-test-n">144</b><small id="st-test-of">/ 273 场</small></span></div>
+  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月18日 07:59</span></div>
+  <div class="kv"><span class="k">最近一次改动</span><span class="v strong">联赛内 LR 与跨联赛全局 LR 做 logit 集成（新基因 g_ens_w 默认 0.5）：训练三折 CV 385.7→391.3、Brier 0.19919→0.19893，测试 139→144 场，保留。</span></div>
+  <div class="kv"><span class="k">当前阶段</span><span class="v lead" id="st-stage">集成模型已上线并重算未来 60 场，10串1 按新概率重排（前 5 场重点/推荐、后 5 场低把握），待下次跑。</span></div>
+  <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 60 场，2026-12-19 至 2027-01-01</span></div>
   <div class="kv"><span class="k">实盘账本</span><span class="v" id="st-ledger">已结 48 场对 20 场</span></div>
 </section>
 

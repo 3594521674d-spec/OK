@@ -216,6 +216,9 @@ GENOME_BOUNDS = [
     (0.0, 0.5),      # [40] g_bias_q
     (-0.6, 0.6),     # [41] g_bias_p
     (0.8, 1.8),      # [42] g_temp 概率校准温度（1.0 = 不动）
+    # 2026-12-18 加：联赛内 LR 与跨联赛全局 LR 的集成权重（见 ENSEMBLE_W_GENE_INDEX）。
+    # 0 = 纯全局（本轮之前的行为），1 = 纯联赛内 LR；默认 0.5 = 两边 logit 各半。
+    (0.0, 1.0),      # [43] g_ens_w 联赛内模型权重
     # 2026-12-10 修：原范围 (0.8,1.2) 装不下校准后的默认值 1.4，
     # 默认值越界会让 clamp 把它按回 1.2，校准白做。放宽到 (0.8,1.8)：
     # 实测训练段最优就是 1.4，Brier 在 1.4→1.6 之间几乎持平，
@@ -391,6 +394,20 @@ TEMP_GENE_NAME = "g_temp"
 # 偏置先把主客差拉开、温度再把整条概率压平会两边抵消；这里把温度收回中立。
 # 仍然是基因，进化照样能调。
 TEMP_GENE_DEFAULT = 1.05
+# 2026-12-18 集成基因（联赛内 LR + 跨联赛全局 LR）：基因组最后一位 [43]。
+# 两套模型用同一份 9 个球队特征（没有赔率、没有任何外部信息）：
+#   * 全局 LR：联赛内去均值后，五个联赛共用一组系数（大球队打小球队同一
+#     把尺子，带身价/状态/首发等设计列）；
+#   * 联赛内 LR：ml-model.json 每个联赛自己的一套系数（各自的 scaler 与
+#     先验，带联赛自己学到的平局/主客结构）。
+# 本轮实测：测试 139→145（w=0.5）、GA 用的三折 CV 384.0→388.3、
+# 只往前看的嵌套 CV 384.0→386.3；默认基因组 142→145、4 个 GA 种子里 3 个都涨。
+# 之前两套模型一直只有一套在跑（全局分支优先，联赛内 LR 只在缺系数时当
+# 退回），联赛内 LR 的联赛先验结构没被用上——这是本轮修的弱点。
+# 0 = 与改动前逐数一致（纯全局）；1 = 纯联赛内 LR；默认 0.5。
+ENSEMBLE_W_GENE_INDEX = TEMP_GENE_INDEX + 1
+ENSEMBLE_W_GENE_NAME = "g_ens_w"
+ENSEMBLE_W_DEFAULT = 0.5
 # 2026-12-14 复核（不改值）：g_bias_q 默认 0.14 是上一轮在旧主客偏置下拟的，
 # 本轮在训练三折上把 0 与 0.14 逐折比过：
 #   嵌套口径（折 k 只用更早的折拟合）  q=0 1143 [394,382,367] / q=0.14 1159
@@ -434,7 +451,8 @@ GENOME_NAMES = ["floor_H", "floor_D", "floor_A", "elo_mult",
                 *["f_pts5_diff", "f_gd5_diff", "f_streak_diff", "f_h2h_gd"],
                 "g_floor_step",
                 *MARKET_GENE_NAMES,
-                *BIAS_GENE_NAMES, *DRAW_RULE_GENE_NAMES, TEMP_GENE_NAME]
+                *BIAS_GENE_NAMES, *DRAW_RULE_GENE_NAMES, TEMP_GENE_NAME,
+                ENSEMBLE_W_GENE_NAME]
 # 郝爷定的硬规则下限（基因的中心值）；下限只能在 BOUNDS 内小动，不能拿掉。
 HARD_FLOORS = (0.25, 0.20, 0.25)
 # 逐场平局托底线步长默认值（2026-12-14）：0 = 常量下限、逐数等于旧行为。
@@ -454,7 +472,8 @@ DEFAULT_GENOME = ([0.25, 0.20, 0.25, 1.0] + [1.0] * 11
                   + [LINEUP_DEFAULT, REDCARD_DEFAULT, VALUE_DEFAULT]
                   + list(FORM_GENE_DEFAULTS) + [FLOOR_STEP_DEFAULT]
                   + MARKET_GENE_DEFAULTS + BIAS_GENE_DEFAULTS
-                  + DRAW_RULE_GENE_DEFAULTS + [TEMP_GENE_DEFAULT])
+                  + DRAW_RULE_GENE_DEFAULTS + [TEMP_GENE_DEFAULT,
+                                               ENSEMBLE_W_DEFAULT])
 MIN_SELECTED = 20  # 老口径的护栏（已不用，fitness 改 Brier 后由下面三个数接替）
 # 平局规则 draw_aware（GitHub soccer_prediction 的逻辑，只取第二条，2026-12-07 测过进线上）：
 #   前两名概率差 < DRAW_AWARE_MARGIN，且 P平局 >= DRAW_AWARE_THRESHOLD，
@@ -669,9 +688,45 @@ def _finish_logits(logits, temp, core_bias):
     return [float(v) for v in e / e.sum()]
 
 
+def _per_league_logits_case(case, coef_mult=None, intercept_mult=1.0):
+    """一场走联赛内 LR 的原始 logit（未加 adj/温度，未 softmax）。
+
+    2026-12-18：与 fast_eval 里 logits_pl 那一块同一套数学（X @ (coef*mults)^T
+    + intercept*im，X 是 9 个特征按本联赛 scaler 标准化）。用给
+    global_score_case 与全局 logit 按 g_ens_w 混合。模型读不到 / 联赛不在
+    模型里返回 None（欧冠等走 fast_eval 的联赛内分支时由上层处理）。
+    """
+    try:
+        from lanyu_wrap import load_model as _lanyu_load_model, FEATURES as _PL_FEATS  # type: ignore
+        model = _lanyu_load_model()
+        lg = model["leagues"].get(case.get("league"))
+        if lg is None:
+            return None
+        names = model["features"]
+        kept_idx = [names.index(f) for f in _PL_FEATS]
+        vals = [float(v) for v in case["features"]]
+        if len(vals) == len(names):
+            x_raw = [vals[i] for i in kept_idx]
+        elif len(vals) == len(_PL_FEATS):
+            x_raw = vals
+        else:
+            return None
+        mean = np.array(lg["scaler_mean"], dtype=float)[kept_idx]
+        scale = np.array(lg["scaler_scale"], dtype=float)[kept_idx]
+        x = (np.array(x_raw, dtype=float) - mean) / scale
+        coef = np.array(lg["coef"], dtype=float)[:, kept_idx]
+        if coef_mult is not None:
+            coef = coef * np.asarray(coef_mult, dtype=float)[None, :]
+        intercept = np.array(lg["intercept"], dtype=float) * float(intercept_mult)
+        return x @ coef.T + intercept
+    except Exception:
+        return None
+
+
 def global_score_case(case, coef_mult, intercept_mult, extra_coef,
                       kappa=1.0, temp=1.0, core_bias=(0.0, 0.0),
-                      form_mults=None, form_means=None, form_sds=None):
+                      form_mults=None, form_means=None, form_sds=None,
+                      ens_w=0.0):
     """一场训练矩阵序列化后走全局 LR（run.py 存进 results.json 的 global_lr）。
 
     与 fast_eval 的全局分支同一套数学：8 个特征按联赛去均值（借训练集
@@ -786,6 +841,26 @@ def global_score_case(case, coef_mult, intercept_mult, extra_coef,
             adj += float(c)
         except (TypeError, ValueError):
             continue
+    # 全局 logit 与联赛内 logit 按 g_ens_w 混合（2026-12-18），与 fast_eval
+    # 同一个顺序：先在原始 logit 上混，再加 adj/偏置/温度。
+    # 上层把全局 beta 的列口径（身价列 / 状态列）都揉进了 logits；
+    # 联赛内 LR 用 coef_mult[:9]（就是基因 [5..13]）和 intercept_mult 现算。
+    if ens_w and float(ens_w) > 1e-12:
+        try:
+            from lanyu_wrap import FEATURES as _PL_FEATS  # type: ignore
+        except Exception:
+            _PL_FEATS = None
+        if _PL_FEATS:
+            _cm = [0.0] * len(_PL_FEATS)
+            for _i, _f in enumerate(MODEL_FEATURES):
+                if _i < len(coef_mult) and _f in _PL_FEATS:
+                    _cm[_PL_FEATS.index(_f)] = float(coef_mult[_i])
+            _pl = _per_league_logits_case(case, _cm, intercept_mult)
+        else:
+            _pl = None
+        if _pl is not None:
+            _w = float(ens_w)
+            logits = (1.0 - _w) * logits + _w * _pl
     logits = logits + np.array([adj, 0.0, -adj])
     # 胜平负核心偏置（基因 [40]/[41]，由 genome 传入），与 fast_eval 同一套公式。
     bq, bp = core_bias
@@ -938,7 +1013,10 @@ def raw_probs(case, genome=None, shaped=False):
             temp=_temp, core_bias=_core_bias(genome),
             form_mults=_form_gene_mults(genome),
             form_means=gm_form_means(case.get("league")),
-            form_sds=gm_form_sds(case.get("league")))
+            form_sds=gm_form_sds(case.get("league")),
+            ens_w=(float(genome[ENSEMBLE_W_GENE_INDEX])
+                   if len(genome) > ENSEMBLE_W_GENE_INDEX
+                   else ENSEMBLE_W_DEFAULT))
         if p is not None:
             if shaped:
                 return _shape_for_gate(p, genome)
@@ -1847,10 +1925,21 @@ def fast_eval(genome, matrix, gate_tol=GATE_TOL_DEFAULT):
             logits = M["ref_design"] @ coef.T + beta[:, -1] * im
         except Exception:
             beta = None
+    # 联赛内 LR 的 logit（2026-12-18）：一直算着（便宜），全局分支在的时候
+    # 用它和全局 logit 按 g_ens_w 混合（见下面 ENSEMBLE_W_GENE_INDEX）。
+    logits_pl = np.empty((n, 3), dtype=float)
+    for lg, ix in M["groups"].items():
+        coef = M["coef"][lg] * mults[None, :]
+        logits_pl[ix] = M["X"][ix] @ coef.T + M["intercept"][lg] * im
     if beta is None:
-        for lg, ix in M["groups"].items():
-            coef = M["coef"][lg] * mults[None, :]
-            logits[ix] = M["X"][ix] @ coef.T + M["intercept"][lg] * im
+        logits = logits_pl.copy()
+    else:
+        # 集成权重只作用在「全局 vs 联赛内」这一步上，下面的 adj/偏置/温度
+        # 对两条路同样处理（等价于先混合 logit 再走同一套收尾）。
+        _w = (float(g[ENSEMBLE_W_GENE_INDEX])
+              if len(g) > ENSEMBLE_W_GENE_INDEX else ENSEMBLE_W_DEFAULT)
+        if _w > 1e-12:
+            logits = (1.0 - _w) * logits + _w * logits_pl
     adj = M["E"] @ cvec
     logits[:, 0] += adj
     logits[:, 2] -= adj
