@@ -3,12 +3,12 @@
   "window": "2026-12-19 至 2026-12-23",
   "rule": "10串1：能买的未来场次里，按模型给这一边（胜平负）的概率从高到低取前 10 场，串成一串",
   "window_matches": 39,
-  "good_matches": 5,
-  "high_matches": 5,
-  "fill_matches": 34,
+  "good_matches": 6,
+  "high_matches": 6,
+  "fill_matches": 33,
   "excluded_low": 28,
   "model": "蓝鱼 v15-global · 只用实力/xG/状态/首发/身价，不看赔率",
-  "generated_at": "2026-12-18 07:59:14 CST"
+  "generated_at": "2026-12-18 11:31:55 CST"
  },
  "parlay1": [
   {
@@ -18,7 +18,7 @@
    "home": "巴塞罗那",
    "away": "皇家社会",
    "pick": "主胜",
-   "prob": 0.8741,
+   "prob": 0.8798,
    "certainty": "较有把握",
    "tier": "重点",
    "ev_league": {
@@ -31,8 +31,8 @@
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.927,
-    "n": 41
+    "rate": 0.93,
+    "n": 43
    },
    "ev_verdict": "ok"
   },
@@ -43,11 +43,11 @@
    "home": "拜仁慕尼黑",
    "away": "云达不莱梅",
    "pick": "主胜",
-   "prob": 0.8722,
+   "prob": 0.8741,
    "certainty": "较有把握",
    "tier": "重点",
    "ev_league": {
-    "rate": 0.547,
+    "rate": 0.556,
     "n": 117
    },
    "ev_team": {
@@ -56,8 +56,8 @@
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.927,
-    "n": 41
+    "rate": 0.93,
+    "n": 43
    },
    "ev_verdict": "ok"
   },
@@ -68,7 +68,7 @@
    "home": "曼城",
    "away": "赫尔城",
    "pick": "主胜",
-   "prob": 0.769,
+   "prob": 0.7687,
    "certainty": "较有把握",
    "tier": "推荐",
    "ev_league": {
@@ -81,8 +81,8 @@
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.723,
-    "n": 83
+    "rate": 0.716,
+    "n": 88
    },
    "ev_verdict": "ok"
   },
@@ -93,7 +93,7 @@
    "home": "拉科鲁尼亚",
    "away": "皇马",
    "pick": "客胜",
-   "prob": 0.7478,
+   "prob": 0.751,
    "certainty": "较有把握",
    "tier": "推荐",
    "ev_league": {
@@ -106,8 +106,8 @@
     "kind": "客场"
    },
    "ev_band": {
-    "rate": 0.608,
-    "n": 102
+    "rate": 0.716,
+    "n": 88
    },
    "ev_verdict": "ok"
   },
@@ -118,11 +118,11 @@
    "home": "莱切",
    "away": "国际米兰",
    "pick": "客胜",
-   "prob": 0.7298,
+   "prob": 0.7327,
    "certainty": "较有把握",
    "tier": "推荐",
    "ev_league": {
-    "rate": 0.58,
+    "rate": 0.573,
     "n": 150
    },
    "ev_team": {
@@ -131,8 +131,8 @@
     "kind": "客场"
    },
    "ev_band": {
-    "rate": 0.608,
-    "n": 102
+    "rate": 0.598,
+    "n": 107
    },
    "ev_verdict": "weak"
   },
@@ -143,9 +143,9 @@
    "home": "阿森纳",
    "away": "曼联",
    "pick": "主胜",
-   "prob": 0.7147,
+   "prob": 0.7211,
    "certainty": "较有把握",
-   "tier": "低把握",
+   "tier": "推荐",
    "ev_league": {
     "rate": 0.493,
     "n": 150
@@ -156,8 +156,8 @@
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.608,
-    "n": 102
+    "rate": 0.598,
+    "n": 107
    },
    "ev_verdict": "ok"
   },
@@ -168,7 +168,7 @@
    "home": "布莱顿",
    "away": "伊普斯维奇",
    "pick": "主胜",
-   "prob": 0.7019,
+   "prob": 0.7064,
    "certainty": "较有把握",
    "tier": "低把握",
    "ev_league": {
@@ -181,8 +181,8 @@
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.608,
-    "n": 102
+    "rate": 0.598,
+    "n": 107
    },
    "ev_verdict": "ok"
   },
@@ -193,7 +193,7 @@
    "home": "伯恩茅斯",
    "away": "考文垂",
    "pick": "主胜",
-   "prob": 0.6618,
+   "prob": 0.6661,
    "certainty": "较有把握",
    "tier": "低把握",
    "ev_league": {
@@ -206,8 +206,8 @@
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.608,
-    "n": 102
+    "rate": 0.598,
+    "n": 107
    },
    "ev_verdict": "weak"
   },
@@ -218,11 +218,11 @@
    "home": "勒沃库森",
    "away": "法兰克福",
    "pick": "主胜",
-   "prob": 0.6519,
+   "prob": 0.6578,
    "certainty": "较有把握",
    "tier": "低把握",
    "ev_league": {
-    "rate": 0.547,
+    "rate": 0.556,
     "n": 117
    },
    "ev_team": {
@@ -231,8 +231,8 @@
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.608,
-    "n": 102
+    "rate": 0.598,
+    "n": 107
    },
    "ev_verdict": "ok"
   },
@@ -243,11 +243,11 @@
    "home": "奥格斯堡",
    "away": "帕德博恩",
    "pick": "主胜",
-   "prob": 0.6382,
+   "prob": 0.6415,
    "certainty": "较有把握",
    "tier": "低把握",
    "ev_league": {
-    "rate": 0.547,
+    "rate": 0.556,
     "n": 117
    },
    "ev_team": {
@@ -256,8 +256,8 @@
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.521,
-    "n": 146
+    "rate": 0.511,
+    "n": 139
    },
    "ev_verdict": "ok"
   }

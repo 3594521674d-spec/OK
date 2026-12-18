@@ -6,44 +6,40 @@
 <meta name="color-scheme" content="dark">
 <title>统一系统 · 足球版</title>
 <style>
+  /* ---------- tokens：Linear 四级表面阶梯 + Apple token 写法 ---------- */
   :root {
     color-scheme: dark;
 
-    /* Linear 四级表面阶梯：画布 → 抬升 → 卡片 → 悬停，逐级只差一级亮度 */
-    --surface-0: #08090c;
-    --surface-1: #0e1014;
-    --surface-2: #15181e;
-    --surface-3: #1c2028;
+    --surface-0: #08090c;   /* 画布 */
+    --surface-1: #0e1014;   /* 抬升面板 */
+    --surface-2: #15181e;   /* 卡片 */
+    --surface-3: #1c2028;   /* 悬停 */
     --surface-4: #242933;
 
-    /* 1px 细线取代阴影做层级 */
-    --hairline: #22262e;
+    --hairline: #22262e;        /* 1px 细线代替阴影 */
     --hairline-strong: #303643;
 
-    /* 中性色用透明度叠加，亮暗面同一套 */
     --text-1: rgba(255,255,255,.95);
     --text-2: rgba(255,255,255,.68);
     --text-3: rgba(255,255,255,.44);
     --text-4: rgba(255,255,255,.28);
 
-    /* 一个品牌主色，只给交互与焦点信号 */
     --primary: #4b8dff;
-    --primary-bright: #86b3ff;
+    --primary-bright: #86b3ff;       /* 深色面上的提亮主色 */
     --primary-soft: rgba(75,141,255,.14);
     --primary-line: rgba(75,141,255,.42);
 
-    /* 只留一个语义色：成功绿（状态胶囊） */
-    --success: #45c98a;
+    --success: #45c98a;               /* 唯一语义色：成功绿，只给状态胶囊 */
     --success-soft: rgba(69,201,138,.12);
     --success-line: rgba(69,201,138,.30);
 
-    /* 8px 间距基数 */
-    --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
+    /* 间距 8px 一单位 */
+    --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
 
-    /* 三档圆角：小控件 / 卡片 / 胶囊 */
+    /* 圆角：控件 8 / 卡片 16 / 胶囊 9999 */
     --r-sm: 8px; --r-md: 16px; --r-pill: 9999px;
 
-    /* 字阶：17px 正文、标题负字距 */
+    /* 字号用 rem，断点逐档缩一级 */
     --fs-display: 2rem; --fs-title: 1.1875rem; --fs-body: 1.0625rem;
     --fs-small: .8125rem; --fs-micro: .6875rem;
   }
@@ -51,29 +47,30 @@
   html { -webkit-text-size-adjust: 100%; }
   body {
     min-height: 100vh; max-width: 640px; margin: 0 auto;
-    padding: var(--s-5) var(--s-4) var(--s-7);
+    padding: var(--sp-5) var(--sp-4) var(--sp-7);
     background: var(--surface-0); color: var(--text-1);
     font: var(--fs-body)/1.47 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: tabular-nums;           /* 等宽数字：数字纵向对齐 */
     -webkit-font-smoothing: antialiased;
   }
   body::before {
-    content: ""; position: fixed; inset: 0 0 auto 0; height: 38vh; z-index: -1; pointer-events: none;
+    content: ""; position: fixed; inset: 0 0 auto 0; height: 42vh; z-index: -1; pointer-events: none;
     background:
-      radial-gradient(52% 68% at 12% 0%, rgba(75,141,255,.15), transparent 72%),
-      radial-gradient(44% 54% at 94% 6%, rgba(69,201,138,.07), transparent 74%);
+      radial-gradient(54% 70% at 10% 0%, rgba(75,141,255,.17), transparent 70%),
+      radial-gradient(46% 58% at 96% 4%, rgba(69,201,138,.08), transparent 72%);
   }
   :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
-  /* ---------- 顶栏 ---------- */
-  .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-5); }
-  .brand { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+  /* ---------- 顶栏：品牌 + 状态胶囊 ---------- */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-5); }
+  .brand { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
   .brand .logo {
     flex: none; width: 44px; height: 44px; display: grid; place-items: center;
     border-radius: var(--r-sm); border: 1px solid var(--hairline-strong);
     background: linear-gradient(180deg, var(--surface-3), var(--surface-2));
     color: var(--primary-bright);
-    font-size: 18px; font-weight: 800;
+    font-size: 17px; font-weight: 800;
   }
   .brand h1 { font-size: var(--fs-title); font-weight: 650; letter-spacing: -.3px; }
   .brand p { margin-top: 2px; color: var(--text-3); font-size: var(--fs-micro); }
@@ -88,24 +85,24 @@
 
   /* ---------- 状态区 ---------- */
   .status {
-    position: relative; overflow: hidden; margin-bottom: var(--s-4);
-    padding: var(--s-4) var(--s-4) var(--s-2);
+    position: relative; overflow: hidden; margin-bottom: var(--sp-4);
+    padding: var(--sp-5) var(--sp-4) var(--sp-2);
     border: 1px solid var(--hairline); border-radius: var(--r-md);
     background: var(--surface-1);
   }
   .status::before {
     content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
-    background: linear-gradient(90deg, var(--primary-bright), transparent 72%);
+    background: linear-gradient(90deg, var(--primary-bright), transparent 70%);
   }
   .status h2 {
-    display: flex; align-items: center; gap: var(--s-2);
-    margin-bottom: var(--s-3); color: var(--text-3); font-size: var(--fs-micro);
+    display: flex; align-items: center; gap: var(--sp-2);
+    margin-bottom: var(--sp-3); color: var(--text-3); font-size: var(--fs-micro);
     font-weight: 600; letter-spacing: .08em;
   }
   .status h2::after { content: ""; flex: 1; height: 1px; background: var(--hairline); }
   .score {
-    display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3);
-    padding-bottom: var(--s-3); margin-bottom: var(--s-2); border-bottom: 1px solid var(--hairline);
+    display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3);
+    padding-bottom: var(--sp-4); margin-bottom: var(--sp-2); border-bottom: 1px solid var(--hairline);
   }
   .score .label { color: var(--text-2); font-size: var(--fs-small); }
   .score .num {
@@ -118,8 +115,8 @@
   .score .num b { font-weight: 700; }
   .score .num small { font-size: var(--fs-small); font-weight: 600; letter-spacing: 0; -webkit-text-fill-color: var(--text-3); background: none; }
   .kv {
-    display: grid; grid-template-columns: 96px minmax(0,1fr); gap: var(--s-3);
-    padding: var(--s-3) 0; border-top: 1px solid var(--hairline);
+    display: grid; grid-template-columns: 96px minmax(0,1fr); gap: var(--sp-3);
+    padding: var(--sp-3) 0; border-top: 1px solid var(--hairline);
     font-size: var(--fs-small); line-height: 1.55;
   }
   .score + .kv { border-top: none; }
@@ -130,12 +127,12 @@
 
   /* ---------- 10串1 ---------- */
   .parlay {
-    margin-bottom: var(--s-4); padding: var(--s-4) var(--s-4) var(--s-1);
+    margin-bottom: var(--sp-4); padding: var(--sp-5) var(--sp-4) var(--sp-1);
     border: 1px solid var(--hairline); border-radius: var(--r-md);
     background: var(--surface-1);
   }
-  .parlay-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
-  .parlay-head h2 { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-title); font-weight: 650; letter-spacing: -.3px; }
+  .parlay-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+  .parlay-head h2 { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-title); font-weight: 650; letter-spacing: -.3px; }
   .parlay-head h2::before {
     content: ""; width: 6px; height: 6px; border-radius: var(--r-pill);
     background: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft);
@@ -145,17 +142,17 @@
     background: var(--surface-2); color: var(--text-2); font-size: var(--fs-small);
     font-weight: 600; white-space: nowrap;
   }
-  .sub { margin: var(--s-2) 0 var(--s-1); color: var(--text-3); font-size: var(--fs-small); }
+  .sub { margin: var(--sp-2) 0 var(--sp-1); color: var(--text-3); font-size: var(--fs-small); }
   .sub.has-warn { color: var(--success); }
   ol.legs { list-style: none; position: relative; }
   ol.legs li {
     display: grid; grid-template-columns: 32px minmax(0,1fr) auto; align-items: center;
-    gap: var(--s-3); min-height: 56px; padding: var(--s-3) 0;
+    gap: var(--sp-3); min-height: 56px; padding: var(--sp-3) 0;
     border-top: 1px solid var(--hairline);
     transition: background .15s ease;
   }
   ol.legs li:first-child { border-top: none; }
-  ol.legs li.hot { background: var(--surface-2); border-radius: var(--r-sm); margin: 0 calc(var(--s-2) * -1); padding-left: var(--s-2); padding-right: var(--s-2); }
+  ol.legs li.hot { background: var(--surface-2); border-radius: var(--r-sm); margin: 0 calc(var(--sp-2) * -1); padding-left: var(--sp-2); padding-right: var(--sp-2); }
   ol.legs li.hot + li { border-top-color: transparent; }
   @media (hover: hover) { ol.legs li:hover { background: var(--surface-2); } }
   .no {
@@ -176,16 +173,16 @@
     border-radius: var(--r-sm); background: var(--primary-soft); color: var(--primary-bright);
     font-size: var(--fs-small); font-weight: 650; white-space: nowrap;
   }
-  footer { margin-top: var(--s-5); color: var(--text-3); font-size: var(--fs-micro); line-height: 1.65; text-align: center; }
+  footer { margin-top: var(--sp-5); color: var(--text-3); font-size: var(--fs-micro); line-height: 1.65; text-align: center; }
 
-  /* 断点逐档收字阶，不跳档 */
+  /* 断点：标题字阶逐档缩一级，网格逐档收列 */
   @media (max-width: 833px) { :root { --fs-display: 1.75rem; } }
   @media (max-width: 419px) {
     :root { --fs-display: 1.5rem; --fs-title: 1.0625rem; }
-    body { padding-left: var(--s-3); padding-right: var(--s-3); }
-    .status, .parlay { padding-left: var(--s-3); padding-right: var(--s-3); }
+    body { padding-left: var(--sp-3); padding-right: var(--sp-3); }
+    .status, .parlay { padding-left: var(--sp-3); padding-right: var(--sp-3); }
     .kv { grid-template-columns: 84px minmax(0,1fr); }
-    ol.legs li { grid-template-columns: 26px minmax(0,1fr) auto; gap: var(--s-2); }
+    ol.legs li { grid-template-columns: 26px minmax(0,1fr) auto; gap: var(--sp-2); }
   }
 </style>
 </head>
@@ -200,10 +197,10 @@
 
 <section class="status" aria-label="系统状态">
   <h2>系统状态</h2>
-  <div class="score"><span class="label">测试分数</span><span class="num"><b id="st-test-n">144</b><small id="st-test-of">/ 273 场</small></span></div>
-  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月18日 07:59</span></div>
-  <div class="kv"><span class="k">最近一次改动</span><span class="v strong">联赛内 LR 与跨联赛全局 LR 做 logit 集成（新基因 g_ens_w 默认 0.5）：训练三折 CV 385.7→391.3、Brier 0.19919→0.19893，测试 139→144 场，保留。</span></div>
-  <div class="kv"><span class="k">当前阶段</span><span class="v lead" id="st-stage">集成模型已上线并重算未来 60 场，10串1 按新概率重排（前 5 场重点/推荐、后 5 场低把握），待下次跑。</span></div>
+  <div class="score"><span class="label">测试分数</span><span class="num"><b id="st-test-n">146</b><small id="st-test-of">/ 273 场</small></span></div>
+  <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月18日 11:31</span></div>
+  <div class="kv"><span class="k">最近一次改动</span><span class="v strong">默认基因组两条信号重校准：近5场净胜球差 0.15→0.45、射门强度差 1.0→1.5；训练三折 CV 391.3→397.0、Brier 0.20097→0.20067，测试 144→146 场，保留。</span></div>
+  <div class="kv"><span class="k">当前阶段</span><span class="v lead" id="st-stage">模型已改进，未来 60 场与 10串1 已按新概率重算（前 6 场重点/推荐、后 4 场低把握），待下次跑。</span></div>
   <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 60 场，2026-12-19 至 2027-01-01</span></div>
   <div class="kv"><span class="k">实盘账本</span><span class="v" id="st-ledger">已结 48 场对 20 场</span></div>
 </section>

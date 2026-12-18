@@ -303,7 +303,11 @@ HOME_ADV_GENE_DEFAULT = 0.30
 # 读盘照按名字对齐。
 FORM_GENE_INDICES = list(range(VALUE_GENE_INDEX + 1,
                                VALUE_GENE_INDEX + 1 + 4))
-FORM_GENE_DEFAULTS = [1.0, 0.15, 1.0, 1.0]
+# 2026-12-18 本轮：f_gd5_diff 0.15 -> 0.45。近 5 场净胜球像"积分"一样会
+# 重复计同一段状态，默认 0.15 把这条信号关得太狠；训练段嵌套三折 CV
+# 扫 0.15/0.30/0.45/0.60（只用更早的折拟合，不看测试）：388.7/388.7/
+# 391.3/391.3，Brier 0.19869 -> 0.19861 -> 0.19858 同向降。
+FORM_GENE_DEFAULTS = [1.0, 0.45, 1.0, 1.0]
 FORM_GENE_BOUNDS = [(0.0, 1.5)] * 4
 # 逐场下限步长基因（状态/交手系数之后，玩法基因之前）
 FLOOR_STEP_GENE_INDEX = VALUE_GENE_INDEX + 4 + 1
@@ -464,7 +468,13 @@ HARD_FLOORS = (0.25, 0.20, 0.25)
 # 这条"紧咬场抬高平局下限"的思路实测无效，取 0 关掉（机制留着，基因在
 # (0,0.04) 内仍可被进化微调，但不靠默认值硬推）。
 FLOOR_STEP_DEFAULT = 0.0
-DEFAULT_GENOME = ([0.25, 0.20, 0.25, 1.0] + [1.0] * 11
+# 2026-12-18 本轮：w_sp_diff（射门/射正强度差，权重基因 [10]）默认 1.0 ->
+# 1.5。训练段嵌套三折 CV 扫 1.0/1.25/1.5：388.7/390.0/391.3，Brier
+# 0.19869 -> 0.19866 -> 0.19862 同向降，与 f_gd5_diff 0.45 合起来
+# 397.0（[410,385,396]）Brier 0.19854（见 模型能力边界.md 本轮）。
+WEIGHT_GENE_DEFAULTS = ([1.0] * 11)
+WEIGHT_GENE_DEFAULTS[10 - 4] = 1.5  # w_sp_diff 位（基因 [10]；这一列表对应基因 [4..14]）
+DEFAULT_GENOME = ([0.25, 0.20, 0.25, 1.0] + list(WEIGHT_GENE_DEFAULTS)
                   + [XG_GENE_DEFAULT if f == "adj_xg_diff"
                      else HOME_ADV_GENE_DEFAULT if f == "home_adv_diff"
                      else 0.0
