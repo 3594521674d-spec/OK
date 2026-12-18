@@ -115,6 +115,7 @@ class Replayer:
         self._shot_agg = None
         self._norm = None
         self._shot_max_date = None
+        self._feature_rows = {}
         self.shot_hist = {}
         self.pos = 0
 
@@ -216,8 +217,22 @@ class Replayer:
         return (w - l) / 5.0
 
     # ---------- 重放 ----------
+    def _load_feature_rows(self):
+        if self._feature_rows:
+            return
+        try:
+            here = os.path.dirname(os.path.abspath(__file__))
+            rows = json.load(open(os.path.join(here, "features3.json"),
+                                  encoding="utf-8"))
+            self._feature_rows = {int(r.get("idx", -1)): (r.get("features") or {})
+                                  for r in rows}
+        except Exception:
+            self._feature_rows = {}
+
     def step(self, c):
         """吃一场已完赛的比赛，更新全部状态。"""
+        self._load_feature_rows()
+
         d = _d(c["date"])
         hid, aid = c["homeName"], c["awayName"]
         hg, ag = c["homeGoals"], c["awayGoals"]
@@ -284,6 +299,11 @@ class Replayer:
                 self.shot_hist.setdefault((lg, na), []).append((d, {
                     "spF": a["sp_a"], "spA": a["sp_h"],
                     "bcF": a["bc_a"], "bcA": a["bc_h"]}))
+            else:
+                sf = self._raw_shot_fallback(c, lg, nh, na, hid, aid)
+                if sf is not None:
+                    self.shot_hist.setdefault((lg, nh), []).append((d, sf[0]))
+                    self.shot_hist.setdefault((lg, na), []).append((d, sf[1]))
 
         # pi 评分
         pih = self.piH.get(hid, 0.0)
@@ -353,8 +373,8 @@ class Replayer:
         """
         if self._norm is None:
             return None
-        if self._shot_max_date is not None and d0 > self._shot_max_date:
-            return None
+        # 快照截止日后如果有 raw 比赛行回退补进来的滚动值，仍照常参与；
+        # 只在完全没有该队历史时返回 None。
         rows = [h for (d, h) in self.shot_hist.get((league, self._norm(team)), [])
                 if d < d0][-5:]
         if not rows:
@@ -367,6 +387,48 @@ class Replayer:
         return {"spF": avg("spF"), "spA": avg("spA"),
                 "bcF": avg("bcF"), "bcA": avg("bcA")}
 
+    def _raw_shot_fallback(self, c, league, nh, na, hid=None, aid=None):
+        """射门快照缺新场时，用比赛行自带的射门/射正数补滚动特征。
+
+        shotagg 只到 12-03；之后 features3 的逐场 shF/sotF（历史可重放）
+        仍是真值，而未来场次缺这块会让 sp_diff/bc_diff 全为 0。这里只在
+        快照没有该场时回退，不覆盖已有值；sp=射门差，bc=射正差。
+        """
+        try:
+            # features3 的逐场基础特征按 idx 挂在 case["idx"]；优先读那里的
+            # 射门滚动量，再退回 case 上可能已展开的值。没有这一场的历史
+            # 特征就不乱造（避免把整场 0 当成真 0）。
+            _f = (self._feature_rows.get(c.get("idx")) or {})
+            # features3 的 shF/sotF 是时间衰减累计值（量级 ~300），不是单场
+            # 次数；shotagg 的 sp/bc 是单场期望/大机会均值。按该队该场的
+            # 累计权重归一（缺口时只用相对量），避免把 300 当成 300 次射门。
+            w = 1.0
+            try:
+                w = float(_f.get("gw_h", 1.0) or 1.0)
+            except (TypeError, ValueError):
+                w = 1.0
+            if w <= 1e-9:
+                w = 1.0
+            sh_h = float(_f.get("shF_h", c.get("shF_h", 0.0)) or 0.0) / w
+            sh_a = float(_f.get("shF_a", c.get("shF_a", 0.0)) or 0.0) / w
+            sot_h = float(_f.get("sotF_h", c.get("sotF_h", 0.0)) or 0.0) / w
+            sot_a = float(_f.get("sotF_a", c.get("sotF_a", 0.0)) or 0.0) / w
+            # 单场射门数差 -> shotagg 的定位球机会尺度（训练段上拟合的
+            # 粗略直线，仅用于快照缺口时的同量纲回退）。
+            sh_h = sh_h * 0.00439
+            sh_a = sh_a * 0.00439
+            sot_h = sot_h * 0.00339
+            sot_a = sot_a * 0.00339
+        except (TypeError, ValueError):
+            return None
+        if sh_h + sh_a <= 0:
+            return None
+        # 训练里 sp / bc 是主减客的净射门/射正强度；两个方向都记同一个
+        # 主客对调口径，供主客队各自的历史滚动。
+        v = {"spF": sh_h, "spA": sh_a, "bcF": sot_h, "bcA": sot_a}
+        v2 = {"spF": sh_a, "spA": sh_h, "bcF": sot_a, "bcA": sot_h}
+        return v, v2
+
     # ---------- 产出特征 ----------
     def features(self, home, away, ddate, league):
         """按 build-features3 的定义算一场未来比赛的特征。
@@ -375,7 +437,7 @@ class Replayer:
         features 顺序 = data_bridge.FEATURES：
           elo_chg_diff, pi_gd, att_diff, def_diff, g_att_diff,
           sp_diff, bc_diff, simH_pts_diff, simH_gd_diff
-        sp_diff / bc_diff 没有未来数据，返回 None 让调用方决定怎么处理。
+        sp_diff / bc_diff 未来场由 shotagg 快照或 features3 滚动量回退给出。
         """
         d0 = _d(ddate)
         gf_h, ga_h, gw_h = self._decay(league, home, d0)
