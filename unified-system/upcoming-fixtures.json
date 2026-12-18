@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-18 23:30:15 CST",
+ "generated_at": "2026-12-19 07:15:31 CST",
  "source": "openfootball/football.json",
- "from": "2026-12-18",
+ "from": "2026-12-19",
  "days": 14,
- "count": 60,
+ "count": 75,
  "fixtures": [
   {
    "date": "2026-12-19",
@@ -544,6 +544,141 @@
    "away": "埃弗顿",
    "homeEn": "Leeds United FC",
    "awayEn": "Everton FC"
+  },
+  {
+   "date": "2027-01-02",
+   "league": "法甲",
+   "leagueCode": "fr.1",
+   "home": "勒芒",
+   "away": "里昂",
+   "homeEn": "Le Mans FC",
+   "awayEn": "Olympique Lyonnais"
+  },
+  {
+   "date": "2027-01-02",
+   "league": "法甲",
+   "leagueCode": "fr.1",
+   "home": "图卢兹",
+   "away": "昂热",
+   "homeEn": "Toulouse FC",
+   "awayEn": "Angers SCO"
+  },
+  {
+   "date": "2027-01-02",
+   "league": "法甲",
+   "leagueCode": "fr.1",
+   "home": "巴黎FC",
+   "away": "勒阿弗尔",
+   "homeEn": "Paris FC",
+   "awayEn": "Le Havre AC"
+  },
+  {
+   "date": "2027-01-02",
+   "league": "法甲",
+   "leagueCode": "fr.1",
+   "home": "布雷斯特",
+   "away": "马赛",
+   "homeEn": "Stade Brestois 29",
+   "awayEn": "Olympique de Marseille"
+  },
+  {
+   "date": "2027-01-02",
+   "league": "法甲",
+   "leagueCode": "fr.1",
+   "home": "摩纳哥",
+   "away": "尼斯",
+   "homeEn": "AS Monaco FC",
+   "awayEn": "OGC Nice"
+  },
+  {
+   "date": "2027-01-02",
+   "league": "法甲",
+   "leagueCode": "fr.1",
+   "home": "洛里昂",
+   "away": "欧塞尔",
+   "homeEn": "FC Lorient",
+   "awayEn": "AJ Auxerre"
+  },
+  {
+   "date": "2027-01-02",
+   "league": "法甲",
+   "leagueCode": "fr.1",
+   "home": "特鲁瓦",
+   "away": "雷恩",
+   "homeEn": "ES Troyes AC",
+   "awayEn": "Stade Rennais FC 1901"
+  },
+  {
+   "date": "2027-01-02",
+   "league": "法甲",
+   "leagueCode": "fr.1",
+   "home": "里尔",
+   "away": "斯特拉斯堡",
+   "homeEn": "Lille OSC",
+   "awayEn": "RC Strasbourg Alsace"
+  },
+  {
+   "date": "2027-01-02",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "伯恩茅斯",
+   "away": "阿斯顿维拉",
+   "homeEn": "AFC Bournemouth",
+   "awayEn": "Aston Villa FC"
+  },
+  {
+   "date": "2027-01-02",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "利物浦",
+   "away": "考文垂",
+   "homeEn": "Liverpool FC",
+   "awayEn": "Coventry City FC"
+  },
+  {
+   "date": "2027-01-02",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "布伦特福德",
+   "away": "水晶宫",
+   "homeEn": "Brentford FC",
+   "awayEn": "Crystal Palace FC"
+  },
+  {
+   "date": "2027-01-02",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "布莱顿",
+   "away": "曼联",
+   "homeEn": "Brighton & Hove Albion FC",
+   "awayEn": "Manchester United FC"
+  },
+  {
+   "date": "2027-01-02",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "桑德兰",
+   "away": "赫尔城",
+   "homeEn": "Sunderland AFC",
+   "awayEn": "Hull City AFC"
+  },
+  {
+   "date": "2027-01-02",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "诺丁汉森林",
+   "away": "富勒姆",
+   "homeEn": "Nottingham Forest FC",
+   "awayEn": "Fulham FC"
+  },
+  {
+   "date": "2027-01-02",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "阿森纳",
+   "away": "伊普斯维奇",
+   "homeEn": "Arsenal FC",
+   "awayEn": "Ipswich Town FC"
   }
  ]
 }

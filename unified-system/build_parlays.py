@@ -90,7 +90,16 @@ def main():
     dfrom = args.dfrom or (today + timedelta(days=1)).isoformat()
     dto = args.dto or (today + timedelta(days=5)).isoformat()
 
-    win = [x for x in pool if dfrom <= x["date"] <= dto]
+    # 2026-12-18: 串子是「能买的全部未来场次」——不按 5 天窗口截断再补低把握。
+    # 以前只拿明天起 5 天（20 场）再排序，窗口外 24 场里 8 场概率比窗口内
+    # 第 1 名以下的高，却被迫拿 54% 的场凑满 10 场。现在缺省 dfrom/dto 不设限：
+    # 只要日期 >= 今天（还没开赛）、方向不是平局，就按模型概率取前 10 场；
+    # 显式传 --from/--to 仍按窗口查（保留旧用法）。
+    all_dates = sorted(x["date"] for x in pool if x.get("date"))
+    if not args.dfrom and not args.dto:
+        dfrom = today.isoformat()
+        dto = all_dates[-1] if all_dates else today.isoformat()
+    win = [x for x in pool if x["date"] >= dfrom and x["date"] <= dto]
     win = [x for x in win if x.get("favored") != "平局"]
 
     # 2026-12-10 修：tier / side_prob 都是按四舍五入到 4 位存的，
@@ -144,7 +153,7 @@ def main():
 
     out = {
         "meta": {
-            "window": f"{dfrom} 至 {dto}",
+            "window": f"{all_dates[0] if all_dates else dfrom} 至 {all_dates[-1] if all_dates else dto}",
             "rule": ("10串1：能买的未来场次里，按模型给这一边（胜平负）的"
                      "概率从高到低取前 10 场，串成一串"),
             "window_matches": len(win),

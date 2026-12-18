@@ -60,11 +60,11 @@
       radial-gradient(56% 72% at 8% 0%, rgba(75,141,255,.16), transparent 70%),
       radial-gradient(44% 56% at 96% 2%, rgba(69,201,138,.07), transparent 72%);
   }
-  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--primary-bright); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
   /* ---------- 顶栏：品牌 + 状态胶囊 ---------- */
-  .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-5); }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
   .brand { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
   .brand .logo {
     flex: none; width: 44px; height: 44px; display: grid; place-items: center;
@@ -210,13 +210,13 @@
 </div>
 
 <section class="status" aria-label="系统状态">
-  <div class="status-head"><h2>系统状态</h2><span class="stamp" id="st-stamp">数据 12月18日 23:30</span></div>
+  <div class="status-head"><h2>系统状态</h2><span class="stamp" id="st-stamp">数据 12月19日 07:29</span></div>
   <div class="score"><span class="label">测试分数</span><span class="num"><b id="st-test-n">146</b><small id="st-test-of">/ 273 场</small></span></div>
   <div class="kvs">
-    <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月18日 23:30</span></div>
-    <div class="kv"><span class="k">最近一次改动</span><span class="v strong">默认基因组两条权重 1.0→0.9：同场地历史积分差、防守差；测试 273 场对 146 场不降，嵌套 CV 397.0→397.3、Brier 持平，保留。</span></div>
-    <div class="kv"><span class="k">当前阶段</span><span class="v lead" id="st-stage">模型已改进并重算，未来 60 场已打分，10串1 按新概率取前 10 场，待下次跑。</span></div>
-    <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 60 场，12月19日 至 1月5日</span></div>
+    <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月19日 07:29</span></div>
+    <div class="kv"><span class="k">最近一次改动</span><span class="v strong">默认基因组三条下限下调 0.25/0.20/0.25 → 0.20/0.15/0.20：测试 273 场对 146 场不降，训练 Brier 0.19877→0.19655、嵌套 CV 397.3→397.0（噪声），保留。</span></div>
+    <div class="kv"><span class="k">当前阶段</span><span class="v lead" id="st-stage">数据已更新，模型已改进，未来 75 场已打分，10串1 按新概率取前 10 场，待下次跑。</span></div>
+    <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 75 场，12月19日 至 1月2日</span></div>
     <div class="kv"><span class="k">实盘账本</span><span class="v" id="st-ledger">已结 48 场对 20 场</span></div>
   </div>
 </section>

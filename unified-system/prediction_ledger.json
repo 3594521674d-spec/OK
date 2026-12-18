@@ -1079,6 +1079,276 @@
     "kind": "主场"
    },
    "recorded_at": "2026-12-18 04:05:33 CST"
+  },
+  {
+   "key": "2027-01-02|Arsenal|Ipswich Town",
+   "date": "2027-01-02",
+   "league": "英超",
+   "home": "阿森纳",
+   "away": "伊普斯维奇",
+   "pick": "主胜",
+   "prob": 0.8266,
+   "tier": "较有把握",
+   "recommended": true,
+   "ev_team": {
+    "name": "阿森纳",
+    "rate": 0.857,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-19 07:15:35 CST"
+  },
+  {
+   "key": "2027-01-02|巴黎FC|Le Havre",
+   "date": "2027-01-02",
+   "league": "法甲",
+   "home": "巴黎FC",
+   "away": "勒阿弗尔",
+   "pick": "主胜",
+   "prob": 0.7902,
+   "tier": "较有把握",
+   "recommended": true,
+   "ev_team": {
+    "name": "巴黎FC",
+    "rate": 0.714,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-19 07:15:35 CST"
+  },
+  {
+   "key": "2027-01-02|Liverpool|Coventry City",
+   "date": "2027-01-02",
+   "league": "英超",
+   "home": "利物浦",
+   "away": "考文垂",
+   "pick": "主胜",
+   "prob": 0.7643,
+   "tier": "较有把握",
+   "recommended": true,
+   "ev_team": {
+    "name": "利物浦",
+    "rate": 0.429,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-19 07:15:35 CST"
+  },
+  {
+   "key": "2027-01-02|Toulouse|Angers SCO",
+   "date": "2027-01-02",
+   "league": "法甲",
+   "home": "图卢兹",
+   "away": "昂热",
+   "pick": "主胜",
+   "prob": 0.7168,
+   "tier": "较有把握",
+   "recommended": false,
+   "ev_team": {
+    "name": "图卢兹",
+    "rate": null,
+    "n": 2,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-19 07:15:35 CST"
+  },
+  {
+   "key": "2027-01-02|Brentford|Crystal Palace",
+   "date": "2027-01-02",
+   "league": "英超",
+   "home": "布伦特福德",
+   "away": "水晶宫",
+   "pick": "主胜",
+   "prob": 0.669,
+   "tier": "较有把握",
+   "recommended": false,
+   "ev_team": {
+    "name": "布伦特福德",
+    "rate": 0.667,
+    "n": 6,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-19 07:15:35 CST"
+  },
+  {
+   "key": "2027-01-02|AS Monaco|OGC Nice",
+   "date": "2027-01-02",
+   "league": "法甲",
+   "home": "摩纳哥",
+   "away": "尼斯",
+   "pick": "主胜",
+   "prob": 0.6401,
+   "tier": "较有把握",
+   "recommended": false,
+   "ev_team": {
+    "name": "摩纳哥",
+    "rate": 0.5,
+    "n": 6,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-19 07:15:35 CST"
+  },
+  {
+   "key": "2027-01-02|Brighton & Hove Albion|Manchester United",
+   "date": "2027-01-02",
+   "league": "英超",
+   "home": "布莱顿",
+   "away": "曼联",
+   "pick": "主胜",
+   "prob": 0.6106,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "布莱顿",
+    "rate": 0.667,
+    "n": 6,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-19 07:15:35 CST"
+  },
+  {
+   "key": "2027-01-02|FC Lorient|AJ Auxerre",
+   "date": "2027-01-02",
+   "league": "法甲",
+   "home": "洛里昂",
+   "away": "欧塞尔",
+   "pick": "主胜",
+   "prob": 0.592,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "洛里昂",
+    "rate": 0.0,
+    "n": 4,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-19 07:15:35 CST"
+  },
+  {
+   "key": "2027-01-02|Le Mans|Olympique Lyonnais",
+   "date": "2027-01-02",
+   "league": "法甲",
+   "home": "勒芒",
+   "away": "里昂",
+   "pick": "客胜",
+   "prob": 0.5444,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "里昂",
+    "rate": 0.667,
+    "n": 3,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-19 07:15:35 CST"
+  },
+  {
+   "key": "2027-01-02|Nottingham Forest|Fulham",
+   "date": "2027-01-02",
+   "league": "英超",
+   "home": "诺丁汉森林",
+   "away": "富勒姆",
+   "pick": "主胜",
+   "prob": 0.5388,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "诺丁汉森林",
+    "rate": 0.4,
+    "n": 5,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-19 07:15:35 CST"
+  },
+  {
+   "key": "2027-01-02|Lille OSC|RC Strasbourg",
+   "date": "2027-01-02",
+   "league": "法甲",
+   "home": "里尔",
+   "away": "斯特拉斯堡",
+   "pick": "主胜",
+   "prob": 0.5158,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "里尔",
+    "rate": 0.5,
+    "n": 6,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-19 07:15:35 CST"
+  },
+  {
+   "key": "2027-01-02|ES Troyes|Stade Rennais",
+   "date": "2027-01-02",
+   "league": "法甲",
+   "home": "特鲁瓦",
+   "away": "雷恩",
+   "pick": "客胜",
+   "prob": 0.51,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "雷恩",
+    "rate": null,
+    "n": 2,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-19 07:15:35 CST"
+  },
+  {
+   "key": "2027-01-02|Sunderland|Hull City",
+   "date": "2027-01-02",
+   "league": "英超",
+   "home": "桑德兰",
+   "away": "赫尔城",
+   "pick": "主胜",
+   "prob": 0.4567,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "桑德兰",
+    "rate": 0.333,
+    "n": 3,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-19 07:15:35 CST"
+  },
+  {
+   "key": "2027-01-02|Stade Brestois 29|Olympique Marseille",
+   "date": "2027-01-02",
+   "league": "法甲",
+   "home": "布雷斯特",
+   "away": "马赛",
+   "pick": "客胜",
+   "prob": 0.4362,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "马赛",
+    "rate": null,
+    "n": 2,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-19 07:15:35 CST"
+  },
+  {
+   "key": "2027-01-02|AFC Bournemouth|Aston Villa",
+   "date": "2027-01-02",
+   "league": "英超",
+   "home": "伯恩茅斯",
+   "away": "阿斯顿维拉",
+   "pick": "主胜",
+   "prob": 0.4142,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "伯恩茅斯",
+    "rate": 0.429,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-19 07:15:35 CST"
   }
  ],
  "settled": [
@@ -2182,6 +2452,6 @@
     "ok": 7
    }
   },
-  "last_updated": "2026-12-18 23:30:18 CST"
+  "last_updated": "2026-12-19 07:15:35 CST"
  }
 }
