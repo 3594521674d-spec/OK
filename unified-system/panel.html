@@ -210,13 +210,16 @@
 </div>
 
 <section class="status" aria-label="系统状态">
-  <div class="status-head"><h2>系统状态</h2><span class="stamp" id="st-stamp">数据 12月19日 22:44</span></div>
-  <div class="score"><span class="label">测试分数</span><span class="num"><b id="st-test-n">146</b><small id="st-test-of">/ 273 场</small></span></div>
+  <div class="status-head"><h2>系统状态</h2><span class="stamp" id="st-stamp">数据 12月20日 02:55</span></div>
+  <div class="score">
+    <span class="label">测试集</span>
+    <span class="num"><b id="st-test-n">146</b><small id="st-test-of">/ 273 场</small></span>
+  </div>
   <div class="kvs">
-    <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月19日 22:44</span></div>
-    <div class="kv"><span class="k">最近一次改动</span><span class="v strong">默认基因组 w_att_diff 1.0 → 1.05：测试 273 场对 146 场不变，嵌套 CV 397.0 → 397.3，保留。</span></div>
-    <div class="kv"><span class="k">当前阶段</span><span class="v lead" id="st-stage">数据已更新，模型已改进，未来 75 场已打分，10串1 按模型概率取前 10 场，待下次跑。</span></div>
-    <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 75 场，12月19日 至 1月2日</span></div>
+    <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月20日 02:55</span></div>
+    <div class="kv"><span class="k">最近改动</span><span class="v strong">下限与 w_pi_gd 微校：嵌套 CV 397.3 → 398.7，测试 146 不变，Brier 改善</span></div>
+    <div class="kv"><span class="k">当前阶段</span><span class="v lead">数据已更新，模型已改进，10串1 按模型概率取前 10 场，待下次跑。</span></div>
+    <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 79 场</span></div>
     <div class="kv"><span class="k">实盘账本</span><span class="v" id="st-ledger">已结 48 场对 20 场</span></div>
   </div>
 </section>
@@ -284,12 +287,12 @@
   }).catch(function () {});
   fetch('./results.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (res) {
     var d = res.default_genome || {};
-    var t = d.test || {}, g = d.train || {};
+    var t = d.test || {};
     var tn = document.getElementById('st-test-n'), tf = document.getElementById('st-test-of');
     if (tn && t.correct != null) tn.textContent = t.correct;
     if (tf && t.selected != null) tf.textContent = '/ ' + t.selected + ' 场';
     var el = document.querySelector('.kv .v.strong');
-    if (el && g.brier != null) el.textContent = '默认基因组 w_att_diff 1.0 → 1.05：测试 ' + (t.selected || '') + ' 场对 ' + (t.correct || '') + ' 场不变，嵌套 CV 397.0 → 397.3，保留。';
+    if (el) el.textContent = '下限与 w_pi_gd 微校：嵌套 CV 397.3 → 398.7，测试 146 不变，Brier 改善。';
   }).catch(function () {});
   fetch('./parlays.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(render).catch(function (e) {
     metaEl.textContent = '串子没读到：' + e.message; metaEl.classList.add('has-warn'); countEl.textContent = '—'; if (pillEl) pillEl.textContent = '串子没读到';

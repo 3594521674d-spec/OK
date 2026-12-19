@@ -1,181 +1,10 @@
 {
- "generated_at": "2026-12-19 22:25:34 CST",
+ "generated_at": "2026-12-20 02:38:47 CST",
  "source": "openfootball/football.json",
- "from": "2026-12-19",
+ "from": "2026-12-20",
  "days": 14,
- "count": 75,
+ "count": 79,
  "fixtures": [
-  {
-   "date": "2026-12-19",
-   "league": "德甲",
-   "leagueCode": "de.1",
-   "home": "勒沃库森",
-   "away": "法兰克福",
-   "homeEn": "Bayer 04 Leverkusen",
-   "awayEn": "Eintracht Frankfurt"
-  },
-  {
-   "date": "2026-12-19",
-   "league": "德甲",
-   "leagueCode": "de.1",
-   "home": "埃尔弗斯贝格",
-   "away": "汉堡",
-   "homeEn": "SV 07 Elversberg",
-   "awayEn": "Hamburger SV"
-  },
-  {
-   "date": "2026-12-19",
-   "league": "德甲",
-   "leagueCode": "de.1",
-   "home": "奥格斯堡",
-   "away": "帕德博恩",
-   "homeEn": "FC Augsburg",
-   "awayEn": "SC Paderborn 07"
-  },
-  {
-   "date": "2026-12-19",
-   "league": "德甲",
-   "leagueCode": "de.1",
-   "home": "弗赖堡",
-   "away": "斯图加特",
-   "homeEn": "SC Freiburg",
-   "awayEn": "VfB Stuttgart"
-  },
-  {
-   "date": "2026-12-19",
-   "league": "德甲",
-   "leagueCode": "de.1",
-   "home": "拜仁慕尼黑",
-   "away": "云达不莱梅",
-   "homeEn": "FC Bayern München",
-   "awayEn": "SV Werder Bremen"
-  },
-  {
-   "date": "2026-12-19",
-   "league": "德甲",
-   "leagueCode": "de.1",
-   "home": "柏林联合",
-   "away": "霍芬海姆",
-   "homeEn": "1. FC Union Berlin",
-   "awayEn": "TSG 1899 Hoffenheim"
-  },
-  {
-   "date": "2026-12-19",
-   "league": "德甲",
-   "leagueCode": "de.1",
-   "home": "沙尔克04",
-   "away": "门兴格拉德巴赫",
-   "homeEn": "FC Schalke 04",
-   "awayEn": "Borussia Mönchengladbach"
-  },
-  {
-   "date": "2026-12-19",
-   "league": "德甲",
-   "leagueCode": "de.1",
-   "home": "美因茨",
-   "away": "科隆",
-   "homeEn": "1. FSV Mainz 05",
-   "awayEn": "1. FC Köln"
-  },
-  {
-   "date": "2026-12-19",
-   "league": "德甲",
-   "leagueCode": "de.1",
-   "home": "莱比锡红牛",
-   "away": "多特蒙德",
-   "homeEn": "RB Leipzig",
-   "awayEn": "Borussia Dortmund"
-  },
-  {
-   "date": "2026-12-19",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "伯恩茅斯",
-   "away": "考文垂",
-   "homeEn": "AFC Bournemouth",
-   "awayEn": "Coventry City FC"
-  },
-  {
-   "date": "2026-12-19",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "切尔西",
-   "away": "阿斯顿维拉",
-   "homeEn": "Chelsea FC",
-   "awayEn": "Aston Villa FC"
-  },
-  {
-   "date": "2026-12-19",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "利兹联",
-   "away": "富勒姆",
-   "homeEn": "Leeds United FC",
-   "awayEn": "Fulham FC"
-  },
-  {
-   "date": "2026-12-19",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "利物浦",
-   "away": "热刺",
-   "homeEn": "Liverpool FC",
-   "awayEn": "Tottenham Hotspur FC"
-  },
-  {
-   "date": "2026-12-19",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "布伦特福德",
-   "away": "纽卡斯尔",
-   "homeEn": "Brentford FC",
-   "awayEn": "Newcastle United FC"
-  },
-  {
-   "date": "2026-12-19",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "布莱顿",
-   "away": "伊普斯维奇",
-   "homeEn": "Brighton & Hove Albion FC",
-   "awayEn": "Ipswich Town FC"
-  },
-  {
-   "date": "2026-12-19",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "曼城",
-   "away": "赫尔城",
-   "homeEn": "Manchester City FC",
-   "awayEn": "Hull City AFC"
-  },
-  {
-   "date": "2026-12-19",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "桑德兰",
-   "away": "水晶宫",
-   "homeEn": "Sunderland AFC",
-   "awayEn": "Crystal Palace FC"
-  },
-  {
-   "date": "2026-12-19",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "诺丁汉森林",
-   "away": "埃弗顿",
-   "homeEn": "Nottingham Forest FC",
-   "awayEn": "Everton FC"
-  },
-  {
-   "date": "2026-12-19",
-   "league": "英超",
-   "leagueCode": "en.1",
-   "home": "阿森纳",
-   "away": "曼联",
-   "homeEn": "Arsenal FC",
-   "awayEn": "Manchester United FC"
-  },
   {
    "date": "2026-12-20",
    "league": "意甲",
@@ -679,6 +508,213 @@
    "away": "伊普斯维奇",
    "homeEn": "Arsenal FC",
    "awayEn": "Ipswich Town FC"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "乌迪内斯",
+   "away": "亚特兰大",
+   "homeEn": "Udinese Calcio",
+   "awayEn": "Atalanta BC"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "佛罗伦萨",
+   "away": "拉齐奥",
+   "homeEn": "ACF Fiorentina",
+   "awayEn": "SS Lazio"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "博洛尼亚",
+   "away": "尤文图斯",
+   "homeEn": "Bologna FC 1909",
+   "awayEn": "Juventus FC"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "卡利亚里",
+   "away": "热那亚",
+   "homeEn": "Cagliari Calcio",
+   "awayEn": "Genoa CFC"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "国际米兰",
+   "away": "萨索洛",
+   "homeEn": "FC Internazionale Milano",
+   "awayEn": "US Sassuolo Calcio"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "帕尔马",
+   "away": "那不勒斯",
+   "homeEn": "Parma Calcio 1913",
+   "awayEn": "SSC Napoli"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "科莫",
+   "away": "莱切",
+   "homeEn": "Como 1907",
+   "awayEn": "US Lecce"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "罗马",
+   "away": "弗洛西诺内",
+   "homeEn": "AS Roma",
+   "awayEn": "Frosinone Calcio"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "蒙扎",
+   "away": "AC米兰",
+   "homeEn": "AC Monza",
+   "awayEn": "AC Milan"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "都灵",
+   "away": "威尼斯",
+   "homeEn": "Torino FC",
+   "awayEn": "Venezia FC"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "法甲",
+   "leagueCode": "fr.1",
+   "home": "朗斯",
+   "away": "巴黎圣日耳曼",
+   "homeEn": "Racing Club de Lens",
+   "awayEn": "Paris Saint-Germain FC"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "切尔西",
+   "away": "纽卡斯尔",
+   "homeEn": "Chelsea FC",
+   "awayEn": "Newcastle United FC"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "曼城",
+   "away": "热刺",
+   "homeEn": "Manchester City FC",
+   "awayEn": "Tottenham Hotspur FC"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "塞尔塔",
+   "away": "拉科鲁尼亚",
+   "homeEn": "RC Celta de Vigo",
+   "awayEn": "RC Deportivo La Coruña"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "巴列卡诺",
+   "away": "马竞",
+   "homeEn": "Rayo Vallecano de Madrid",
+   "awayEn": "Club Atlético de Madrid"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "桑坦德竞技",
+   "away": "毕尔巴鄂竞技",
+   "homeEn": "Real Racing Club de Santander",
+   "awayEn": "Athletic Club"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "比利亚雷亚尔",
+   "away": "塞维利亚",
+   "homeEn": "Villarreal CF",
+   "awayEn": "Sevilla FC"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "皇家社会",
+   "away": "奥萨苏纳",
+   "homeEn": "Real Sociedad de Fútbol",
+   "awayEn": "CA Osasuna"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "皇马",
+   "away": "赫塔费",
+   "homeEn": "Real Madrid CF",
+   "awayEn": "Getafe CF"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "莱万特",
+   "away": "瓦伦西亚",
+   "homeEn": "Levante UD",
+   "awayEn": "Valencia CF"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "西班牙人",
+   "away": "巴塞罗那",
+   "homeEn": "RCD Espanyol de Barcelona",
+   "awayEn": "FC Barcelona"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "贝蒂斯",
+   "away": "阿拉维斯",
+   "homeEn": "Real Betis Balompié",
+   "awayEn": "Deportivo Alavés"
+  },
+  {
+   "date": "2027-01-03",
+   "league": "西甲",
+   "leagueCode": "es.1",
+   "home": "马拉加",
+   "away": "埃尔切",
+   "homeEn": "Málaga CF",
+   "awayEn": "Elche CF"
   }
  ]
 }
