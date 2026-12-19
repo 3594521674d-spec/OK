@@ -210,12 +210,12 @@
 </div>
 
 <section class="status" aria-label="系统状态">
-  <div class="status-head"><h2>系统状态</h2><span class="stamp" id="st-stamp">数据 12月19日 16:35</span></div>
+  <div class="status-head"><h2>系统状态</h2><span class="stamp" id="st-stamp">数据 12月19日 22:44</span></div>
   <div class="score"><span class="label">测试分数</span><span class="num"><b id="st-test-n">146</b><small id="st-test-of">/ 273 场</small></span></div>
   <div class="kvs">
-    <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月19日 16:35</span></div>
-    <div class="kv"><span class="k">最近一次改动</span><span class="v strong">三条概率下限回收 0.20/0.15/0.20 → 0.18/0.13/0.18：测试 273 场对 146 场不变，训练 Brier 0.19655→0.19615，嵌套 CV 397.0 持平，保留。</span></div>
-    <div class="kv"><span class="k">当前阶段</span><span class="v lead" id="st-stage">数据已更新，校准已改进，未来 75 场已打分，10串1 按模型概率取前 10 场，待下次跑。</span></div>
+    <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月19日 22:44</span></div>
+    <div class="kv"><span class="k">最近一次改动</span><span class="v strong">默认基因组 w_att_diff 1.0 → 1.05：测试 273 场对 146 场不变，嵌套 CV 397.0 → 397.3，保留。</span></div>
+    <div class="kv"><span class="k">当前阶段</span><span class="v lead" id="st-stage">数据已更新，模型已改进，未来 75 场已打分，10串1 按模型概率取前 10 场，待下次跑。</span></div>
     <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 75 场，12月19日 至 1月2日</span></div>
     <div class="kv"><span class="k">实盘账本</span><span class="v" id="st-ledger">已结 48 场对 20 场</span></div>
   </div>
@@ -289,7 +289,7 @@
     if (tn && t.correct != null) tn.textContent = t.correct;
     if (tf && t.selected != null) tf.textContent = '/ ' + t.selected + ' 场';
     var el = document.querySelector('.kv .v.strong');
-    if (el && g.brier != null) el.textContent = '三条概率下限回收 0.20/0.15/0.20 → 0.18/0.13/0.18：测试 ' + (t.selected || '') + ' 场对 ' + (t.correct || '') + ' 场不变，训练 Brier 0.19655→' + Number(g.brier).toFixed(5) + '，嵌套 CV 397.0 持平，保留。';
+    if (el && g.brier != null) el.textContent = '默认基因组 w_att_diff 1.0 → 1.05：测试 ' + (t.selected || '') + ' 场对 ' + (t.correct || '') + ' 场不变，嵌套 CV 397.0 → 397.3，保留。';
   }).catch(function () {});
   fetch('./parlays.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(render).catch(function (e) {
     metaEl.textContent = '串子没读到：' + e.message; metaEl.classList.add('has-warn'); countEl.textContent = '—'; if (pillEl) pillEl.textContent = '串子没读到';

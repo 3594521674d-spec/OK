@@ -1,37 +1,37 @@
 {
  "rounds": [
   {
-   "at": "2026-12-19 10:28:41 CST",
-   "generated_at": "2026-12-19 10:28:41 CST",
-   "cv_median": 389,
+   "at": "2026-12-19 22:43:44 CST",
+   "generated_at": "2026-12-19 22:43:44 CST",
+   "cv_median": 381,
    "cv_folds": [
-    400,
-    389,
-    369
+    410,
+    381,
+    376
    ],
    "best_pool": null,
    "best_test": 146
   },
   {
-   "at": "2026-12-19 16:14:28 CST",
-   "generated_at": "2026-12-19 16:14:28 CST",
-   "cv_median": 385,
+   "at": "2026-12-19 22:44:03 CST",
+   "generated_at": "2026-12-19 22:44:03 CST",
+   "cv_median": 381,
    "cv_folds": [
-    401,
-    385,
-    370
+    410,
+    381,
+    376
    ],
    "best_pool": null,
    "best_test": 146
   },
   {
-   "at": "2026-12-19 16:35:27 CST",
-   "generated_at": "2026-12-19 16:35:27 CST",
-   "cv_median": 385,
+   "at": "2026-12-19 22:45:05 CST",
+   "generated_at": "2026-12-19 22:45:05 CST",
+   "cv_median": 381,
    "cv_folds": [
-    401,
-    385,
-    370
+    410,
+    381,
+    376
    ],
    "best_pool": null,
    "best_test": 146
