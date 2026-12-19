@@ -1,25 +1,53 @@
-# 郝爷AI员工队
+# 海底小纵队
 
-受 [Rakazo](https://github.com/elie222/rakazo)（Apache-2.0）启发的轻量自研版，不是 Rakazo 源码。Rakazo 本体是 pnpm/turbo 大工程；这版零依赖，一条命令跑。
+Rakazo 那个界面，模型走 API，**不要服务器**。
 
-成员：管家、小说、漫剧、电商、足球、蒸馏、保安。
+不要 Docker、不要数据库、不要账号、不要 11 个服务。一队 AI 员工，
+你填一个模型口就能派活。数据全存你自己浏览器里。
 
 ## 跑
+
 ```bash
-node server.js
-# 打开 http://127.0.0.1:8790
+node server.js        # http://127.0.0.1:8790
 ```
 
-## 接模型（OpenAI 兼容口，任选）
-```bash
-MODEL_BASE=https://你的模型口/v1 MODEL_KEY=钥匙 MODEL_NAME=模型名 node server.js
+`server.js` 不是后端，就是把这几个文件发出去、顺手转发模型请求
+（有的模型口浏览器直连会被 CORS 拦）。放 GitHub Pages 上不用它。
+
+## 接模型
+
+左下「接模型 API」：选 DeepSeek / OpenRouter / OpenAI / 本地，
+填钥匙和模型名，点「试一下通不通」。任何 OpenAI 兼容的口都行。
+钥匙只存本机浏览器，不进仓库、不上传。
+
+## 有什么
+
+- **员工列表** — 管家、小说、漫剧、电商、足球、蒸馏、保安，彩色小人、状态点、最后一条
+- **私聊** — 一人一活，气泡是他自己的颜色，规矩每次派活都带上
+- **群聊「海底小纵队」** — `@小说` 谁被点名谁干，能一次 @ 几个，依次回；没 @ 就管家分活
+- **任务** — 右上角。定时、试跑、跑过记录。**页面开着才到点跑**，关了不跑，这是不要服务器的代价
+- **加员工 / 开除 / 改规矩** — 名字、活、规矩、颜色、样子都能改
+- **手机版** — 列表一屏、聊天一屏，跟 Rakazo 手机上一样
+
+## 没有什么（说清）
+
+Rakazo 本体那些靠服务器的，这儿没有：机器人自己的电脑/浏览器、
+关了页面还定时跑、多设备同步、接 Gmail/Slack 那些应用。
+要那些就得真部署本体：https://github.com/3594521674d-spec/rakazo
+
+## 文件
+
 ```
-没配模型也能开，成员会直说没配，不假装干活。
+index.html  css/app.css
+js/avatars.js  彩色小人(SVG)
+js/bots.js     员工和规矩
+js/store.js    本地存
+js/api.js      模型口(OpenAI 兼容)
+js/chat.js     列表/私聊/群聊
+js/panels.js   任务/资料/设置/加员工
+js/app.js      接线
+server.js      可选启动器
+```
 
-## 接口
-- `GET /api/members` 成员
-- `GET /api/state` 消息和任务
-- `POST /api/chat` {member,text}
-- `POST /api/task` 加任务
-
-许可：本目录代码自研；Rakazo 名字与灵感归原作者 elie222，Apache-2.0。
+界面样子学 [elie222/rakazo](https://github.com/elie222/rakazo)（Apache-2.0），
+代码是自己写的，没搬他的源码。见 NOTICE.md。
