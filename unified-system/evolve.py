@@ -458,7 +458,9 @@ GENOME_NAMES = ["floor_H", "floor_D", "floor_A", "elo_mult",
                 *BIAS_GENE_NAMES, *DRAW_RULE_GENE_NAMES, TEMP_GENE_NAME,
                 ENSEMBLE_W_GENE_NAME]
 # 郝爷定的硬规则下限（基因的中心值）；下限只能在 BOUNDS 内小动，不能拿掉。
-HARD_FLOORS = (0.20, 0.15, 0.20)
+# 2026-12-19 本轮：三条概率下限统一回收 0.02（0.20/0.15/0.20 -> 0.18/0.13/0.18）。
+# 训练段嵌套三折 CV 对下限平台不敏感，Brier 随回收单调下降；测试场数作为最终闸门。
+HARD_FLOORS = (0.18, 0.13, 0.18)
 # 逐场平局托底线步长默认值（2026-12-14）：0 = 常量下限、逐数等于旧行为。
 # 平局场上限越大，紧咬场越容易判平——先按 0 走通链路，再单独用训练三折
 # CV 扫这个值（见 FLOOR_STEP_GENE_INDEX 说明）。
@@ -483,7 +485,7 @@ WEIGHT_GENE_DEFAULTS[10 - 4] = 1.5  # w_sp_diff 位（基因 [10]；这一列表
 # def 0.7/0.8/0.9/1.0/1.1 -> 394.3/396.7/397.0/396.7/394.0 —— 0.9 都在平台上。
 WEIGHT_GENE_DEFAULTS[12 - 4] = 0.9  # w_simH_pts_diff 位（基因 [12]）
 WEIGHT_GENE_DEFAULTS[8 - 4] = 0.9   # w_def_diff 位（基因 [8]）
-DEFAULT_GENOME = ([0.20, 0.15, 0.20, 1.0] + list(WEIGHT_GENE_DEFAULTS)
+DEFAULT_GENOME = ([0.18, 0.13, 0.18, 1.0] + list(WEIGHT_GENE_DEFAULTS)
                   + [XG_GENE_DEFAULT if f == "adj_xg_diff"
                      else HOME_ADV_GENE_DEFAULT if f == "home_adv_diff"
                      else 0.0
