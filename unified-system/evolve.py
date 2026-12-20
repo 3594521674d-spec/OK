@@ -2414,14 +2414,19 @@ class GeneticAlgorithm:
         return train_cases.folds
 
     def cv_eval_nested(self, genome, train_cases):
-        """嵌套三折 CV（2026-12-10）：每折分数只用"更早的折"拟合。
+        """嵌套三折 CV（2026-12-10；2026-12-20 修成真正前向链式）。
 
-        cv_eval 的每折全局 LR 用另外两折拟合，里面含本折之后的数据——
-        折 1/2 相当于"用未来打过去"，报数偏乐观，进化也会顺着这份偏差
-        往上漂（实测 GA 的 CV 涨到 388-389，测试却从 131 掉到 112-127）。
-        这里折 k 只用折 0..k-1 拟合（折 0 没有更早的折，用折 0 矩阵自带
-        的全局系数），每折都是真实的"用过去打现在"。报数用它，选基因组
-        还是走 cv_eval（GA 的迭代速度优先）。
+        每折的全局 LR 只用"更早的折"拟合（折 k 用折 0..k-1 的标签），
+        折 k 的场自己的标签不进系数——这是真实的"用过去打现在"。
+        折 0 没有更早的折可借，沿用折 0 自己的矩阵系数（与原先一致）。
+
+        2026-12-20 修：原来每折写的是 `m["ref"] = m`，而 fast_eval 的
+        全局系数 global_beta_from_matrix(M["ref"]) 用的是 ref_design 与
+        actual——折矩阵的 ref_design/actual 正是本折场，等于拿本折标签
+        拟合再在本折上报数（折 0 [411] 是纯样本内 411/728=56.5%）。
+        build_fit_holdout_ref(train_cases, fi, forward_only=True) 本来就是
+        为这里准备的（只用更早的折拟合，按 fi 缓存），却一直没被接上。
+        折 1/2 现在真正走出样本报数，量级与 cv_eval 的留一折口径更接近。
         """
         genome = self.clamp(genome)
         folds = self._get_folds(train_cases)
@@ -2433,26 +2438,49 @@ class GeneticAlgorithm:
                 out_f.append(int(m2["correct"]))
                 out_b.append(m2["brier"])
                 continue
-            # 2026-12-10 修：原来折 k 用 build_fit_holdout_ref(..., forward_only)
-            # 回填的 ref，但那个 ref 的设计阵/标签是按「训练矩阵行号」排的，
-            # 只取前几折时行序与折矩阵对不上。改用折自己的矩阵当 ref：
-            # 折矩阵的 ref_design 只含本折场，fit 的标签也只来自本折——
-            # 与 cv_eval（另外折、不含本折）同一口径，都是纯样本外。
-            # 折 0 没有"更早的折"可借，本来就用它自己的矩阵（原先也如此）。
-            m = dict(m)
-            m["ref"] = m
-            r = fast_eval(genome, m)
+            m_eval = self._nested_fold_matrix(train_cases, _fi, fold)
+            r = fast_eval(genome, m_eval)
             out_f.append(int(r["correct"]))
             out_b.append(r["brier"])
         mean = sum(out_f) / len(out_f) if out_f else 0.0
         # 软分（标量，GA 用 cv_eval 的，这里给 run.py 报数/不退化保护同口径）：
         # 单折内 Argmax 全是整数、上千场并列，单看均值会卡在平台上；
-        # 这里把每折 Brier 折成"场"，仅作为均值并列时的次级排序信号，
-        # 不再让第一折缺 ref 与否造成整折系统性偏移。
-        # 软分只拿"对场数"和"Brier 折场"同一把尺子加，不再给 Brier 额外
-        # 乘 4（FITNESS_BRIER_WEIGHT 只留给 GA 的分代软分，见 _fold_stats）。
+        # 这里把每折 Brier 折成"场"，仅作为均值并列时的次级排序信号。
         soft = sum(f + (1.0 - b) * 485 for f, b in zip(out_f, out_b))
         return {"folds": out_f, "mean": mean, "brier": out_b, "soft": soft}
+
+    @staticmethod
+    def _nested_fold_matrix(train_cases, fi, fold):
+        """嵌套 CV 第 fi 折的评估矩阵：全局 LR 只用更早的折拟合。
+
+        折 0 没有更早的折 → 用折自己的矩阵（原先口径，保留）。
+        折 k>0 → build_fit_holdout_ref(..., forward_only=True) 用折 0..k-1
+        拟合的 ref，按折的 cases 重建矩阵（借 ref 的联赛中心），再挂 ref。
+        结果按 (train_cases 对象, fi) 缓存：同一次 run 里 GA 每代要评 20 个
+        基因组，不缓存的话每折都要重算一遍 build_matrix。
+        """
+        cache = getattr(train_cases, "_nested_fold_cache", None)
+        full = getattr(train_cases, "matrix", None)
+        if cache is None or cache.get("full") is not full:
+            cache = {"full": full}
+            try:
+                train_cases._nested_fold_cache = cache
+            except AttributeError:
+                return dict(fold.matrix, ref=fold.matrix)
+        got = cache.get(fi)
+        if got is not None:
+            return got
+        ref = build_fit_holdout_ref(train_cases, fi, forward_only=True)
+        if ref is None:
+            # 折 0：没有更早的折，沿用折 0 自己的矩阵（与改动前一致）
+            m = dict(fold.matrix)
+            m["ref"] = m
+        else:
+            from data_bridge import CaseList
+            sub = attach_matrix(CaseList(list(fold)), ref)
+            m = sub.matrix
+        cache[fi] = m
+        return m
 
     def cv_eval(self, genome, train_cases):
         """三折时序 CV 评估（改法 A）：基因组在每折上各自算对场数。

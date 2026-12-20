@@ -1,6 +1,6 @@
 {
  "version": "v1-football",
- "generated_at": "2026-12-20 19:00:08 CST",
+ "generated_at": "2026-12-21 03:47:17 CST",
  "model": "蓝鱼 v15-global（ml-model.json 单层全局 LR，权重进基因组一起进化），进化目标三折时序 CV 对场数均值（场，2026-12-08 改法 A + B，模型 20261208-002 定方向；Brier 只作诊断，不作选择；验证折连续 3 代不升就早停；报数 4 种子取中位数），平局规则先判，下限基因由进化自己定；死位 [4] 和玩法基因锁死在默认",
  "data": {
   "total": 2457,
@@ -142,22 +142,22 @@
    "g_ens_w": 0.5
   },
   "history": [],
-  "best_fitness_train": 384.7,
+  "best_fitness_train": 388.7,
   "best_nested_folds": null,
   "cv": {
    "folds": [
-    399,
-    389,
-    366
+    409,
+    381,
+    376
    ],
-   "mean": 384.7,
-   "median": 389,
+   "mean": 388.7,
+   "median": 381,
    "default_folds": [
     411,
-    388,
-    397
+    375,
+    378
    ],
-   "default_mean": 398.7,
+   "default_mean": 388.0,
    "default_holdout_folds": [
     402,
     377,
@@ -483,7 +483,7 @@
   "median_cv_mean": 386.5,
   "median_test_correct": 144.0,
   "median_pool_correct": null,
-  "shipped_seed": 2026,
+  "shipped_seed": 7,
   "reverted_to_default": true,
   "stopped_early": true,
   "generations_run": 4,
@@ -18789,58 +18789,58 @@
   "grid": {
    "0.0": [
     [
-     397,
+     404,
      728
     ],
     [
-     390,
+     382,
      728
     ],
     [
-     385,
+     380,
      728
     ]
    ],
    "0.04": [
     [
-     388,
-     688
+     394,
+     698
     ],
     [
-     369,
-     681
+     373,
+     697
     ],
     [
-     355,
-     658
+     364,
+     697
     ]
    ],
    "0.06": [
     [
-     381,
-     666
+     387,
+     678
     ],
     [
-     361,
-     658
+     370,
+     690
     ],
     [
-     343,
-     627
+     353,
+     674
     ]
    ],
    "0.08": [
     [
-     371,
-     643
+     379,
+     655
     ],
     [
-     353,
-     635
+     364,
+     675
     ],
     [
-     334,
-     605
+     346,
+     659
     ]
    ]
   },
