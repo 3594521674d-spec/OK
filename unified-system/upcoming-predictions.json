@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21 06:56:08 CST",
+ "generated_at": "2026-12-21 09:59:40 CST",
  "source_fixtures": "upcoming-fixtures.json",
  "fixture_from": "2026-12-21",
  "genome_src": "results.json/best_genome",
@@ -37,7 +37,7 @@
    "side_prob": 0.9164,
    "evidence": {
     "league": {
-     "rate": 0.525,
+     "rate": 0.531,
      "n": 162
     },
     "team": {
@@ -47,11 +47,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.93,
-     "n": 43
+     "rate": 0.921,
+     "n": 38
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -89,7 +89,7 @@
    "side_prob": 0.8682,
    "evidence": {
     "league": {
-     "rate": 0.58,
+     "rate": 0.567,
      "n": 150
     },
     "team": {
@@ -99,11 +99,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.93,
-     "n": 43
+     "rate": 0.921,
+     "n": 38
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -141,7 +141,7 @@
    "side_prob": 0.8529,
    "evidence": {
     "league": {
-     "rate": 0.58,
+     "rate": 0.567,
      "n": 150
     },
     "team": {
@@ -151,11 +151,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.93,
-     "n": 43
+     "rate": 0.921,
+     "n": 38
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -193,7 +193,7 @@
    "side_prob": 0.8302,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -203,11 +203,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.706,
-     "n": 85
+     "rate": 0.726,
+     "n": 84
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -245,7 +245,7 @@
    "side_prob": 0.7927,
    "evidence": {
     "league": {
-     "rate": 0.508,
+     "rate": 0.524,
      "n": 126
     },
     "team": {
@@ -255,11 +255,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.706,
-     "n": 85
+     "rate": 0.726,
+     "n": 84
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -297,21 +297,21 @@
    "side_prob": 0.7856,
    "evidence": {
     "league": {
-     "rate": 0.58,
+     "rate": 0.567,
      "n": 150
     },
     "team": {
      "name": "罗马",
-     "rate": 1.0,
-     "n": 6,
+     "rate": 0.857,
+     "n": 7,
      "kind": "主场"
     },
     "band": {
-     "rate": 0.706,
-     "n": 85
+     "rate": 0.726,
+     "n": 84
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -349,7 +349,7 @@
    "side_prob": 0.7665,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -359,11 +359,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.706,
-     "n": 85
+     "rate": 0.726,
+     "n": 84
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -401,7 +401,7 @@
    "side_prob": 0.7554,
    "evidence": {
     "league": {
-     "rate": 0.525,
+     "rate": 0.531,
      "n": 162
     },
     "team": {
@@ -411,11 +411,11 @@
      "kind": "客场"
     },
     "band": {
-     "rate": 0.706,
-     "n": 85
+     "rate": 0.726,
+     "n": 84
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -453,7 +453,7 @@
    "side_prob": 0.6318,
    "evidence": {
     "league": {
-     "rate": 0.525,
+     "rate": 0.531,
      "n": 162
     },
     "team": {
@@ -463,11 +463,11 @@
      "kind": "客场"
     },
     "band": {
-     "rate": 0.507,
-     "n": 142
+     "rate": 0.551,
+     "n": 138
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -505,21 +505,21 @@
    "side_prob": 0.7194,
    "evidence": {
     "league": {
-     "rate": 0.508,
+     "rate": 0.524,
      "n": 126
     },
     "team": {
      "name": "图卢兹",
-     "rate": null,
-     "n": 2,
+     "rate": 0.5,
+     "n": 4,
      "kind": "主场"
     },
     "band": {
-     "rate": 0.62,
-     "n": 108
+     "rate": 0.566,
+     "n": 113
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -559,7 +559,7 @@
    "side_prob": 0.9164,
    "evidence": {
     "league": {
-     "rate": 0.525,
+     "rate": 0.531,
      "n": 162
     },
     "team": {
@@ -569,11 +569,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.93,
-     "n": 43
+     "rate": 0.921,
+     "n": 38
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -611,7 +611,7 @@
    "side_prob": 0.8682,
    "evidence": {
     "league": {
-     "rate": 0.58,
+     "rate": 0.567,
      "n": 150
     },
     "team": {
@@ -621,11 +621,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.93,
-     "n": 43
+     "rate": 0.921,
+     "n": 38
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -663,7 +663,7 @@
    "side_prob": 0.8529,
    "evidence": {
     "league": {
-     "rate": 0.58,
+     "rate": 0.567,
      "n": 150
     },
     "team": {
@@ -673,11 +673,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.93,
-     "n": 43
+     "rate": 0.921,
+     "n": 38
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -715,7 +715,7 @@
    "side_prob": 0.8302,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -725,11 +725,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.706,
-     "n": 85
+     "rate": 0.726,
+     "n": 84
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -767,7 +767,7 @@
    "side_prob": 0.7927,
    "evidence": {
     "league": {
-     "rate": 0.508,
+     "rate": 0.524,
      "n": 126
     },
     "team": {
@@ -777,11 +777,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.706,
-     "n": 85
+     "rate": 0.726,
+     "n": 84
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -819,21 +819,21 @@
    "side_prob": 0.7856,
    "evidence": {
     "league": {
-     "rate": 0.58,
+     "rate": 0.567,
      "n": 150
     },
     "team": {
      "name": "罗马",
-     "rate": 1.0,
-     "n": 6,
+     "rate": 0.857,
+     "n": 7,
      "kind": "主场"
     },
     "band": {
-     "rate": 0.706,
-     "n": 85
+     "rate": 0.726,
+     "n": 84
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -871,7 +871,7 @@
    "side_prob": 0.7665,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -881,11 +881,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.706,
-     "n": 85
+     "rate": 0.726,
+     "n": 84
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -923,7 +923,7 @@
    "side_prob": 0.7554,
    "evidence": {
     "league": {
-     "rate": 0.525,
+     "rate": 0.531,
      "n": 162
     },
     "team": {
@@ -933,11 +933,11 @@
      "kind": "客场"
     },
     "band": {
-     "rate": 0.706,
-     "n": 85
+     "rate": 0.726,
+     "n": 84
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -975,7 +975,7 @@
    "side_prob": 0.6318,
    "evidence": {
     "league": {
-     "rate": 0.525,
+     "rate": 0.531,
      "n": 162
     },
     "team": {
@@ -985,11 +985,11 @@
      "kind": "客场"
     },
     "band": {
-     "rate": 0.507,
-     "n": 142
+     "rate": 0.551,
+     "n": 138
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -1027,21 +1027,21 @@
    "side_prob": 0.7194,
    "evidence": {
     "league": {
-     "rate": 0.508,
+     "rate": 0.524,
      "n": 126
     },
     "team": {
      "name": "图卢兹",
-     "rate": null,
-     "n": 2,
+     "rate": 0.5,
+     "n": 4,
      "kind": "主场"
     },
     "band": {
-     "rate": 0.62,
-     "n": 108
+     "rate": 0.566,
+     "n": 113
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -1079,7 +1079,7 @@
    "side_prob": 0.7082,
    "evidence": {
     "league": {
-     "rate": 0.525,
+     "rate": 0.531,
      "n": 162
     },
     "team": {
@@ -1089,11 +1089,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.62,
-     "n": 108
+     "rate": 0.566,
+     "n": 113
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -1131,7 +1131,7 @@
    "side_prob": 0.7037,
    "evidence": {
     "league": {
-     "rate": 0.525,
+     "rate": 0.531,
      "n": 162
     },
     "team": {
@@ -1141,11 +1141,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.62,
-     "n": 108
+     "rate": 0.566,
+     "n": 113
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -1183,7 +1183,7 @@
    "side_prob": 0.6731,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -1193,11 +1193,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.62,
-     "n": 108
+     "rate": 0.566,
+     "n": 113
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -1235,7 +1235,7 @@
    "side_prob": 0.6621,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -1245,11 +1245,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.62,
-     "n": 108
+     "rate": 0.566,
+     "n": 113
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -1287,7 +1287,7 @@
    "side_prob": 0.6415,
    "evidence": {
     "league": {
-     "rate": 0.508,
+     "rate": 0.524,
      "n": 126
     },
     "team": {
@@ -1297,11 +1297,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.507,
-     "n": 142
+     "rate": 0.551,
+     "n": 138
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -1339,7 +1339,7 @@
    "side_prob": 0.6379,
    "evidence": {
     "league": {
-     "rate": 0.525,
+     "rate": 0.531,
      "n": 162
     },
     "team": {
@@ -1349,11 +1349,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.507,
-     "n": 142
+     "rate": 0.551,
+     "n": 138
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -1391,7 +1391,7 @@
    "side_prob": 0.6144,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -1401,11 +1401,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.507,
-     "n": 142
+     "rate": 0.551,
+     "n": 138
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -1443,7 +1443,7 @@
    "side_prob": 0.6132,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -1453,11 +1453,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.507,
-     "n": 142
+     "rate": 0.551,
+     "n": 138
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -1495,7 +1495,7 @@
    "side_prob": 0.6125,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -1505,11 +1505,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.507,
-     "n": 142
+     "rate": 0.551,
+     "n": 138
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -1547,7 +1547,7 @@
    "side_prob": 0.5942,
    "evidence": {
     "league": {
-     "rate": 0.508,
+     "rate": 0.524,
      "n": 126
     },
     "team": {
@@ -1557,11 +1557,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.507,
-     "n": 142
+     "rate": 0.551,
+     "n": 138
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -1599,7 +1599,7 @@
    "side_prob": 0.5907,
    "evidence": {
     "league": {
-     "rate": 0.58,
+     "rate": 0.567,
      "n": 150
     },
     "team": {
@@ -1609,11 +1609,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.507,
-     "n": 142
+     "rate": 0.551,
+     "n": 138
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -1651,7 +1651,7 @@
    "side_prob": 0.577,
    "evidence": {
     "league": {
-     "rate": 0.525,
+     "rate": 0.531,
      "n": 162
     },
     "team": {
@@ -1661,11 +1661,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.507,
-     "n": 142
+     "rate": 0.551,
+     "n": 138
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -1703,7 +1703,7 @@
    "side_prob": 0.5753,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -1713,11 +1713,11 @@
      "kind": "客场"
     },
     "band": {
-     "rate": 0.507,
-     "n": 142
+     "rate": 0.551,
+     "n": 138
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -1755,7 +1755,7 @@
    "side_prob": 0.5706,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -1765,11 +1765,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.507,
-     "n": 142
+     "rate": 0.551,
+     "n": 138
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -1807,7 +1807,7 @@
    "side_prob": 0.5644,
    "evidence": {
     "league": {
-     "rate": 0.508,
+     "rate": 0.524,
      "n": 126
     },
     "team": {
@@ -1817,11 +1817,11 @@
      "kind": "客场"
     },
     "band": {
-     "rate": 0.507,
-     "n": 142
+     "rate": 0.551,
+     "n": 138
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -1859,7 +1859,7 @@
    "side_prob": 0.562,
    "evidence": {
     "league": {
-     "rate": 0.58,
+     "rate": 0.567,
      "n": 150
     },
     "team": {
@@ -1869,11 +1869,11 @@
      "kind": "客场"
     },
     "band": {
-     "rate": 0.507,
-     "n": 142
+     "rate": 0.551,
+     "n": 138
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -1911,21 +1911,21 @@
    "side_prob": 0.5587,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
      "name": "曼城",
-     "rate": 0.75,
-     "n": 4,
+     "rate": 0.6,
+     "n": 5,
      "kind": "客场"
     },
     "band": {
-     "rate": 0.507,
-     "n": 142
+     "rate": 0.551,
+     "n": 138
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -1963,7 +1963,7 @@
    "side_prob": 0.5574,
    "evidence": {
     "league": {
-     "rate": 0.58,
+     "rate": 0.567,
      "n": 150
     },
     "team": {
@@ -1973,11 +1973,11 @@
      "kind": "客场"
     },
     "band": {
-     "rate": 0.507,
-     "n": 142
+     "rate": 0.551,
+     "n": 138
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -2015,7 +2015,7 @@
    "side_prob": 0.545,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -2025,11 +2025,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.472,
-     "n": 161
+     "rate": 0.485,
+     "n": 167
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -2067,21 +2067,21 @@
    "side_prob": 0.5448,
    "evidence": {
     "league": {
-     "rate": 0.508,
+     "rate": 0.524,
      "n": 126
     },
     "team": {
      "name": "里昂",
-     "rate": 0.667,
-     "n": 3,
+     "rate": null,
+     "n": 2,
      "kind": "客场"
     },
     "band": {
-     "rate": 0.472,
-     "n": 161
+     "rate": 0.485,
+     "n": 167
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -2119,7 +2119,7 @@
    "side_prob": 0.5391,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -2129,11 +2129,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.472,
-     "n": 161
+     "rate": 0.485,
+     "n": 167
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -2171,21 +2171,21 @@
    "side_prob": 0.537,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
      "name": "阿斯顿维拉",
-     "rate": 0.286,
-     "n": 7,
+     "rate": 0.167,
+     "n": 6,
      "kind": "主场"
     },
     "band": {
-     "rate": 0.472,
-     "n": 161
+     "rate": 0.485,
+     "n": 167
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -2223,7 +2223,7 @@
    "side_prob": 0.5354,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -2233,11 +2233,11 @@
      "kind": "客场"
     },
     "band": {
-     "rate": 0.472,
-     "n": 161
+     "rate": 0.485,
+     "n": 167
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -2275,7 +2275,7 @@
    "side_prob": 0.5329,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -2285,11 +2285,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.472,
-     "n": 161
+     "rate": 0.485,
+     "n": 167
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -2327,7 +2327,7 @@
    "side_prob": 0.5241,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -2337,11 +2337,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.472,
-     "n": 161
+     "rate": 0.485,
+     "n": 167
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -2379,7 +2379,7 @@
    "side_prob": 0.5221,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -2389,11 +2389,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.472,
-     "n": 161
+     "rate": 0.485,
+     "n": 167
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -2431,7 +2431,7 @@
    "side_prob": 0.5172,
    "evidence": {
     "league": {
-     "rate": 0.508,
+     "rate": 0.524,
      "n": 126
     },
     "team": {
@@ -2441,11 +2441,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.472,
-     "n": 161
+     "rate": 0.485,
+     "n": 167
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -2483,7 +2483,7 @@
    "side_prob": 0.5109,
    "evidence": {
     "league": {
-     "rate": 0.508,
+     "rate": 0.524,
      "n": 126
     },
     "team": {
@@ -2493,11 +2493,11 @@
      "kind": "客场"
     },
     "band": {
-     "rate": 0.472,
-     "n": 161
+     "rate": 0.485,
+     "n": 167
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -2535,7 +2535,7 @@
    "side_prob": 0.5102,
    "evidence": {
     "league": {
-     "rate": 0.58,
+     "rate": 0.567,
      "n": 150
     },
     "team": {
@@ -2545,11 +2545,11 @@
      "kind": "客场"
     },
     "band": {
-     "rate": 0.472,
-     "n": 161
+     "rate": 0.485,
+     "n": 167
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -2587,7 +2587,7 @@
    "side_prob": 0.5078,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -2597,11 +2597,11 @@
      "kind": "客场"
     },
     "band": {
-     "rate": 0.472,
-     "n": 161
+     "rate": 0.485,
+     "n": 167
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -2639,21 +2639,21 @@
    "side_prob": 0.5029,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
      "name": "布伦特福德",
-     "rate": 0.667,
-     "n": 3,
+     "rate": null,
+     "n": 2,
      "kind": "客场"
     },
     "band": {
-     "rate": 0.472,
-     "n": 161
+     "rate": 0.485,
+     "n": 167
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -2691,7 +2691,7 @@
    "side_prob": 0.5011,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -2701,11 +2701,11 @@
      "kind": "客场"
     },
     "band": {
-     "rate": 0.472,
-     "n": 161
+     "rate": 0.485,
+     "n": 167
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -2743,21 +2743,21 @@
    "side_prob": 0.4752,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
      "name": "布伦特福德",
-     "rate": 0.667,
-     "n": 3,
+     "rate": null,
+     "n": 2,
      "kind": "客场"
     },
     "band": {
-     "rate": 0.472,
-     "n": 161
+     "rate": 0.485,
+     "n": 167
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "ok"
@@ -2795,21 +2795,21 @@
    "side_prob": 0.4544,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
      "name": "桑德兰",
-     "rate": 0.333,
-     "n": 3,
+     "rate": 0.25,
+     "n": 4,
      "kind": "主场"
     },
     "band": {
-     "rate": 0.472,
-     "n": 161
+     "rate": 0.485,
+     "n": 167
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -2847,21 +2847,21 @@
    "side_prob": 0.4369,
    "evidence": {
     "league": {
-     "rate": 0.508,
+     "rate": 0.524,
      "n": 126
     },
     "team": {
      "name": "马赛",
-     "rate": null,
-     "n": 2,
+     "rate": 1.0,
+     "n": 3,
      "kind": "客场"
     },
     "band": {
-     "rate": 0.364,
+     "rate": 0.37,
      "n": 165
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -2899,21 +2899,21 @@
    "side_prob": 0.4365,
    "evidence": {
     "league": {
-     "rate": 0.525,
+     "rate": 0.531,
      "n": 162
     },
     "team": {
      "name": "毕尔巴鄂竞技",
-     "rate": 0.25,
-     "n": 4,
+     "rate": 0.4,
+     "n": 5,
      "kind": "客场"
     },
     "band": {
-     "rate": 0.364,
+     "rate": 0.37,
      "n": 165
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -2951,21 +2951,21 @@
    "side_prob": 0.4259,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
      "name": "布莱顿",
-     "rate": 0.333,
-     "n": 3,
+     "rate": null,
+     "n": 2,
      "kind": "客场"
     },
     "band": {
-     "rate": 0.364,
+     "rate": 0.37,
      "n": 165
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -3003,7 +3003,7 @@
    "side_prob": 0.422,
    "evidence": {
     "league": {
-     "rate": 0.58,
+     "rate": 0.567,
      "n": 150
     },
     "team": {
@@ -3013,11 +3013,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.364,
+     "rate": 0.37,
      "n": 165
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -3055,7 +3055,7 @@
    "side_prob": 0.4178,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -3065,11 +3065,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.364,
+     "rate": 0.37,
      "n": 165
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -3107,7 +3107,7 @@
    "side_prob": 0.4159,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -3117,11 +3117,11 @@
      "kind": "客场"
     },
     "band": {
-     "rate": 0.364,
+     "rate": 0.37,
      "n": 165
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -3159,7 +3159,7 @@
    "side_prob": 0.4139,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
@@ -3169,11 +3169,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.364,
+     "rate": 0.37,
      "n": 165
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -3211,7 +3211,7 @@
    "side_prob": 0.4103,
    "evidence": {
     "league": {
-     "rate": 0.525,
+     "rate": 0.531,
      "n": 162
     },
     "team": {
@@ -3221,11 +3221,11 @@
      "kind": "主场"
     },
     "band": {
-     "rate": 0.364,
+     "rate": 0.37,
      "n": 165
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -3263,21 +3263,21 @@
    "side_prob": 0.4001,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
      "name": "阿斯顿维拉",
-     "rate": 0.286,
-     "n": 7,
+     "rate": 0.167,
+     "n": 6,
      "kind": "主场"
     },
     "band": {
-     "rate": 0.364,
+     "rate": 0.37,
      "n": 165
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -3315,21 +3315,21 @@
    "side_prob": 0.392,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
      "name": "赫尔城",
-     "rate": 0.0,
-     "n": 4,
+     "rate": 0.167,
+     "n": 6,
      "kind": "主场"
     },
     "band": {
-     "rate": 0.364,
+     "rate": 0.37,
      "n": 165
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -3367,21 +3367,21 @@
    "side_prob": 0.3888,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
      "name": "水晶宫",
-     "rate": 0.4,
-     "n": 5,
+     "rate": 0.25,
+     "n": 4,
      "kind": "主场"
     },
     "band": {
-     "rate": 0.364,
+     "rate": 0.37,
      "n": 165
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -3419,21 +3419,21 @@
    "side_prob": 0.3814,
    "evidence": {
     "league": {
-     "rate": 0.493,
+     "rate": 0.507,
      "n": 150
     },
     "team": {
      "name": "曼城",
-     "rate": 0.75,
-     "n": 4,
+     "rate": 0.6,
+     "n": 5,
      "kind": "客场"
     },
     "band": {
-     "rate": 0.364,
+     "rate": 0.37,
      "n": 165
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -3471,21 +3471,21 @@
    "side_prob": 0.3709,
    "evidence": {
     "league": {
-     "rate": 0.525,
+     "rate": 0.531,
      "n": 162
     },
     "team": {
      "name": "马拉加",
      "rate": null,
-     "n": 2,
+     "n": 1,
      "kind": "主场"
     },
     "band": {
-     "rate": 0.364,
+     "rate": 0.37,
      "n": 165
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -3523,21 +3523,21 @@
    "side_prob": 0.3609,
    "evidence": {
     "league": {
-     "rate": 0.58,
+     "rate": 0.567,
      "n": 150
     },
     "team": {
      "name": "拉齐奥",
      "rate": 1.0,
-     "n": 4,
+     "n": 3,
      "kind": "客场"
     },
     "band": {
-     "rate": 0.364,
+     "rate": 0.37,
      "n": 165
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"
@@ -3575,21 +3575,21 @@
    "side_prob": 0.3527,
    "evidence": {
     "league": {
-     "rate": 0.58,
+     "rate": 0.567,
      "n": 150
     },
     "team": {
      "name": "尤文图斯",
-     "rate": 0.4,
-     "n": 5,
+     "rate": 0.333,
+     "n": 6,
      "kind": "客场"
     },
     "band": {
-     "rate": 0.364,
+     "rate": 0.37,
      "n": 165
     },
     "overall": {
-     "rate": 0.532,
+     "rate": 0.536,
      "n": 705
     },
     "verdict": "weak"

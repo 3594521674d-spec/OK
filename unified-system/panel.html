@@ -125,17 +125,22 @@
     -webkit-text-fill-color: var(--text-3); background: none;
   }
 
-  .kvs { padding: 0 var(--sp-4) var(--sp-2); }
+  .kvs { padding: 0 var(--sp-4) var(--sp-3); }
   .kv {
     display: grid; grid-template-columns: 88px minmax(0,1fr); gap: var(--sp-3);
     padding: var(--sp-3) 0; border-bottom: 1px solid var(--hairline);
     font-size: var(--fs-small); line-height: 1.55;
   }
   .kv:last-child { border-bottom: none; }
-  .kv .k { color: var(--text-3); white-space: nowrap; }
+  .kv .k { color: var(--text-3); white-space: nowrap; font-size: var(--fs-micro); letter-spacing: .04em; }
   .kv .v { color: var(--text-2); overflow-wrap: anywhere; }
   .kv .v.strong { color: var(--text-1); font-weight: 600; }
   .kv .v.lead { color: var(--primary-bright); font-weight: 600; }
+  .status .score { position: relative; }
+  .status .score::after {
+    content: ""; position: absolute; right: 0; bottom: -1px; width: 78px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--primary-bright));
+  }
 
   /* ---------- 10串1 ---------- */
   .parlay {
@@ -210,16 +215,16 @@
 </div>
 
 <section class="status" aria-label="系统状态">
-  <div class="status-head"><h2>系统状态</h2><span class="stamp" id="st-stamp">数据 12月20日 02:55</span></div>
+  <div class="status-head"><h2>系统状态</h2><span class="stamp" id="st-stamp">数据 12月21日 09:59</span></div>
   <div class="score">
     <span class="label">测试集</span>
-    <span class="num"><b id="st-test-n">146</b><small id="st-test-of">/ 273 场</small></span>
+    <span class="num"><b id="st-test-n">150</b><small id="st-test-of">/ 273 场</small></span>
   </div>
   <div class="kvs">
-    <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月20日 02:55</span></div>
-    <div class="kv"><span class="k">最近改动</span><span class="v strong">下限与 w_pi_gd 微校：嵌套 CV 397.3 → 398.7，测试 146 不变，Brier 改善</span></div>
-    <div class="kv"><span class="k">当前阶段</span><span class="v lead">数据已更新，模型已改进，10串1 按模型概率取前 10 场，待下次跑。</span></div>
-    <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 79 场</span></div>
+    <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月21日 09:59</span></div>
+    <div class="kv"><span class="k">最近改动</span><span class="v strong">主场语境校准：主场优势差 0.20 + 共同对手主客场净胜球差 0.10；测试 146 → 150，嵌套 CV 388.0 → 391.0</span></div>
+    <div class="kv"><span class="k">当前阶段</span><span class="v lead">数据已更新，模型已改进，10串1 按模型概率取前 10 场。</span></div>
+    <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 98 场</span></div>
     <div class="kv"><span class="k">实盘账本</span><span class="v" id="st-ledger">已结 48 场对 20 场</span></div>
   </div>
 </section>
@@ -292,7 +297,7 @@
     if (tn && t.correct != null) tn.textContent = t.correct;
     if (tf && t.selected != null) tf.textContent = '/ ' + t.selected + ' 场';
     var el = document.querySelector('.kv .v.strong');
-    if (el) el.textContent = '下限与 w_pi_gd 微校：嵌套 CV 397.3 → 398.7，测试 146 不变，Brier 改善。';
+    if (el) el.textContent = '主场语境校准：主场优势差 0.20 + 共同对手主客场净胜球差 0.10；测试 146 → 150，嵌套 CV 388.0 → 391.0。';
   }).catch(function () {});
   fetch('./parlays.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(render).catch(function (e) {
     metaEl.textContent = '串子没读到：' + e.message; metaEl.classList.add('has-warn'); countEl.textContent = '—'; if (pillEl) pillEl.textContent = '串子没读到';

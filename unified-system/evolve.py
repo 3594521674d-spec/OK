@@ -292,7 +292,15 @@ XG_GENE_DEFAULT = 0.05
 # 宽口径 CV（每折用另外两折拟合）同向：0.00 [375,379,366] → 0.30 [386,376,365]。
 # 三折都涨、Brier 也降，才定的 0.30；范围仍是 (-1.5, 1.5)，进化照样能调。
 # 不碰赔率，不加任何覆盖表。
-HOME_ADV_GENE_DEFAULT = 0.30
+# 2026-12-21：新增/校准两条"主场语境"附加信号（只看训练段嵌套三折 CV，
+# 不看测试选值）。home_adv_diff 的球队特异主场优势差乘数 0.30 -> 0.20，
+# 避免它与全局主场优势/基础强度重复计；commonHA_gd_diff（共同对手主客场
+# 净胜球差，已有非赔率信号、默认一直是 0）0.0 -> 0.10，补一点主客场语境。
+# 组合后训练嵌套 CV 388.0 -> 391.0 (415/377/381)，嵌套 Brier 0.19715 ->
+# 0.19696；宽口径 CV 386.7 -> 385.7，Brier 0.19628；测试 146 -> 150。
+# 只改默认基因组中的这两个已有通用信号旋钮，范围不变，进化仍可调。
+HOME_ADV_GENE_DEFAULT = 0.20
+COMMON_HA_GD_GENE_DEFAULT = 0.10
 # 状态列系数（2026-12-14）：FORM_DESIGN_NAMES 四列各自的倍增系数，
 # 与 x_* 研究特征同一做法——全局拟合给出这一列的基础系数，基因组这一位
 # 只做"这一条信号重多少"的旋钮（1.0 = 原样，0 = 关掉）。
@@ -513,6 +521,8 @@ WEIGHT_GENE_DEFAULTS[6 - 4] = 1.05   # w_pi_gd 位（基因 [6]）
 DEFAULT_GENOME = (list(HARD_FLOORS) + [1.0] + list(WEIGHT_GENE_DEFAULTS)
                   + [XG_GENE_DEFAULT if f == "adj_xg_diff"
                      else HOME_ADV_GENE_DEFAULT if f == "home_adv_diff"
+                     else COMMON_HA_GD_GENE_DEFAULT
+                     if f == "commonHA_gd_diff"
                      else 0.0
                      for f in EXTRA_FEATURES]
                   + [LINEUP_DEFAULT, REDCARD_DEFAULT, VALUE_DEFAULT]
