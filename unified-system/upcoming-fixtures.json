@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-21 09:40:54 CST",
+ "generated_at": "2026-12-22 12:33:25 CST",
  "source": "openfootball/football.json",
- "from": "2026-12-21",
+ "from": "2026-12-22",
  "days": 14,
- "count": 59,
+ "count": 64,
  "fixtures": [
   {
    "date": "2026-12-26",
@@ -535,6 +535,51 @@
    "away": "埃尔切",
    "homeEn": "Málaga CF",
    "awayEn": "Elche CF"
+  },
+  {
+   "date": "2027-01-05",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "埃弗顿",
+   "away": "阿斯顿维拉",
+   "homeEn": "Everton FC",
+   "awayEn": "Aston Villa FC"
+  },
+  {
+   "date": "2027-01-05",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "布莱顿",
+   "away": "伯恩茅斯",
+   "homeEn": "Brighton & Hove Albion FC",
+   "awayEn": "AFC Bournemouth"
+  },
+  {
+   "date": "2027-01-05",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "桑德兰",
+   "away": "利物浦",
+   "homeEn": "Sunderland AFC",
+   "awayEn": "Liverpool FC"
+  },
+  {
+   "date": "2027-01-05",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "诺丁汉森林",
+   "away": "赫尔城",
+   "homeEn": "Nottingham Forest FC",
+   "awayEn": "Hull City AFC"
+  },
+  {
+   "date": "2027-01-05",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "阿森纳",
+   "away": "布伦特福德",
+   "homeEn": "Arsenal FC",
+   "awayEn": "Brentford FC"
   }
  ]
 }

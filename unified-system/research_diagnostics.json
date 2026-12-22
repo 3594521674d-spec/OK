@@ -1,75 +1,75 @@
 {
  "permutation": {
   "strength": {
-   "test_correct": 145,
-   "drop": 1
+   "test_correct": 163,
+   "drop": 10
   },
   "matchup": {
-   "test_correct": 143,
+   "test_correct": 170,
    "drop": 3
   },
   "momentum": {
-   "test_correct": 132,
-   "drop": 14
+   "test_correct": 140,
+   "drop": 33
   }
  },
  "four_step": {
-  "with_xg": 273,
-  "wrong": 127,
-  "xg_right_model_wrong": 36,
+  "with_xg": 312,
+  "wrong": 139,
+  "xg_right_model_wrong": 41,
   "dc_right_model_wrong": 0,
-  "model_followed_xg": 67
+  "model_followed_xg": 72
  },
  "market": {
-  "n_test": 273,
-  "agree": 181,
-  "disagree": 92,
-  "agree_correct": 99,
-  "disagree_model_correct": 47,
+  "n_test": 312,
+  "agree": 213,
+  "disagree": 99,
+  "agree_correct": 119,
+  "disagree_model_correct": 54,
   "disagree_market_correct": 21,
-  "market_correct": 120,
-  "model_correct": 146
+  "market_correct": 140,
+  "model_correct": 173
  },
  "monitoring": {
   "德甲": {
-   "n": 47,
-   "correct": 27,
-   "logloss": 0.9776,
-   "brier": 0.3656,
-   "ece": 0.059,
+   "n": 56,
+   "correct": 34,
+   "logloss": 0.9515,
+   "brier": 0.3557,
+   "ece": 0.0813,
    "drift_top3": [
     [
      "simH_gd_diff",
-     0.281
+     0.313
     ],
     [
      "simH_pts_diff",
-     0.186
+     0.208
     ],
     [
      "pi_gd",
-     0.117
+     0.196
     ]
    ]
   },
   "意甲": {
-   "n": 57,
-   "correct": 32,
-   "logloss": 0.9583,
-   "brier": 0.3576,
-   "ece": 0.0103,
+   "n": 67,
+   "correct": 37,
+   "logloss": 0.9718,
+   "brier": 0.3647,
+   "ece": 0.0334,
    "drift_top3": [
     [
      "simH_pts_diff",
-     0.337
+     0.255
     ],
     [
      "simH_gd_diff",
-     0.259
+     0.201
     ],
     [
      "pi_gd",
-     0.239
+     0.161
     ]
    ]
   },
@@ -95,44 +95,44 @@
    ]
   },
   "英超": {
-   "n": 62,
-   "correct": 31,
-   "logloss": 1.0284,
-   "brier": 0.3968,
-   "ece": 0.0354,
+   "n": 72,
+   "correct": 37,
+   "logloss": 1.0065,
+   "brier": 0.3867,
+   "ece": 0.0248,
    "drift_top3": [
     [
-     "sp_diff",
-     0.106
-    ],
-    [
-     "simH_pts_diff",
-     0.085
-    ],
-    [
      "pi_gd",
-     0.076
+     0.219
+    ],
+    [
+     "g_att_diff",
+     0.124
+    ],
+    [
+     "def_diff",
+     0.109
     ]
    ]
   },
   "西甲": {
-   "n": 57,
-   "correct": 28,
-   "logloss": 1.0011,
-   "brier": 0.3791,
-   "ece": 0.0949,
+   "n": 67,
+   "correct": 37,
+   "logloss": 0.9529,
+   "brier": 0.3594,
+   "ece": 0.0558,
    "drift_top3": [
     [
      "bc_diff",
-     0.315
+     0.277
     ],
     [
-     "def_diff",
-     0.057
+     "simH_pts_diff",
+     0.065
     ],
     [
      "elo_chg_diff",
-     0.055
+     0.048
     ]
    ]
   }
@@ -140,71 +140,71 @@
  "data_quality": {
   "elo_chg_diff": {
    "missing_nonfinite": 0,
-   "n": 273
+   "n": 312
   },
   "pi_gd": {
    "missing_nonfinite": 0,
-   "n": 273
+   "n": 312
   },
   "att_diff": {
    "missing_nonfinite": 0,
-   "n": 273
+   "n": 312
   },
   "def_diff": {
    "missing_nonfinite": 0,
-   "n": 273
+   "n": 312
   },
   "g_att_diff": {
    "missing_nonfinite": 0,
-   "n": 273
+   "n": 312
   },
   "sp_diff": {
    "missing_nonfinite": 0,
-   "n": 273
+   "n": 312
   },
   "bc_diff": {
    "missing_nonfinite": 0,
-   "n": 273
+   "n": 312
   },
   "simH_pts_diff": {
    "missing_nonfinite": 0,
-   "n": 273
+   "n": 312
   },
   "simH_gd_diff": {
    "missing_nonfinite": 0,
-   "n": 273
+   "n": 312
   },
   "adj_xg_diff": {
    "missing_nonfinite": 0,
-   "n": 273
+   "n": 312
   },
   "home_adv_diff": {
    "missing_nonfinite": 0,
-   "n": 273
+   "n": 312
   },
   "elo_conf_diff": {
    "missing_nonfinite": 0,
-   "n": 273
+   "n": 312
   },
   "common_gd_diff": {
    "missing_nonfinite": 0,
-   "n": 273
+   "n": 312
   },
   "commonHA_pts_diff": {
    "missing_nonfinite": 0,
-   "n": 273
+   "n": 312
   },
   "commonHA_gd_diff": {
    "missing_nonfinite": 0,
-   "n": 273
+   "n": 312
   },
   "gaH2_diff": {
    "missing_nonfinite": 0,
-   "n": 273
+   "n": 312
   }
  },
  "leak_audit": {},
- "generated_at": "2026-12-21 09:59:36 CST",
- "baseline_test_correct": 146,
- "n_test": 273
+ "generated_at": "2026-12-22 12:46:24 CST",
+ "baseline_test_correct": 173,
+ "n_test": 312
 }

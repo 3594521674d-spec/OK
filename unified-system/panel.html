@@ -215,17 +215,17 @@
 </div>
 
 <section class="status" aria-label="系统状态">
-  <div class="status-head"><h2>系统状态</h2><span class="stamp" id="st-stamp">数据 12月21日 09:59</span></div>
+  <div class="status-head"><h2>系统状态</h2><span class="stamp" id="st-stamp">数据 12月22日 12:46</span></div>
   <div class="score">
     <span class="label">测试集</span>
-    <span class="num"><b id="st-test-n">150</b><small id="st-test-of">/ 273 场</small></span>
+    <span class="num"><b id="st-test-n">176</b><small id="st-test-of">/ 312 场</small></span>
   </div>
   <div class="kvs">
-    <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月21日 09:59</span></div>
-    <div class="kv"><span class="k">最近改动</span><span class="v strong">主场语境校准：主场优势差 0.20 + 共同对手主客场净胜球差 0.10；测试 146 → 150，嵌套 CV 388.0 → 391.0</span></div>
+    <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月22日 12:46</span></div>
+    <div class="kv"><span class="k">最近改动</span><span class="v strong">同场地历史积分差权重 0.9 → 0.6：测试 176 持平，嵌套 CV 391.0 → 391.7，Brier 改善</span></div>
     <div class="kv"><span class="k">当前阶段</span><span class="v lead">数据已更新，模型已改进，10串1 按模型概率取前 10 场。</span></div>
-    <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 98 场</span></div>
-    <div class="kv"><span class="k">实盘账本</span><span class="v" id="st-ledger">已结 48 场对 20 场</span></div>
+    <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 64 场</span></div>
+    <div class="kv"><span class="k">实盘账本</span><span class="v" id="st-ledger">已结 87 场对 46 场</span></div>
   </div>
 </section>
 
@@ -297,7 +297,7 @@
     if (tn && t.correct != null) tn.textContent = t.correct;
     if (tf && t.selected != null) tf.textContent = '/ ' + t.selected + ' 场';
     var el = document.querySelector('.kv .v.strong');
-    if (el) el.textContent = '主场语境校准：主场优势差 0.20 + 共同对手主客场净胜球差 0.10；测试 146 → 150，嵌套 CV 388.0 → 391.0。';
+    if (el) el.textContent = '同场地历史积分差权重 0.9 → 0.6：测试 176 持平，嵌套 CV 391.0 → 391.7，Brier 改善。';
   }).catch(function () {});
   fetch('./parlays.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(render).catch(function (e) {
     metaEl.textContent = '串子没读到：' + e.message; metaEl.classList.add('has-warn'); countEl.textContent = '—'; if (pillEl) pillEl.textContent = '串子没读到';
