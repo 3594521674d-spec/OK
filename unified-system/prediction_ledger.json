@@ -1151,6 +1151,258 @@
     "kind": "客场"
    },
    "recorded_at": "2026-12-22 12:33:28 CST"
+  },
+  {
+   "key": "2027-01-06|SSC Napoli|Cagliari",
+   "date": "2027-01-06",
+   "league": "意甲",
+   "home": "那不勒斯",
+   "away": "卡利亚里",
+   "pick": "主胜",
+   "prob": 0.7591,
+   "tier": "较有把握",
+   "recommended": true,
+   "ev_team": {
+    "name": "那不勒斯",
+    "rate": 0.375,
+    "n": 8,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-23 03:29:57 CST"
+  },
+  {
+   "key": "2027-01-06|Juventus|Torino",
+   "date": "2027-01-06",
+   "league": "意甲",
+   "home": "尤文图斯",
+   "away": "都灵",
+   "pick": "主胜",
+   "prob": 0.7421,
+   "tier": "较有把握",
+   "recommended": true,
+   "ev_team": {
+    "name": "尤文图斯",
+    "rate": 0.625,
+    "n": 8,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-23 03:29:57 CST"
+  },
+  {
+   "key": "2027-01-06|AC Milan|ACF Fiorentina",
+   "date": "2027-01-06",
+   "league": "意甲",
+   "home": "AC米兰",
+   "away": "佛罗伦萨",
+   "pick": "主胜",
+   "prob": 0.6952,
+   "tier": "较有把握",
+   "recommended": false,
+   "ev_team": {
+    "name": "AC米兰",
+    "rate": 0.714,
+    "n": 7,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-23 03:29:57 CST"
+  },
+  {
+   "key": "2027-01-06|Venezia|AS Roma",
+   "date": "2027-01-06",
+   "league": "意甲",
+   "home": "威尼斯",
+   "away": "罗马",
+   "pick": "客胜",
+   "prob": 0.5849,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "罗马",
+    "rate": 0.667,
+    "n": 6,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-23 03:29:57 CST"
+  },
+  {
+   "key": "2027-01-06|US Sassuolo|Udinese",
+   "date": "2027-01-06",
+   "league": "意甲",
+   "home": "萨索洛",
+   "away": "乌迪内斯",
+   "pick": "主胜",
+   "prob": 0.5331,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "萨索洛",
+    "rate": 0.4,
+    "n": 5,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-23 03:29:57 CST"
+  },
+  {
+   "key": "2027-01-06|Genoa|AC Monza",
+   "date": "2027-01-06",
+   "league": "意甲",
+   "home": "热那亚",
+   "away": "蒙扎",
+   "pick": "主胜",
+   "prob": 0.5119,
+   "tier": "略有倾向",
+   "recommended": false,
+   "ev_team": {
+    "name": "热那亚",
+    "rate": 0.0,
+    "n": 3,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-23 03:29:57 CST"
+  },
+  {
+   "key": "2027-01-06|Ipswich Town|Coventry City",
+   "date": "2027-01-06",
+   "league": "英超",
+   "home": "伊普斯维奇",
+   "away": "考文垂",
+   "pick": "主胜",
+   "prob": 0.4817,
+   "tier": "倾向不明",
+   "recommended": false,
+   "ev_team": {
+    "name": "伊普斯维奇",
+    "rate": 0.667,
+    "n": 3,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-23 03:29:57 CST"
+  },
+  {
+   "key": "2027-01-06|Crystal Palace|Chelsea",
+   "date": "2027-01-06",
+   "league": "英超",
+   "home": "水晶宫",
+   "away": "切尔西",
+   "pick": "客胜",
+   "prob": 0.4182,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "切尔西",
+    "rate": null,
+    "n": 2,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-23 03:29:57 CST"
+  },
+  {
+   "key": "2027-01-06|SS Lazio|FC Internazionale Milano",
+   "date": "2027-01-06",
+   "league": "意甲",
+   "home": "拉齐奥",
+   "away": "国际米兰",
+   "pick": "客胜",
+   "prob": 0.404,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "国际米兰",
+    "rate": 0.571,
+    "n": 7,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-23 03:29:57 CST"
+  },
+  {
+   "key": "2027-01-06|Frosinone|Bologna",
+   "date": "2027-01-06",
+   "league": "意甲",
+   "home": "弗洛西诺内",
+   "away": "博洛尼亚",
+   "pick": "客胜",
+   "prob": 0.3943,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "博洛尼亚",
+    "rate": null,
+    "n": 2,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-23 03:29:57 CST"
+  },
+  {
+   "key": "2027-01-06|Atalanta BC|Como",
+   "date": "2027-01-06",
+   "league": "意甲",
+   "home": "亚特兰大",
+   "away": "科莫",
+   "pick": "客胜",
+   "prob": 0.3829,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "科莫",
+    "rate": 0.5,
+    "n": 6,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-23 03:29:57 CST"
+  },
+  {
+   "key": "2027-01-06|US Lecce|Parma",
+   "date": "2027-01-06",
+   "league": "意甲",
+   "home": "莱切",
+   "away": "帕尔马",
+   "pick": "主胜",
+   "prob": 0.379,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "莱切",
+    "rate": null,
+    "n": null,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-23 03:29:57 CST"
+  },
+  {
+   "key": "2027-01-06|Fulham|Tottenham Hotspur",
+   "date": "2027-01-06",
+   "league": "英超",
+   "home": "富勒姆",
+   "away": "热刺",
+   "pick": "主胜",
+   "prob": 0.3781,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "富勒姆",
+    "rate": null,
+    "n": 2,
+    "kind": "主场"
+   },
+   "recorded_at": "2026-12-23 03:29:57 CST"
+  },
+  {
+   "key": "2027-01-06|Leeds United|Manchester City",
+   "date": "2027-01-06",
+   "league": "英超",
+   "home": "利兹联",
+   "away": "曼城",
+   "pick": "客胜",
+   "prob": 0.3714,
+   "tier": "不确定",
+   "recommended": false,
+   "ev_team": {
+    "name": "曼城",
+    "rate": 0.6,
+    "n": 5,
+    "kind": "客场"
+   },
+   "recorded_at": "2026-12-23 03:29:57 CST"
   }
  ],
  "settled": [
@@ -3116,6 +3368,6 @@
     "ok": 1
    }
   },
-  "last_updated": "2026-12-22 20:14:38 CST"
+  "last_updated": "2026-12-23 03:29:57 CST"
  }
 }

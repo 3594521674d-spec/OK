@@ -1,14 +1,14 @@
 {
  "meta": {
-  "window": "2026-12-26 至 2027-01-05",
+  "window": "2026-12-26 至 2027-01-06",
   "rule": "10串1：能买的未来场次里，按模型给这一边（胜平负）的概率从高到低取前 10 场，串成一串",
-  "window_matches": 64,
-  "good_matches": 9,
-  "high_matches": 9,
-  "fill_matches": 55,
-  "excluded_low": 44,
+  "window_matches": 78,
+  "good_matches": 11,
+  "high_matches": 11,
+  "fill_matches": 67,
+  "excluded_low": 55,
   "model": "蓝鱼 v15-global · 只用实力/xG/状态/首发/身价，不看赔率",
-  "generated_at": "2026-12-22 20:14:38 CST"
+  "generated_at": "2026-12-23 03:29:57 CST"
  },
  "parlay1": [
   {
@@ -18,7 +18,7 @@
    "home": "皇马",
    "away": "赫塔费",
    "pick": "主胜",
-   "prob": 0.9345,
+   "prob": 0.9355,
    "certainty": "较有把握",
    "tier": "重点",
    "ev_league": {
@@ -31,8 +31,8 @@
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.923,
-    "n": 39
+    "rate": 0.927,
+    "n": 41
    },
    "ev_verdict": "ok"
   },
@@ -43,7 +43,7 @@
    "home": "科莫",
    "away": "莱切",
    "pick": "主胜",
-   "prob": 0.8697,
+   "prob": 0.8712,
    "certainty": "较有把握",
    "tier": "重点",
    "ev_league": {
@@ -56,8 +56,8 @@
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.923,
-    "n": 39
+    "rate": 0.927,
+    "n": 41
    },
    "ev_verdict": "ok"
   },
@@ -68,7 +68,7 @@
    "home": "国际米兰",
    "away": "萨索洛",
    "pick": "主胜",
-   "prob": 0.8431,
+   "prob": 0.8449,
    "certainty": "较有把握",
    "tier": "重点",
    "ev_league": {
@@ -81,8 +81,8 @@
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.721,
-    "n": 86
+    "rate": 0.718,
+    "n": 85
    },
    "ev_verdict": "ok"
   },
@@ -93,7 +93,7 @@
    "home": "阿森纳",
    "away": "伊普斯维奇",
    "pick": "主胜",
-   "prob": 0.8381,
+   "prob": 0.8402,
    "certainty": "较有把握",
    "tier": "重点",
    "ev_league": {
@@ -106,8 +106,8 @@
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.721,
-    "n": 86
+    "rate": 0.718,
+    "n": 85
    },
    "ev_verdict": "ok"
   },
@@ -118,7 +118,7 @@
    "home": "罗马",
    "away": "弗洛西诺内",
    "pick": "主胜",
-   "prob": 0.7918,
+   "prob": 0.7931,
    "certainty": "较有把握",
    "tier": "重点",
    "ev_league": {
@@ -131,8 +131,8 @@
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.721,
-    "n": 86
+    "rate": 0.718,
+    "n": 85
    },
    "ev_verdict": "ok"
   },
@@ -143,7 +143,7 @@
    "home": "巴黎FC",
    "away": "勒阿弗尔",
    "pick": "主胜",
-   "prob": 0.7903,
+   "prob": 0.7919,
    "certainty": "较有把握",
    "tier": "重点",
    "ev_league": {
@@ -156,8 +156,8 @@
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.721,
-    "n": 86
+    "rate": 0.718,
+    "n": 85
    },
    "ev_verdict": "ok"
   },
@@ -168,7 +168,7 @@
    "home": "利物浦",
    "away": "考文垂",
    "pick": "主胜",
-   "prob": 0.7583,
+   "prob": 0.7598,
    "certainty": "较有把握",
    "tier": "推荐",
    "ev_league": {
@@ -181,19 +181,44 @@
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.721,
-    "n": 86
+    "rate": 0.718,
+    "n": 85
    },
    "ev_verdict": "ok"
   },
   {
    "no": 8,
+   "date": "2027-01-06",
+   "league": "意甲",
+   "home": "那不勒斯",
+   "away": "卡利亚里",
+   "pick": "主胜",
+   "prob": 0.7591,
+   "certainty": "较有把握",
+   "tier": "推荐",
+   "ev_league": {
+    "rate": 0.556,
+    "n": 160
+   },
+   "ev_team": {
+    "rate": 0.375,
+    "n": 8,
+    "kind": "主场"
+   },
+   "ev_band": {
+    "rate": 0.718,
+    "n": 85
+   },
+   "ev_verdict": "weak"
+  },
+  {
+   "no": 9,
    "date": "2027-01-03",
    "league": "西甲",
    "home": "西班牙人",
    "away": "巴塞罗那",
    "pick": "客胜",
-   "prob": 0.7396,
+   "prob": 0.743,
    "certainty": "较有把握",
    "tier": "推荐",
    "ev_league": {
@@ -206,63 +231,38 @@
     "kind": "客场"
    },
    "ev_band": {
-    "rate": 0.578,
-    "n": 116
-   },
-   "ev_verdict": "ok"
-  },
-  {
-   "no": 9,
-   "date": "2027-01-02",
-   "league": "法甲",
-   "home": "图卢兹",
-   "away": "昂热",
-   "pick": "主胜",
-   "prob": 0.7155,
-   "certainty": "较有把握",
-   "tier": "低把握",
-   "ev_league": {
-    "rate": 0.516,
-    "n": 126
-   },
-   "ev_team": {
-    "rate": 0.5,
-    "n": 4,
-    "kind": "主场"
-   },
-   "ev_band": {
-    "rate": 0.578,
-    "n": 116
+    "rate": 0.574,
+    "n": 115
    },
    "ev_verdict": "ok"
   },
   {
    "no": 10,
-   "date": "2027-01-05",
-   "league": "英超",
-   "home": "阿森纳",
-   "away": "布伦特福德",
+   "date": "2027-01-06",
+   "league": "意甲",
+   "home": "尤文图斯",
+   "away": "都灵",
    "pick": "主胜",
-   "prob": 0.7147,
+   "prob": 0.7421,
    "certainty": "较有把握",
-   "tier": "低把握",
+   "tier": "推荐",
    "ev_league": {
-    "rate": 0.512,
+    "rate": 0.556,
     "n": 160
    },
    "ev_team": {
-    "rate": 0.875,
+    "rate": 0.625,
     "n": 8,
     "kind": "主场"
    },
    "ev_band": {
-    "rate": 0.578,
-    "n": 116
+    "rate": 0.574,
+    "n": 115
    },
    "ev_verdict": "ok"
   }
  ],
  "parlay2": [],
  "not_enough": false,
- "excluded_low": 44
+ "excluded_low": 55
 }

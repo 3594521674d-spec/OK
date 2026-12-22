@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-22 20:14:33 CST",
+ "generated_at": "2026-12-23 03:29:55 CST",
  "source": "openfootball/football.json",
- "from": "2026-12-22",
+ "from": "2026-12-23",
  "days": 14,
- "count": 64,
+ "count": 78,
  "fixtures": [
   {
    "date": "2026-12-26",
@@ -580,6 +580,132 @@
    "away": "布伦特福德",
    "homeEn": "Arsenal FC",
    "awayEn": "Brentford FC"
+  },
+  {
+   "date": "2027-01-06",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "AC米兰",
+   "away": "佛罗伦萨",
+   "homeEn": "AC Milan",
+   "awayEn": "ACF Fiorentina"
+  },
+  {
+   "date": "2027-01-06",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "亚特兰大",
+   "away": "科莫",
+   "homeEn": "Atalanta BC",
+   "awayEn": "Como 1907"
+  },
+  {
+   "date": "2027-01-06",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "威尼斯",
+   "away": "罗马",
+   "homeEn": "Venezia FC",
+   "awayEn": "AS Roma"
+  },
+  {
+   "date": "2027-01-06",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "尤文图斯",
+   "away": "都灵",
+   "homeEn": "Juventus FC",
+   "awayEn": "Torino FC"
+  },
+  {
+   "date": "2027-01-06",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "弗洛西诺内",
+   "away": "博洛尼亚",
+   "homeEn": "Frosinone Calcio",
+   "awayEn": "Bologna FC 1909"
+  },
+  {
+   "date": "2027-01-06",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "拉齐奥",
+   "away": "国际米兰",
+   "homeEn": "SS Lazio",
+   "awayEn": "FC Internazionale Milano"
+  },
+  {
+   "date": "2027-01-06",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "热那亚",
+   "away": "蒙扎",
+   "homeEn": "Genoa CFC",
+   "awayEn": "AC Monza"
+  },
+  {
+   "date": "2027-01-06",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "莱切",
+   "away": "帕尔马",
+   "homeEn": "US Lecce",
+   "awayEn": "Parma Calcio 1913"
+  },
+  {
+   "date": "2027-01-06",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "萨索洛",
+   "away": "乌迪内斯",
+   "homeEn": "US Sassuolo Calcio",
+   "awayEn": "Udinese Calcio"
+  },
+  {
+   "date": "2027-01-06",
+   "league": "意甲",
+   "leagueCode": "it.1",
+   "home": "那不勒斯",
+   "away": "卡利亚里",
+   "homeEn": "SSC Napoli",
+   "awayEn": "Cagliari Calcio"
+  },
+  {
+   "date": "2027-01-06",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "伊普斯维奇",
+   "away": "考文垂",
+   "homeEn": "Ipswich Town FC",
+   "awayEn": "Coventry City FC"
+  },
+  {
+   "date": "2027-01-06",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "利兹联",
+   "away": "曼城",
+   "homeEn": "Leeds United FC",
+   "awayEn": "Manchester City FC"
+  },
+  {
+   "date": "2027-01-06",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "富勒姆",
+   "away": "热刺",
+   "homeEn": "Fulham FC",
+   "awayEn": "Tottenham Hotspur FC"
+  },
+  {
+   "date": "2027-01-06",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "水晶宫",
+   "away": "切尔西",
+   "homeEn": "Crystal Palace FC",
+   "awayEn": "Chelsea FC"
   }
  ]
 }
