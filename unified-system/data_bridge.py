@@ -218,6 +218,16 @@ def _load_extra_values(kept):
             for k in kept:
                 if k not in d and isinstance(s.get(k), (int, float)):
                     d[k] = float(s[k])
+        # 2026-12-23：基因位 gaH2_diff 这一列读到的其实是 ratings-cache 里的
+        # 同名键（近两个半场进球差，只有 479 场有值），不是 xpts5_diff。
+        # 注册表里这一位对应的特征说明写的是「近 5 场预期积分差」，但数据从未
+        # 接上（xpts-features.json 里键名是 xpts5_diff）。这里把它接上：有值
+        # 就用 xpts5_diff（覆盖掉无意义的 gaH2 旧值），没值才退回旧值。
+        if "gaH2_diff" in kept and "gaH2_diff" in d:
+            _xv = (per_idx.get("xpts-features.json") or {}).get(
+                str(idx), {}).get("xpts5_diff")
+            if isinstance(_xv, (int, float)):
+                d["gaH2_diff"] = float(_xv)
         r = row_by_idx.get(idx, {})
         for k in kept:
             if k not in d and isinstance(r.get("features", {}).get(k),
@@ -564,10 +574,28 @@ def upcoming_case(rp, home_en, away_en, ddate, league, home_zh=None,
                "gaH2_diff", "dyn_dc_gap"):
         extra_feats[_k] = 0.0
         extra_stats[_k] = [0.0, 1.0]
-    # 共同对手 / 交手类（common_gd_diff、commonHA_*、gaH2_diff）：这几列是按
+    # 2026-12-23：gaH2_diff 现在接的是 xpts5_diff（近 5 场预期积分差）。
+    # 未来场次没有逐场 xG 可重放，用「该队最近一场赛前那份 xpts5」当代理：
+    # 主队取它最近一场的 xpts5_h/xpts5_a（按它当时主客），客队同理，再相减。
+    try:
+        _xp = _load_json(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                      "xpts-features.json"))
+        def _xpts_of(c, side):
+            if not c or c.get("idx") is None:
+                return None
+            row = _xp.get(str(c.get("idx")), {})
+            return row.get("xpts5_h" if side == "home" else "xpts5_a")
+        _xh = _xpts_of(hc, hs)
+        _xa = _xpts_of(ac, as_)
+        if _xh is not None and _xa is not None:
+            extra_feats["gaH2_diff"] = float(_xh) - float(_xa)
+    except Exception:
+        extra_feats["gaH2_diff"] = 0.0
+    # 共同对手 / 交手类（common_gd_diff、commonHA_*）：这几列是按
     # 「这一对主客」算的，不是球队自己的状态，不能让上一场的对手替这一场
     # 说话（两队主客一对调就换号）。未来场次一律按 missing=0 处理，本来就
-    # 是各自 0.0 起的系数（默认基因组全 0）。
+    # 是各自 0.0 起的系数（默认基因组全 0）。gaH2_diff 已改接 xpts5_diff，
+    # 上面按球队自身滚动状态算，特殊处理。
 
     # 首发缺主力 / 身价差（2026-12-10 第二轮修）：原来直接拿「两队各自
     # 最近一场」的 as-of 值相减，但两队最近一场经常就是同一场（A 刚主场

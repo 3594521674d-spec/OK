@@ -33,6 +33,7 @@
     --success: #45c98a;           /* 唯一语义色：成功绿，只给状态胶囊 */
     --success-soft: rgba(69,201,138,.12);
     --success-line: rgba(69,201,138,.30);
+    --danger: var(--text-3);      /* 不做第二个语义色，异常态只用文字降级 */
 
     /* 间距 8px 一单位（4/8/12/16/24/32/48） */
     --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
@@ -87,7 +88,7 @@
   .status {
     position: relative; overflow: hidden; margin-bottom: var(--sp-4);
     border: 1px solid var(--hairline); border-radius: var(--r-md);
-    background: var(--surface-1);
+    background: linear-gradient(180deg, var(--surface-2), var(--surface-1) 48%);
   }
   .status::before {
     content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
@@ -144,9 +145,14 @@
 
   /* ---------- 10串1 ---------- */
   .parlay {
-    margin-bottom: var(--sp-4); padding: var(--sp-5) var(--sp-4) var(--sp-2);
+    position: relative; overflow: hidden; margin-bottom: var(--sp-4);
+    padding: var(--sp-5) var(--sp-4) var(--sp-2);
     border: 1px solid var(--hairline); border-radius: var(--r-md);
-    background: var(--surface-1);
+    background: linear-gradient(180deg, var(--surface-2), var(--surface-1) 72%);
+  }
+  .parlay::after {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--hairline-strong), transparent);
   }
   .parlay-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
   .parlay-head h2 { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-title); font-weight: 650; letter-spacing: -.3px; }
@@ -160,7 +166,7 @@
     font-weight: 600; white-space: nowrap;
   }
   .sub { margin: var(--sp-2) 0 var(--sp-2); color: var(--text-3); font-size: var(--fs-small); }
-  .sub.has-warn { color: var(--success); }
+  .sub.has-warn { color: var(--text-2); }
   ol.legs { list-style: none; position: relative; }
   ol.legs li {
     display: grid; grid-template-columns: 28px minmax(0,1fr) auto; align-items: center;
@@ -169,6 +175,9 @@
     border-radius: var(--r-sm);
     border-top: 1px solid var(--hairline);
     transition: background .15s ease;
+  }
+  @media (max-width: 419px) {
+    ol.legs li { padding-left: var(--sp-1); padding-right: var(--sp-1); }
   }
   ol.legs li:first-child { border-top: none; }
   ol.legs li.hot { background: var(--surface-2); }
@@ -215,16 +224,16 @@
 </div>
 
 <section class="status" aria-label="系统状态">
-  <div class="status-head"><h2>系统状态</h2><span class="stamp" id="st-stamp">数据 12月22日 12:46</span></div>
+  <div class="status-head"><h2>系统状态</h2><span class="stamp" id="st-stamp">数据 12月23日 12:08</span></div>
   <div class="score">
     <span class="label">测试集</span>
-    <span class="num"><b id="st-test-n">176</b><small id="st-test-of">/ 312 场</small></span>
+    <span class="num"><b id="st-test-n">175</b><small id="st-test-of">/ 312 场</small></span>
   </div>
   <div class="kvs">
-    <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月22日 12:46</span></div>
-    <div class="kv"><span class="k">最近改动</span><span class="v strong">同场地历史积分差权重 0.9 → 0.6：测试 176 持平，嵌套 CV 391.0 → 391.7，Brier 改善</span></div>
+    <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月23日 12:08</span></div>
+    <div class="kv"><span class="k">最近改动</span><span class="v strong">近 5 场预期积分差 xpts5 接上（gaH2_diff 位，默认 0.05）：嵌套 CV 386.7 → 391.7，测试 173 → 175，Brier 0.19452 → 0.19415</span></div>
     <div class="kv"><span class="k">当前阶段</span><span class="v lead">数据已更新，模型已改进，10串1 按模型概率取前 10 场。</span></div>
-    <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 64 场</span></div>
+    <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 78 场</span></div>
     <div class="kv"><span class="k">实盘账本</span><span class="v" id="st-ledger">已结 87 场对 46 场</span></div>
   </div>
 </section>
@@ -297,7 +306,7 @@
     if (tn && t.correct != null) tn.textContent = t.correct;
     if (tf && t.selected != null) tf.textContent = '/ ' + t.selected + ' 场';
     var el = document.querySelector('.kv .v.strong');
-    if (el) el.textContent = '同场地历史积分差权重 0.9 → 0.6：测试 176 持平，嵌套 CV 391.0 → 391.7，Brier 改善。';
+    if (el) el.textContent = '近 5 场预期积分差 xpts5 接上（gaH2_diff 位，默认 0.05）：嵌套 CV 386.7 → 391.7，测试 173 → 175，测试 Brier 0.19452 → 0.19415';
   }).catch(function () {});
   fetch('./parlays.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(render).catch(function (e) {
     metaEl.textContent = '串子没读到：' + e.message; metaEl.classList.add('has-warn'); countEl.textContent = '—'; if (pillEl) pillEl.textContent = '串子没读到';
