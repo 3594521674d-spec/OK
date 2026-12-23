@@ -196,10 +196,14 @@
   .tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border: 1px solid var(--hairline-strong); border-radius: var(--r-pill); color: var(--text-3); font-size: var(--fs-micro); vertical-align: 1px; }
   .tag.hot { border-color: var(--primary-line); color: var(--primary-bright); background: var(--primary-soft); }
   .pick {
-    display: inline-block; padding: 7px 12px; border: 1px solid var(--primary-line);
+    display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px;
+  }
+  .pick .side {
+    display: inline-block; padding: 6px 11px; border: 1px solid var(--primary-line);
     border-radius: var(--r-sm); background: var(--primary-soft); color: var(--primary-bright);
     font-size: var(--fs-small); font-weight: 650; white-space: nowrap;
   }
+  .pick .pct { color: var(--text-3); font-size: var(--fs-micro); font-weight: 600; letter-spacing: .01em; }
   footer { margin-top: var(--sp-5); color: var(--text-3); font-size: var(--fs-micro); line-height: 1.65; text-align: center; }
 
   /* 断点：字阶逐档缩一级 */
@@ -224,14 +228,14 @@
 </div>
 
 <section class="status" aria-label="系统状态">
-  <div class="status-head"><h2>系统状态</h2><span class="stamp" id="st-stamp">数据 12月23日 12:08</span></div>
+  <div class="status-head"><h2>系统状态</h2><span class="stamp" id="st-stamp">数据 12月23日 19:12</span></div>
   <div class="score">
     <span class="label">测试集</span>
     <span class="num"><b id="st-test-n">175</b><small id="st-test-of">/ 312 场</small></span>
   </div>
   <div class="kvs">
-    <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月23日 12:08</span></div>
-    <div class="kv"><span class="k">最近改动</span><span class="v strong">近 5 场预期积分差 xpts5 接上（gaH2_diff 位，默认 0.05）：嵌套 CV 386.7 → 391.7，测试 173 → 175，Brier 0.19452 → 0.19415</span></div>
+    <div class="kv"><span class="k">数据更新到</span><span class="v" id="st-data">12月23日 19:12</span></div>
+    <div class="kv"><span class="k">最近改动</span><span class="v strong" id="st-change">近 5 场积分差乘数 f_pts5_diff 1.0 → 0.8：嵌套 CV 389.7 → 391.7，嵌套 Brier 0.19725 → 0.19708，测试 175 持平</span></div>
     <div class="kv"><span class="k">当前阶段</span><span class="v lead">数据已更新，模型已改进，10串1 按模型概率取前 10 场。</span></div>
     <div class="kv"><span class="k">待开赛</span><span class="v" id="st-open">共 78 场</span></div>
     <div class="kv"><span class="k">实盘账本</span><span class="v" id="st-ledger">已结 87 场对 46 场</span></div>
@@ -262,9 +266,11 @@
     var when = [fmtDate(m.date), m.league].filter(Boolean).join(' · ');
     var tier = m.tier ? '<span class="tag' + (m.tier === '重点' ? ' hot' : '') + '">' + esc(m.tier) + '</span>' : '';
     var hot = (m.tier === '重点' || m.tier === '推荐');
+    var pct = (typeof m.prob === 'number') ? '<span class="pct">' + Math.round(m.prob * 100) + '%</span>' : '';
     return '<li' + (hot ? ' class="hot"' : '') + '><span class="no" aria-hidden="true">' + (i + 1) + '</span>' +
       '<span class="teams"><span class="names">' + esc(m.home) + '<span class="vs">vs</span>' + esc(m.away) + '</span>' +
-      '<small>' + esc(when) + tier + '</small></span><span class="pick">买' + esc(buy) + '</span></li>';
+      '<small>' + esc(when) + tier + '</small></span>' +
+      '<span class="pick"><span class="side">买' + esc(buy) + '</span>' + pct + '</span></li>';
   }
   function renderOpen(o) {
     var el = document.getElementById('st-open');
@@ -305,8 +311,7 @@
     var tn = document.getElementById('st-test-n'), tf = document.getElementById('st-test-of');
     if (tn && t.correct != null) tn.textContent = t.correct;
     if (tf && t.selected != null) tf.textContent = '/ ' + t.selected + ' 场';
-    var el = document.querySelector('.kv .v.strong');
-    if (el) el.textContent = '近 5 场预期积分差 xpts5 接上（gaH2_diff 位，默认 0.05）：嵌套 CV 386.7 → 391.7，测试 173 → 175，测试 Brier 0.19452 → 0.19415';
+    if (res.generated_at) setData(res.generated_at);
   }).catch(function () {});
   fetch('./parlays.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(render).catch(function (e) {
     metaEl.textContent = '串子没读到：' + e.message; metaEl.classList.add('has-warn'); countEl.textContent = '—'; if (pillEl) pillEl.textContent = '串子没读到';
