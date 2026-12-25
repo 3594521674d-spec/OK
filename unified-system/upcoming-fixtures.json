@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-23 03:29:55 CST",
+ "generated_at": "2026-12-25 09:57:36 CST",
  "source": "openfootball/football.json",
- "from": "2026-12-23",
+ "from": "2026-12-25",
  "days": 14,
- "count": 78,
+ "count": 79,
  "fixtures": [
   {
    "date": "2026-12-26",
@@ -706,6 +706,15 @@
    "away": "切尔西",
    "homeEn": "Crystal Palace FC",
    "awayEn": "Chelsea FC"
+  },
+  {
+   "date": "2027-01-07",
+   "league": "英超",
+   "leagueCode": "en.1",
+   "home": "曼联",
+   "away": "纽卡斯尔",
+   "homeEn": "Manchester United FC",
+   "awayEn": "Newcastle United FC"
   }
  ]
 }

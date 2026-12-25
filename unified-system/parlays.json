@@ -1,14 +1,14 @@
 {
  "meta": {
-  "window": "2026-12-26 至 2027-01-06",
+  "window": "2026-12-26 至 2027-01-07",
   "rule": "10串1：能买的未来场次里，按模型给这一边（胜平负）的概率从高到低取前 10 场，串成一串",
-  "window_matches": 78,
+  "window_matches": 79,
   "good_matches": 11,
   "high_matches": 11,
-  "fill_matches": 67,
-  "excluded_low": 55,
+  "fill_matches": 68,
+  "excluded_low": 56,
   "model": "蓝鱼 v15-global · 只用实力/xG/状态/首发/身价，不看赔率",
-  "generated_at": "2026-12-23 19:11:25 CST"
+  "generated_at": "2026-12-25 09:57:40 CST"
  },
  "parlay1": [
   {
@@ -264,5 +264,5 @@
  ],
  "parlay2": [],
  "not_enough": false,
- "excluded_low": 55
+ "excluded_low": 56
 }
