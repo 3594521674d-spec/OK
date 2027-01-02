@@ -1,25 +1,21 @@
 name: novel-download
 on:
   workflow_dispatch:
-    inputs:
-      url:
-        description: 'novel url'
-        required: true
-        default: 'https://book.qq.com/book-detail/62214102'
 jobs:
   download:
     runs-on: ubuntu-latest
     steps:
-      - name: ping
-        run: curl -s -m 15 -o /dev/null -w 'book.qq.com:%{http_code}\n' https://book.qq.com/ || echo FAIL
       - name: tool
         run: |
           curl -sL -o dl.tar.gz https://github.com/guohuiyuan/go-novel-dl/releases/download/v1.1.0/go-novel-dl_linux_amd64.tar.gz
           tar xzf dl.tar.gz && chmod +x novel-dl
-      - name: download
-        run: timeout 600 ./novel-dl download "${{ inputs.url }}" --format txt || true
-      - name: list
-        run: find . -type f -name '*.txt' -exec ls -la {} \;
+      - name: test20
+        run: |
+          for id in 61611075 61607703 61594466 61418448 61617716 61660227 61405163 61661099 61932516 61279504 61598413 62163248 61596274 61851617 61871870 62253698 60942700 62181573 61540634 61625364; do
+            echo "=== $id ==="
+            timeout 120 ./novel-dl download "https://book.qq.com/book-detail/$id" --format txt 2>&1 | tail -3
+          done
+          find . -type f -name '*.txt' -exec ls -la {} \;
       - uses: actions/upload-artifact@v4
         with:
           name: novel-txt
